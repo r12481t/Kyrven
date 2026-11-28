@@ -124,7 +124,6 @@ background:linear-gradient(to top,rgba(20,16,46,.94) 0,rgba(20,16,46,.84) 62%,rg
 .tb.cool{opacity:.6}
 #touch.lift #bFire,#touch.lift #bLock,#touch.lift #bRoll{opacity:.2;pointer-events:none}
 #touch.noroll #bRoll{display:none}
-#pBul,#pMae,#pLan,#pDre{display:none}
 .tb::after{content:"";position:absolute;inset:-7px;border-radius:50%;pointer-events:none;background:conic-gradient(var(--rc) calc(var(--p)*360deg),rgba(236,230,216,.14) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px))}
 #bFire{inset-inline-end:calc(var(--m) + 4px);bottom:var(--b0);width:calc(104px*var(--s));height:calc(104px*var(--s));font-size:15px;--rc:#ff7a3d}
 #bLock{inset-inline-end:calc(var(--m) + 98px*var(--s));bottom:calc(var(--b0) + 66px*var(--s));width:calc(84px*var(--s));height:calc(84px*var(--s));--rc:#c6f542}
@@ -431,6 +430,7 @@ box(cockpit,0,.52,1.55,3.15,.12,.24,bone);box(cockpit,0,.59,1.55,3.00,.035,.16,d
       E(this, "vox", /* @__PURE__ */ new Map());
       E(this, "recent", /* @__PURE__ */ new Map());
       E(this, "total", 0);
+      E(this, "pending", []);
     }
     async unlock() {
       if (this.ctx) {
@@ -439,7 +439,7 @@ box(cockpit,0,.52,1.55,3.15,.12,.24,bone);box(cockpit,0,.59,1.55,3.00,.035,.16,d
       }
       try {
         let B = window.AudioContext ?? window.webkitAudioContext;
-        this.ctx = new B(), this.master = this.ctx.createGain(), this.master.gain.value = this.muted ? 0 : 0.85;
+        this.ctx = new B(), this.ctx.state === "suspended" && this.ctx.resume(), this.master = this.ctx.createGain(), this.master.gain.value = this.muted ? 0 : 0.85;
         let comp = this.ctx.createDynamicsCompressor();
         comp.threshold.value = -16, comp.knee.value = 14, comp.ratio.value = 5, comp.attack.value = 0.003, comp.release.value = 0.22, this.master.connect(comp), comp.connect(this.ctx.destination);
         this.busM = this.ctx.createGain(), this.busA = this.ctx.createGain(), this.busM.connect(this.master), this.busA.connect(this.master);
@@ -452,31 +452,44 @@ box(cockpit,0,.52,1.55,3.15,.12,.24,bone);box(cockpit,0,.59,1.55,3.00,.035,.16,d
           } catch {
           }
         })), this.ready = true;
+        let now = performance.now();
+        for (let q of this.pending) now - q.t < 850 && this.play(q.name, q.vol, q.pitch, q.cd, q.pan);
+        this.pending.length = 0;
+        if (this.pendingLoop) for (let [nm, st] of Object.entries(this.pendingLoop)) st && st.on && this.loop(nm, st.on, st.vol);
+        this.pendingLoop = null;
       } catch {
         this.ctx = null;
       }
     }
     loop(name, on, vol = 0.5) {
-      if (!this.ctx || !this.ready) return;
+      if (!this.ctx || !this.ready) {
+        (this.pendingLoop ?? (this.pendingLoop = {}))[name] = { on: !!on, vol };
+        return;
+      }
+      this.ctx.state === "suspended" && this.ctx.resume();
       let Lp = this.loops ?? (this.loops = {}), e = Lp[name], t = this.ctx.currentTime;
       if (on && !this.muted) {
         if (!e) {
           let list = this.bufs.get(name);
           if (!list || !list.length) return;
           let src = this.ctx.createBufferSource(), g = this.ctx.createGain();
-          src.buffer = list[0], src.loop = true, g.gain.value = 0, src.connect(g), g.connect(this.busM), src.start(), g.gain.setTargetAtTime(vol, t, 0.09), Lp[name] = { src, g };
-        } else e.g.gain.setTargetAtTime(vol, t, 0.09);
+          src.buffer = list[0], src.loop = true, g.gain.value = 0.001, src.connect(g), g.connect(this.busM), src.start(), g.gain.setTargetAtTime(vol, t, 0.03), Lp[name] = { src, g };
+        } else e.g.gain.setTargetAtTime(vol, t, 0.035);
       } else if (e) {
-        e.g.gain.setTargetAtTime(0, t, 0.06);
+        e.g.gain.setTargetAtTime(0, t, 0.05);
         let src = e.src;
-        setTimeout(() => { try { src.stop(); } catch {} }, 450), Lp[name] = null;
+        setTimeout(() => { try { src.stop(); } catch {} }, 350), Lp[name] = null;
       }
     }
     setMuted(B) {
       this.muted = B, this.master && (this.master.gain.value = B ? 0 : 0.85);
     }
     play(B, A = 1, v = 1, f = 0.03, pan = 0) {
-      if (!this.ctx || !this.ready || this.muted) return;
+      if (this.muted) return;
+      if (!this.ctx || !this.ready) {
+        (B === "launch" || B === "boost" || B === "liftoff" || B === "warn") && this.pending.length < 8 && this.pending.push({ name: B, vol: A, pitch: v, cd: f, pan, t: performance.now() });
+        return;
+      }
       let P = this.ctx.currentTime, w = this.last.get(B) ?? -1, cp = SFX_CAP[B];
       if (P - w < (cp ? Math.max(f, cp[1]) : f)) return;
       let list = this.bufs.get(B);
@@ -587,11 +600,11 @@ box(cockpit,0,.52,1.55,3.15,.12,.24,bone);box(cockpit,0,.59,1.55,3.00,.035,.16,d
   function d(g) {
     return j(g, cB(g));
   }
-  function _(g, B = 0.3, A = "#9a84e4") {
+  function _(g, B = 0.14, A = "#d8e0ff") {
     let v = T(A);
     return { v: g.v, f: g.f.map((f) => f.em > 0.3 ? f : { ...f, col: nB(f.col, v, B) }) };
   }
-  var i = { void: "#14102e", violet: "#3b2a6b", orange: "#ff7a3d", bone: "#ece6d8", lime: "#c6f542", hull: "#2a1f4a", hull2: "#3d2f6e", hull3: "#33265a" }, a = [{ id: "lark", name: "Lark", tag: "Balanced and forgiving. Where everyone starts.", hull: 110, speed: 1, fire: 1, accent: "#ff7a3d" }, { id: "wren", name: "Wren", tag: "Quick and thin. Stay out of the way.", hull: 88, speed: 1.16, fire: 1.1, accent: "#ffc15a" }, { id: "kite", name: "Kite", tag: "Heavy plating. Slow, and it soaks up mistakes.", hull: 165, speed: 0.9, fire: 0.94, accent: "#ff5f86" }, { id: "sparrow", name: "Sparrow", tag: "Long guns up front. Things die before they arrive.", hull: 96, speed: 1.07, fire: 1.5, accent: "#b79bff" }, { id: "kestrel", name: "Kestrel", tag: "Fast, tough and expensive. It knows.", hull: 135, speed: 1.12, fire: 1.28, accent: "#ffe08a" }], SA = { lark: { len: 1, fw: 0.34, fh: 0.28, span: 1.6, root: 0.3, tipBack: -0.95, thick: 0.1, engines: [-0.28, 0.28], engR: 0.19, finH: 0.9 }, wren: { len: 1.2, fw: 0.26, fh: 0.22, span: 1.25, root: 0.2, tipBack: -0.5, thick: 0.08, engines: [0], engR: 0.3, finH: 0.8 }, kite: { len: 0.85, fw: 0.5, fh: 0.42, span: 1.7, root: 0.5, tipBack: -1, thick: 0.18, engines: [-0.42, 0.42], engR: 0.26, finH: 0.7, armor: true }, sparrow: { len: 1, fw: 0.32, fh: 0.27, span: 1.45, root: 0.28, tipBack: -0.9, thick: 0.1, engines: [-0.26, 0.26], engR: 0.17, finH: 1, guns: true }, kestrel: { len: 1.25, fw: 0.34, fh: 0.28, span: 2, root: 0.28, tipBack: -1.5, thick: 0.1, engines: [-0.42, 0, 0.42], engR: 0.16, finH: 1.1, canards: true } };
+  var i = { void: "#14102e", violet: "#3b2a6b", orange: "#ff7a3d", bone: "#ece6d8", lime: "#c6f542", hull: "#6d78a2", hull2: "#98a4cf", hull3: "#b2bde2", belly: "#2a2346", red: "#ff5f46" }, a = [{ id: "lark", name: "Lark", tag: "Balanced and forgiving. Where everyone starts.", hull: 110, speed: 1, fire: 1, accent: "#ff7a3d" }, { id: "wren", name: "Wren", tag: "Quick and thin. Stay out of the way.", hull: 88, speed: 1.16, fire: 1.1, accent: "#ffc15a" }, { id: "kite", name: "Kite", tag: "Heavy plating. Slow, and it soaks up mistakes.", hull: 165, speed: 0.9, fire: 0.94, accent: "#ff5f86" }, { id: "sparrow", name: "Sparrow", tag: "Long guns up front. Things die before they arrive.", hull: 96, speed: 1.07, fire: 1.5, accent: "#b79bff" }, { id: "kestrel", name: "Kestrel", tag: "Fast, tough and expensive. It knows.", hull: 135, speed: 1.12, fire: 1.28, accent: "#ffe08a" }], SA = { lark: { len: 1, fw: 0.34, fh: 0.28, span: 1.6, root: 0.3, tipBack: -0.95, thick: 0.1, engines: [-0.28, 0.28], engR: 0.19, finH: 0.9 }, wren: { len: 1.2, fw: 0.26, fh: 0.22, span: 1.25, root: 0.2, tipBack: -0.5, thick: 0.08, engines: [0], engR: 0.3, finH: 0.8 }, kite: { len: 0.85, fw: 0.5, fh: 0.42, span: 1.7, root: 0.5, tipBack: -1, thick: 0.18, engines: [-0.42, 0.42], engR: 0.26, finH: 0.7, armor: true }, sparrow: { len: 1, fw: 0.32, fh: 0.27, span: 1.45, root: 0.28, tipBack: -0.9, thick: 0.1, engines: [-0.26, 0.26], engR: 0.17, finH: 1, guns: true }, kestrel: { len: 1.25, fw: 0.34, fh: 0.28, span: 2, root: 0.28, tipBack: -1.5, thick: 0.1, engines: [-0.42, 0, 0.42], engR: 0.16, finH: 1.1, canards: true } };
   function mA(g, B) {
     let A = SA[g] ?? SA.lark, v = B ?? a.find((s) => s.id === g)?.accent ?? "#ff7a3d", f = A.len, P = (s) => s % 2 ? "#e6dece" : "#f2ecdf", w = F([{ z: -1.35 * f, w: A.fw * 0.65, h: A.fh * 0.7 }, { z: -0.8 * f, w: A.fw * 0.9, h: A.fh * 0.95 }, { z: 0, w: A.fw, h: A.fh }, { z: 0.85 * f, w: A.fw * 0.62, h: A.fh * 0.6 }, { z: 1.55 * f, w: 0.03, h: 0.03 }], 6, (s, n, z, c) => c ? P(s) : "#8f84a8", { capStart: true }), C = F([{ z: -0.2 * f, w: 0.11, h: 0.07, y: A.fh * 0.78 }, { z: 0.35 * f, w: 0.16, h: 0.1, y: A.fh * 0.85 }, { z: 0.95 * f, w: 0.04, h: 0.03, y: A.fh * 0.62 }], 6, (s, n, z, c) => c ? "#7a63c9" : "#2b2250", { capStart: true }), Q = A.span, D = O([[A.root, 0.7 * f], [Q, A.tipBack + 0.35], [Q, A.tipBack], [A.root + 0.05, -1 * f]], -A.thick * 0.6, A.thick * 0.4, { top: "#e9e1d1", side: "#9d92b6", bottom: "#7d7396" }), e = O([[Q * 0.58, A.tipBack * 0.35 + 0.1], [Q, A.tipBack + 0.35], [Q, A.tipBack], [Q * 0.66, A.tipBack - 0.02]], A.thick * 0.4, A.thick * 0.4 + 0.03, { top: v, side: eA(v, 0.7), bottom: v }), r = F([{ z: A.tipBack - 0.02, w: 0.06, h: 0.06, x: Q, y: 0 }, { z: A.tipBack + 0.3, w: 0.06, h: 0.06, x: Q, y: 0 }], 4, v, { em: 1, capStart: true, capEnd: true, capEmStart: 1, capEmEnd: 1 }), I = N(O([[A.fh * 0.7, -0.35], [A.fh * 0.7 + A.finH * 0.55, -1.15], [A.fh * 0.7 + A.finH * 0.55, -1.38], [A.fh * 0.7, -1.32]], -0.03, 0.03, { top: "#e6dece", side: eA(v, 0.85), bottom: v }, "yz"), { rz: -0.28, t: [A.fw * 0.85, 0, 0] }), H = [w, C, d(D), d(e), d(r), d(I)], t = [];
     for (let s of A.engines) {
@@ -613,33 +626,33 @@ box(cockpit,0,.52,1.55,3.15,.12,.24,bone);box(cockpit,0,.59,1.55,3.00,.035,.16,d
     }
     return { mesh: j(...H), engines: t, muzzles: o };
   }
-  var VA = (g) => g ? i.hull2 : i.hull;
+  var VA = (g) => g ? i.hull2 : i.belly;
   function qA() {
-    let g = F([{ z: -1.05, w: 0.42, h: 0.34 }, { z: -0.2, w: 0.66, h: 0.46 }, { z: 0.65, w: 0.46, h: 0.34 }, { z: 1.2, w: 0.14, h: 0.12 }], 6, (P, w, C, Q) => VA(Q), { capStart: true, capColStart: "#ff9a4a", capEmStart: 0.9 }), B = F([{ z: 0.25, w: 0.15, h: 0.12, y: 0.27 }, { z: 0.6, w: 0.22, h: 0.16, y: 0.28 }, { z: 0.92, w: 0.08, h: 0.06, y: 0.22 }], 6, i.lime, { em: 1, capStart: true }), A = O([[0.42, 0.35], [1.62, 0.95], [1.62, 0.25], [0.55, -0.65]], -0.11, 0.11, { top: i.hull3, side: "#24193f", bottom: "#1d1433" }), v = O([[1.12, 0.56], [1.62, 0.95], [1.62, 0.25], [1.28, 0.02]], 0.11, 0.16, { top: i.lime, side: i.lime, bottom: i.lime, em: 0.9, sideEm: 0.9 }), f = F([{ z: -0.25, w: 0.15, h: 0.15, x: 1.02, y: -0.02 }, { z: 1.25, w: 0.1, h: 0.1, x: 1.02, y: -0.02 }], 4, "#2a1f4a", { capStart: true, capEnd: true, capColEnd: i.lime, capEmEnd: 1 }), fin = N(O([[0.15, -0.3], [0.75, -0.85], [0.75, -1.08], [0.15, -0.98]], -0.04, 0.04, { top: i.hull3, side: i.lime, bottom: "#24193f" }, "yz"), { rz: -0.22, t: [0.55, 0.1, 0] });
-    return { mesh: j(g, B, d(A), d(v), d(f), d(fin)), muzzles: [[1.02, -0.02, 1.3], [-1.02, -0.02, 1.3]] };
+    let g = F([{ z: -1.15, w: 0.44, h: 0.42 }, { z: -0.25, w: 0.64, h: 0.54 }, { z: 0.7, w: 0.48, h: 0.4 }, { z: 1.32, w: 0.14, h: 0.14 }], 6, (P, w, C, Q) => Q ? i.hull3 : i.belly, { capStart: true, capColStart: "#ff9a4a", capEmStart: 0.9 }), B = F([{ z: 0.15, w: 0.18, h: 0.15, y: 0.36 }, { z: 0.58, w: 0.24, h: 0.2, y: 0.36 }, { z: 1.0, w: 0.09, h: 0.08, y: 0.26 }], 6, i.red, { em: 0.95, capStart: true }), A = N(O([[0.36, 0.48], [1.68, 0.62], [1.68, -0.18], [0.5, -0.72]], -0.09, 0.09, { top: i.hull2, side: "#4e5880", bottom: i.belly }), { rz: 0.14 }), v = N(O([[1.22, 0.38], [1.68, 0.62], [1.68, -0.18], [1.34, -0.34]], 0.09, 0.14, { top: "#ff8c4a", side: "#ff7a3d", bottom: "#ff7a3d", em: 0.85, sideEm: 0.85 }), { rz: 0.14 }), f = F([{ z: -0.35, w: 0.17, h: 0.17, x: 1.04, y: -0.04 }, { z: 1.3, w: 0.11, h: 0.11, x: 1.04, y: -0.04 }], 6, "#58628a", { capStart: true, capEnd: true, capColEnd: "#ff9a4a", capEmEnd: 1 }), fin = N(O([[0.18, -0.2], [0.98, -0.88], [0.98, -1.16], [0.18, -1.04]], -0.05, 0.05, { top: i.hull3, side: "#ff8c4a", bottom: i.belly }, "yz"), { rz: -0.34, t: [0.46, 0.22, 0] }), keel = O([[-0.18, -0.15], [-0.72, -0.72], [-0.72, -1.05], [-0.22, -0.82]], -0.04, 0.04, { top: i.hull, side: i.belly, bottom: i.belly }, "yz");
+    return { mesh: j(g, B, d(A), d(v), d(f), d(fin), keel), muzzles: [[1.04, -0.04, 1.35], [-1.04, -0.04, 1.35]] };
   }
   function SN() {
-    let g = F([{ z: -0.95, w: 0.22, h: 0.22 }, { z: 0.1, w: 0.32, h: 0.28 }, { z: 0.85, w: 0.22, h: 0.2 }], 6, (P, w, C, Q) => Q ? "#47387c" : "#24193f", { capStart: true, capColStart: "#ff5a4a", capEmStart: 0.95 }), eye = F([{ z: 0.45, w: 0.06, h: 0.06, y: 0.2 }, { z: 0.72, w: 0.14, h: 0.14, y: 0.2 }, { z: 0.95, w: 0.05, h: 0.05, y: 0.18 }], 6, "#ff5a4a", { em: 1, capStart: true }), rail = F([{ z: -0.1, w: 0.06, h: 0.06, x: 0.22, y: -0.02 }, { z: 1.75, w: 0.04, h: 0.04, x: 0.22, y: -0.02 }], 4, "#2f2455", { capStart: true, capEnd: true, capColEnd: i.lime, capEmEnd: 1 }), wing = O([[0.22, 0.15], [1.18, -0.75], [1.18, -0.96], [0.24, -0.58]], -0.05, 0.05, { top: i.hull3, side: "#ff5a4a", bottom: "#1d1433" }), fin = O([[0.12, -0.1], [0.12, -0.95], [0.68, -0.92], [0.68, -0.68]], -0.04, 0.04, { top: i.lime, side: i.hull2, bottom: "#1d1433" }, "yz");
-    return j(g, eye, d(rail), d(wing), fin);
+    let g = F([{ z: -1.0, w: 0.28, h: 0.32 }, { z: 0.1, w: 0.38, h: 0.42 }, { z: 0.9, w: 0.26, h: 0.28 }], 6, (P, w, C, Q) => Q ? i.hull3 : i.belly, { capStart: true, capColStart: "#ff5a4a", capEmStart: 0.95 }), eye = F([{ z: 0.45, w: 0.1, h: 0.12, y: 0.22 }, { z: 0.74, w: 0.18, h: 0.18, y: 0.22 }, { z: 1.0, w: 0.06, h: 0.06, y: 0.19 }], 6, "#ff5a4a", { em: 1, capStart: true }), rail = F([{ z: -0.1, w: 0.08, h: 0.08, x: 0.28, y: -0.02 }, { z: 1.85, w: 0.05, h: 0.05, x: 0.28, y: -0.02 }], 6, "#58628a", { capStart: true, capEnd: true, capColEnd: "#ff5a4a", capEmEnd: 1 }), wing = N(O([[0.22, 0.15], [1.12, -0.65], [1.12, -0.92], [0.24, -0.54]], -0.06, 0.06, { top: i.hull2, side: "#ff5a4a", bottom: i.belly }), { rz: -0.3 }), vfin = O([[0.16, 0.05], [1.12, -0.58], [1.12, -0.92], [0.22, -0.82]], -0.05, 0.05, { top: i.hull3, side: "#ff7a3d", bottom: i.belly }, "yz"), kfin = O([[-0.18, -0.05], [-0.95, -0.62], [-0.95, -0.92], [-0.22, -0.82]], -0.04, 0.04, { top: i.hull, side: "#ff5a4a", bottom: i.belly }, "yz");
+    return j(g, eye, d(rail), d(wing), vfin, kfin);
   }
   function CR() {
-    let hull = F([{ z: -1.7, w: 0.68, h: 0.46 }, { z: -0.7, w: 0.92, h: 0.56 }, { z: 0.75, w: 0.78, h: 0.48 }, { z: 1.65, w: 0.32, h: 0.24 }, { z: 1.95, w: 0.08, h: 0.06 }], 6, (P, w, C, Q) => Q ? "#47387c" : "#24193f", { capStart: true, capColStart: "#ff9a4a", capEmStart: 0.95 }), bridge = O([[-0.38, -0.6], [-0.26, 0.5], [0.26, 0.5], [0.38, -0.6]], 0.35, 0.82, { top: i.hull2, side: "#2f2455", bottom: "#24193f" }), slit = F([{ z: 0.45, w: 0.22, h: 0.08, y: 0.62 }, { z: 0.58, w: 0.18, h: 0.06, y: 0.62 }], 4, i.lime, { em: 1 }), wing = O([[0.65, 0.55], [1.85, -0.25], [1.85, -1.05], [0.72, -1.25]], -0.14, 0.14, { top: i.hull3, side: "#24193f", bottom: "#1d1433" }), trim = O([[1.3, 0.1], [1.85, -0.25], [1.85, -1.05], [1.4, -1.12]], 0.14, 0.2, { top: i.lime, side: i.lime, bottom: i.lime, em: 0.9, sideEm: 0.9 }), pod = F([{ z: -0.9, w: 0.2, h: 0.2, x: 1.32, y: 0.05 }, { z: 1.3, w: 0.14, h: 0.14, x: 1.32, y: 0.05 }], 6, "#2a1f4a", { capStart: true, capColStart: "#ff9a4a", capEmStart: 0.85, capEnd: true, capColEnd: i.lime, capEmEnd: 1 });
-    return { mesh: j(hull, bridge, slit, d(wing), d(trim), d(pod)), muzzles: [[1.32, 0.05, 1.35], [-1.32, 0.05, 1.35]] };
+    let hull = F([{ z: -1.75, w: 0.7, h: 0.54 }, { z: -0.7, w: 0.96, h: 0.66 }, { z: 0.75, w: 0.82, h: 0.56 }, { z: 1.65, w: 0.36, h: 0.3 }, { z: 2.0, w: 0.1, h: 0.1 }], 6, (P, w, C, Q) => Q ? i.hull3 : i.belly, { capStart: true, capColStart: "#ff9a4a", capEmStart: 0.95 }), bridge = O([[-0.42, -0.65], [-0.28, 0.58], [0.28, 0.58], [0.42, -0.65]], 0.42, 1.05, { top: i.hull3, side: "#5e6890", bottom: i.belly }), slit = F([{ z: 0.48, w: 0.25, h: 0.12, y: 0.78 }, { z: 0.64, w: 0.2, h: 0.09, y: 0.78 }], 4, "#ff7a3d", { em: 0.95 }), wing = N(O([[0.65, 0.58], [1.9, -0.25], [1.9, -1.05], [0.72, -1.28]], -0.14, 0.14, { top: i.hull2, side: "#4e5880", bottom: i.belly }), { rz: -0.12 }), trim = N(O([[1.36, 0.08], [1.9, -0.25], [1.9, -1.05], [1.46, -1.12]], 0.14, 0.2, { top: "#ff8c4a", side: "#ff8c4a", bottom: "#ff8c4a", em: 0.85, sideEm: 0.85 }), { rz: -0.12 }), pod = F([{ z: -0.95, w: 0.24, h: 0.24, x: 1.32, y: 0.02 }, { z: 1.35, w: 0.16, h: 0.16, x: 1.32, y: 0.02 }], 6, "#58628a", { capStart: true, capColStart: "#ff9a4a", capEmStart: 0.9, capEnd: true, capColEnd: "#c6f542", capEmEnd: 0.95 }), spine = O([[0.42, -0.15], [1.18, -0.85], [1.18, -1.35], [0.45, -1.25]], -0.06, 0.06, { top: i.hull3, side: "#ff8c4a", bottom: i.belly }, "yz");
+    return { mesh: j(hull, bridge, slit, d(wing), d(trim), d(pod), spine), muzzles: [[1.32, 0.02, 1.4], [-1.32, 0.02, 1.4]] };
   }
   function WA() {
-    let g = F([{ z: -0.58, w: 0.06, h: 0.06 }, { z: -0.1, w: 0.34, h: 0.34 }, { z: 0.42, w: 0.28, h: 0.28 }, { z: 0.92, w: 0.02, h: 0.02 }], 6, (A) => A === 1 ? i.lime : VA(true), { em: (A) => A === 1 ? 1 : 0, capStart: true, capColStart: "#ff9a4a", capEmStart: 0.9 }), blade = O([[0.18, 0.38], [0.98, -0.45], [0.76, -0.68], [0.16, -0.25]], -0.04, 0.04, { top: i.hull3, side: i.lime, bottom: "#24193f" });
+    let g = F([{ z: -0.58, w: 0.08, h: 0.08 }, { z: -0.1, w: 0.36, h: 0.36 }, { z: 0.42, w: 0.3, h: 0.3 }, { z: 0.94, w: 0.03, h: 0.03 }], 6, (A) => A === 1 ? "#ff6844" : i.hull2, { em: (A) => A === 1 ? 0.95 : 0, capStart: true, capColStart: "#ff9a4a", capEmStart: 0.9 }), blade = N(O([[0.18, 0.4], [1.05, -0.45], [0.82, -0.72], [0.16, -0.25]], -0.05, 0.05, { top: i.hull3, side: "#ff7a3d", bottom: i.belly }), { rx: 0.26 });
     return j(g, N(blade, { rz: 0 }), N(blade, { rz: Math.PI * 2 / 3 }), N(blade, { rz: -Math.PI * 2 / 3 }));
   }
   function ZA() {
-    let body = F([{ z: -0.78, w: 0.16, h: 0.14 }, { z: -0.15, w: 0.3, h: 0.22 }, { z: 0.48, w: 0.22, h: 0.16 }, { z: 0.98, w: 0.03, h: 0.03 }], 6, (A, v) => A === 0 ? "#47387c" : i.hull, { capStart: true, capColStart: "#ff9a4a", capEmStart: 0.95 }), eye = F([{ z: 0.2, w: 0.1, h: 0.08, y: 0.15 }, { z: 0.5, w: 0.14, h: 0.1, y: 0.14 }, { z: 0.72, w: 0.04, h: 0.04, y: 0.11 }], 6, i.lime, { em: 1 }), wing = O([[0.18, 0.34], [1.18, -0.58], [1.08, -0.84], [0.22, -0.44]], -0.05, 0.05, { top: i.hull2, side: "#24193f", bottom: "#1d1433" }), tip = O([[0.82, -0.24], [1.18, -0.58], [1.08, -0.84], [0.78, -0.52]], 0.05, 0.09, { top: i.lime, side: i.lime, bottom: i.lime, em: 0.9, sideEm: 0.9 });
-    return j(body, eye, d(wing), d(tip));
+    let body = F([{ z: -0.82, w: 0.2, h: 0.18 }, { z: -0.15, w: 0.34, h: 0.28 }, { z: 0.5, w: 0.26, h: 0.22 }, { z: 1.04, w: 0.04, h: 0.04 }], 6, (A, v) => A === 0 ? i.hull3 : i.hull, { capStart: true, capColStart: "#ff9a4a", capEmStart: 0.95 }), eye = F([{ z: 0.18, w: 0.12, h: 0.1, y: 0.2 }, { z: 0.52, w: 0.16, h: 0.12, y: 0.18 }, { z: 0.78, w: 0.05, h: 0.05, y: 0.14 }], 6, "#ff6844", { em: 0.95 }), wing = N(O([[0.18, 0.36], [1.24, -0.52], [1.14, -0.84], [0.22, -0.44]], -0.06, 0.06, { top: i.hull3, side: "#4e5880", bottom: i.belly }), { rz: -0.28 }), tip = N(O([[0.86, -0.2], [1.24, -0.52], [1.14, -0.84], [0.82, -0.5]], 0.06, 0.1, { top: "#ff8c4a", side: "#ff8c4a", bottom: "#ff8c4a", em: 0.85, sideEm: 0.85 }), { rz: -0.28 }), fin = O([[0.18, -0.12], [0.68, -0.62], [0.68, -0.85], [0.2, -0.78]], -0.04, 0.04, { top: i.hull3, side: "#ff8c4a", bottom: i.belly }, "yz");
+    return j(body, eye, d(wing), d(tip), fin);
   }
   function RK() {
-    let body = F([{ z: -0.85, w: 0.22, h: 0.22 }, { z: 0.55, w: 0.24, h: 0.24 }, { z: 0.95, w: 0.18, h: 0.18 }, { z: 1.28, w: 0.02, h: 0.02 }], 6, (A) => A === 2 ? i.lime : A === 1 ? "#3d2f6e" : "#24193f", { em: (A) => A === 2 ? 0.95 : 0, capStart: true, capColStart: "#ff9a4a", capEmStart: 1 }), fin = O([[0.18, -0.32], [0.58, -0.78], [0.58, -0.92], [0.18, -0.86]], -0.03, 0.03, { top: "#ff7a3d", side: "#33265a", bottom: "#24193f" });
+    let body = F([{ z: -0.85, w: 0.24, h: 0.24 }, { z: 0.55, w: 0.26, h: 0.26 }, { z: 0.95, w: 0.2, h: 0.2 }, { z: 1.32, w: 0.03, h: 0.03 }], 6, (A) => A === 2 ? "#ff5a4a" : A === 1 ? "#d4d9ec" : "#8b94b8", { em: (A) => A === 2 ? 0.95 : 0, capStart: true, capColStart: "#ff9a4a", capEmStart: 1 }), fin = O([[0.2, -0.28], [0.64, -0.78], [0.64, -0.94], [0.2, -0.88]], -0.04, 0.04, { top: "#ff6a3d", side: "#8b94b8", bottom: "#4d5678" });
     return j(body, N(fin, { rz: 0 }), N(fin, { rz: Math.PI / 2 }), N(fin, { rz: Math.PI }), N(fin, { rz: -Math.PI / 2 }));
   }
   function MN() {
-    let core = F([{ z: -0.42, w: 0.06, h: 0.06 }, { z: -0.22, w: 0.42, h: 0.42 }, { z: 0.22, w: 0.42, h: 0.42 }, { z: 0.42, w: 0.06, h: 0.06 }], 8, (A) => A === 1 ? "#3d2f6e" : "#24193f", { capStart: true, capEnd: true }), sp = (rx, ry) => N(F([{ z: 0.34, w: 0.1, h: 0.1 }, { z: 0.78, w: 0.03, h: 0.03 }], 4, (A) => A ? "#ff7a3d" : i.lime, { em: 0.95, capEnd: true, capColEnd: "#ff7a4a", capEmEnd: 1 }), { rx, ry });
+    let core = F([{ z: -0.42, w: 0.06, h: 0.06 }, { z: -0.22, w: 0.44, h: 0.44 }, { z: 0.22, w: 0.44, h: 0.44 }, { z: 0.42, w: 0.06, h: 0.06 }], 8, (A) => A === 1 ? "#8b95be" : "#4f597e", { capStart: true, capEnd: true }), sp = (rx, ry) => N(F([{ z: 0.34, w: 0.11, h: 0.11 }, { z: 0.82, w: 0.04, h: 0.04 }], 4, (A) => A ? "#ff5a4a" : "#ff9a4a", { em: 0.95, capEnd: true, capColEnd: "#ff5a4a", capEmEnd: 1 }), { rx, ry });
     return j(core, sp(0, 0), sp(0, Math.PI), sp(0, Math.PI / 2), sp(0, -Math.PI / 2), sp(Math.PI / 2, 0), sp(-Math.PI / 2, 0));
   }
   function zB(g) {
@@ -649,11 +662,11 @@ box(cockpit,0,.52,1.55,3.15,.12,.24,bone);box(cockpit,0,.59,1.55,3.00,.035,.16,d
   function EA(g, B = 1) {
     let A = zB(g), v = 5, f = 7, P = [];
     for (let Q = 0; Q < v; Q++) {
-      let D = Q / (v - 1), e = Math.sin(D * Math.PI) * 0.9 + 0.08;
-      P.push({ z: (D - 0.5) * 1.9 * B, w: e * B * (0.8 + A() * 0.4), h: e * B * (0.8 + A() * 0.4), x: (A() - 0.5) * 0.15, y: (A() - 0.5) * 0.15 });
+      let D = Q / (v - 1), e = Math.sin(D * Math.PI) * 0.92 + 0.1;
+      P.push({ z: (D - 0.5) * 1.9 * B, w: e * B * (0.78 + A() * 0.44), h: e * B * (0.78 + A() * 0.44), x: (A() - 0.5) * 0.18, y: (A() - 0.5) * 0.18 });
     }
-    let w = ["#4a3d78", "#3f3367", "#5a4c8c", "#352b5c"], C = F(P, f, (Q, D) => w[(Q * 3 + D) % w.length], { capStart: true, capEnd: true });
-    for (let Q of C.v) Q[0] += (A() - 0.5) * 0.12 * B, Q[1] += (A() - 0.5) * 0.12 * B;
+    let w = ["#8a7164", "#a48978", "#6d584e", "#baa08d"], C = F(P, f, (Q, D) => w[(Q * 3 + D) % w.length], { capStart: true, capEnd: true });
+    for (let Q of C.v) Q[0] += (A() - 0.5) * 0.16 * B, Q[1] += (A() - 0.5) * 0.16 * B;
     return HA(C);
   }
   function $A(g = 1.6) {
@@ -746,7 +759,7 @@ box(cockpit,0,.52,1.55,3.15,.12,.24,bone);box(cockpit,0,.59,1.55,3.00,.035,.16,d
     { name: "Lantern Deep", boss: "lantern", bossName: "Lantern", mid: "Beacon", par: { hits: 9, score: 380000 }, rec: "kestrel", cond: "Slow orbs to roll into and a dark that hides the snipers. Fast and tough wins.", brief: "Beyond the gate every sun is dark. Lights hang in the deep and something is signalling with them. It wants you to come closer.", tip: "The Lantern's core shrugs off guns. Roll into its orbs to send them back." },
     { name: "Dredge Fields", boss: "dredger", bossName: "Dredger", mid: "Hauler", par: { hits: 10, score: 470000 }, rec: "kite", cond: "Drone swarms and falling slag. Plating pays.", brief: "The rift is not a wound. It is a mine, and the Dredger works the fields that feed it. Cut its escorts and the hatch opens.", tip: "The hatch opens only when its escorts are gone. Clear them fast." }
   ];
-  var CHAPTERS = CHAPTERS_ALL.slice(0, 2), CH_N = CHAPTERS.length;
+  var CHAPTERS = CHAPTERS_ALL, CH_N = CHAPTERS.length;
   var SHIP_UNLOCK = { wren: 0, kite: 1, sparrow: 2, kestrel: 3 }, SHIP_PRICE = { wren: 200, kite: 350, sparrow: 500, kestrel: 700 };
   var ALL_SHIPS = a.slice();
   for (let i = a.length - 1; i >= 0; i--) { let u = SHIP_UNLOCK[a[i].id]; u !== undefined && u >= CH_N && a.splice(i, 1); }
@@ -906,12 +919,25 @@ box(cockpit,0,.52,1.55,3.15,.12,.24,bone);box(cockpit,0,.59,1.55,3.00,.035,.16,d
       let w = this.tri, C = this.keys.subarray(0, P);
       for (let Q = 0; Q < P; Q++) C[Q] = Math.round(Math.max(0, w[Q * 7 + 6] + 1000) * 64) * 32768 + Q;
       C.sort(), A.save(), A.translate(this.cx, this.cy), A.rotate(v.roll), A.translate(-this.cx, -this.cy), A.lineJoin = "round", A.lineWidth = 1;
-      let lite = this.lite, ps = null;
+      let ps = null;
       for (let Q = P - 1; Q >= 0; Q--) {
         let D = C[Q] % 32768, e = D * 7, r = this.sty(this.col[D * 3], this.col[D * 3 + 1], this.col[D * 3 + 2]);
         r !== ps && (ps !== null && (A.fill(), lite || A.stroke()), A.fillStyle = r, lite || (A.strokeStyle = r), A.beginPath(), ps = r), A.moveTo(w[e], w[e + 1]), A.lineTo(w[e + 2], w[e + 3]), A.lineTo(w[e + 4], w[e + 5]), A.closePath();
       }
       ps !== null && (A.fill(), lite || A.stroke());
+      if (this.cloudPuffs && this.cloudPuffs.length) {
+        let cp = this.cloudPuffs.slice().sort((p, q) => q.z - p.z), sun = this.cloudSun || [1, 0.91, 0.84], shd = this.cloudShd || [0.34, 0.25, 0.48], pa = this._pa || (this._pa = { sx: 0, sy: 0, s: 0, ok: false });
+        for (let cf of cp) {
+          let pr = this.projectTo(pa, cf.x, cf.y, cf.z);
+          if (!pr.ok) continue;
+          let rad = cf.r * pr.s;
+          if (rad < 3 || pr.sx + rad < -40 || pr.sx - rad > this.w + 40 || pr.sy + rad < -40 || pr.sy - rad > this.h + 40) continue;
+          let cr2 = Math.round((shd[0] + (sun[0] - shd[0]) * cf.sun) * 255), cg2 = Math.round((shd[1] + (sun[1] - shd[1]) * cf.sun) * 255), cb2 = Math.round((shd[2] + (sun[2] - shd[2]) * cf.sun) * 255);
+          let g = A.createRadialGradient(pr.sx - rad * 0.2, pr.sy - rad * 0.25, rad * 0.1, pr.sx, pr.sy, rad);
+          g.addColorStop(0, `rgba(${cr2},${cg2},${cb2},${(cf.a * 0.85).toFixed(3)})`), g.addColorStop(0.65, `rgba(${Math.round(shd[0] * 255)},${Math.round(shd[1] * 255)},${Math.round(shd[2] * 255)},${(cf.a * 0.45).toFixed(3)})`), g.addColorStop(1, "rgba(0,0,0,0)");
+          A.fillStyle = g, A.beginPath(), A.ellipse(pr.sx, pr.sy, rad * 1.18, rad * 0.78, 0, 0, Math.PI * 2), A.fill();
+        }
+      }
       A.globalCompositeOperation = "lighter";
       for (let Q of B) if (Q.visible) for (let D of Q.lights) {
         let e = Math.cos(Q.yaw), r = Math.sin(Q.yaw), I = Math.cos(Q.pitch), H = Math.sin(Q.pitch), t = Math.cos(Q.roll), o = Math.sin(Q.roll), s = D.p[0] * Q.sx, n = D.p[1] * Q.sy, z = D.p[2] * Q.sz, c = s * t - n * o;
@@ -935,6 +961,9 @@ box(cockpit,0,.52,1.55,3.15,.12,.24,bone);box(cockpit,0,.59,1.55,3.00,.035,.16,d
           return p;
         };
         this.pT = pg("attribute vec3 a;attribute vec3 c;varying vec3 v;void main(){gl_Position=vec4(a,1.0);v=c;}", "precision mediump float;varying vec3 v;void main(){gl_FragColor=vec4(v,1.0);}", ["a", "c"]), this.pS = pg("attribute vec3 a;attribute vec2 u;attribute vec4 c;varying vec2 vu;varying vec4 vc;void main(){gl_Position=vec4(a,1.0);vu=u;vc=c;}", "precision mediump float;uniform sampler2D t;varying vec2 vu;varying vec4 vc;void main(){float k=texture2D(t,vu).a*vc.a;gl_FragColor=vec4(vc.rgb*k,k);}", ["a", "u", "c"]), this.uT = gl.getUniformLocation(this.pS, "t"), this.bT = gl.createBuffer(), gl.bindBuffer(gl.ARRAY_BUFFER, this.bT), gl.bufferData(gl.ARRAY_BUFFER, nA * 18 * 4, gl.DYNAMIC_DRAW), this.bS = gl.createBuffer(), gl.bindBuffer(gl.ARRAY_BUFFER, this.bS), gl.bufferData(gl.ARRAY_BUFFER, 4096 * 54 * 4, gl.DYNAMIC_DRAW), this.vT = new Float32Array(nA * 18), this.vS = new Float32Array(4096 * 54);
+        this.pC = pg("attribute vec3 a;attribute vec2 u;attribute vec4 d;varying vec2 vu;varying vec4 vd;void main(){gl_Position=vec4(a,1.0);vu=u;vd=d;}", "precision mediump float;uniform vec3 uSunC;uniform vec3 uShdC;uniform vec3 uFogC;uniform vec3 uSunD;varying vec2 vu;varying vec4 vd;float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);float a=h2(i),b=h2(i+vec2(1.0,0.0)),c=h2(i+vec2(0.0,1.0)),d=h2(i+vec2(1.0,1.0));return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);}void main(){float r=length(vu);if(r>1.0)discard;float s=vd.x;float ang=atan(vu.y,vu.x);float lb=(vn(vec2(cos(ang),sin(ang))*2.1+s*7.3)-0.5)*0.34+(vn(vu*3.2+s*13.7)-0.5)*0.22+(vn(vu*6.6-s*5.1)-0.5)*0.11;float d=r-lb*(0.42+0.58*r);float mask=smoothstep(0.95,0.22,d);if(mask<0.01)discard;float nz=sqrt(max(0.02,1.0-clamp(d*d,0.0,0.98)));vec3 N=normalize(vec3(vu.x+lb*0.45,vu.y+0.2+lb*0.35,nz));float ndl=dot(N,uSunD)*0.5+0.5;float crest=clamp(ndl*0.66+vd.z*0.36+vu.y*0.24,0.0,1.0);float rim=pow(1.0-nz,2.0)*max(0.0,dot(N,uSunD))*vd.z;vec3 col=mix(uShdC,uSunC,smoothstep(0.16,0.9,crest));col+=uSunC*rim*0.44;col=mix(col,uFogC,vd.w);float al=mask*vd.y;gl_FragColor=vec4(col*al,al);}", ["a", "u", "d"]);
+        this.uCSun = gl.getUniformLocation(this.pC, "uSunC"), this.uCShd = gl.getUniformLocation(this.pC, "uShdC"), this.uCFog = gl.getUniformLocation(this.pC, "uFogC"), this.uCSunD = gl.getUniformLocation(this.pC, "uSunD");
+        this.bC = gl.createBuffer(), gl.bindBuffer(gl.ARRAY_BUFFER, this.bC), gl.bufferData(gl.ARRAY_BUFFER, 512 * 54 * 4, gl.DYNAMIC_DRAW), this.vC = new Float32Array(512 * 54);
         let at = document.createElement("canvas");
         at.width = 256, at.height = 128;
         let x = at.getContext("2d"), g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
@@ -1002,7 +1031,33 @@ box(cockpit,0,.52,1.55,3.15,.12,.24,bone);box(cockpit,0,.59,1.55,3.00,.035,.16,d
           quad(p0x - nx * hw, p0y - ny * hw, z0, p0x + nx * hw, p0y + ny * hw, z0, p1x + nx * hw, p1y + ny * hw, z1, p1x - nx * hw, p1y - ny * hw, z1, 0.504, 0.996, st.v0, st.v1, col2, L.a * (q.a ?? 1));
         }
       }
-      if (gl.viewport(0, 0, c.width, c.height), gl.clearColor(0, 0, 0, 0), gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT), gl.enable(gl.DEPTH_TEST), gl.depthFunc(gl.LEQUAL), gl.disable(gl.BLEND), gl.depthMask(true), P > 0 && (gl.useProgram(this.pT), gl.bindBuffer(gl.ARRAY_BUFFER, this.bT), gl.bufferSubData(gl.ARRAY_BUFFER, 0, vt.subarray(0, o)), gl.enableVertexAttribArray(0), gl.enableVertexAttribArray(1), gl.disableVertexAttribArray(2), gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0), gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12), gl.drawArrays(gl.TRIANGLES, 0, P * 3)), n > 0) {
+      let vc = this.vC, nc = 0;
+      if (this.pC && this.cloudPuffs && this.cloudPuffs.length) {
+        let cp = this.cloudPuffs;
+        cp.sort((p, q) => q.z - p.z);
+        for (let i = 0; i < cp.length && nc < 512 * 6; i++) {
+          let cf = cp[i], pr = this.projectTo(pa, cf.x, cf.y, cf.z);
+          if (!pr.ok) continue;
+          let rad = cf.r * pr.s;
+          if (rad < 3) continue;
+          rot(pr.sx, pr.sy);
+          let rx = rad * (cf.wx ?? 1.24), ry = rad * (cf.wy ?? 0.82);
+          if (rX + rx < -40 || rX - rx > w + 40 || rY + ry < -40 || rY - ry > h + 40) continue;
+          let pz = 1 - k2 / Math.max(IA + 1e-3, cf.z - cm.z);
+          let x0 = (rX - rx) * iw - 1, x1 = (rX + rx) * iw - 1, y0 = 1 - (rY - ry) * ih, y1 = 1 - (rY + ry) * ih;
+          let push = (px, py, ux, uy) => {
+            let k = nc * 9;
+            vc[k] = px, vc[k + 1] = py, vc[k + 2] = pz, vc[k + 3] = ux, vc[k + 4] = uy, vc[k + 5] = cf.seed, vc[k + 6] = cf.a, vc[k + 7] = cf.sun, vc[k + 8] = cf.fog, nc++;
+          };
+          push(x0, y0, -1, 1), push(x1, y0, 1, 1), push(x1, y1, 1, -1), push(x0, y0, -1, 1), push(x1, y1, 1, -1), push(x0, y1, -1, -1);
+        }
+      }
+      if (gl.viewport(0, 0, c.width, c.height), gl.clearColor(0, 0, 0, 0), gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT), gl.enable(gl.DEPTH_TEST), gl.depthFunc(gl.LEQUAL), gl.disable(gl.BLEND), gl.depthMask(true), P > 0 && (gl.useProgram(this.pT), gl.bindBuffer(gl.ARRAY_BUFFER, this.bT), gl.bufferSubData(gl.ARRAY_BUFFER, 0, vt.subarray(0, o)), gl.enableVertexAttribArray(0), gl.enableVertexAttribArray(1), gl.disableVertexAttribArray(2), gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0), gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12), gl.drawArrays(gl.TRIANGLES, 0, P * 3)), nc > 0) {
+        let sun = this.cloudSun || [1, 0.91, 0.84], shd = this.cloudShd || [0.34, 0.25, 0.48], fog = this.cloudFog || [0.9, 0.62, 0.45];
+        gl.useProgram(this.pC), gl.uniform3f(this.uCSun, sun[0], sun[1], sun[2]), gl.uniform3f(this.uCShd, shd[0], shd[1], shd[2]), gl.uniform3f(this.uCFog, fog[0], fog[1], fog[2]), gl.uniform3f(this.uCSunD, -0.45, 0.72, 0.52);
+        gl.bindBuffer(gl.ARRAY_BUFFER, this.bC), gl.bufferSubData(gl.ARRAY_BUFFER, 0, vc.subarray(0, nc * 9)), gl.enableVertexAttribArray(0), gl.enableVertexAttribArray(1), gl.enableVertexAttribArray(2), gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 36, 0), gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 36, 12), gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 36, 20), gl.enable(gl.BLEND), gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA), gl.depthMask(false), gl.drawArrays(gl.TRIANGLES, 0, nc), gl.depthMask(true), gl.disable(gl.BLEND);
+      }
+      if (n > 0) {
         gl.useProgram(this.pS), gl.uniform1i(this.uT, 0), gl.bindBuffer(gl.ARRAY_BUFFER, this.bS), gl.bufferSubData(gl.ARRAY_BUFFER, 0, vs.subarray(0, n * 9)), gl.enableVertexAttribArray(0), gl.enableVertexAttribArray(1), gl.enableVertexAttribArray(2), gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 36, 0), gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 36, 12), gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 36, 20), gl.enable(gl.BLEND), gl.blendFuncSeparate(gl.ONE, gl.ONE, gl.ZERO, gl.ONE), gl.depthMask(false), gl.drawArrays(gl.TRIANGLES, 0, n), gl.depthMask(true), gl.disable(gl.BLEND);
       }
       this.ctx.drawImage(c, 0, 0, w, h);
@@ -1908,7 +1963,7 @@ box(cockpit,0,.52,1.55,3.15,.12,.24,bone);box(cockpit,0,.59,1.55,3.00,.035,.16,d
   }
   var PlanetGL = class {
     constructor() {
-      this.mode = "wait", this.row = 0, this.TW = 512, this.TH = 256, this.sc = 1, this.lvl = 0, this.slow = 0, this.pw = 0, this.ph = 0;
+      this.mode = "wait", this.row = 0, this.TW = 768, this.TH = 384, this.sc = 1, this.lvl = 0, this.slow = 0, this.pw = 0, this.ph = 0;
       this.t0 = new Uint8Array(this.TW * this.TH * 4), this.t1 = new Uint8Array(this.TW * this.TH * 4), this.det = null, this.snap = null, this.gl = null, this.cv = null, this.err = null;
       this.perm = new Uint8Array(512);
       let s = 1337, p = this.perm;
@@ -2020,7 +2075,7 @@ box(cockpit,0,.52,1.55,3.15,.12,.24,bone);box(cockpit,0,.59,1.55,3.00,.035,.16,d
     }
     // draw the globe into the planet canvas. q = { w, h, cx, cy, f, ... } in CSS px
     render(w, h, cx, cy, f, P) {
-      let gl = this.gl, sc = this.lvl === 0 ? Math.min(1, 800 / w) : Math.min(1, 480 / w), pw = Math.max(2, Math.round(w * sc)), ph = Math.max(2, Math.round(h * sc));
+      let gl = this.gl, dpr = Math.min(2, window.devicePixelRatio || 1), sc = this.lvl === 0 ? Math.min(dpr, 1920 / w) : Math.min(1.25, 1120 / w), pw = Math.max(2, Math.round(w * sc)), ph = Math.max(2, Math.round(h * sc));
       this.cv.width !== pw && (this.cv.width = pw), this.cv.height !== ph && (this.cv.height = ph);
       gl.viewport(0, 0, pw, ph), gl.useProgram(this.prog), gl.disable(gl.DEPTH_TEST), gl.disable(gl.BLEND), gl.bindBuffer(gl.ARRAY_BUFFER, this.buf), gl.enableVertexAttribArray(0), gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
       let u = this.u;
@@ -2043,8 +2098,8 @@ box(cockpit,0,.52,1.55,3.15,.12,.24,bone);box(cockpit,0,.59,1.55,3.00,.035,.16,d
     // called once per second of play with the measured fps: step quality down, then freeze
     watch(fps, dt) {
       if (this.mode !== "gl") return;
-      if (fps < 38) {
-        if (this.slow += dt, this.slow > 3) this.slow = 0, this.lvl === 0 ? this.lvl = 1 : this.half ? this.goStatic() : this.half = true;
+      if (fps < 24) {
+        if (this.slow += dt, this.slow > 3.5) this.slow = 0, this.lvl === 0 ? this.lvl = 1 : this.half ? this.goStatic() : this.half = true;
       } else this.slow = Math.max(0, this.slow - dt);
     }
   };
@@ -2057,6 +2112,15 @@ const float PI = 3.14159265;
 const float HC = 0.0030;
 vec3 rotT(vec3 n){ float c = cos(uPhi); float s = sin(uPhi); return vec3(n.x, n.y*c - n.z*s, n.y*s + n.z*c); }
 vec2 ll(vec3 n){ return vec2(atan(n.y, n.z), asin(clamp(n.x, -1.0, 1.0))); }
+float h31(vec3 p){ return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+float n3(vec3 p){
+  vec3 i = floor(p), f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  float n000 = h31(i), n100 = h31(i + vec3(1.0, 0.0, 0.0)), n010 = h31(i + vec3(0.0, 1.0, 0.0)), n110 = h31(i + vec3(1.0, 1.0, 0.0));
+  float n001 = h31(i + vec3(0.0, 0.0, 1.0)), n101 = h31(i + vec3(1.0, 0.0, 1.0)), n011 = h31(i + vec3(0.0, 1.0, 1.0)), n111 = h31(i + vec3(1.0, 1.0, 1.0));
+  return mix(mix(mix(n000, n100, f.x), mix(n010, n110, f.x), f.y), mix(mix(n001, n101, f.x), mix(n011, n111, f.x), f.y), f.z);
+}
+float fbm3(vec3 p){ return 0.54 * n3(p) + 0.30 * n3(p * 2.07 + 7.1) + 0.16 * n3(p * 4.31 + 19.3); }
 void main(){
   vec2 q = vec2(gl_FragCoord.x - uC.x, uC.y - uRes.y + gl_FragCoord.y) / uF;
   float cr = cos(uRoll); float sr = sin(uRoll);
@@ -2081,34 +2145,40 @@ void main(){
   vec3 ng = normalize(vec3(0.0, R1, 0.0) + te * d);
   float tce = hitC ? tc : max(-b, 0.0);
   vec3 nc = normalize(vec3(0.0, R1, 0.0) + tce * d);
-  vec2 gll = ll(rotT(ng));
+  vec3 rg = rotT(ng);
+  vec2 gll = ll(rg);
   vec2 tuv = vec2(gll.x / (2.0*PI) + 0.5, gll.y / PI + 0.5);
   vec4 A = texture2D(uT0, tuv);
   vec4 B = texture2D(uT1, tuv);
   vec3 dA = texture2D(uD, gll * 52.0).rgb;
   vec3 dB = texture2D(uD, gll * 7.0 + 0.37).rgb;
   vec3 dN = texture2D(uD, gll * 150.0 + 0.11).rgb;
+  float pF = hitG ? fbm3(rg * 42.0) : 0.5;
+  float pF2 = hitG ? fbm3(rg * 115.0 + 3.7) : 0.5;
   vec2 cll = ll(rotT(nc));
   vec2 cuv = vec2(cll.x / (2.0*PI) + 0.5 + uCloud, cll.y / PI + 0.5);
   float ca = texture2D(uT0, cuv).a;
   vec3 dC = texture2D(uD, cll * 38.0 + vec2(0.11, 0.53)).rgb;
-  float land = 1.0 - B.g;
-  float det = ((dA.r - 0.5) + (dB.r - 0.5) * 0.9) * uDet;
-  vec3 alb = A.rgb * (1.0 + det * (0.25 + 0.55 * land));
-  alb = mix(alb, alb * vec3(1.12, 1.04, 0.84), clamp(det * 1.5, 0.0, 1.0) * land);
-  float ndl = dot(ng, sd);
+  float cF = hitC ? fbm3(rotT(nc) * 28.0 + vec3(uCloud * 6.0, 1.3, 4.1)) : 0.5;
+  float land = smoothstep(0.45, 0.55, (1.0 - B.g) + (pF - 0.5) * 0.24 * uDet);
+  float ocean = 1.0 - land;
+  float det = ((dA.r - 0.5) * 0.65 + (dB.r - 0.5) * 0.65 + (pF - 0.5) * 0.75 + (pF2 - 0.5) * 0.45) * (0.25 + 0.75 * uDet);
+  vec3 alb = A.rgb * (1.0 + det * (0.18 + 0.62 * land));
+  alb = mix(alb, alb * vec3(1.12, 1.03, 0.85), clamp(det * 1.6, 0.0, 1.0) * land);
+  vec3 nBump = normalize(ng + vec3(pF - pF2, 0.0, pF2 - 0.5) * 0.26 * land * uDet);
+  float ndl = dot(nBump, sd);
   float day = smoothstep(-0.10, 0.30, ndl);
   vec3 sunC = vec3(1.0, 0.86, 0.70);
   vec3 lit = alb * (vec3(0.05, 0.05, 0.14) * (1.0 - day) + day * (0.28 + 0.95 * max(ndl, 0.0)) * sunC);
   float term = clamp(1.0 - abs(ndl - 0.06) / 0.22, 0.0, 1.0);
   lit += alb * vec3(0.55, 0.2, 0.06) * term * 0.55;
   vec3 rf = reflect(-sd, ng);
-  float spec = pow(max(dot(rf, -d), 0.0), 30.0) * B.g * day;
+  float spec = pow(max(dot(rf, -d), 0.0), 30.0) * ocean * day;
   lit += vec3(1.0, 0.78, 0.55) * spec * 0.85;
-  float dots = smoothstep(0.46, 0.78, dN.b * 0.55 + dB.b * 0.45 + 0.25 * dA.b) ;
+  float dots = smoothstep(0.46, 0.78, dN.b * 0.55 + dB.b * 0.45 + 0.25 * dA.b);
   float city = B.r * (0.35 + 0.65 * dots) * (1.0 - day) * uNight;
   lit += vec3(1.0, 0.7, 0.34) * city * 1.5;
-  float cd = smoothstep(0.33, 0.70, ca + (dC.g - 0.5) * 0.55 * uDet);
+  float cd = smoothstep(0.34, 0.68, ca + ((dC.g - 0.5) * 0.35 + (cF - 0.5) * 0.48) * (0.35 + 0.65 * uDet));
   cd = hitC ? cd : 0.0;
   float ndc = dot(nc, sd);
   float cday = smoothstep(-0.12, 0.34, ndc);
@@ -2138,7 +2208,8 @@ void main(){
   float g = exp(-limbD / 0.014) * exp(-elev / 0.11) * 0.85;
   vec3 gadd = gcolr * g;
   float ga = g * 0.4;
-  gl_FragColor = vec4(col + gadd * (1.0 - al), al + ga * (1.0 - al));
+  float dith = (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) * 0.004;
+  gl_FragColor = vec4(max(vec3(0.0), col + gadd * (1.0 - al) + dith * (al + ga)), al + ga * (1.0 - al));
 }`;
 
   var CFG_KEY = "riftwake-proto-cfg", DMS = [1.0, 1.3, 1.6];
@@ -2233,10 +2304,10 @@ var hA = class {
       E(this, "rollDur", 0.55);
       E(this, "frame", (B2) => {
         let A2 = Math.min(0.05, (B2 - this.last) / 1e3 || 0.016);
-        this.last = B2, this.fpsAcc += A2, this.fpsN++, this.fpsAcc > 0.5 && (this.fps = this.fpsN / this.fpsAcc, this.fpsAcc = 0, this.fpsN = 0, this.adaptRes()), this.step(A2), this.render(), this.sfx.loop("boostloop", this.state === "play" && !this.paused && !this.homeLike && !!(this.player && this.player.boosting), 0.5), this.state === "play" && !this.paused && this.pl.watch(this.fps, A2), this.touchUI && this.state === "play" && this.updRings && this.updRings(), requestAnimationFrame(this.frame);
+        this.last = B2, this.fpsAcc += A2, this.fpsN++, this.fpsAcc > 0.5 && (this.fps = this.fpsN / this.fpsAcc, this.fpsAcc = 0, this.fpsN = 0, this.adaptRes()), this.step(A2), this.render(), this.sfx.loop("boostloop", this.state === "play" && !this.paused && !this.homeLike && !!(this.player && (this.player.boosting || this.airfield && this.launchBoost > 0.15)), this.airfield ? 0.74 : 0.56), this.state === "play" && !this.paused && this.pl.watch(this.fps, A2), this.touchUI && this.state === "play" && this.updRings && this.updRings(), requestAnimationFrame(this.frame);
       });
       E(this, "homeInsts", []);
-      this.r = new cA(B), this.pl = new PlanetGL(), this.pl.init(), this.plPhi = 0, this.plCloud = 0, this.climbA = 0, this.gunLv = 1, this.gunXp = 0, this.clouds = [];
+      this.r = new cA(B), this.pl = new PlanetGL(), this.pl.init(), this.plPhi = 0, this.plCloud = 0, this.climbA = 0, this.gunLv = 1, this.clouds = [];
       for (let f of ALL_SHIPS) this.shipModels.set(f.id, mA(f.id));
       let A = [EA(3, 1), EA(8, 1.3), EA(21, 0.8), EA(34, 1.1)];
       this.meshes = { gunner: (() => {
@@ -2250,8 +2321,22 @@ var hA = class {
       for (let f = 0; f < 170; f++) this.stars.push({ x: v(), y: v(), s: 0.4 + v() * 1.4 });
       for (let f = 0; f < 110; f++) this.dust.push({ x: (v() - 0.5) * 60, y: (v() - 0.5) * 40, z: v() * 120 - 6 });
       for (let f = 0; f < 28; f++) {
-        let side = f % 3 === 0 ? (v() - 0.5) * 18 : (f % 2 ? 1 : -1) * (10 + v() * 44);
-        this.clouds.push({ x: side, y: -13 + v() * 18, z: 6 + v() * 160, w: 7.5 + v() * 12, h: 2.2 + v() * 3.4, p0: (v() - 0.5) * 0.6, p1: v() * 6.28, shade: v() });
+        let band = f % 4, side = band === 0 ? (v() - 0.5) * 26 : (f % 2 ? 1 : -1) * (12 + v() * 44), cy = band === 0 ? (v() < 0.55 ? -9.5 - v() * 5 : 6.5 + v() * 6) : -8.5 + v() * 18, sc = 0.85 + v() * 0.85, puffs = [];
+        let np = 7 + (f % 3);
+        for (let q = 0; q < np; q++) {
+          let tier = q < 3 ? 0 : q < np - 2 ? 1 : 2, ang = (q / np) * 6.2832 + v() * 0.9, rad = (tier === 0 ? 2.4 + v() * 2.2 : tier === 1 ? 1.5 + v() * 1.8 : 0.7 + v() * 1.2) * sc;
+          puffs.push({
+            lx: Math.cos(ang) * rad,
+            ly: (tier === 0 ? -0.4 + v() * 0.5 : tier === 1 ? 0.55 + v() * 1.1 : 1.45 + v() * 1.1) * sc,
+            lz: Math.sin(ang) * rad * 0.9,
+            r: (tier === 0 ? 3.2 + v() * 1.8 : tier === 1 ? 2.5 + v() * 1.5 : 1.9 + v() * 1.1) * sc,
+            wx: tier === 0 ? 1.45 : 1.18,
+            wy: tier === 0 ? 0.68 : 0.88,
+            sun: tier === 0 ? 0.1 + v() * 0.2 : tier === 1 ? 0.48 + v() * 0.28 : 0.82 + v() * 0.18,
+            seed: f * 17.3 + q * 3.17 + v()
+          });
+        }
+        this.clouds.push({ x: side, y: cy, z: 12 + v() * 164, sc, puffs, shade: v() });
       }
       for (let f = 0; f < 9; f++) {
         let P = V(A[f % A.length]);
@@ -2278,13 +2363,18 @@ var hA = class {
       else if (this.fastN >= 24 && rs < 1 && this.time - (this.lastDown ?? -99) > 60) this.rs = Math.min(1, Math.round((rs + 0.1) * 100) / 100), this.fastN = 0, this.onQuality && this.onQuality();
     }
     bindInput() {
+      let uk = () => this.sfx.unlock();
+      window.addEventListener("pointerdown", uk, { capture: true, passive: true });
       let B = (P) => {
         this.sfx.unlock();
         let w = P.key.toLowerCase();
         if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(w) && P.preventDefault(), !P.repeat) {
-          if (this.keys.add(w), w === "h" && (this.debug = !this.debug), (w === "p" || w === "escape") && this.state === "play" && this.setPaused(!this.paused), w === " " && (this.fireHeld = true), (w === "f" || w === "l") && (this.lockHeld = true), w === "shift" && (this.boostHeld = true), w === "q" && this.doRoll(-1), w === "e" && this.doRoll(1), w === "a" || w === "arrowleft" || w === "d" || w === "arrowright") {
-            let C = w === "a" || w === "arrowleft" ? -1 : 1, Q = String(C), D = performance.now();
-            D - (this.lastTap[Q] ?? -1e3) < 260 && this.doRoll(C), this.lastTap[Q] = D;
+          w === "h" && (this.debug = !this.debug), (w === "p" || w === "escape") && this.state === "play" && this.setPaused(!this.paused);
+          if (this.state === "play" && !this.paused) {
+            if (this.keys.add(w), w === " " && (this.fireHeld = true), (w === "f" || w === "l") && (this.lockHeld = true), w === "shift" && (this.boostHeld = true), w === "q" && this.doRoll(-1), w === "e" && this.doRoll(1), w === "a" || w === "arrowleft" || w === "d" || w === "arrowright") {
+              let C = w === "a" || w === "arrowleft" ? -1 : 1, Q = String(C), D = performance.now();
+              D - (this.lastTap[Q] ?? -1e3) < 260 && this.doRoll(C), this.lastTap[Q] = D;
+            }
           }
           this.state === "hangar" && (w === "arrowleft" || w === "a") && this.carousel(-1), this.state === "hangar" && (w === "arrowright" || w === "d") && this.carousel(1);
         }
@@ -2301,16 +2391,16 @@ var hA = class {
           return;
         }
         let w = this.pointer;
-        w.active = true, w.type = P.pointerType, w.sx = P.clientX, w.sy = P.clientY, w.px = P.clientX, w.py = P.clientY, w.bx = this.player.tx, w.by = this.player.ty, P.pointerType === "mouse" && this.state === "play" && (this.fireHeld = true);
+        w.active = this.state === "play", w.type = P.pointerType, w.sx = P.clientX, w.sy = P.clientY, w.px = P.clientX, w.py = P.clientY, w.bx = this.player.tx, w.by = this.player.ty, P.pointerType === "mouse" && this.state === "play" && (this.fireHeld = true);
       }), v.addEventListener("pointermove", (P) => {
         this.stickMove(P);
         let w = this.pointer;
-        w.type = P.pointerType, w.px = P.clientX, w.py = P.clientY, P.pointerType === "mouse" && (w.active = true);
+        w.type = P.pointerType, w.px = P.clientX, w.py = P.clientY, P.pointerType === "mouse" && this.state === "play" && (w.active = true);
       });
       let f = (P) => {
         this.stickUp(P);
         let w = this.pointer;
-        this.state === "hangar" && Math.abs(P.clientX - w.sx) > 40 && w.active && this.carousel(P.clientX < w.sx ? 1 : -1), P.pointerType !== "mouse" && (w.active = false), P.pointerType === "mouse" ? this.fireHeld = false : w.active = false, this.pointer.active = P.pointerType === "mouse";
+        this.state === "hangar" && Math.abs(P.clientX - w.sx) > 40 && w.active && this.carousel(P.clientX < w.sx ? 1 : -1), P.pointerType !== "mouse" && (w.active = false), P.pointerType === "mouse" ? this.fireHeld = false : w.active = false, this.pointer.active = P.pointerType === "mouse" && this.state === "play";
       };
       v.addEventListener("pointerup", f), v.addEventListener("pointercancel", f);
     }
@@ -2386,25 +2476,26 @@ var hA = class {
     retryChapter() {
       let sn = this.chSnap;
       if (this.mode !== "sector" || !sn) return;
-      this.retries++, this.state = "play", this.paused = false, this.ups = { ...sn.ups }, this.gunLv = sn.gunLv ?? 1, this.gunXp = sn.gunXp ?? 0, this.score = sn.score, this.hits = sn.hits, this.runT = sn.runT, this.combo = 0, this.endT = 0, this.won = false, this.resultCache = null, this.dmgLog = [], this.resetField();
+      this.retries++, this.state = "play", this.paused = false, this.ups = { ...sn.ups }, this.syncGunLv(false), this.score = sn.score, this.hits = sn.hits, this.runT = sn.runT, this.combo = 0, this.endT = 0, this.won = false, this.resultCache = null, this.dmgLog = [], this.resetField();
       let A = a[this.sel], pl = this.player;
-      pl.max = A.hull + 20 * this.up("hull"), pl.hull = pl.max, this.shipInst.mesh = this.shipModels.get(A.id).mesh, this.airfield = false, this.afObjs = [], this.launchT = this.launchAlt = this.launchDist = this.launchPitch = this.launchBoost = 0, this.spdK = 1, this.liftShake = false, this.takeoffT = 0, this.beginChapter(sn.k, true), this.onState("play");
+      pl.max = A.hull + 20 * this.up("hull"), pl.hull = pl.max, this.shipInst.mesh = this.shipModels.get(A.id).mesh, this.airfield = false, this.afObjs = [], this.launchT = this.launchAlt = this.launchDist = this.launchPitch = this.launchBoost = 0, this.spdK = 1, this.liftShake = false, this.takeoffT = 0, this.climbA = 0, this.beginChapter(sn.k, true), this.onState("play");
     }
     carousel(B) {
       let A = a.length;
       this.view = (this.view + B + A) % A, this.sfx.play("ui", 0.7, 1 + this.view * 0.04);
     }
     setPaused(B) {
-      this.paused = B, B && (this.stick.on = false, this.stick.dx = this.stick.dy = this.stick.mag = 0, this.fireHeld = this.lockHeld = this.boostHeld = false), this.onState(this.state);
+      this.paused = B, B && (this.keys.clear(), this.stick.on = false, this.stick.dx = this.stick.dy = this.stick.mag = 0, this.fireHeld = this.lockHeld = this.boostHeld = false, this.pointer.active = false), this.onState(this.state);
     }
     startRun(B, cont = false, k0 = 0) {
-      this.bot || (this.dm = DMS[this.cfg.inten]), this.dmE = this.dm, this.stick.on = false, this.sfx.unlock(), this.mode = B, this.state = "play", this.paused = false, this.score = 0, this.combo = 0, this.hits = 0, this.retries = 0, this.runT = 0, this.bossBonus = 4e3, this.dmgLog = [], this.won = false, this.endT = 0, this.resultCache = null, this.ups = {}, this.gunLv = 1, this.gunXp = 0, this.takeoffT = 0, this.contRun = false, this.zoneDone = {}, this.pickT = 0, this.chCleared = 0, this.starCoins = 0, this.lastCoins = 0, this.chSnap = null, this.clearInfo = null, this.mid = null, this.view = this.sel, B === "sector" && !this.bot && (this.cfg.seen = 1, this.saveCfg());
+      this.bot || (this.dm = DMS[this.cfg.inten]), this.dmE = this.dm, this.stick.on = false, this.sfx.unlock(), this.mode = B, this.state = "play", this.paused = false, this.score = 0, this.combo = 0, this.hits = 0, this.retries = 0, this.runT = 0, this.bossBonus = 4e3, this.dmgLog = [], this.won = false, this.endT = 0, this.resultCache = null, this.ups = {}, this.gunLv = 1, this.takeoffT = 0, this.climbA = 0, this.contRun = false, this.zoneDone = {}, this.pickT = 0, this.chCleared = 0, this.starCoins = 0, this.lastCoins = 0, this.chSnap = null, this.clearInfo = null, this.mid = null, this.view = this.sel, B === "sector" && !this.bot && (this.cfg.seen = 1, this.saveCfg());
       let camp = B === "sector", k = camp ? k0 : BOSS_CH[B] ?? 0;
       this.chapter = k, this.envT = camp ? 0 : k === 0 ? ENV_LEN[0] : ENV_LEN[k] * 0.55, this.queue = camp ? [CHAPTERS[k].boss] : [B], this.resetField();
       let sv = camp && cont ? this.loadSave() : null;
-      if (sv) this.ups = sv.ups || {}, this.gunLv = Math.max(1, Math.min(5, sv.gunLv | 0 || 1)), this.gunXp = Math.max(0, sv.gunXp | 0), this.score = sv.score || 0, this.runT = sv.runT || 0, k = Math.min(CHAPTERS.length - 1, Math.max(1, sv.ch | 0)), this.contRun = true;
-      else if (camp && k > 0) this.ups = this.loadout(k), this.gunLv = Math.min(4, 1 + k);
-      else if (!camp && k > 0) this.gunLv = Math.min(4, 1 + k);
+      if (sv) this.ups = sv.ups || {}, this.score = sv.score || 0, this.runT = sv.runT || 0, k = Math.min(CHAPTERS.length - 1, Math.max(1, sv.ch | 0)), this.contRun = true;
+      else if (camp && k > 0) this.ups = this.loadout(k);
+      else if (!camp && k > 0) this.ups = this.loadout(Math.min(3, k));
+      this.syncGunLv(false);
       let A = a[this.sel];
       this.player.max = A.hull + 20 * this.up("hull"), this.player.hull = this.player.max, this.shipInst.mesh = this.shipModels.get(A.id).mesh, this.airfield = camp && !sv && k === 0, this.airfield && this.toast("Hold BOOST for afterburner takeoff", 3.2), this.launchT = this.launchAlt = this.launchDist = this.launchPitch = this.launchBoost = 0, this.spdK = this.airfield ? 0 : 1, this.liftShake = false, this.afObjs = this.airfield ? this.makeAirfield() : [], this.airfield && (this.player.y = this.player.ty = -3.6, this.sfx.play("launch", 0.9, 0.8)), camp ? this.beginChapter(k, true) : this.beginBoss(), this.onState("play");
     }
@@ -2418,10 +2509,14 @@ var hA = class {
     }
     beginChapter(k, banner) {
       let d = CHAPTERS[k];
-      this.player.rollCh = this.rollMax(), this.player.rollCd = 0, this.dmE = this.dm * [0.72, 0.78, 0.9, 0.95, 1, 1][k] ?? this.dm, this.matched = this.mode === "sector" && a[this.sel].id === d.rec, this.lastCoins = 0, this.chSnap = { k, ups: { ...this.ups }, gunLv: this.gunLv || 1, gunXp: this.gunXp || 0, score: this.score, hits: this.hits, runT: this.runT }, this.chapter = k, this.envT = 0, this.zoneDone = {}, this.stage = "waves", this.waveT = this.airfield && k === 0 ? -3.4 : 0, this.chDens = [1, 1.03, 1.08, 1.13, 1.17, 1.21][k] ?? 1.2, this.queue = [d.boss], this.chScore0 = this.score, this.chHits0 = this.hits, this.bossBonus = 4e3 + 1e3 * k, this.mid = null, this.chScript(k), this.scriptI = 0, banner && this.onBossIntro("Chapter " + (k + 1), d.name);
+      this.syncGunLv(false), this.player.rollCh = this.rollMax(), this.player.rollCd = 0, this.dmE = this.dm * [0.88, 0.96, 1.04, 1.12, 1.18, 1.25][k] ?? this.dm, this.matched = this.mode === "sector" && a[this.sel].id === d.rec, this.lastCoins = 0, this.chSnap = { k, ups: { ...this.ups }, gunLv: this.gunLv || 1, score: this.score, hits: this.hits, runT: this.runT }, this.chapter = k, this.envT = 0, this.zoneDone = {}, this.stage = "waves", this.waveT = this.airfield && k === 0 ? -3.4 : 0, this.chDens = [1.06, 1.12, 1.18, 1.24, 1.3, 1.35][k] ?? 1.3, this.queue = [d.boss], this.chScore0 = this.score, this.chHits0 = this.hits, this.bossBonus = 4e3 + 1e3 * k, this.mid = null, this.pickT = 0, this.chScript(k), this.scriptI = 0, banner && this.onBossIntro("Chapter " + (k + 1), d.name);
     }
     nextChapter() {
-      this.state === "clear" && (this.state = "play", this.paused = false, this.resetField(), this.beginChapter(this.chapter + 1, true), this.onState("play"));
+      if (this.state !== "clear") return;
+      let k = Math.min(CHAPTERS.length - 1, this.chapter + 1);
+      this.state = "play", this.paused = false, this.airfield = false, this.afObjs = [], this.launchT = this.launchAlt = this.launchDist = this.launchPitch = this.launchBoost = 0, this.spdK = 1, this.liftShake = false, this.takeoffT = 0, this.climbA = 0, this.endT = 0, this.won = false, this.resultCache = null, this.hitstop = 0, this.hurtVig = 0, this.zoneFxA = 0, this.resetField();
+      let A = a[this.sel], pl = this.player, oldMax = pl.max || A.hull;
+      pl.max = A.hull + 20 * this.up("hull"), pl.hull = Math.min(pl.max, Math.max(1, Math.round(pl.hull * (pl.max / oldMax)))), this.shipInst.mesh = this.shipModels.get(A.id).mesh, this.beginChapter(k, true), this.onState("play");
     }
     calcStars(k) {
       let ch = CHAPTERS[k], sc = Math.max(0, Math.round(this.score - this.chScore0)), hits = this.hits - this.chHits0, bits = 1 | (hits <= ch.par.hits ? 2 : 0) | (sc >= ch.par.score ? 4 : 0), c = this.loadCamp(), prev = c.sb[k], add = bits & ~prev, STC = [20, 25, 35], sCoins = 0;
@@ -2465,10 +2560,10 @@ var hA = class {
     }
     beginBoss() {
       let B = this.queue[0];
-      this.boss = B === "halyard" ? new LA(this) : B === "cormorant" ? new $(this) : B === "bulwark" ? new BW(this) : B === "maelstrom" ? new MS(this) : B === "lantern" ? new LT(this) : new DR(this), this.lastBossName = this.boss.name, this.stage = "boss", this.wing = null, this.mid = null, this.bossIntroT = 3, this._bph = void 0, this._dfin = false, this._dfx = 0, this.bossDownT = 0, this.ents = this.ents.filter((A) => A.kind === "rock" || A.kind === "ring"), this.sfx.play("warn", 0.9, 1), this.onBossIntro(this.boss.name, BOSS_SUB[B]), this.combo = 0;
+      this.boss = B === "halyard" ? new LA(this) : B === "cormorant" ? new $(this) : B === "bulwark" ? new BW(this) : B === "maelstrom" ? new MS(this) : B === "lantern" ? new LT(this) : new DR(this), this.lastBossName = this.boss.name, this.stage = "boss", this.wing = null, this.mid = null, this.pickT = 0, this.bossIntroT = 3, this._bph = void 0, this._dfin = false, this._dfx = 0, this.bossDownT = 0, this.ents = this.ents.filter((A) => A.kind === "rock" || A.kind === "ring"), this.sfx.play("warn", 0.9, 1), this.onBossIntro(this.boss.name, BOSS_SUB[B]), this.combo = 0;
     }
     resetField() {
-      this.ents.length = 0, this.bolts.length = 0, this.parts.length = 0, this.pops.length = 0, this.boss = null;
+      this.ents.length = 0, this.bolts.length = 0, this.parts.length = 0, this.pops.length = 0, this.boss = null, this.pickT = 0, this.bPrev = this.bOn = this.bOff = this.bPending = false, this.keys.clear(), this.fireHeld = this.lockHeld = this.boostHeld = false, this.pointer.active = false;
       let B = this.player;
       B.x = B.tx = 0, B.y = B.ty = 0, B.vx = B.vy = 0, B.grace = 1.2, B.rolling = false, B.rollCd = 0, B.rollCh = this.rollMax(), B.rollRef = false, B.boostE = 100, B.boosting = false, B.surge = 0, B.locks = [], B.lockT = 0, B.lockCd = 0, B.lockCdMax = 1, B.dead = false, B.deadT = 0, B.deflects = 0, this.shipInst.visible = true, this.scriptI = 0, this.bossDownT = 0, this.chainT = 0, this.chainN = 0, this.wing = null, this.gun = { cd: 0.6, scan: 0, tgt: null, yaw: 0, pit: 0, dcd: 0, flash: 0, act: 0, shotT: -9, defT: -9, lvT: -9, side: 1, kills: 0, intercepts: 0 }, this.mid = null;
     }
@@ -2569,8 +2664,8 @@ var hA = class {
     hudLeft(A, P, D, e, r) {
       let w = this.player, T = this.time;
       this.touchUI || (A.fillStyle = "rgba(236,230,216,0.15)", A.fillRect(D, D + r + 36 * P, e * 0.5, 4 * P), A.fillRect(D, D + r + 43 * P, e * 0.5, 4 * P), A.fillStyle = w.boosting ? "#ffd9a0" : "#ff9a4a", A.fillRect(D, D + r + 36 * P, e * 0.5 * (w.boostE / 100), 4 * P), A.fillStyle = w.lockCd > 0 ? "#ff9a4a" : "#c6f542", A.fillRect(D, D + r + 43 * P, e * 0.5 * (w.lockCd > 0 ? 1 - w.lockCd / w.lockCdMax : 1), 4 * P), this.drawRollPips(A, P, D, D + r + 50 * P, e * 0.5));
-      let gy = D + r + (this.touchUI ? 40 : 54) * P, gp = this.cfg.view !== "first" && this.gun && !this.homeLike, cy = gy + (gp ? (this.touchUI ? 38 : 44) * P : 0), cs = 27 * P, n = 0;
-      gp && (A.fillStyle = "rgba(11,8,32,0.55)", A.fillRect(D - 4, gy + (this.touchUI ? -2 : 4) * P, 112 * P, 37 * P), this.gunnerTag(A, D, gy + (this.touchUI ? 10 : 16) * P, 10 * P, "left"));
+      let gy = D + r + (this.touchUI ? 40 : 54) * P, gp = this.cfg.view !== "first" && this.gun && !this.homeLike, cy = gy + (gp ? (this.touchUI ? 34 : 40) * P : 0), cs = 27 * P, n = 0;
+      gp && (A.fillStyle = "rgba(11,8,32,0.55)", A.fillRect(D - 4, gy + (this.touchUI ? -2 : 4) * P, 112 * P, 31 * P), this.gunnerTag(A, D, gy + (this.touchUI ? 10 : 16) * P, 10 * P, "left"));
       if (!this.homeLike) for (let [id, lv] of Object.entries(this.ups || {})) {
         if (!(lv > 0)) continue;
         let q = UPS.find((z) => z.id === id), col = q ? CATC[q.cat] : "#ece6d8", x = D + n * (cs + 6 * P);
@@ -2633,7 +2728,7 @@ var hA = class {
     kill(B, A) {
       this.combo++, this.comboT = this.rushOn() ? 4.6 : 3.6;
       let v = Math.min(8, 1 + Math.floor(this.combo / 3)), f = B * v;
-      this.score += f, this.popup(`+${f}`, A, "#ffe1a8", 16 + v), this.awardGunXp && this.awardGunXp(3, A);
+      this.score += f, this.popup(`+${f}`, A, "#ffe1a8", 16 + v);
     }
     dirTo(B) {
       let A = [this.player.x - B[0], this.player.y - B[1], 0 - B[2]], v = hyp(A[0], A[1], A[2]) || 1;
@@ -2651,13 +2746,13 @@ var hA = class {
       let w, C = 1, Q = 0.5, D = [];
       switch (B) {
         case "gunner":
-          w = this.meshes.gunner.mesh, D = this.meshes.gunner.muzzles, C = 9, Q = 0.55;
+          w = this.meshes.gunner.mesh, D = this.meshes.gunner.muzzles.map((m) => m.map((c) => c * 1.18)), C = 9, Q = 0.64;
           break;
         case "seeker":
-          w = this.meshes.seeker, C = 1, Q = 0.42;
+          w = this.meshes.seeker, C = 1, Q = 0.48;
           break;
         case "drone":
-          w = this.meshes.drone, C = 3, Q = 0.5;
+          w = this.meshes.drone, C = 3, Q = 0.58;
           break;
         case "rock":
           w = this.meshes.rocks[Math.floor(Math.random() * this.meshes.rocks.length)], C = 2, Q = 0.62 * P;
@@ -2666,7 +2761,7 @@ var hA = class {
           w = this.meshes.mine, C = 1, Q = 0.55;
           break;
         case "rocket":
-          w = this.meshes.rocket, C = 2, Q = 0.5;
+          w = this.meshes.rocket, C = 2, Q = 0.52;
           break;
         case "crate":
           w = this.meshes.rocks[0], C = 4, Q = 0.7;
@@ -2675,50 +2770,55 @@ var hA = class {
           w = this.meshes.ring, C = 99, Q = 1.6;
       }
       let e = V(w);
-      (B === "gunner" || B === "drone") && (e.yaw = Math.PI), B === "rock" && (e.sx = e.sy = e.sz = P), B === "seeker" && (e.yaw = Math.PI), B === "rocket" && (e.pitch = -Math.PI / 2, e.sx = e.sy = e.sz = 1.65);
-      let r = { id: this.nextId++, kind: B, x: A, y: v, z: f, z0: f, vx: 0, vy: 0, vz: 0, hp: C, maxhp: C, r: Q, inst: e, alive: true, t: 0, state: "in", st: 0, bx: A, by: v, phase: Math.random() * 6, hold: B === "gunner" ? 24 : B === "drone" ? 26 : 30, lx: 0, ly: 0, fireCd: 1.2 + Math.random(), size: P, spin: (Math.random() - 0.5) * 2, tellDur: B === "rocket" ? 1.0 : B === "seeker" ? 0.95 : 0.85, leave: B === "gunner" ? 9 : 8, passed: false, surpassed: false, boostDodged: false, muzzles: D };
+      (B === "gunner" || B === "drone") && (e.yaw = Math.PI, e.sx = e.sy = e.sz = 1.18), B === "rock" && (e.sx = e.sy = e.sz = P), B === "seeker" && (e.yaw = Math.PI, e.sx = e.sy = e.sz = 1.18), B === "rocket" && (f = Math.min(f, -24), e.yaw = 0, e.pitch = 0, e.sx = e.sy = e.sz = 1.65);
+      let r = { id: this.nextId++, kind: B, x: A, y: v, z: f, z0: f, vx: 0, vy: 0, vz: 0, hp: C, maxhp: C, r: Q, inst: e, alive: true, t: 0, state: "in", st: 0, bx: A, by: v, phase: Math.random() * 6, hold: B === "gunner" ? 24 : B === "drone" ? 26 : 30, lx: 0, ly: 0, fireCd: 0.95 + Math.random() * 0.75, size: P, spin: (Math.random() - 0.5) * 2, tellDur: B === "rocket" ? 0.85 : B === "seeker" ? 0.9 : 0.8, leave: B === "gunner" ? 9 : 8, passed: false, surpassed: false, boostDodged: false, muzzles: D };
       r.targetPlayer = B === "rocket";
-      return B === "ring" && (e.lights = [{ p: [0, 0, 0], r: 2.2, col: "#ff9a4a", a: 0.3 }]), B === "mine" && (e.lights = [{ p: [0, 0, 0], r: 1.2, col: y, a: 0.5 }]), B === "crate" && (e.tint = T("#ffd58a"), e.tintA = 0.5, e.sx = e.sy = e.sz = 0.8, e.lights = [{ p: [0, 0, 0], r: 2, col: "#ffd58a", a: 0.5 }]), this.ents.push(r), r;
+      return B === "ring" && (e.lights = [{ p: [0, 0, 0], r: 2.2, col: "#ff9a4a", a: 0.3 }]), B === "mine" && (e.lights = [{ p: [0, 0, 0], r: 1.2, col: y, a: 0.5 }]), B === "rocket" && (e.lights = [{ p: [0, 0, -0.9], r: 1.6, col: "#ff9a4a", a: 0.75 }]), B === "crate" && (e.tint = T("#ffd58a"), e.tintA = 0.5, e.sx = e.sy = e.sz = 0.8, e.lights = [{ p: [0, 0, 0], r: 2, col: "#ffd58a", a: 0.5 }]), this.ents.push(r), r;
     }
     kit() {
       let B = [], A = (t, fn) => B.push({ t, fn }), S = (k, x, yy, z = 76, P2 = 1) => { let e = this.spawnEnemy(k, x, yy, z, P2); if (this.HOST[k]) { let c = 0; for (let q of this.ents) q.alive && q !== e && this.HOST[q.kind] && !q.cruiser && c++; c >= this.hostCap && (e.alive = false, this.capDrops = (this.capDrops | 0) + 1); } return e; }, K2 = {};
       K2.B = B, K2.at = A, K2.S = S;
       K2.rings = (t, n, x, yy, dx, dy) => { for (let i = 0; i < n; i++) A(t + i * 0.55, () => S("ring", x + dx * i, yy + dy * i, 78)); };
-      K2.rocks = (t, xs, c = 0) => xs.forEach((q, i) => A(t + i * 0.25, () => S("rock", q, c + (i % 2 ? 0.9 : -0.6), 78, 1 + i % 3 * 0.25)));
+      K2.rocks = (t, xs, c = 0) => {
+        let list = xs.length >= 6 ? xs : [-10.8, -6.8, -2.6, 1.8, 6.2, 10.6].map((x, j) => x + ((xs[j % xs.length] || 0) * 0.25) + (Math.random() - 0.5) * 1.4);
+        list.forEach((q, i) => A(t + i * 0.2, () => {
+          let e = S("rock", u(q, -11.5, 11.5), u(c + (i % 3 - 1) * 1.55, -p, p), 78, 1.15 + (i % 3) * 0.32);
+          e.dx = (Math.random() - 0.5) * 0.45, e.dy = (Math.random() - 0.5) * 0.25;
+        }));
+      };
       K2.v = (t, kind, n = 5, gap = 2.1, fx) => { let h = (n - 1) / 2; for (let i = 0; i < n; i++) A(t + Math.abs(i - h) * 0.3, () => { let e = S(kind, (i - h) * gap, 1.5 - Math.abs(i - h) * 0.55); e.phase = 0, fx && fx(e); }); };
       K2.line = (t, kind, n = 6) => { for (let i = 0; i < n; i++) A(t + i * 0.08, () => { let e = S(kind, -4.4 + i * (8.8 / (n - 1)), 0.7); e.phase = 0; }); };
       K2.pincer = (t) => { for (let i = 0; i < 3; i++) A(t + i * 0.35, () => { let e = S("drone", -5.2, 1.4 - i * 0.9); e.phase = 0; e.drift = 1.15; e.leave = 9; let g = S("drone", 5.2, 1.4 - i * 0.9); g.phase = 0; g.drift = -1.15; g.leave = 9; }); };
-      K2.seekers = (t, n = 4) => { for (let i = 0; i < n; i++) A(t + i * 0.5, () => S("seeker", -4.5 + i * (9 / (n - 1)), 1.2 - (i % 2) * 1.4)); };
-      K2.slalom = (t, gaps) => gaps.forEach((gc, r) => A(t + r * 0.85, () => { for (let c = 0; c < 5; c++) { if (c === gc) continue; for (let yy of [-1.6, 1.6]) S("rock", -5.2 + c * 2.6, yy, 78, 2.6); } }));
+      K2.seekers = (t, n = 4) => { for (let i = 0; i < n; i++) A(t + i * 0.5, () => S("seeker", -7.5 + i * (15 / Math.max(1, n - 1)), 1.4 - (i % 2) * 2.2)); };
+      K2.slalom = (t, gaps) => gaps.forEach((gc, r) => A(t + r * 0.85, () => { for (let c = 0; c < 8; c++) { if (c === gc) continue; for (let yy of [-2.2, 0, 2.2]) S("rock", -10.5 + c * 3.0, yy, 78, 2.2); } }));
       K2.cruiser = (t, o) => A(t, () => {
         let e = this.spawnEnemy("gunner", o.x ?? 0, o.y ?? 0.6, 76, 1), cm = this.meshes.cruiser;
-        e.cruiser = true, e.title = o.title, e.hp = e.maxhp = o.hp, e.r = 0.55 * o.s, e.inst.mesh = cm.mesh, e.inst.sx = e.inst.sy = e.inst.sz = o.s, e.muzzles = cm.muzzles.map((m) => m.map((c) => c * o.s)), e.hold = o.hold ?? 26, e.leave = o.leave, e.tellDur = 1, e.fireCd = 1.8, e.bonus = o.bonus, e.heal = o.heal ?? 0, e.pick = !!o.pick, e.fan = o.fan ?? 0, o.shield && (e.shield = true), e.drift = o.drift ?? 0, e.phase = 0;
+        e.cruiser = true, e.title = o.title, e.hp = e.maxhp = o.hp, e.r = 0.55 * o.s, e.inst.mesh = cm.mesh, e.inst.sx = e.inst.sy = e.inst.sz = o.s, e.muzzles = cm.muzzles.map((m) => m.map((c) => c * o.s)), e.hold = o.hold ?? 26, e.leave = o.leave, e.tellDur = 1, e.fireCd = 1.6, e.bonus = o.bonus, e.heal = o.heal ?? 0, e.pick = !!o.pick, e.fan = o.fan ?? 0, o.shield && (e.shield = true), e.drift = o.drift ?? 0, e.phase = 0;
         if (o.mid) { this.mid = e; this.onBossIntro(o.title, o.sub); this.sfx.play("warn", 0.9, 1); }
         else this.toast(o.title, 1.6);
       });
       K2.escort = (t, e0, every, n, kd = "drone") => { for (let i = 1; i <= n; i++) A(t + i * every, () => { if (!this.mid || !this.mid.alive) return; let l = S(kd, -3.2, 1.2), r = S(kd, 3.2, 1.2); l.phase = 0, r.phase = 0.3; }); };
       K2.wing = (t, dur) => A(t, () => { this.wing = { t: dur, x: -3, y: 0.6, vx: 0, cd: 0.4 }; this.toast("Wingman Kestrel: covering fire", 2.2); this.sfx.play("lock", 0.8, 1.3); });
       K2.say = (t, msg) => A(t, () => this.toast(msg, 1.8));
-      K2.mines = (t) => { let ph = Math.random() * 6; K2.say(t - 0.5, "Minefield"); for (let i = 0; i < 10; i++) A(t + i * 0.5, () => S("mine", 4 * Math.sin(i * 0.9 + ph), 1.7 * Math.cos(i * 1.3 + ph), 78)); };
-      K2.snipers = (t) => { K2.say(t - 0.5, "Snipers: watch the lines"); for (let i = 0; i < 2; i++) A(t + i * 0.9, () => { let e = S("drone", i ? 3.6 : -3.6, 1.1, 76); e.sniper = true, e.inst.mesh = this.meshes.sniper, e.tellDur = 1.5, e.hp = e.maxhp = 3, e.leave = 11, e.fireCd = 1.2 + i * 0.8; }); };
-      K2.shields = (t) => { K2.say(t - 0.5, "Shields: shoot when they open"); K2.v(t, "drone", 3, 2.8, (e) => { e.shield = true, e.hp = e.maxhp = 4; }); };
-      K2.storm = (t) => { K2.say(t - 0.5, "Meteor storm"); for (let i = 0; i < 16; i++) A(t + i * 0.3, () => { let x = (Math.random() * 2 - 1) * 6.2, yy = (Math.random() * 2 - 1) * 2.8, e = S("rock", x, yy, 78, 0.8 + Math.random() * 0.9); e.dx = -x * 0.12, e.dy = -yy * 0.12; }); };
+      K2.mines = (t) => { let ph = Math.random() * 6; K2.say(t - 0.5, "Minefield"); for (let i = 0; i < 10; i++) A(t + i * 0.5, () => S("mine", 7.5 * Math.sin(i * 0.9 + ph), 2.1 * Math.cos(i * 1.3 + ph), 78)); };
+      K2.snipers = (t) => { K2.say(t - 0.5, "Snipers: watch the lines"); for (let i = 0; i < 2; i++) A(t + i * 0.9, () => { let e = S("drone", i ? 4.4 : -4.4, 1.1, 76); e.sniper = true, e.inst.mesh = this.meshes.sniper, e.tellDur = 1.4, e.hp = e.maxhp = 3, e.leave = 11, e.fireCd = 1.1 + i * 0.7; }); };
+      K2.shields = (t) => { K2.say(t - 0.5, "Shields: shoot when they open"); K2.v(t, "drone", 3, 3.2, (e) => { e.shield = true, e.hp = e.maxhp = 4; }); };
+      K2.storm = (t) => { K2.say(t - 0.5, "Meteor storm"); for (let i = 0; i < 18; i++) A(t + i * 0.27, () => { let x = (Math.random() * 2 - 1) * 11.4, yy = (Math.random() * 2 - 1) * 3.1, e = S("rock", x, yy, 78, 0.95 + Math.random() * 0.9); e.dx = -x * 0.16, e.dy = -yy * 0.16; }); };
       K2.rise = (t, n = 5, gap = 2.1) => { let h = (n - 1) / 2; for (let i = 0; i < n; i++) A(t + Math.abs(i - h) * 0.3, () => { let e = S("drone", (i - h) * gap, -8, 76); e.by = 1.5 - Math.abs(i - h) * 0.55, e.rise = true, e.phase = 0; }); };
-      K2.rockets = (t, n = 2, spread = 3) => { for (let i = 0; i < n; i++) A(t + i * 0.55, () => { let x = u(this.player.x + (i === 0 ? 0 : (Math.random() * 2 - 1) * spread), -J + 0.5, J - 0.5); S("rocket", x, -9.5, 22 + i * 2.5).state = "tell", this.sfx.play("tell", 0.5, 0.7, 0.1); }); };
-      K2.crate = (t) => A(t, () => { this.toast("Supply drop: shoot or grab it", 2), S("crate", (Math.random() * 2 - 1) * 3, (Math.random() * 2 - 1) * 1.6, 76); });
+      K2.rockets = (t, n = 2, spread = 4.5) => { for (let i = 0; i < n; i++) A(t + i * 0.55, () => { let x = u(this.player.x + (i === 0 ? 0 : (Math.random() * 2 - 1) * spread), -J + 0.6, J - 0.6), yy = u(this.player.y + (i === 0 ? 0 : (Math.random() * 2 - 1) * 1.4), -p, p), e = S("rocket", x, yy, -24 - i * 4.5); e.state = "tell", this.sfx.play("warn", 0.48, 1.35, 0.08); }); };
+      K2.crate = (t) => A(t, () => { this.toast("Supply drop: shoot or grab it", 2), S("crate", (Math.random() * 2 - 1) * 4, (Math.random() * 2 - 1) * 1.8, 76); });
       return K2;
     }
     gaps(n) {
-      let c = Math.floor(Math.random() * 5), o = [];
-      for (let i = 0; i < n; i++) o.push(c), c = u(c + (Math.random() < 0.5 ? -1 : 1), 0, 4);
+      let c = Math.floor(Math.random() * 8), o = [];
+      for (let i = 0; i < n; i++) o.push(c), c = u(c + (Math.random() < 0.5 ? -1 : 1), 0, 7);
       return o;
     }
     compose(k, t, end, zoneOf, f0 = 0, f1 = 1) {
       let R = Math.random, side = () => R() < 0.5 ? -1 : 1, last = "", n = 0, t0 = t;
-      let lite = { rings: [4.5, (t2) => k.rings(t2, 5, -3 + R() * 2, R() - 0.5, 1.4, (R() - 0.5) * 0.7)], rocks: [4, (t2) => k.rocks(t2, [-3.4, 0.4, 3.6].map((x) => x + (R() - 0.5)))], v: [5.5, (t2) => k.v(t2, "drone")], line: [5, (t2) => k.line(t2, "drone", 5 + Math.floor(R() * 3))], seekers: [5, (t2) => k.seekers(t2, 3 + Math.floor(R() * 3))], crate: [4.5, (t2) => (k.crate(t2), k.rings(t2 + 1.5, 3, -1, 0, 1.2, 0))], shields: [7, (t2) => k.shields(t2)] };
-      let heavy = { pincer: [7, (t2) => k.pincer(t2)], gv: [6.5, (t2) => k.v(t2, "gunner", 3, 3.2)], slalom: [9, (t2) => k.slalom(t2, this.gaps(6 + Math.floor(R() * 3)))], gpair: [5.5, (t2) => (k.at(t2, () => this.spawnEnemy("gunner", -3, 0.6, 76)), k.at(t2 + 0.4, () => this.spawnEnemy("gunner", 3, -0.4, 76)), k.seekers(t2 + 3, 3))], frig: [11, (t2) => { let sd = side(); k.say(t2 - 1, "Frigate crossing"), k.cruiser(t2, { x: -5.2 * sd, y: 0.4 + R(), s: 2.2, hp: 45, title: "Frigate", leave: 13, drift: 0.8 * sd, bonus: 1500, hold: 28 }); }], mines: [7, (t2) => k.mines(t2)], snipers: [8, (t2) => k.snipers(t2)], storm: [7, (t2) => k.storm(t2)] };
-      let S2 = { ...lite, ...heavy, rise: [5, (t2) => k.rise(t2, 5, 2.1)], rise3: [4.5, (t2) => k.rise(t2, 3, 3)], rockets: [4.5, (t2) => k.rockets(t2, 3, 3.2)], rockets2: [6, (t2) => (k.rockets(t2, 3, 3.6), k.rockets(t2 + 2.6, 3, 3.6))], riseRock: [7, (t2) => (k.rise(t2, 3, 2.8), k.rockets(t2 + 1.6, 3, 3))], riseLine: [5, (t2) => k.rise(t2, 7, 1.5)] };
-      this.chapter >= 2 && Object.assign(S2, { rockets: [4.5, (t2) => k.seekers(t2, 3)], rockets2: [6, (t2) => (k.seekers(t2, 3), k.seekers(t2 + 2.8, 3))], riseRock: [7, (t2) => (k.rise(t2, 3, 2.8), k.seekers(t2 + 1.6, 3))] });
+      let lite = { rings: [4.5, (t2) => k.rings(t2, 5, -3 + R() * 2, R() - 0.5, 1.4, (R() - 0.5) * 0.7)], rocks: [4, (t2) => k.rocks(t2, [-10.2, -5.8, -1.4, 2.2, 6.4, 10.4].map((x) => x + (R() - 0.5) * 1.6))], v: [5.5, (t2) => k.v(t2, "drone")], line: [5, (t2) => k.line(t2, "drone", 5 + Math.floor(R() * 3))], seekers: [5, (t2) => k.seekers(t2, 3 + Math.floor(R() * 3))], crate: [4.5, (t2) => (k.crate(t2), k.rings(t2 + 1.5, 3, -1, 0, 1.2, 0))], shields: [7, (t2) => k.shields(t2)] };
+      let heavy = { pincer: [7, (t2) => k.pincer(t2)], gv: [6.5, (t2) => k.v(t2, "gunner", 3, 3.2)], slalom: [9, (t2) => k.slalom(t2, this.gaps(6 + Math.floor(R() * 3)))], gpair: [5.5, (t2) => (k.at(t2, () => this.spawnEnemy("gunner", -3.4, 0.6, 76)), k.at(t2 + 0.4, () => this.spawnEnemy("gunner", 3.4, -0.4, 76)), k.seekers(t2 + 3, 3))], frig: [11, (t2) => { let sd = side(); k.say(t2 - 1, "Frigate crossing"), k.cruiser(t2, { x: -5.2 * sd, y: 0.4 + R(), s: 2.2, hp: 45, title: "Frigate", leave: 13, drift: 0.8 * sd, bonus: 1500, hold: 28 }); }], mines: [7, (t2) => k.mines(t2)], snipers: [8, (t2) => k.snipers(t2)], storm: [7, (t2) => k.storm(t2)] };
+      let S2 = { ...lite, ...heavy, rise: [5, (t2) => k.rise(t2, 5, 2.1)], rise3: [4.5, (t2) => k.rise(t2, 3, 3)], rockets: [4.5, (t2) => k.rockets(t2, 3, 4.2)], rockets2: [6, (t2) => (k.rockets(t2, 3, 4.5), k.rockets(t2 + 2.6, 3, 4.5))], riseRock: [7, (t2) => (k.rise(t2, 3, 2.8), k.rockets(t2 + 1.6, 3, 4.2))], riseLine: [5, (t2) => k.rise(t2, 7, 1.5)] };
       let Z = [
         { lite: ["rise", "rise3", "rockets", "rings", "line", "crate"], heavy: ["pincer", "riseRock", "rockets2", "gpair"], over: ["rockets", "rise3", "line"] },
         { lite: ["v", "rockets", "seekers", "rings", "crate", "rise3"], heavy: ["gv", "gpair", "frig", "snipers", "shields"], over: ["rockets", "seekers", "v"] },
@@ -2742,7 +2842,7 @@ var hA = class {
           let on = z.over[Math.floor(R() * z.over.length)];
           on !== nm && S2[on][1](t + 1.1 + q * 1.4 + R() * 1.2);
         }
-        t += sg[0] * (0.66 - 0.1 * fr) / (dmm * (this.chDens || 1)) + 0.1;
+        t += sg[0] * (0.58 - 0.1 * fr) / (dmm * (this.chDens || 1)) + 0.08;
       }
       return t;
     }
@@ -2758,7 +2858,7 @@ var hA = class {
       let kt = this.kit(), R = Math.random, M = MIDS[k], pools = CH_POOLS[k], nm = CHAPTERS[k].name;
       let cru = (t0, o) => {
         kt.cruiser(t0, { x: 0, y: 0.6, s: o.s, hp: o.hp, title: o.title, sub: o.sub, mid: true, pick: true, leave: o.leave, bonus: o.bonus, heal: 15, hold: 27, fan: o.fan, shield: o.shield }), kt.escort(t0, null, o.esc[0], o.esc[1], o.esc[2]);
-        if (k < 2) for (let q = t0 + 4; q < t0 + 32; q += 4.5) kt.rockets(q, 2, 3);
+        for (let q = t0 + 4; q < t0 + 32; q += 4.5) kt.rockets(q, 2, 3.5);
       };
       let t, z1, z2, a1, a2;
       if (k === 0) {
@@ -2793,7 +2893,7 @@ var hA = class {
       return 1 + this.up("rollbank");
     }
     liftLock() {
-      return this.airfield && this.launchT < 3.2;
+      return this.airfield && this.launchT < 4.2;
     }
     rollRefund() {
       let A = this.player, L = this.up("rollrefund");
@@ -2837,12 +2937,12 @@ var hA = class {
       if (this.state !== "pick" || !this.pickOpts.includes(id)) return;
       this.ups[id] = this.up(id) + 1;
       let pl = this.player;
-      id === "rollbank" && (pl.rollCh = Math.min(this.rollMax(), pl.rollCh + 1)), id === "hull" && (pl.max = a[this.sel].hull + 20 * this.up("hull"), pl.hull = Math.min(pl.max, pl.hull + pl.max * 0.3)), this.state = "play", this.onState("play"), this.sfx.play("ui", 0.8, 1), this.toast(`${UPN[id]} level ${this.up(id)}`, 1.6);
+      id === "rollbank" && (pl.rollCh = Math.min(this.rollMax(), pl.rollCh + 1)), id === "hull" && (pl.max = a[this.sel].hull + 20 * this.up("hull"), pl.hull = Math.min(pl.max, pl.hull + pl.max * 0.3)), this.syncGunLv(true), this.state = "play", this.onState("play"), this.sfx.play("ui", 0.8, 1), this.toast(`${UPN[id]} level ${this.up(id)}`, 1.6);
       let cb = this.pickCb;
       this.pickCb = null, cb && cb();
     }
     save(ch) {
-      let d = { v: 2, ch: ch ?? this.chapter, sel: this.sel, ups: this.ups, gunLv: this.gunLv || 1, gunXp: this.gunXp || 0, score: Math.round(this.score), runT: Math.round(this.runT) };
+      let d = { v: 2, ch: ch ?? this.chapter, sel: this.sel, ups: this.ups, gunLv: this.gunLv || 1, score: Math.round(this.score), runT: Math.round(this.runT) };
       this.memSave = d;
       try {
         localStorage.setItem("riftwake-proto-save", JSON.stringify(d)), this.toast("Progress saved", 1.8);
@@ -2871,23 +2971,16 @@ var hA = class {
     coinCalc() {
       return this.lastCoins;
     }
-    gunXpNeed(lv = this.gunLv || 1) {
-      return 40 + (lv - 1) * 35;
-    }
-    awardGunXp(amt, pos) {
-      if (!amt || this.player.dead || this.state !== "play") return;
-      this.gunLv = Math.max(1, Math.min(5, this.gunLv || 1));
-      if (this.gunLv >= 5) { this.gunXp = 0; return; }
-      this.gunXp = (this.gunXp || 0) + amt;
-      let need = this.gunXpNeed(this.gunLv);
-      while (this.gunLv < 5 && this.gunXp >= need) {
-        this.gunXp -= need, this.gunLv++, need = this.gunXpNeed(this.gunLv);
+    syncGunLv(announce = false) {
+      let prev = this.gunLv || 1;
+      let lv = Math.min(5, 1 + this.up("gunrate") + this.up("gundmg") + this.up("gunsplit") + this.up("gundef"));
+      this.gunLv = lv;
+      if (announce && lv > prev) {
         this.gun && (this.gun.lvT = this.time);
         let A = this.player;
-        this.popup(`Gunner Lv ${this.gunLv}!`, pos || [A.x, A.y + 1, 4], "#6ad7ff", 20);
-        this.sfx.play("levelup", 0.78, 1);
+        this.popup(`Gunner Lv ${lv}!`, [A.x, A.y + 1, 4], "#6ad7ff", 20), this.sfx.play("levelup", 0.78, 1);
       }
-      this.gunLv >= 5 && (this.gunXp = 0);
+      return lv;
     }
     gunTarget(A) {
       let best = null, bd = 1e9;
@@ -2908,10 +3001,10 @@ var hA = class {
     }
     updateGunner(B) {
       let A = this.player;
-      if (A.dead || this.state !== "play" || this.paused || this.airfield && this.launchT < 3.2) return;
+      if (A.dead || this.state !== "play" || this.paused || this.airfield && this.launchT < 4.2) return;
       let g = this.gun || (this.gun = { cd: 0.6, scan: 0, tgt: null, yaw: 0, pit: 0, dcd: 0, flash: 0, act: 0, shotT: -9, defT: -9, lvT: -9, side: 1, kills: 0, intercepts: 0 });
-      if (!this.cfg.gnr) this.cfg.gnr = 1, this.saveCfg(), this.toast("Your gunner levels up from combat and defends your blindside.", 3.2);
-      let lv = this.gunLv = Math.max(1, Math.min(5, this.gunLv || 1)), lvB = lv - 1;
+      if (!this.cfg.gnr) this.cfg.gnr = 1, this.saveCfg(), this.toast("Your gunner locks targets automatically and upgrades with Crew cards.", 3.2);
+      let lv = this.syncGunLv(false), lvB = lv - 1;
       g.cd -= B, g.dcd -= B, g.scan -= B, g.flash = Math.max(0, g.flash - B);
       let mx = A.x, my = A.y - 0.36, mz = 2.15;
       if (g.scan <= 0 && (g.scan = 0.16, g.tgt = this.gunTarget(A)), g.tgt) {
@@ -2928,7 +3021,7 @@ var hA = class {
         }
         if (!hit && (gd > 0 || lv >= 3)) {
           for (let e of this.ents) {
-            if (!e.alive || e.z < 2 || e.z > 28) continue;
+            if (!e.alive || e.z < -2 || e.z > 28) continue;
             if ((e.kind === "seeker" && e.state === "dash" || e.kind === "rocket" && e.state === "fly" && gd > 0) && Math.hypot(e.x - A.x, e.y - A.y) < 11) {
               entHit = e;
               break;
@@ -2942,13 +3035,13 @@ var hA = class {
           let dx = hit.x - mx, dy = hit.y - my, dz = hit.z - mz, L = Math.hypot(dx, dy, dz) || 1;
           this.addBolt(true, [mx, my, mz], [dx / L * 120, dy / L * 120, dz / L * 120], 0, 0.06, 0, "gunner");
           let tb = this.bolts[this.bolts.length - 1];
-          tb.dec = true, tb.life = L / 120, tb.inst.lights = [{ p: [0, 0, 0], r: 0.5, col: "#6ad7ff", a: 0.5 }], this.burst([hit.x, hit.y, hit.z], "#6ad7ff", 5, 4, 0.3), this.sfx.play("tink", 0.25, 1.6, 0.08), g.flash = 0.08, g.defT = this.time, g.intercepts++, this.awardGunXp(8, [hit.x, hit.y, hit.z]);
+          tb.dec = true, tb.life = L / 120, tb.inst.lights = [{ p: [0, 0, 0], r: 0.5, col: "#6ad7ff", a: 0.5 }], this.burst([hit.x, hit.y, hit.z], "#6ad7ff", 5, 4, 0.3), this.sfx.play("tink", 0.25, 1.6, 0.08), g.flash = 0.08, g.defT = this.time, g.intercepts++;
         } else if (entHit) {
           g.dcd = (cdList[Math.min(3, gd)] ?? 0.55) * 1.15;
           let dx = entHit.x - mx, dy = entHit.y - my, dz = entHit.z - mz, L = Math.hypot(dx, dy, dz) || 1;
           this.addBolt(true, [mx, my, mz], [dx / L * 130, dy / L * 130, dz / L * 130], 0, 0.07, 0, "gunner");
           let tb = this.bolts[this.bolts.length - 1];
-          tb.dec = true, tb.life = L / 130, tb.inst.lights = [{ p: [0, 0, 0], r: 0.65, col: "#6ad7ff", a: 0.7 }], entHit.hp -= 1 + Math.floor(defTier), entHit.inst.flash = 1, this.burst([entHit.x, entHit.y, entHit.z], "#6ad7ff", 8, 5, 0.45), this.sfx.play("gunnershot", 0.32, 1.35, 0.06), g.flash = 0.1, g.defT = this.time, g.intercepts++, entHit.hp <= 0 && (g.kills++, this.destroyEnt(entHit, false, false)), this.awardGunXp(14, [entHit.x, entHit.y, entHit.z]);
+          tb.dec = true, tb.life = L / 130, tb.inst.lights = [{ p: [0, 0, 0], r: 0.65, col: "#6ad7ff", a: 0.7 }], entHit.hp -= 1 + Math.floor(defTier), entHit.inst.flash = 1, this.burst([entHit.x, entHit.y, entHit.z], "#6ad7ff", 8, 5, 0.45), this.sfx.play("gunnershot", 0.32, 1.35, 0.06), g.flash = 0.1, g.defT = this.time, g.intercepts++, entHit.hp <= 0 && (g.kills++, this.destroyEnt(entHit, false, false));
         }
       }
       g.act = Math.max(0, g.act - B * 2.5);
@@ -2976,8 +3069,6 @@ var hA = class {
       let x0 = align === "right" ? x - tw : x;
       A.fillStyle = lvUp ? "#ffe1a8" : st[1], A.font = `700 ${fs}px ${gB}`, A.fillText(`◈ GUNNER LV.${lv}${br ? " · " + br : ""}`, x, y), A.font = `800 ${fs * 1.05}px ${gB}`, A.fillText(st[0], x, y + fs * 1.25);
       for (let k = 0; k < 10; k++) A.fillStyle = (k + 0.5) / 10 <= g.act ? st[1] : "rgba(160,205,225,0.18)", A.fillRect(x0 + k * tw / 10, y + fs * 1.55, tw / 10 - Math.max(1, fs * 0.15), Math.max(2, fs * 0.24));
-      let xf = lv >= 5 ? 1 : u((this.gunXp || 0) / this.gunXpNeed(lv), 0, 1);
-      A.fillStyle = "rgba(106,215,255,0.16)", A.fillRect(x0, y + fs * 1.98, tw, Math.max(2, fs * 0.2)), A.fillStyle = lv >= 5 ? "#ffe1a8" : "#6ad7ff", A.fillRect(x0, y + fs * 1.98, tw * xf, Math.max(2, fs * 0.2));
       A.restore();
     }
     gunInst2(B) {
@@ -3055,8 +3146,8 @@ var hA = class {
       this.liftLock() && (A.tx = 0, A.ty = -3.6); let Q = A.x + (A.tx - A.x) * (1 - Math.exp(-9.5 * B)), D = A.y + (A.ty - A.y) * (1 - Math.exp(-9.5 * B)), e = u(Q - A.x, -f * B * 1.4, f * B * 1.4), r = u(D - A.y, -f * B * 1.4, f * B * 1.4);
       A.vx = e / Math.max(B, 1e-4), A.vy = r / Math.max(B, 1e-4), A.x += e, A.y += r, A.bank += (u(-A.vx * 0.07, -0.7, 0.7) - A.bank) * (1 - Math.exp(-8 * B)), A.pitch += (u(A.vy * 0.03, -0.35, 0.35) - A.pitch) * (1 - Math.exp(-8 * B)), A.rolling && (A.rollT += B, A.spin = A.rollDir * (A.rollT / A.rollLen) * Math.PI * 2, A.rollT >= A.rollLen && (A.rolling = false, A.spin = 0));
       let I = 0.115 / (v.fire * (1 + 0.2 * this.up("rapid")));
-      this.airfield && this.launchT < 3.2 && (A.ty = -3.6);
-      if (this.fireHeld && A.fireCd <= 0 && !A.rolling && !(this.airfield && this.launchT < 3.2)) {
+      this.liftLock() && (A.ty = -3.6);
+      if (this.fireHeld && A.fireCd <= 0 && !A.rolling && !this.liftLock()) {
         A.fireCd = I;
         let H = this.shipModels.get(v.id).muzzles, fpv = this.cfg.view === "first";
         for (let t of H) {
@@ -3067,7 +3158,7 @@ var hA = class {
         this.sfx.play("shoot", 0.28, 0.9 + Math.random() * 0.25 + this.rushA * 0.3, 0.045);
       }
       this.lockHeld && !this.lockPrev && A.lockCd > 0 && (this.lockDenyT = this.time, this.sfx.play("tell", 0.22, 0.5, 0.05)), this.lockPrev = this.lockHeld;
-      if (this.lockHeld && A.lockCd <= 0 && !A.rolling && !(this.airfield && this.launchT < 3.2)) {
+      if (this.lockHeld && A.lockCd <= 0 && !A.rolling && !this.liftLock()) {
         let H = A.lockT === 0;
         if (A.lockT += B, A.lockAdd += B, H && this.sfx.play("charge", 0.5, 1, 0.3), A.lockAdd >= 0.28 * Math.pow(0.78, this.up("lockspd")) && A.locks.length < 4 + 2 * this.up("locks")) {
           A.lockAdd = 0;
@@ -3114,13 +3205,14 @@ var hA = class {
           t += Math.exp(-(h * h) / 2.2) * 40 / (0.3 + n);
         }
         for (let s of this.ents) {
-          if (s.alive && s.kind === "rocket" && (!hm || s.state !== "tell" || s.st > this.botSk.r0)) {
+          if (s.alive && s.kind === "rocket" && s.z < 1 && (!hm || s.state !== "tell" || s.st > this.botSk.r0)) {
             let dx = Math.abs(s.x - I);
             dx < 2.4 && (t += (2.4 - dx) * 45);
           }
           if (!s.alive || s.kind === "ring") continue;
-          let clv = (-s.vz || (s.kind === "rock" ? 20 : s.kind === "mine" ? 15 : 0)) + (A.surge || 0) * 42;
-          let n = s.state === "dash" || s.kind === "rock" || s.kind === "mine" || s.kind === "rocket" && s.state === "fly" || A.surge > 0.15 && (s.kind === "gunner" || s.kind === "drone") && s.z > -1 ? Math.max(0, s.z / Math.max(8, clv)) : 99;
+          let isRk = s.kind === "rocket" && s.state === "fly" && s.z < 1;
+          let clv = isRk ? Math.max(8, 36 - (A.surge || 0) * 28) : (-s.vz || (s.kind === "rock" ? 20 : s.kind === "mine" ? 15 : 0)) + (A.surge || 0) * 42;
+          let n = isRk ? Math.max(0, -s.z / clv) : (s.state === "dash" || s.kind === "rock" || s.kind === "mine" || A.surge > 0.15 && (s.kind === "gunner" || s.kind === "drone") && s.z > -1 ? Math.max(0, s.z / Math.max(8, clv)) : 99);
           if (n > 2) continue;
           let z = hyp(s.x + s.vx * n - I, s.y + s.vy * n - H);
           t += Math.exp(-(z * z) / 3) * 30;
@@ -3165,7 +3257,7 @@ var hA = class {
     }
     step(B) {
       let A = B, e2 = this.env = this.homeLike ? envAt(0, 0) : envAt(this.chapter | 0, Math.min(1, (this.envT || 0) / ENV_LEN[this.chapter | 0]));
-      this.sTint = { r: e2.scn[0], g: e2.scn[1], b: e2.scn[2] }, this.sTintA = e2.scA, this.plPhi += B * 0.0022, this.plCloud += B * 4e-4, this.climbA += ((this.homeLike || this.chapter ? 0 : (this.airfield ? sstep(3.0, 4.6, this.launchT) * (this.cfg.view === "first" ? 1.3 : 1) : 1) * 0.32 * (1 - sstep(0.12, 0.72, Math.min(1, (this.envT || 0) / ENV_LEN[0])))) - this.climbA) * (1 - Math.exp(-1.5 * B));
+      this.sTint = { r: e2.scn[0], g: e2.scn[1], b: e2.scn[2] }, this.sTintA = e2.scA, this.plPhi += B * 0.0022, this.plCloud += B * 4e-4, this.climbA += ((this.homeLike || this.chapter ? 0 : (this.airfield ? sstep(3.8, 5.6, this.launchT) * (this.cfg.view === "first" ? 1.3 : 1) : 1) * 0.32 * (1 - sstep(0.12, 0.72, Math.min(1, (this.envT || 0) / ENV_LEN[0])))) - this.climbA) * (1 - Math.exp(-1.5 * B));
       if (this.time += A, this.hitstop > 0 && (this.hitstop -= A, A *= 0.05), this.shakeA *= Math.exp(-9 * B), this.flashRGBA.a = Math.max(0, this.flashRGBA.a - B * 2.2), this.zoneFxA = Math.max(0, (this.zoneFxA || 0) - B * 0.85), this.hurtVig = Math.max(0, this.hurtVig - B * 1.6), this.toastT = Math.max(0, this.toastT - B), this.homeLike) {
         this.homeT += B, this.carX += (this.view - this.carX) * (1 - Math.exp(-9 * B)), this.stepScenery(B, 10);
         return;
@@ -3191,13 +3283,13 @@ var hA = class {
       for (let f of this.scenery) f.inst.visible = this.env.deb > 0.12, f.inst.tint = this.sTint, f.inst.tintA = this.sTintA, f.inst.z -= A * B * 1.1, f.inst.yaw += f.spin * B, f.inst.pitch += f.spin * 0.5 * B, f.inst.z < 8 && this.resetScenery(f.inst, v);
       for (let f of this.dust) f.z -= A * B * 1.4, f.y -= Math.tan(this.climbA) * A * B * 1.1, f.z < -6 && (f.z = 110 + Math.random() * 10, f.x = cx + (Math.random() - 0.5) * 64, f.y = (Math.random() - 0.5) * 40);
       if (this.clouds && (this.env?.cl || 0) > 0.01) {
-        let cs = (A * 1.25 + (this.player?.surge || 0) * 32) * B, cy = Math.tan(this.climbA) * cs * 0.65;
+        let cs = (A * 1.25 + (this.player?.surge || 0) * 32) * B, cy = Math.tan(this.climbA) * cs * 0.85;
         for (let c of this.clouds) {
           c.z -= cs, c.y -= cy;
-          if (c.z < -10) {
-            c.z = 138 + Math.random() * 34;
-            let side = Math.random() < 0.25 ? (Math.random() - 0.5) * 20 : (Math.random() < 0.5 ? -1 : 1) * (10 + Math.random() * 42);
-            c.x = cx + side, c.y = -12 + Math.random() * 16;
+          if (c.z < -12) {
+            c.z = 140 + Math.random() * 34;
+            let side = Math.random() < 0.25 ? (Math.random() - 0.5) * 26 : (Math.random() < 0.5 ? -1 : 1) * (12 + Math.random() * 44);
+            c.x = cx + side, c.y = Math.abs(side) < 13 ? (Math.random() < 0.6 ? -9.5 - Math.random() * 5 : 6.5 + Math.random() * 5.5) : -8.5 + Math.random() * 18;
           }
         }
       }
@@ -3205,7 +3297,7 @@ var hA = class {
     updateStage(B) {
       this.chainT > 0 && (this.chainT -= B), this.wing && this.updateWing(B), this.pickT > 0 && (this.pickT -= B, this.pickT <= 0 && this.openPick(null));
       if (this.stage === "waves") {
-        for (this.waveT += B * (1 + 0.35 * (this.player.surge || 0)); this.scriptI < this.script.length && this.script[this.scriptI].t <= this.waveT; ) this.script[this.scriptI].fn(), this.scriptI++;
+        for (this.waveT += B; this.scriptI < this.script.length && this.script[this.scriptI].t <= this.waveT; ) this.script[this.scriptI].fn(), this.scriptI++;
         this.scriptI >= this.script.length && this.waveT > this.waveEnd && (this.ents.filter((v) => v.alive && v.kind !== "rock" && v.kind !== "ring").length === 0 || this.waveT > this.waveEnd + 15) && this.beginBoss();
       } else if (this.stage === "boss" && this.boss && this.boss.dead && (this.bossDownT += B, this.bossDownT > 0.2)) {
         this.queue.shift(), this.mode === "sector" ? this.chapterClear() : (this.boss = null, this.stage = "done", this.finish(true));
@@ -3256,7 +3348,12 @@ var hA = class {
               if (midHold) v.z = Math.max(v.hold - 3.5, v.z - surgeZ * 0.12 * B), A.boosting || (v.z += (v.hold - v.z) * (1 - Math.exp(-4 * B)));
               else {
                 surgeZ > 1.5 ? v.z -= surgeZ * B : v.z < v.hold - 0.05 && (v.z = Math.min(v.hold, v.z + 10 * B));
-                if (v.z <= 4.5 && A.surge > 0.2 || v.z <= 1.8) {
+                if (v.z <= 4.2 && A.surge > 0.28 || v.z <= 1.8) {
+                  if (!v.snapShot && v.z > 2 && !A.dead) {
+                    v.snapShot = true;
+                    let Q = [v.x, v.y, v.z - 0.5];
+                    this.fireBossBolt(Q, this.dirTo(Q), 23, 0.35, 11, v.kind), this.sfx.play("enemyshoot", 0.45, 1.25, 0.05, v.x / 14);
+                  }
                   v.surpassed = true, v.state = "hold", f.tintA = 0, f.boost = 0, f.lights = [];
                   break;
                 }
@@ -3271,10 +3368,10 @@ var hA = class {
                     let dd = this.dirTo(Q), nf = v.fan || 1;
                     for (let q2 = 0; q2 < nf; q2++) {
                       let an = (q2 - (nf - 1) / 2) * 0.14, c2 = Math.cos(an), s2 = Math.sin(an);
-                      this.fireBossBolt(Q, [dd[0] * c2 + dd[2] * s2, dd[1], -dd[0] * s2 + dd[2] * c2], v.sniper ? 38 : P ? 21 : 18, v.tellDur, v.sniper ? 16 : P ? 12 : 10, v.kind);
+                      this.fireBossBolt(Q, [dd[0] * c2 + dd[2] * s2, dd[1], -dd[0] * s2 + dd[2] * c2], v.sniper ? 40 : P ? 23 : 20, v.tellDur, v.sniper ? 16 : P ? 12 : 10, v.kind);
                     }
                   }
-                  this.sfx.play("enemyshoot", 0.55, P ? 1 : 1.3, 0.05, v.x / 14), v.state = "hold", v.shDown = 0.7, v.fireCd = ((v.cruiser ? 1.6 : v.sniper ? 3.4 : P ? 2 : 2.8) + Math.random() * 0.9) / ((this.dmE ?? this.dm) * 1.5);
+                  this.sfx.play("enemyshoot", 0.55, P ? 1 : 1.3, 0.05, v.x / 14), v.state = "hold", v.shDown = 0.7, v.fireCd = ((v.cruiser ? 1.45 : v.sniper ? 3.1 : P ? 1.85 : 2.5) + Math.random() * 0.8) / ((this.dmE ?? this.dm) * 1.5);
                 }
               }
               v.t > v.leave && (v.state = "leave", f.tintA = 0, f.boost = 0, f.lights = []);
@@ -3291,37 +3388,36 @@ var hA = class {
               } else if (v.st >= v.tellDur) {
                 v.state = "dash", v.st = 0;
                 let w = [v.lx - v.x, v.ly - v.y, -2 - v.z], C = hyp(w[0], w[1], w[2]) || 1;
-                v.vx = w[0] / C * 30, v.vy = w[1] / C * 30, v.vz = w[2] / C * 30, f.tintA = 0, this.sfx.play("swoop", 0.2, 1.4, 0.4);
+                v.vx = w[0] / C * 32, v.vy = w[1] / C * 32, v.vz = w[2] / C * 32, f.tintA = 0, this.sfx.play("swoop", 0.2, 1.4, 0.4);
               }
             } else v.x += v.vx * B, v.y += v.vy * B, v.z += (v.vz - surgeZ * 0.75) * B, v.z < -6 && (v.alive = false);
             break;
           }
           case "rocket": {
             if (v.state === "tell") {
-              v.z -= ((v.z0 > 2 ? 3.5 : 0) + surgeZ) * B;
-              A.surge > 0.25 && v.z <= 5 && v.z > 1.2 && (v.boostDodged = true);
+              v.x += u(A.x - v.x, -4 * B, 4 * B), v.y += u(A.y - v.y, -2.5 * B, 2.5 * B), v.z = Math.min(-15, v.z + 7 * B);
               let w = Math.min(1, v.st / v.tellDur);
-              f.pitch = -Math.PI / 2, f.tint = T(y), f.tintA = 0.3, f.lights = [{ p: [0, 0, -0.6], r: 0.55 + 0.95 * w, col: y, a: 0.3 + 0.65 * w }];
-              if (v.z0 > 2 && v.z <= 1.2) v.state = "fly", v.st = 0, v.boostDodged = true, v.vy = 26, v.vz = -24, this.sfx.play("rocketlaunch", 0.36, 1.08, 0.14, v.x / 14);
-              else if (v.st >= v.tellDur) {
-                v.state = "fly", v.st = 0, v.y = Math.max(v.y, -10);
-                if (v.z > 2) {
-                  let tf = 0.56;
-                  v.vy = Math.max(17, (A.y - v.y) / tf), v.vz = -(v.z / tf);
-                } else v.vy = 36, v.vz = 0;
-                this.sfx.play("rocketlaunch", 0.45, 0.96 + Math.random() * 0.1, 0.14, v.x / 14);
+              f.yaw = 0, f.pitch = 0, f.tint = T(y), f.tintA = 0.28 + 0.22 * w, f.lights = [{ p: [0, 0, -0.8], r: 0.9 + 1.2 * w, col: "#ff9a4a", a: 0.45 + 0.55 * w }];
+              if (v.st >= v.tellDur) {
+                v.state = "fly", v.st = 0, v.vx = u((A.x - v.x) * 1.4, -8, 8), v.vy = u((A.y - v.y) * 1.4, -6, 6), v.vz = 36;
+                this.sfx.play("rocketlaunch", 0.5, 0.98 + Math.random() * 0.1, 0.14, v.x / 14);
               }
             } else {
-              A.surge > 0.2 && (v.boostDodged = true);
-              v.boostDodged || (v.x += u(A.x - v.x, -2.3 * B, 2.3 * B));
-              let rvz = v.vz - surgeZ;
-              v.y += v.vy * B, v.z += rvz * B, f.pitch = Math.atan2(-v.vy, rvz);
-              if (!v.nm && (v.y >= A.y || v.z0 > 2 && v.z <= 0)) {
-                v.nm = 1;
-                if (v.boostDodged && hyp(v.x - A.x, v.y - A.y) < 5 && !A.rolling) this.nmN = (this.nmN || 0) + 1, this.combo++, this.comboT = this.rushOn() ? 4.6 : 3.6, this.score += 45, A.boostE = Math.min(100, A.boostE + 10), this.nmFx = 0.35, this.popup("Boost evade", [v.x, Math.max(A.y, v.y) + 0.8, 1], "#bfeaff", 16), this.sfx.play("evade", 0.42, 1.05, 0.2, v.x / 14);
-                else Math.abs(v.x - A.x) > 1 && Math.abs(v.x - A.x) < 2.5 && Math.abs(v.y - A.y) < 2.5 && !A.rolling && this.nearMiss(v.x, v.y);
+              A.surge > 0.25 && (v.boostDodged = true);
+              if (v.z < -3.5 && !v.boostDodged) {
+                v.vx += u((A.x - v.x) * 4.5 - v.vx, -12 * B, 12 * B);
+                v.vy += u((A.y - v.y) * 4.5 - v.vy, -10 * B, 10 * B);
+              } else {
+                v.vx *= Math.exp(-2 * B), v.vy *= Math.exp(-2 * B);
               }
-              f.tint = T(y), f.tintA = 0.45, f.lights = [{ p: [0, 0, -0.9], r: 1.5, col: "#ffb066", a: 0.8 }], (v.y > 10 || v.z < -7) && (v.alive = false);
+              let rvz = 36 - surgeZ * 0.68, sp = hyp(v.vx, v.vy, rvz) || 1;
+              v.x += v.vx * B, v.y += v.vy * B, v.z += rvz * B, f.yaw = Math.atan2(v.vx, rvz), f.pitch = -Math.asin(u(v.vy / sp, -0.95, 0.95));
+              if (!v.nm && v.z >= 0) {
+                v.nm = 1;
+                if (v.boostDodged && hyp(v.x - A.x, v.y - A.y) < 5 && !A.rolling) this.nmN = (this.nmN || 0) + 1, this.combo++, this.comboT = this.rushOn() ? 4.6 : 3.6, this.score += 45, A.boostE = Math.min(100, A.boostE + 10), this.nmFx = 0.35, this.popup("Boost evade", [v.x, v.y + 0.8, 1], "#bfeaff", 16), this.sfx.play("evade", 0.42, 1.05, 0.2, v.x / 14);
+                else hyp(v.x - A.x, v.y - A.y) > 0.9 && hyp(v.x - A.x, v.y - A.y) < 2.6 && !A.rolling && this.nearMiss(v.x, v.y);
+              }
+              f.tint = T(y), f.tintA = 0.4, f.lights = [{ p: [0, 0, -0.9], r: 1.8, col: "#ffb066", a: 0.85 }], (v.z > 44 || v.z < -38) && (v.alive = false);
             }
             break;
           }
@@ -3426,7 +3522,7 @@ var hA = class {
           this.sfx.play("shieldblock", 0.55, 1 + Math.random() * 0.15, 0.06, w.x / 14), this.burst([f.x, f.y, f.z], "#6ad7ff", 4, 4.5, 0.4), f.pierceN = 0, P = true;
           break;
         }
-        f.last = w, w.hp -= f.dmg, w.inst.flash = 1, this.sfx.play("hit", 0.35, 1 + Math.random() * 0.4, 0.04), this.burst([f.x, f.y, f.z], "#ffd9a0", 3, 4, 0.4), f.src === "gunner" && (this.awardGunXp(w.hp <= 0 ? 14 : 2, [w.x, w.y, w.z]), w.hp <= 0 && this.gun && this.gun.kills++), w.hp <= 0 && this.destroyEnt(w, false, f.missile), P = true;
+        f.last = w, w.hp -= f.dmg, w.inst.flash = 1, this.sfx.play("hit", 0.35, 1 + Math.random() * 0.4, 0.04), this.burst([f.x, f.y, f.z], "#ffd9a0", 3, 4, 0.4), f.src === "gunner" && w.hp <= 0 && this.gun && this.gun.kills++, w.hp <= 0 && this.destroyEnt(w, false, f.missile), P = true;
           break;
         }
         if (!P && v.length) {
@@ -3437,7 +3533,7 @@ var hA = class {
           }
           if (w) {
             let Q = w, D = Q.boss.hit(Q.part, f.dmg, f.refl ? 2 : f.missile);
-            D === "armor" ? (this.sfx.play("tink", 0.4, 0.9 + Math.random() * 0.4, 0.05), this.burst([f.x, f.y, f.z], "#fff1d6", 4, 5, 0.35)) : (this.sfx.play("hit", 0.5, 0.9 + Math.random() * 0.3, 0.04), this.burst([f.x, f.y, f.z], y, 5, 5, 0.5), this.score += 10, f.src === "gunner" && this.awardGunXp(2, [f.x, f.y, f.z]), D === "down" && this.partDown(Q.boss, Q.part)), f.pierceN = 0, P = true;
+            D === "armor" ? (this.sfx.play("tink", 0.4, 0.9 + Math.random() * 0.4, 0.05), this.burst([f.x, f.y, f.z], "#fff1d6", 4, 5, 0.35)) : (this.sfx.play("hit", 0.5, 0.9 + Math.random() * 0.3, 0.04), this.burst([f.x, f.y, f.z], y, 5, 5, 0.5), this.score += 10, D === "down" && this.partDown(Q.boss, Q.part)), f.pierceN = 0, P = true;
           }
         }
         P && (f.pierceN > 0 ? f.pierceN-- : f.life = 0);
@@ -3526,6 +3622,21 @@ var hA = class {
         this.pushBolts(f, B);
         this.playerInst(f), this.gunInst2(f), this.wing && this.wingInst2(f);
       }
+      let cp = B.cloudPuffs || (B.cloudPuffs = []), env = this.env ?? envAt(0, 0), cl = env.cl || 0;
+      cp.length = 0;
+      if (cl > 0.01 && this.clouds && this.clouds.length) {
+        B.cloudSun = [Math.min(255, env.rim[0] * 0.72 + 115), Math.min(255, env.rim[1] * 0.72 + 100), Math.min(255, env.rim[2] * 0.72 + 95)];
+        B.cloudShd = [env.mid[0] * 0.55 + env.low[0] * 0.35, env.mid[1] * 0.55 + env.low[1] * 0.35, env.mid[2] * 0.55 + env.low[2] * 0.35];
+        B.cloudFog = env.low;
+        for (let c of this.clouds) {
+          for (let pf of c.puffs) {
+            let wz = c.z + pf.lz;
+            if (wz < -4 || wz > 175) continue;
+            let a = cl * u(1 - wz / 172, 0, 1) * u((wz - 1.5) / 11, 0, 1);
+            a > 0.01 && cp.push({ x: c.x + pf.lx, y: c.y + pf.ly, z: wz, r: pf.r, wx: pf.wx, wy: pf.wy, sun: pf.sun, a, seed: pf.seed });
+          }
+        }
+      }
       B.draw(f), this.drawDust(), A.save(), A.globalCompositeOperation = "lighter";
       for (let P of this.parts) {
         let w = B.projectTo(B._pc || (B._pc = { sx: 0, sy: 0, s: 0, ok: false }), P.x, P.y, P.z);
@@ -3596,14 +3707,14 @@ var hA = class {
       }
       let bst = !!(this.boostHeld && this.player.boostE > 4);
       this.launchBoost += ((bst ? 1 : 0) - (this.launchBoost || 0)) * (1 - Math.exp(-8 * dt));
-      let rate = 1 + 0.55 * this.launchBoost, t = this.launchT += dt * rate, LIFT = 3.2;
+      let rate = 1 + 0.22 * this.launchBoost, t = this.launchT += dt * rate, LIFT = 4.2;
       if (this.waveT < 0 && rate > 1.01) this.waveT = Math.min(0, this.waveT + dt * (rate - 1));
-      let spd = t < LIFT ? (48 + 26 * this.launchBoost) * sstep(0.42, LIFT, t) : 52 + 26 * this.launchBoost + 10 * (t - LIFT);
+      let spd = t < LIFT ? (46 + 24 * this.launchBoost) * sstep(0.42, LIFT, t) : 50 + 24 * this.launchBoost + 10 * (t - LIFT);
       if (this.launchDist += spd * dt, t >= LIFT) {
         let q = t - LIFT;
-        this.launchAlt = (6.5 + 3.5 * this.launchBoost) * q + 7.5 * q * q, this.liftShake || (this.liftShake = true, this.shake(bst ? 6.5 : 4.5), this.sfx.play("liftoff", 0.72, 1 + 0.14 * this.launchBoost, 0.5));
+        this.launchAlt = (6.2 + 3.2 * this.launchBoost) * q + 6.8 * q * q, this.liftShake || (this.liftShake = true, this.shake(bst ? 6.5 : 4.5), this.sfx.play("liftoff", 0.72, 1 + 0.14 * this.launchBoost, 0.5));
       }
-      this.spdK = sstep(2.2, 4.3, t), this.launchPitch = (0.42 + 0.08 * this.launchBoost) * sstep(LIFT - 0.15, LIFT + 0.5, t) * (1 - sstep(LIFT + 2.5, LIFT + 5.5, t)), this.takeoffT = Math.max(0, 3.8 - t) * (0.6 + 0.45 * this.launchBoost), this.launchAlt > 200 && (this.airfield = false, this.launchPitch = 0, this.spdK = 1, this.launchBoost = 0);
+      this.spdK = sstep(3.0, 5.2, t), this.launchPitch = (0.42 + 0.08 * this.launchBoost) * sstep(LIFT - 0.15, LIFT + 0.55, t) * (1 - sstep(LIFT + 2.5, LIFT + 5.8, t)), this.takeoffT = Math.max(0, 4.8 - t) * (0.6 + 0.45 * this.launchBoost), this.launchAlt > 260 && (this.airfield = false, this.launchPitch = 0, this.spdK = 1, this.launchBoost = 0);
     }
     makeAirfield() {
       let o = [], add = (x, z, w, d, h, c) => o.push({ x, z, w, d, h, c });
@@ -3611,23 +3722,19 @@ var hA = class {
     }
     drawAirfield(A, W, Hh) {
       if (!this.airfield) return;
-      let al = this.launchAlt, fade = 1 - sstep(30, 175, al);
+      let al = this.launchAlt, fade = 1 - sstep(36, 225, al);
       if (fade <= 0.01) return;
-      let B = this.r, Yg = -4.4 - al, dist = this.launchDist, t = this.launchT, lb = this.launchBoost || 0, zN = Math.max(-13, B.cam.z + 0.45), zE = 155 - dist, pr = (x, y, z) => B.project(x, y, z), hp = pr(0, Yg, 8000), hz = hp.ok ? hp.sy : B.cy;
+      let B = this.r, Yg = -4.4 - al, dist = this.launchDist, t = this.launchT, lb = this.launchBoost || 0, zN = Math.max(-13, B.cam.z + 0.45), zE = 250 - dist, pr = (x, y, z) => B.project(x, y, z), hp = pr(0, Yg, 8000), hz = hp.ok ? hp.sy : B.cy;
       A.save(), A.globalAlpha = fade;
-      let cxs0 = -B.cam.x * 3, cxs = -B.cam.x * 6;
-      A.beginPath(), A.moveTo(0, hz + 2);
-      for (let x = 0; x <= W + 24; x += 24) {
-        let n = Math.sin((x + cxs0) * 0.008 + 0.7) * 0.55 + Math.sin((x + cxs0) * 0.019 + 2.1) * 0.3 + Math.sin((x + cxs0) * 0.047) * 0.15;
-        A.lineTo(x, hz - Hh * (0.068 + 0.06 * (n * 0.5 + 0.5)));
+      let step = Math.max(3, Math.ceil(W / 420)), cxs0 = -B.cam.x * 2.5, cxs1 = -B.cam.x * 4.5, cxs2 = -B.cam.x * 7;
+      for (let [cxs, base, amp, col] of [[cxs0, 0.072, 0.056, "rgb(64,42,94)"], [cxs1, 0.05, 0.044, "rgb(86,58,116)"], [cxs2, 0.03, 0.032, "rgb(112,74,132)"]]) {
+        A.beginPath(), A.moveTo(0, hz + 2);
+        for (let x = 0; x <= W + step; x += step) {
+          let sx = Math.min(W, x), n = Math.sin((sx + cxs) * 0.0085 + 0.7) * 0.52 + Math.sin((sx + cxs) * 0.022 + 2.1) * 0.3 + Math.sin((sx + cxs) * 0.053 + 4.1) * 0.18;
+          A.lineTo(sx, hz - Hh * (base + amp * (n * 0.5 + 0.5)));
+        }
+        A.lineTo(W, hz + 2), A.closePath(), A.fillStyle = col, A.fill();
       }
-      A.lineTo(W + 24, hz + 2), A.closePath(), A.fillStyle = "rgb(74,48,104)", A.fill();
-      A.beginPath(), A.moveTo(0, hz + 2);
-      for (let x = 0; x <= W + 24; x += 24) {
-        let n = Math.sin((x + cxs) * 0.011) * 0.5 + Math.sin((x + cxs) * 0.027 + 1.3) * 0.3 + Math.sin((x + cxs) * 0.061 + 4) * 0.2;
-        A.lineTo(x, hz - Hh * (0.042 + 0.046 * (n * 0.5 + 0.5)));
-      }
-      A.lineTo(W + 24, hz + 2), A.closePath(), A.fillStyle = "rgb(104,70,128)", A.fill();
       let g = A.createLinearGradient(0, hz, 0, Hh);
       g.addColorStop(0, "rgb(228,154,158)"), g.addColorStop(0.11, "rgb(126,84,128)"), g.addColorStop(0.4, "rgb(56,38,88)"), g.addColorStop(1, "rgb(24,18,50)"), A.fillStyle = g, A.fillRect(0, hz - 1, W, Hh - hz + 2);
       let poly = (pts, col) => {
@@ -3886,8 +3993,8 @@ var hA = class {
       if(!P.dead)for(const e of this.ents){
         if(!e.alive)continue;
         if(e.kind==='rocket'){
-          if(e.state==='tell'&&e.z>-0.8){mN++;mProg=Math.max(mProg,e.st/e.tellDur);mBear=e.x-P.x}
-          else if(e.state==='fly'&&e.y<=P.y+1.4&&e.z>-0.8){mN++;mProg=1;mHot=true;mBear=e.x-P.x}
+          if(e.state==='tell'){mN++;mProg=Math.max(mProg,e.st/e.tellDur);mBear=e.x-P.x}
+          else if(e.state==='fly'&&e.z<=0.8){mN++;mProg=1;mHot=true;mBear=e.x-P.x}
         }else if(e.kind==='seeker'){
           if(e.state==='tell'){mN++;mProg=Math.max(mProg,e.st/e.tellDur);mBear=(e.lx??e.x)-P.x}
           else if(e.state==='dash'&&e.z>-1){mN++;mProg=1;mHot=true;mBear=(e.lx??e.x)-P.x}
@@ -4010,40 +4117,7 @@ var hA = class {
       }
       if (e.cl > 0.02) {
         let hz = A.createLinearGradient(0, f * 0.42, 0, f);
-        hz.addColorStop(0, rgbs(e.low, 0)), hz.addColorStop(0.55, rgbs(e.low, 0.22 * e.cl)), hz.addColorStop(1, rgbs(e.mid, 0.28 * e.cl)), A.fillStyle = hz, A.fillRect(0, f * 0.42, v, f * 0.58);
-        let cs = this.cloudS ?? (this.cloudS = (() => {
-          let q = document.createElement("canvas");
-          q.width = 256, q.height = 128;
-          let x = q.getContext("2d");
-          for (let i = 0; i < 8; i++) {
-            let cxp = 36 + i * 26, cyp = 62 + Math.sin(i * 1.9) * 14 - (i % 2) * 8, r = 32 + i % 3 * 10, g = x.createRadialGradient(cxp, cyp - 6, 2, cxp, cyp, r);
-            g.addColorStop(0, "rgba(255,238,224,0.78)"), g.addColorStop(0.45, "rgba(232,188,186,0.44)"), g.addColorStop(0.8, "rgba(130,104,160,0.16)"), g.addColorStop(1, "rgba(110,90,150,0)"), x.fillStyle = g, x.fillRect(0, 0, 256, 128);
-          }
-          return q;
-        })()), tt = this.time * (this.player && this.player.boosting ? 1.45 : 1);
-        A.save();
-        for (let i = 0; i < 12; i++) {
-          let sp = 0.25 + i * 0.37 % 1 * 0.45, yf = (tt * sp * 0.14 + i * 0.191) % 1.15 - 0.08, fx = i * 0.381 % 1, wd = v * (0.28 + 0.42 * yf * yf + i % 3 * 0.07), hgt = wd * 0.32;
-          A.globalAlpha = e.cl * Math.min(1, yf * 3) * (0.14 + 0.22 * yf), A.drawImage(cs, (fx * 1.3 - 0.15) * v - B.cam.x * (5 + yf * 20) - wd / 2, f * (0.45 + yf * 0.55) - hgt / 2, wd, hgt);
-        }
-        if (this.clouds && this.clouds.length) {
-          this.clouds.sort((p, q) => q.z - p.z);
-          let pa = B._pa || (B._pa = { sx: 0, sy: 0, s: 0, ok: false });
-          for (let c of this.clouds) {
-            if (c.z < 1) continue;
-            let pr = B.projectTo(pa, c.x, c.y, c.z);
-            if (!pr.ok) continue;
-            let cw = c.w * pr.s, ch = c.h * pr.s;
-            if (cw < 12 || pr.sx + cw < -40 || pr.sx - cw > v + 40 || pr.sy + ch < -40 || pr.sy - ch > f + 40) continue;
-            let df = u(1 - c.z / 170, 0, 1) * u((c.z - 2) / 14, 0, 1);
-            A.globalAlpha = e.cl * df * (0.34 + 0.28 * c.shade);
-            A.drawImage(cs, pr.sx - cw * 0.55, pr.sy - ch * 0.5, cw, ch);
-            A.globalAlpha = e.cl * df * 0.24;
-            A.drawImage(cs, pr.sx + cw * (c.p0 * 0.45) - cw * 0.38, pr.sy - ch * 0.36 + Math.sin(c.p1) * ch * 0.14, cw * 0.78, ch * 0.78);
-          }
-        }
-        A.restore();
-        A.globalAlpha = 1;
+        hz.addColorStop(0, rgbs(e.low, 0)), hz.addColorStop(0.55, rgbs(e.low, 0.16 * e.cl)), hz.addColorStop(1, rgbs(e.mid, 0.22 * e.cl)), A.fillStyle = hz, A.fillRect(0, f * 0.42, v, f * 0.58);
       }
       let sg = this.player ? this.player.surge || 0 : 0, stkPow = Math.max(e.stk || 0, sg * 0.72);
       if (stkPow > 0.02) {
@@ -4137,18 +4211,16 @@ var hA = class {
         }
       }
       {
-        let rk = this.ents.filter((e) => e.alive && e.kind === "rocket" && e.state === "tell").sort((p, q) => q.st / q.tellDur - p.st / p.tellDur), sk = this.ents.filter((e) => e.alive && e.kind === "seeker" && e.state === "tell"), crowd = rk.length + sk.length > 3 ? 0.7 : 1, pp = B.project(w.x, w.y, 16);
+        let rk = this.ents.filter((e) => e.alive && e.kind === "rocket" && (e.state === "tell" || e.state === "fly" && e.z < 1.5)).sort((p, q) => (q.state === "fly" ? 2 + q.z * 0.04 : q.st / q.tellDur) - (p.state === "fly" ? 2 + p.z * 0.04 : p.st / p.tellDur)), sk = this.ents.filter((e) => e.alive && e.kind === "seeker" && e.state === "tell"), crowd = rk.length + sk.length > 3 ? 0.7 : 1, pp = B.project(w.x, w.y, 16);
         rk.forEach((t, i) => {
-          let pb = B.project(t.x, Math.max(-4.5, t.y * 0.45), Math.max(3.5, t.z));
-          if (!pb.ok) return;
-          let wv = Math.min(1, t.st / t.tellDur), hw = Math.min(34 * P, Math.max(12 * P, pb.s * 1.1)), by = f - 22 * P, pulse = 0.55 + 0.45 * Math.sin(t.st * 22);
+          let hot = t.state === "fly", wv = hot ? u(1 - -t.z / 24, 0.15, 1) : Math.min(1, t.st / t.tellDur), sx = B.cx + u((t.x - B.cam.x) * (B.f / 26), -v * 0.44, v * 0.44), hw = Math.min(36 * P, Math.max(15 * P, 18 * P + 14 * P * wv)), by = f - 20 * P, pulse = 0.55 + 0.45 * Math.sin((t.st || 0) * (hot ? 28 : 20)), col = hot ? (pulse > 0.65 ? "255,82,64" : "255,156,74") : "198,245,66";
           A.save(), A.globalAlpha = crowd;
           if (i < 2 && pp.ok) {
-            A.strokeStyle = `rgba(198,245,66,${0.18 + 0.3 * wv})`, A.lineWidth = 1.4 * P, A.setLineDash([3 * P, 6 * P]), A.beginPath(), A.moveTo(pb.sx, by - 34 * P), A.lineTo(pb.sx, Math.max(pp.sy + 26 * P, by - 130 * P)), A.stroke(), A.setLineDash([]);
+            A.strokeStyle = `rgba(${col},${0.16 + 0.28 * wv})`, A.lineWidth = 1.4 * P, A.setLineDash([3 * P, 6 * P]), A.beginPath(), A.moveTo(sx, by - 36 * P), A.lineTo(sx, Math.max(pp.sy + 26 * P, by - 120 * P)), A.stroke(), A.setLineDash([]);
           }
-          A.beginPath(), A.moveTo(pb.sx - hw, by - 11 * P), A.lineTo(pb.sx - hw, by), A.lineTo(pb.sx + hw, by), A.lineTo(pb.sx + hw, by - 11 * P), A.strokeStyle = "rgba(20,16,46,0.55)", A.lineWidth = 4.5 * P, A.stroke(), A.strokeStyle = `rgba(198,245,66,${0.6 + 0.4 * pulse * wv})`, A.lineWidth = 2 * P, A.stroke();
-          A.fillStyle = `rgba(198,245,66,${0.4 + 0.4 * wv})`, A.fillRect(pb.sx - hw, by - 5 * P, hw * 2 * wv, 4 * P);
-          A.beginPath(), A.moveTo(pb.sx, by - 33 * P), A.lineTo(pb.sx - 7 * P, by - 21 * P), A.lineTo(pb.sx + 7 * P, by - 21 * P), A.closePath(), A.fillStyle = `rgba(198,245,66,${0.6 + 0.4 * pulse})`, A.fill(), A.restore();
+          A.beginPath(), A.moveTo(sx - hw, by - 11 * P), A.lineTo(sx - hw, by), A.lineTo(sx + hw, by), A.lineTo(sx + hw, by - 11 * P), A.strokeStyle = "rgba(20,16,46,0.58)", A.lineWidth = 4.5 * P, A.stroke(), A.strokeStyle = `rgba(${col},${0.65 + 0.35 * pulse})`, A.lineWidth = 2 * P, A.stroke();
+          A.fillStyle = `rgba(${col},${0.45 + 0.45 * wv})`, A.fillRect(sx - hw, by - 5 * P, hw * 2 * wv, 4 * P);
+          A.beginPath(), A.moveTo(sx, by - 33 * P), A.lineTo(sx - 7 * P, by - 21 * P), A.lineTo(sx + 7 * P, by - 21 * P), A.closePath(), A.fillStyle = `rgba(${col},${0.65 + 0.35 * pulse})`, A.fill(), A.restore();
         });
         for (let t of sk) {
           let o = B.project(t.x, t.y, t.z), s = B.project(t.lx, t.ly, 0);
@@ -4177,27 +4249,18 @@ var hA = class {
         });
       }
       for (let t of this.ents) {
-        if (!t.alive || t.kind === "rock" || t.kind === "ring" || t.kind === "crate" || t.surpassed || t.z < 2 || t.z > 92) continue;
-        let maxhp = t.maxhp || t.hp || 1, showSh = !!(t.shield && t.state === "hold"), showHp = !t.cruiser && (t.hp < maxhp || maxhp >= 5 || t.sniper || showSh);
-        if (!showSh && !showHp) continue;
+        if (!t.alive || !(t.shield && t.state === "hold") || t.surpassed || t.z < 2 || t.z > 92) continue;
         let o = B.project(t.x, t.y, t.z);
         if (!o.ok) continue;
-        if (showSh) {
-          let up = !(t.shDown > 0), sr = Math.max(14 * P, Math.min(46 * P, (t.r + 0.55) * o.s));
-          A.save(), A.strokeStyle = up ? `rgba(106,215,255,${0.48 + 0.25 * Math.sin(this.time * 8 + t.phase)})` : "rgba(106,215,255,0.22)", A.lineWidth = up ? 2 * P : 1.2 * P;
-          up || A.setLineDash([4 * P, 4 * P]);
-          A.beginPath();
-          for (let k = 0; k < 6; k++) {
-            let an = k / 6 * Math.PI * 2 + this.time * 0.6, px = o.sx + Math.cos(an) * sr, py = o.sy + Math.sin(an) * sr;
-            k ? A.lineTo(px, py) : A.moveTo(px, py);
-          }
-          A.closePath(), A.stroke(), A.restore();
+        let up = !(t.shDown > 0), sr = Math.max(14 * P, Math.min(46 * P, (t.r + 0.55) * o.s));
+        A.save(), A.strokeStyle = up ? `rgba(106,215,255,${0.48 + 0.25 * Math.sin(this.time * 8 + t.phase)})` : "rgba(106,215,255,0.22)", A.lineWidth = up ? 2 * P : 1.2 * P;
+        up || A.setLineDash([4 * P, 4 * P]);
+        A.beginPath();
+        for (let k = 0; k < 6; k++) {
+          let an = k / 6 * Math.PI * 2 + this.time * 0.6, px = o.sx + Math.cos(an) * sr, py = o.sy + Math.sin(an) * sr;
+          k ? A.lineTo(px, py) : A.moveTo(px, py);
         }
-        if (showHp && maxhp > 1) {
-          let hf = u(t.hp / maxhp, 0, 1), bw = Math.min(54 * P, Math.max(22 * P, t.r * o.s * 1.45)), bh = Math.max(2.5, 3.2 * P), bx = o.sx - bw / 2, by = o.sy - Math.max(12 * P, t.r * o.s * 0.9) - (showSh ? 9 * P : 5 * P);
-          A.fillStyle = "rgba(11,8,32,0.72)", A.fillRect(bx - 1, by - 1, bw + 2, bh + 2);
-          A.fillStyle = hf > 0.55 ? "#c6f542" : hf > 0.25 ? "#ff9a4a" : "#ff5a4a", A.fillRect(bx, by, bw * hf, bh);
-        }
+        A.closePath(), A.stroke(), A.restore();
       }
       let Q = this.boss;
       if (Q && Q.intro <= 0 && Q.dying <= 0) for (let t of Q.parts) {
@@ -4301,7 +4364,7 @@ var hA = class {
   }
   function hs() {
     let t = homeTarget(), c = L.loadCamp(), d = CHAPTERS[t.k], n = CHAPTERS.length, s = a[L.sel], done = t.mode === "done", rec = a.find((q) => q.id === d.rec), match = s.id === d.rec, recI = a.indexOf(rec);
-    M("hmNum").textContent = done ? "Campaign clear" : `Chapter ${t.k + 1} of ${n}`, M("hmName").textContent = done ? "Replay any chapter" : d.name, M("hmSub").innerHTML = done ? "More chapters are on the way." : `Boss: ${d.bossName}. Best ship: <b>${rec.name}</b>${match ? "<u>matched</u>" : ""}`;
+    M("hmNum").textContent = done ? "Campaign clear" : `Chapter ${t.k + 1} of ${n}`, M("hmName").textContent = done ? "Replay any chapter" : d.name, M("hmSub").innerHTML = done ? "All 6 chapters cleared. Replay any chapter or challenge a boss." : `Boss: ${d.bossName}. Best ship: <b>${rec.name}</b>${match ? "<u>matched</u>" : ""}`;
     M("hmStrip").innerHTML = CHAPTERS.map((q, k) => {
       let open = k <= c.cleared;
       return `<button class="pip ${open ? "" : "lock"} ${!done && k === t.k ? "cur" : ""}" data-k="${k}" ${open ? "" : "disabled"} aria-label="Chapter ${k + 1}, ${q.name}"><b>${k + 1}</b><span>${starStr(popc(c.sb[k]))}</span></button>`;
@@ -4365,8 +4428,9 @@ var hA = class {
     M("nxtShip").innerHTML = `Best ship: <b>${rec.name}</b>. ${d.cond} ` + (cur ? "<u>Matched: 15% less damage, 10% more score.</u>" : st === "own" ? `<button class="lnk" id="nxtSwap">Fly ${rec.name}</button>` : st === "buy" ? "Available in the Hangar." : "Not unlocked yet."), M("nxtSwap") && M("nxtSwap").addEventListener("click", () => {
       L.chooseShip(ri), openCard(k, mode);
     });
-    M("nxtNum").textContent = `${clr ? "Next: " : ""}Chapter ${k + 1} of ${CHAPTERS.length}`, M("nxtName").textContent = d.name, M("nxtBrief").textContent = d.brief, M("nxtTip").textContent = d.tip, M("chGo").textContent = clr || k > 0 ? `Launch chapter ${k + 1}` : "Launch", vA(BA.chcard, true), vA(BA.map, false);
+    M("nxtNum").textContent = `${clr ? "Next: " : ""}Chapter ${k + 1} of ${CHAPTERS.length}`, M("nxtName").textContent = d.name, M("nxtBrief").textContent = d.brief, M("nxtTip").textContent = d.tip, M("chGo").textContent = clr || k > 0 ? `Launch chapter ${k + 1}` : "Launch", cardOpenT = performance.now(), vA(BA.chcard, true), vA(BA.map, false);
   }
+  var cardOpenT = 0, pickOpenT = 0;
   M("chGo").addEventListener("click", () => {
     hideCard(), cardMode === "clear" ? L.nextChapter() : L.startRun("sector", false, cardK);
   });
@@ -4382,7 +4446,7 @@ var hA = class {
   M("homeMap").addEventListener("click", openMap);
   M("mapBack").addEventListener("click", () => vA(BA.map, false));
   window.addEventListener("keydown", (g) => {
-    BA.chcard.classList.contains("on") && (g.key === "Enter" || g.key === " ") && (g.preventDefault(), M("chGo").click());
+    BA.chcard.classList.contains("on") && !g.repeat && performance.now() - cardOpenT >= 240 && (g.key === "Enter" || g.key === " ") && (g.preventDefault(), M("chGo").click());
   });
   M("pHal").addEventListener("click", RA("halyard"));
   M("pCor").addEventListener("click", RA("cormorant"));
@@ -4431,7 +4495,7 @@ var hA = class {
     L.sfx.setMuted(g), M("mute").textContent = g ? "Sound: off" : "Sound: on";
   });
   L.onPick = (o) => {
-    selId = null, M("pickOk").disabled = true, M("cards").innerHTML = o.map((q) => `<button class="ucard" data-id="${q.id}" style="--c:${CATC[q.cat]}"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[q.id]}</svg></div><em>${q.cat}</em><b>${q.name}</b><span>${q.desc}</span><i>Lv ${q.lv} \u2192 ${q.lv + 1}</i></button>`).join(""), M("cards").querySelectorAll("button").forEach((q) => q.addEventListener("click", () => selCard(q.dataset.id)));
+    selId = null, pickOpenT = performance.now(), M("pickOk").disabled = true, M("cards").innerHTML = o.map((q) => `<button class="ucard" data-id="${q.id}" style="--c:${CATC[q.cat]}"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[q.id]}</svg></div><em>${q.cat}</em><b>${q.name}</b><span>${q.desc}</span><i>Lv ${q.lv} \u2192 ${q.lv + 1}</i></button>`).join(""), M("cards").querySelectorAll("button").forEach((q) => q.addEventListener("click", () => selCard(q.dataset.id)));
   };
   var selId = null, CATC = { Guns: "#ff9a4a", "Lock-on": "#c6f542", Defence: "#6ad7ff", Roll: "#b48cff", Crew: "#ff7ab0" }, ICONS = { gunrate: '<circle cx="12" cy="12" r="6"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><path d="M10 10l4 2-4 2"/>', gundmg: '<circle cx="12" cy="12" r="6"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><path d="M12 9l1 2.2 2.2.3-1.7 1.6.5 2.3-2-1.2-2 1.2.5-2.3-1.7-1.6 2.2-.3z"/>', gunsplit: '<path d="M12 20V8M12 20l-5-9M12 20l5-9"/><circle cx="12" cy="6" r="1.2"/><circle cx="6" cy="9" r="1.2"/><circle cx="18" cy="9" r="1.2"/>', gundef: '<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/><circle cx="12" cy="11" r="2.5"/>', rolldur: '<path d="M20 12a8 8 0 1 1-3-6.2"/><path d="M20 4v4h-4"/><path d="M12 8v4l3 2"/>', rollbank: '<path d="M4 12a6 6 0 0 1 10-4M14 4v4h-4"/><path d="M20 12a6 6 0 0 1-10 4M10 20v-4h4"/>', rollrefund: '<path d="M20 12a8 8 0 1 1-8-8"/><path d="M12 2l3 2-3 2"/><path d="M9 12l2 2 4-4"/>', spread: '<path d="M12 20V9M12 20L5 8M12 20l7-12"/><circle cx="12" cy="6" r="1"/><circle cx="4" cy="5" r="1"/><circle cx="20" cy="5" r="1"/>', pierce: '<path d="M3 12h18M16 7l5 5-5 5"/><path d="M9 5v14"/>', rapid: '<path d="M5 6l6 6-6 6M13 6l6 6-6 6"/>', mdmg: '<path d="M5 19l4-4M9 15l8-8 3-3-1 4-8 8z"/><path d="M6 14l4 4"/>', locks: '<circle cx="12" cy="12" r="3"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/>', lockspd: '<path d="M13 3L6 13h5l-1 8 7-11h-5z"/>', chain: '<rect x="3" y="9" width="11" height="6" rx="3"/><rect x="10" y="9" width="11" height="6" rx="3"/>', split: '<circle cx="12" cy="12" r="2"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l3 3M15 15l3 3M18 6l-3 3M9 15l-3 3"/>', hull: '<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/><path d="M12 8v8M8 12h8"/>', grace: '<circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/>', rollcd: '<path d="M20 12a8 8 0 1 1-3-6.2M20 4v5h-5"/>', deflect: '<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/><path d="M15 9l-5 5M10 9v5h5"/>' };
   function selCard(id) {
@@ -4439,9 +4503,9 @@ var hA = class {
   }
   M("pickOk").addEventListener("click", () => selId && L.choose(selId));
   window.addEventListener("keydown", (g) => {
-    if (L.state !== "pick") return;
+    if (L.state !== "pick" || g.repeat) return;
     let o = L.pickOpts, i = o.indexOf(selId);
-    ["1", "2", "3"].includes(g.key) && o[+g.key - 1] ? selCard(o[+g.key - 1]) : g.key === "ArrowRight" ? selCard(o[(i + 1) % o.length]) : g.key === "ArrowLeft" ? selCard(o[(i - 1 + o.length) % o.length]) : (g.key === "Enter" || g.key === " ") && selId && L.choose(selId);
+    ["1", "2", "3"].includes(g.key) && o[+g.key - 1] ? selCard(o[+g.key - 1]) : g.key === "ArrowRight" ? selCard(o[(i + 1) % o.length]) : g.key === "ArrowLeft" ? selCard(o[(i - 1 + o.length) % o.length]) : (g.key === "Enter" || g.key === " ") && selId && performance.now() - pickOpenT >= 240 && (g.preventDefault(), L.choose(selId));
   });
   M("retry").addEventListener("click", () => {
     L.mode === "sector" && !L.won ? L.retryChapter() : L.canRetryBoss ? L.retryBoss() : L.startRun(L.mode);
@@ -4454,15 +4518,15 @@ var hA = class {
     let g = L.result;
     if (!g) return;
     let sector = g.mode === "sector", n = g.chapter + 1;
-    M("overTitle").textContent = g.victory ? sector ? "To be continued" : `${g.bossName} down` : sector ? "Hull lost" : g.bossName && L.canRetryBoss ? `${g.bossName} got you` : "Hull lost", M("overScore").textContent = g.victory ? "" : String(g.score).padStart(6, "0");
+    M("overTitle").textContent = g.victory ? sector ? "Campaign clear" : `${g.bossName} down` : sector ? "Hull lost" : g.bossName && L.canRetryBoss ? `${g.bossName} got you` : "Hull lost", M("overScore").textContent = g.victory ? "" : String(g.score).padStart(6, "0");
     let B = Math.floor(g.time);
     M("overStars").textContent = g.victory && g.clear ? `${CHAPTERS[g.clear.k].name}   ${"★".repeat(popc(g.clear.bits))}${"☆".repeat(3 - popc(g.clear.bits))}` : "", M("overMeta").textContent = `${sector ? `Chapter ${n}   \xB7   ` : ""}${Math.floor(B / 60)}:${String(B % 60).padStart(2, "0")} in the rift   \xB7   ${g.hits} hits taken   \xB7   +${g.coins} coins${g.retries ? `   \xB7   ${g.retries} retr${g.retries > 1 ? "ies" : "y"}` : ""}`, M("overBest").textContent = g.victory ? "" : g.newBest ? "New best" : `Best ${String(g.best).padStart(6, "0")}`, M("overBest").classList.toggle("new", g.newBest);
     let rec = sector ? a.find((q) => q.id === CHAPTERS[g.chapter].rec) : null, ri = rec ? a.indexOf(rec) : -1, dead = !g.victory;
-    M("overNote").textContent = sector && dead ? `Chapter ${n} restarts with the upgrades you had when it began.${a[L.sel].id === rec.id ? " Your ship is matched to this chapter." : L.shipState(ri) === "own" ? ` The ${rec.name} suits this chapter better.` : ""}` : sector ? "The rift is still open. More chapters are on the way." : "";
+    M("overNote").textContent = sector && dead ? `Chapter ${n} restarts with the upgrades you had when it began.${a[L.sel].id === rec.id ? " Your ship is matched to this chapter." : L.shipState(ri) === "own" ? ` The ${rec.name} suits this chapter better.` : ""}` : sector ? "All 6 chapters cleared. Every ship and Boss Practice mission is unlocked." : "";
     M("retry").style.display = sector && g.victory ? "none" : "", M("retry").textContent = sector ? `Retry chapter ${n}` : g.victory ? "Fight again" : "Retry boss", M("again").style.display = sector ? "" : "none", M("again").textContent = g.victory ? "Chapters" : "Change ship", M("over").classList.toggle("win", g.victory);
   }
   L.onState = (g) => {
-    vA(BA.pick, g === "pick"), g === "pick" && vA(BA.intro, false), g !== "home" && (vA(BA.map, false), vA(BA.prac, false)), g === "clear" ? (vA(BA.intro, false), openCard(L.chapter + 1, "clear")) : g !== "home" && hideCard(), g === "home" && (hideCard(), hs()), vA(BA.home, g === "home"), vA(BA.hangar, g === "hangar"), g === "hangar" && hg(), vA(BA.over, g === "over"), vA(BA.pause, g === "play" && L.paused || L.settingsOpen), g === "play" && L.paused && updPauseUI(), g !== "play" && (L.stick.on = false), vA(BA.touch, g === "play" && L.touchUI), M("pauseBtn").style.display = g === "play" ? "block" : "none", g === "over" && TB();
+    (g !== "play" || L.paused) && (L.keys.clear(), L.fireHeld = false, L.lockHeld = false, L.boostHeld = false, L.pointer.active = false, L.stick.on = false, L.stick.dx = L.stick.dy = L.stick.mag = 0), g === "play" && !L.paused && document.activeElement && document.activeElement.blur && document.activeElement.blur(), vA(BA.pick, g === "pick"), g === "pick" && vA(BA.intro, false), g !== "home" && (vA(BA.map, false), vA(BA.prac, false)), g === "clear" ? (vA(BA.intro, false), openCard(L.chapter + 1, "clear")) : g !== "home" && hideCard(), g === "home" && (hideCard(), hs()), vA(BA.home, g === "home"), vA(BA.hangar, g === "hangar"), g === "hangar" && hg(), vA(BA.over, g === "over"), vA(BA.pause, g === "play" && L.paused || L.settingsOpen), g === "play" && L.paused && updPauseUI(), vA(BA.touch, g === "play" && L.touchUI), M("pauseBtn").style.display = g === "play" ? "block" : "none", g === "over" && TB();
   };
   var DB = 0;
   L.onBossIntro = (g, B) => {

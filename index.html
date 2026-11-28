@@ -82,6 +82,28 @@ background:linear-gradient(to top,rgba(20,16,46,.94) 0,rgba(20,16,46,.84) 62%,rg
 #hgAct:active:not(:disabled){transform:translateY(6px);box-shadow:0 2px 0 #a8431a}
 #hgAct:disabled{background:rgba(236,230,216,.14);color:rgba(236,230,216,.75);box-shadow:none;cursor:default}
 .shipline{font:600 13px/1.45 var(--b);color:var(--bone);opacity:.95}
+.hg-tabs{display:flex;border:1.5px solid rgba(236,230,216,.34);border-radius:999px;overflow:hidden;background:rgba(20,16,46,.65)}
+.hg-tabs button{padding:7px 14px;font:700 13px var(--b);opacity:.72;position:relative;transition:background .12s,opacity .12s}
+.hg-tabs button.on{background:var(--horizon);color:#1a0f2e;opacity:1}
+.hg-tabs button.hint::after{content:"";position:absolute;top:5px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 6px var(--lime)}
+#hangar.tech .dock,#hangar.tech .chev{display:none}
+#hgTechWrap{display:none;position:absolute;inset:0;padding:74px max(24px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left));background:rgba(20,16,46,.76);backdrop-filter:blur(4px);flex-direction:column;align-items:center;justify-content:center;gap:12px;pointer-events:auto;overflow-y:auto;touch-action:pan-y}
+#hangar.tech #hgTechWrap{display:flex}
+.hg-tech-head{text-align:center;max-width:54ch}
+.hg-tech-head h2{margin:0 0 4px;font:900 clamp(20px,3.2vw,28px)/1 var(--d)}
+.hg-tech-head p{margin:0;font:500 13px/1.35 var(--b);opacity:.78}
+.hg-tech-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:min(780px,96vw)}
+.tcard{display:flex;flex-direction:column;gap:5px;padding:11px 12px;border-radius:8px 16px 8px 16px;background:linear-gradient(160deg,#2a1f4a,#1b1440);border:1.5px solid rgba(236,230,216,.22);text-align:left}
+.tcard em{font:700 9.5px var(--d);font-style:normal;letter-spacing:.1em;color:var(--c);text-transform:uppercase}
+.tcard b{font:900 14px/1.15 var(--d)}
+.tcard span{font:400 12px/1.3 var(--b);opacity:.82}
+.tcard .tpips{display:flex;gap:4px;margin:2px 0 4px}
+.tcard .tpips i{flex:1;height:5px;border-radius:3px;background:rgba(236,230,216,.16)}
+.tcard .tpips i.on{background:var(--c)}
+.tcard button{margin-top:auto;padding:8px 10px;border-radius:6px 12px 6px 12px;font:700 12.5px var(--b);background:var(--horizon);color:#1a0f2e;text-align:center}
+.tcard button:disabled{background:rgba(236,230,216,.12);color:rgba(236,230,216,.65);cursor:default}
+@media (max-width:720px){.hg-tech-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-height:480px){#hgTechWrap{justify-content:flex-start;padding-top:64px}.hg-tech-head p{display:none}.tcard{padding:8px 10px;gap:3px}.tcard span{font-size:11px}}
 .shipline b{color:var(--lime)}
 .shipline u{text-decoration:none;color:var(--lime)}
 .lnk{padding:3px 10px;margin-left:4px;border:1.5px solid var(--lime);border-radius:999px;color:var(--lime);font:700 12px var(--b)}
@@ -222,10 +244,14 @@ details.adv summary::before{content:"\25B8\00a0\00a0"}details.adv[open] summary:
 
 <div id="hangar" class="layer">
   <div class="mark">Hangar</div>
-  <div class="sub">Matched ships take 15% less damage and score 10% more in their best chapters.</div>
-  <div class="topr"><span class="coin" id="hgCoins"></span><button id="hgDone" class="chip">Done</button></div>
+  <div class="sub" id="hgSub">Matched ships take 15% less damage and score 10% more in their best chapters.</div>
+  <div class="topr"><div class="hg-tabs" id="hgTabs"><button id="hgTabShip" class="on" data-tab="ship">Ships</button><button id="hgTabTech" data-tab="tech">Tech</button></div><span class="coin" id="hgCoins"></span><button id="hgDone" class="chip">Done</button></div>
   <button id="hPrev" class="chev" aria-label="Previous ship"><svg viewBox="0 0 30 46"><path d="M24 4 6 23l18 19"/></svg></button>
   <button id="hNext" class="chev" aria-label="Next ship"><svg viewBox="0 0 30 46"><path d="M6 4l18 19L6 42"/></svg></button>
+  <div id="hgTechWrap">
+    <div class="hg-tech-head"><h2>Ship Tech Workshop</h2><p>Permanent upgrades earned with coins. Applies from the start of every Campaign chapter. Fresh saves start at zero.</p></div>
+    <div class="hg-tech-grid" id="hgTechGrid"></div>
+  </div>
   <div class="dock">
     <div>
       <h1 id="hgName">Lark</h1>
@@ -844,6 +870,14 @@ box(cockpit,0,.52,1.55,3.15,.12,.24,bone);box(cockpit,0,.59,1.55,3.00,.035,.16,d
     { id: "gundef", cat: "Crew", name: "Point defence", desc: "Your gunner shoots down incoming bolts. Each level reacts faster." }
   ];
   var UPN = { spread: "Spread", pierce: "Pierce", rapid: "Rapid", mdmg: "Missiles", locks: "Locks", lockspd: "Fast lock", chain: "Chain", split: "Split", hull: "Hull", grace: "Grace", rollcd: "Roll", deflect: "Deflect", rolldur: "Long roll", rollbank: "Reserve", rollrefund: "Echo", gunrate: "Hands", gundmg: "Rounds", gunsplit: "Barrels", gundef: "Defence" };
+  var TECH_UPS = [
+    { id: "hull", name: "Composite Armor", cat: "Defence", max: 3, costs: [50, 110, 200], desc: "+20 max hull per level from takeoff." },
+    { id: "rapid", name: "Gun Capacitors", cat: "Guns", max: 3, costs: [60, 130, 240], desc: "+20% primary cannon fire rate per level." },
+    { id: "spread", name: "Wing Mounts", cat: "Guns", max: 2, costs: [90, 200], desc: "Adds angled twin wing-bolts per level." },
+    { id: "rollcd", name: "Thruster Vanes", cat: "Roll", max: 3, costs: [60, 120, 210], desc: "Barrel rolls recharge 20% faster per level." },
+    { id: "mdmg", name: "Warhead Rack", cat: "Lock-on", max: 3, costs: [70, 150, 260], desc: "+40% lock-on missile damage per level." },
+    { id: "gunrate", name: "Crew Targeting", cat: "Crew", max: 3, costs: [65, 140, 240], desc: "Rear gunner fires 15% faster & starts +1 Lv." }
+  ];
   var BEAMS = {
     p: { v0: 0, v1: 1, l: [{ c: "#ff8a2a", w: 0.95, a: 0.6, m: 2 }, { c: "#fff0c8", w: 0.26, a: 1, m: 1.3 }] },
     m: { v0: 0, v1: 1, l: [{ c: "#ff6a2a", w: 1.2, a: 0.6, m: 2.4 }, { c: "#ffe6b8", w: 0.32, a: 1, m: 1.4 }] },
@@ -2249,7 +2283,7 @@ var hA = class {
       E(this, "paused", false);
       E(this, "debug", false);
       E(this, "bot", false);
-      E(this, "botMode", "pro"), E(this, "dm", 1.3), E(this, "rushA", 0), E(this, "rushT", 0), E(this, "nmN", 0), E(this, "cfg", loadCfg()), E(this, "waveEnd", 90), E(this, "chDens", 1), E(this, "chCleared", 0), E(this, "starCoins", 0), E(this, "clearInfo", null), E(this, "chScore0", 0), E(this, "chHits0", 0), E(this, "airfield", false), E(this, "launchT", 0), E(this, "launchAlt", 0), E(this, "launchDist", 0), E(this, "spdK", 1), E(this, "launchPitch", 0), E(this, "launchBoost", 0), E(this, "afObjs", []), E(this, "liftShake", false), E(this, "lockDenyT", -9), E(this, "lockPrev", false), E(this, "stick", { on: false, id: -1, ox: 0, oy: 0, dx: 0, dy: 0, mag: 0, hist: [], flashT: -9, denyT: -9 }), E(this, "touchUI", typeof matchMedia == "function" && matchMedia("(pointer: coarse)").matches), E(this, "safe", { t: 0, r: 0, b: 0, l: 0 }), E(this, "settingsOpen", false), E(this, "cPrev", 0), E(this, "cPulseT", -9), E(this, "stickUsed", false), E(this, "botSk", { r0: 0.3, r1: 0.2, ns: 8, nx: 0.9, ny: 0.7 }), E(this, "view", 0), E(this, "chSnap", null), E(this, "matched", false), E(this, "lastCoins", 0), E(this, "hangarFrom", "home"), E(this, "memCoins", 0), E(this, "memShips", null);
+      E(this, "botMode", "pro"), E(this, "dm", 1.3), E(this, "rushA", 0), E(this, "rushT", 0), E(this, "nmN", 0), E(this, "cfg", loadCfg()), E(this, "waveEnd", 90), E(this, "chDens", 1), E(this, "chCleared", 0), E(this, "starCoins", 0), E(this, "clearInfo", null), E(this, "chScore0", 0), E(this, "chHits0", 0), E(this, "airfield", false), E(this, "launchT", 0), E(this, "launchAlt", 0), E(this, "launchDist", 0), E(this, "spdK", 1), E(this, "launchPitch", 0), E(this, "launchBoost", 0), E(this, "afObjs", []), E(this, "liftShake", false), E(this, "lockDenyT", -9), E(this, "lockPrev", false), E(this, "stick", { on: false, id: -1, ox: 0, oy: 0, dx: 0, dy: 0, mag: 0, hist: [], flashT: -9, denyT: -9 }), E(this, "touchUI", typeof matchMedia == "function" && matchMedia("(pointer: coarse)").matches), E(this, "safe", { t: 0, r: 0, b: 0, l: 0 }), E(this, "settingsOpen", false), E(this, "cPrev", 0), E(this, "cPulseT", -9), E(this, "stickUsed", false), E(this, "botSk", { r0: 0.3, r1: 0.2, ns: 8, nx: 0.9, ny: 0.7 }), E(this, "view", 0), E(this, "chSnap", null), E(this, "matched", false), E(this, "lastCoins", 0), E(this, "hangarFrom", "home"), E(this, "memCoins", 0), E(this, "memShips", null), E(this, "memMetaUps", null), E(this, "nextSqId", 1), E(this, "sqFire", /* @__PURE__ */ new Map()), E(this, "kills", 0);
       E(this, "wanderT", 0);
       E(this, "dpr", 1);
       E(this, "time", 0);
@@ -2506,6 +2540,57 @@ var hA = class {
       let i = a.findIndex((q) => q.id === this.cfg.ship);
       this.sel = i >= 0 && this.shipOwned(a[i].id) ? i : 0, this.view = this.sel, this.carX = this.sel;
     }
+    loadMetaUps() {
+      let d = {};
+      try {
+        let q = localStorage.getItem("riftwake-proto-tech");
+        if (q) {
+          let o = JSON.parse(q);
+          for (let t of TECH_UPS) if (o[t.id] > 0) d[t.id] = Math.min(t.max, o[t.id] | 0);
+          return d;
+        }
+      } catch {
+      }
+      if (this.memMetaUps) for (let t of TECH_UPS) if (this.memMetaUps[t.id] > 0) d[t.id] = Math.min(t.max, this.memMetaUps[t.id] | 0);
+      return d;
+    }
+    saveMetaUps(o) {
+      let d = {};
+      for (let t of TECH_UPS) if ((o[t.id] | 0) > 0) d[t.id] = Math.min(t.max, o[t.id] | 0);
+      this.memMetaUps = d;
+      try {
+        localStorage.setItem("riftwake-proto-tech", JSON.stringify(d));
+      } catch {
+      }
+    }
+    techLevel(id) {
+      return this.loadMetaUps()[id] | 0;
+    }
+    techTotal() {
+      let m = this.loadMetaUps(), n = 0;
+      for (let t of TECH_UPS) n += m[t.id] | 0;
+      return n;
+    }
+    techCost(id) {
+      let t = TECH_UPS.find((q) => q.id === id);
+      if (!t) return null;
+      let lv = this.techLevel(id);
+      return lv >= t.max ? null : t.costs[lv];
+    }
+    canBuyAnyTech() {
+      let c = this.getCoins();
+      return TECH_UPS.some((t) => {
+        let cost = this.techCost(t.id);
+        return cost !== null && c >= cost;
+      });
+    }
+    buyTech(id) {
+      let cost = this.techCost(id);
+      if (cost === null || this.getCoins() < cost) return false;
+      let m = this.loadMetaUps();
+      this.setCoins(this.getCoins() - cost), m[id] = (m[id] | 0) + 1, this.saveMetaUps(m), this.sfx.play("levelup", 0.72, 1.05), this.sfx.play("ui", 0.7, 1.3);
+      return true;
+    }
     openHangar(from) {
       this.hangarFrom = from, this.view = this.sel, this.state = "hangar", this.paused = false, this.onState("hangar");
     }
@@ -2515,7 +2600,9 @@ var hA = class {
     retryChapter() {
       let sn = this.chSnap;
       if (this.mode !== "sector" || !sn) return;
-      this.retries++, this.state = "play", this.paused = false, this.ups = { ...sn.ups }, this.syncGunLv(false), this.score = sn.score, this.hits = sn.hits, this.runT = sn.runT, this.combo = 0, this.endT = 0, this.won = false, this.resultCache = null, this.dmgLog = [], this.resetField();
+      let meta = this.loadMetaUps(), merged = { ...sn.ups };
+      for (let k in meta) merged[k] = Math.max(merged[k] || 0, meta[k] || 0);
+      this.retries++, this.state = "play", this.paused = false, this.ups = merged, this.syncGunLv(false), this.score = sn.score, this.hits = sn.hits, this.kills = 0, this.runT = sn.runT, this.combo = 0, this.endT = 0, this.won = false, this.resultCache = null, this.dmgLog = [], this.resetField();
       let A = a[this.sel], pl = this.player;
       pl.max = A.hull + 20 * this.up("hull"), pl.hull = pl.max, this.shipInst.mesh = this.shipModels.get(A.id).mesh, this.airfield = false, this.afObjs = [], this.launchT = this.launchAlt = this.launchDist = this.launchPitch = this.launchBoost = 0, this.spdK = 1, this.liftShake = false, this.takeoffT = 0, this.climbA = 0, this.beginChapter(sn.k, true), this.onState("play");
     }
@@ -2527,13 +2614,20 @@ var hA = class {
       this.paused = B, B && (this.keys.clear(), this.stick.on = false, this.stick.dx = this.stick.dy = this.stick.mag = 0, this.fireHeld = this.lockHeld = this.boostHeld = false, this.pointer.active = false), this.onState(this.state);
     }
     startRun(B, cont = false, k0 = 0) {
-      this.bot || (this.dm = DMS[this.cfg.inten]), this.dmE = this.dm, this.stick.on = false, this.sfx.unlock(), this.mode = B, this.state = "play", this.paused = false, this.score = 0, this.combo = 0, this.hits = 0, this.retries = 0, this.runT = 0, this.bossBonus = 4e3, this.dmgLog = [], this.won = false, this.endT = 0, this.resultCache = null, this.ups = {}, this.gunLv = 1, this.takeoffT = 0, this.climbA = 0, this.contRun = false, this.zoneDone = {}, this.pickT = 0, this.chCleared = 0, this.starCoins = 0, this.lastCoins = 0, this.chSnap = null, this.clearInfo = null, this.mid = null, this.view = this.sel, B === "sector" && !this.bot && (this.cfg.seen = 1, this.saveCfg());
+      this.bot || (this.dm = DMS[this.cfg.inten]), this.dmE = this.dm, this.stick.on = false, this.sfx.unlock(), this.mode = B, this.state = "play", this.paused = false, this.score = 0, this.combo = 0, this.hits = 0, this.kills = 0, this.retries = 0, this.runT = 0, this.bossBonus = 4e3, this.dmgLog = [], this.won = false, this.endT = 0, this.resultCache = null, this.ups = {}, this.gunLv = 1, this.takeoffT = 0, this.climbA = 0, this.contRun = false, this.zoneDone = {}, this.pickT = 0, this.chCleared = 0, this.starCoins = 0, this.lastCoins = 0, this.chSnap = null, this.clearInfo = null, this.mid = null, this.view = this.sel, B === "sector" && !this.bot && (this.cfg.seen = 1, this.saveCfg());
       let camp = B === "sector", k = camp ? k0 : BOSS_CH[B] ?? 0;
       this.chapter = k, this.envT = camp ? 0 : k === 0 ? ENV_LEN[0] : ENV_LEN[k] * 0.55, this.queue = camp ? [CHAPTERS[k].boss] : [B], this.resetField();
-      let sv = camp && cont ? this.loadSave() : null;
-      if (sv) this.ups = sv.ups || {}, this.score = sv.score || 0, this.runT = sv.runT || 0, k = Math.min(CHAPTERS.length - 1, Math.max(1, sv.ch | 0)), this.contRun = true;
-      else if (camp && k > 0) this.ups = this.loadout(k);
-      else if (!camp && k > 0) this.ups = this.loadout(Math.min(3, k));
+      let sv = camp && cont ? this.loadSave() : null, meta = camp ? this.loadMetaUps() : {};
+      if (sv) {
+        this.ups = { ...sv.ups || {} };
+        for (let m in meta) this.ups[m] = Math.max(this.ups[m] || 0, meta[m] || 0);
+        this.score = sv.score || 0, this.runT = sv.runT || 0, k = Math.min(CHAPTERS.length - 1, Math.max(1, sv.ch | 0)), this.contRun = true;
+      } else if (camp && k > 0) {
+        this.ups = this.loadout(k);
+        for (let m in meta) this.ups[m] = Math.max(this.ups[m] || 0, meta[m] || 0);
+      } else if (camp) {
+        this.ups = { ...meta };
+      } else if (!camp && k > 0) this.ups = this.loadout(Math.min(3, k));
       this.syncGunLv(false);
       let A = a[this.sel];
       this.player.max = A.hull + 20 * this.up("hull"), this.player.hull = this.player.max, this.shipInst.mesh = this.shipModels.get(A.id).mesh, this.airfield = camp && !sv && k === 0, this.airfield && this.toast("Hold BOOST for afterburner takeoff", 3.2), this.launchT = this.launchAlt = this.launchDist = this.launchPitch = this.launchBoost = 0, this.spdK = this.airfield ? 0 : 1, this.liftShake = false, this.afObjs = this.airfield ? this.makeAirfield() : [], this.airfield && (this.player.y = this.player.ty = -3.6, this.sfx.play("launch", 0.9, 0.8)), camp ? this.beginChapter(k, true) : this.beginBoss(), this.onState("play");
@@ -2602,7 +2696,7 @@ var hA = class {
       this.rkSalvo = null, this.rkSalvoCd = 0, this.boss = B === "halyard" ? new LA(this) : B === "cormorant" ? new $(this) : B === "bulwark" ? new BW(this) : B === "maelstrom" ? new MS(this) : B === "lantern" ? new LT(this) : new DR(this), this.lastBossName = this.boss.name, this.stage = "boss", this.wing = null, this.mid = null, this.pickT = 0, this.bossIntroT = 3, this._bph = void 0, this._dfin = false, this._dfx = 0, this.bossDownT = 0, this.ents = this.ents.filter((A) => A.kind === "rock" || A.kind === "ring"), this.sfx.play("warn", 0.9, 1), this.onBossIntro(this.boss.name, BOSS_SUB[B]), this.combo = 0;
     }
     resetField() {
-      this.ents.length = 0, this.wrecks.length = 0, this.rkSalvo = null, this.rkSalvoCd = 0, this.bolts.length = 0, this.parts.length = 0, this.pops.length = 0, this.boss = null, this.pickT = 0, this.bPrev = this.bOn = this.bOff = this.bPending = false, this.keys.clear(), this.fireHeld = this.lockHeld = this.boostHeld = false, this.pointer.active = false, this.resetClouds();
+      this.ents.length = 0, this.wrecks.length = 0, this.rkSalvo = null, this.rkSalvoCd = 0, this.sqFire.clear(), this.bolts.length = 0, this.parts.length = 0, this.pops.length = 0, this.boss = null, this.pickT = 0, this.bPrev = this.bOn = this.bOff = this.bPending = false, this.keys.clear(), this.fireHeld = this.lockHeld = this.boostHeld = false, this.pointer.active = false, this.resetClouds();
       let B = this.player;
       B.x = B.tx = 0, B.y = B.ty = 0, B.vx = B.vy = 0, B.grace = 1.2, B.rolling = false, B.rollCd = 0, B.rollCh = this.rollMax(), B.rollRef = false, B.boostE = 100, B.boosting = false, B.surge = 0, B.locks = [], B.lockT = 0, B.lockCd = 0, B.lockCdMax = 1, B.dead = false, B.deadT = 0, B.deflects = 0, this.shipInst.visible = true, this.scriptI = 0, this.bossDownT = 0, this.chainT = 0, this.chainN = 0, this.wing = null, this.gun = { cd: 0.6, scan: 0, tgt: null, yaw: 0, pit: 0, dcd: 0, flash: 0, act: 0, shotT: -9, defT: -9, lvT: -9, side: 1, kills: 0, intercepts: 0 }, this.mid = null;
     }
@@ -2613,7 +2707,16 @@ var hA = class {
       this.chapter = 0, this.envT = 0, this.airfield = false, this.afObjs = [], this.launchT = this.launchAlt = this.launchDist = this.launchPitch = this.launchBoost = 0, this.spdK = 1, this.climbA = 0, this.view = this.sel, this.state = "home", this.paused = false, this.boss = null, this.ents.length = 0, this.wrecks.length = 0, this.rkSalvo = null, this.rkSalvoCd = 0, this.bolts.length = 0, this.resetClouds(), this.onState("home");
     }
     finish(B) {
-      this.endT > 0 || (this.won = B, this.endT = B ? 2.2 : 1.6, this.mode === "sector" && (B ? this.clearSave() : this.awardCoins(Math.floor(Math.max(0, this.score - this.chScore0) / 3200))));
+      if (this.endT > 0) return;
+      this.won = B, this.endT = B ? 2.2 : 1.6;
+      if (this.mode === "sector") {
+        if (B) this.clearSave();
+        else {
+          let salvage = Math.floor(Math.max(0, this.score - this.chScore0) / 2200);
+          if (salvage < 10 && this.runT >= 18 && this.kills > 0) salvage = 10;
+          this.awardCoins(salvage);
+        }
+      }
     }
     makeResult() {
       let B = 0;
@@ -2765,12 +2868,18 @@ var hA = class {
       return !P.dead && P.hull / P.max < 0.3;
     }
     kill(B, A) {
+      this.kills = (this.kills || 0) + 1;
       this.combo++, this.comboT = this.rushOn() ? 4.6 : 3.6;
       let v = Math.min(8, 1 + Math.floor(this.combo / 3)), f = B * v;
       this.score += f, this.popup(`+${f}`, A, "#ffe1a8", 16 + v);
     }
     dirTo(B) {
       let A = [this.player.x - B[0], this.player.y - B[1], 0 - B[2]], v = hyp(A[0], A[1], A[2]) || 1;
+      return [A[0] / v, A[1] / v, A[2] / v];
+    }
+    dirToLead(B, lead = 0.28) {
+      let pl = this.player, lx = u(pl.x + (pl.vx || 0) * lead, -J, J), ly = u(pl.y + (pl.vy || 0) * lead * 0.7, -p, p);
+      let A = [lx - B[0], ly - B[1], 0 - B[2]], v = hyp(A[0], A[1], A[2]) || 1;
       return [A[0] / v, A[1] / v, A[2] / v];
     }
     fireBossBolt(B, A, v, f, P, w) {
@@ -2810,7 +2919,8 @@ var hA = class {
       }
       let e = V(w);
       (B === "gunner" || B === "drone") && (e.yaw = Math.PI, e.sx = e.sy = e.sz = 1.18), B === "rock" && (e.sx = e.sy = e.sz = P), B === "seeker" && (e.yaw = Math.PI, e.sx = e.sy = e.sz = 1.18), B === "rocket" && (f = Math.min(f, -24), e.yaw = 0, e.pitch = 0, e.sx = e.sy = e.sz = 1.65);
-      let r = { id: this.nextId++, kind: B, x: A, y: v, z: f, z0: f, vx: 0, vy: 0, vz: 0, hp: C, maxhp: C, r: Q, inst: e, alive: true, t: 0, state: "in", st: 0, bx: A, by: v, phase: Math.random() * 6, hold: B === "gunner" ? 24 : B === "drone" ? 26 : 30, lx: 0, ly: 0, fireCd: 0.95 + Math.random() * 0.75, size: P, spin: (Math.random() - 0.5) * 2, tellDur: B === "rocket" ? 0.92 : B === "seeker" ? 0.9 : 0.8, leave: B === "gunner" ? 9 : 8, passed: false, surpassed: false, boostDodged: false, muzzles: D };
+      let hd = B === "gunner" ? 24 : B === "drone" ? 26 : 30;
+      let r = { id: this.nextId++, kind: B, x: A, y: v, z: f, z0: f, vx: 0, vy: 0, vz: 0, hp: C, maxhp: C, r: Q, inst: e, alive: true, t: 0, state: "in", st: 0, bx: A, by: v, phase: Math.random() * 6, hold: hd, tz: hd, lx: 0, ly: 0, fireCd: 0.95 + Math.random() * 0.75, size: P, spin: (Math.random() - 0.5) * 2, tellDur: B === "rocket" ? 0.92 : B === "seeker" ? 0.9 : 0.8, leave: B === "gunner" ? 9 : 8, passed: false, surpassed: false, boostDodged: false, muzzles: D, man: "flank", manT: 0.7 + Math.random() * 0.9, arcDir: A === 0 ? (this.nextId % 2 ? 1 : -1) : Math.sign(A), rollEvT: 0, rollDir: 1, sqId: 0, sqSlot: 0 };
       r.targetPlayer = B === "rocket";
       return B === "ring" && (e.lights = [{ p: [0, 0, 0], r: 2.2, col: "#ff9a4a", a: 0.3 }]), B === "mine" && (e.lights = [{ p: [0, 0, 0], r: 1.2, col: y, a: 0.5 }]), B === "rocket" && (e.lights = [{ p: [0, 0, -0.9], r: 1.6, col: "#ff9a4a", a: 0.75 }]), B === "crate" && (e.tint = T("#ffd58a"), e.tintA = 0.5, e.sx = e.sy = e.sz = 0.8, e.lights = [{ p: [0, 0, 0], r: 2, col: "#ffd58a", a: 0.5 }]), this.ents.push(r), r;
     }
@@ -2857,10 +2967,10 @@ var hA = class {
           S("rock", sd * (16 + Math.random() * 28), (Math.random() - 0.5) * 20, 78 + Math.random() * 14, 1.8 + Math.random() * 1.6);
         });
       };
-      K2.v = (t, kind, n = 5, gap = 2.1, fx) => { let h = (n - 1) / 2; for (let i = 0; i < n; i++) A(t + Math.abs(i - h) * 0.3, () => { let e = S(kind, (i - h) * gap, 1.5 - Math.abs(i - h) * 0.55); e.phase = 0, fx && fx(e); }); };
-      K2.line = (t, kind, n = 6) => { for (let i = 0; i < n; i++) A(t + i * 0.08, () => { let e = S(kind, -4.4 + i * (8.8 / (n - 1)), 0.7); e.phase = 0; }); };
-      K2.pincer = (t) => { for (let i = 0; i < 3; i++) A(t + i * 0.35, () => { let e = S("drone", -5.2, 1.4 - i * 0.9); e.phase = 0; e.drift = 1.15; e.leave = 9; let g = S("drone", 5.2, 1.4 - i * 0.9); g.phase = 0; g.drift = -1.15; g.leave = 9; }); };
-      K2.seekers = (t, n = 4) => { for (let i = 0; i < n; i++) A(t + i * 0.5, () => S("seeker", -7.5 + i * (15 / Math.max(1, n - 1)), 1.4 - (i % 2) * 2.2)); };
+      K2.v = (t, kind, n = 5, gap = 2.1, fx) => { let h = (n - 1) / 2, sq = this.nextSqId++; for (let i = 0; i < n; i++) A(t + Math.abs(i - h) * 0.3, () => { let e = S(kind, (i - h) * gap, 1.5 - Math.abs(i - h) * 0.55); e.phase = 0, e.sqId = sq, e.sqSlot = i, e.arcDir = i < h ? -1 : 1, e.fireCd = 0.7 + (i % 3) * 0.36, e.manT = 0.6 + (i % 2) * 0.45, fx && fx(e); }); };
+      K2.line = (t, kind, n = 6) => { let sq = this.nextSqId++; for (let i = 0; i < n; i++) A(t + i * 0.08, () => { let e = S(kind, -4.4 + i * (8.8 / (n - 1)), 0.7); e.phase = 0, e.sqId = sq, e.sqSlot = i, e.arcDir = i < n / 2 ? -1 : 1, e.fireCd = 0.65 + (i % 3) * 0.38, e.manT = 0.5 + (i % 3) * 0.35; }); };
+      K2.pincer = (t) => { let sq = this.nextSqId++; for (let i = 0; i < 3; i++) A(t + i * 0.35, () => { let e = S("drone", -5.2, 1.4 - i * 0.9); e.phase = 0; e.drift = 1.15; e.leave = 9; e.sqId = sq; e.sqSlot = i * 2; e.arcDir = 1; e.man = "strafe"; e.fireCd = 0.65 + i * 0.35; let g = S("drone", 5.2, 1.4 - i * 0.9); g.phase = 0; g.drift = -1.15; g.leave = 9; g.sqId = sq; g.sqSlot = i * 2 + 1; g.arcDir = -1; g.man = "strafe"; g.fireCd = 0.8 + i * 0.35; }); };
+      K2.seekers = (t, n = 4) => { for (let i = 0; i < n; i++) A(t + i * 0.5, () => { let e = S("seeker", -7.5 + i * (15 / Math.max(1, n - 1)), 1.4 - (i % 2) * 2.2); e.arcDir = i % 2 ? 1 : -1; }); };
       K2.slalom = (t, gaps) => gaps.forEach((gc, r) => A(t + r * 0.85, () => {
         for (let c = 0; c < 8; c++) { if (c === gc) continue; for (let yy of [-2.2, 0, 2.2]) S("rock", -10.5 + c * 3.0, yy, 78, 2.2); }
         for (let ox of [-15.5, -21, -28, -37, 15.5, 21, 28, 37]) S("rock", ox + (Math.random() - 0.5) * 2, (Math.random() - 0.5) * 10, 78 + (Math.random() - 0.5) * 6, 2.4 + Math.random() * 1.4);
@@ -2886,9 +2996,17 @@ var hA = class {
           e.dx = -x * 0.1, e.dy = -yy * 0.1;
         });
       };
-      K2.rise = (t, n = 5, gap = 2.1) => { let h = (n - 1) / 2; for (let i = 0; i < n; i++) A(t + Math.abs(i - h) * 0.3, () => { let e = S("drone", (i - h) * gap, -8, 76); e.by = 1.5 - Math.abs(i - h) * 0.55, e.rise = true, e.phase = 0; }); };
-      K2.rockets = (t, n = 2, spread = 4.5) => { A(t, () => this.queueRocketSalvo(n, spread, 0.78)); };
+      K2.rise = (t, n = 5, gap = 2.1) => { let h = (n - 1) / 2, sq = this.nextSqId++; for (let i = 0; i < n; i++) A(t + Math.abs(i - h) * 0.3, () => { let e = S("drone", (i - h) * gap, -8, 76); e.by = 1.5 - Math.abs(i - h) * 0.55, e.rise = true, e.phase = 0, e.sqId = sq, e.sqSlot = i, e.arcDir = i < h ? -1 : 1, e.fireCd = 0.7 + (i % 3) * 0.35; }); };
+      K2.rockets = (t, n = 2, spread = 4.5) => { A(t, () => this.queueRocketSalvo(n, spread, 0.85)); };
       K2.crate = (t) => A(t, () => { this.toast("Supply drop: shoot or grab it", 2), S("crate", (Math.random() * 2 - 1) * 4, (Math.random() * 2 - 1) * 1.8, 76); });
+      K2.ace = (t) => A(t, () => {
+        let sd = Math.random() < 0.5 ? -1 : 1, e = S("gunner", sd * 4.5, 0.9, 76);
+        e.ace = true, e.title = "Supply Ace", e.hp = e.maxhp = 9 + Math.min(8, (this.chapter | 0) * 2);
+        e.hold = e.tz = 23, e.leave = 19, e.pick = true, e.heal = 14, e.coins = 12, e.bonus = 900;
+        e.inst.sx = e.inst.sy = e.inst.sz = 1.38, e.inst.tint = T("#ffd58a"), e.inst.tintA = 0.28;
+        e.inst.lights = [{ p: [0, 0, 0], r: 2.2, col: "#ffd58a", a: 0.75 }];
+        this.toast("Supply Ace spotted: down it for an upgrade", 2.4), this.sfx.play("lock", 0.7, 1.35);
+      });
       return K2;
     }
     gaps(n) {
@@ -2946,10 +3064,10 @@ var hA = class {
       };
       let t, z1, z2, a1, a2;
       if (k === 0) {
-        kt.say(0.4, "Takeoff"), kt.rise(1.8, 3, 2.6), kt.rings(4.2, 3, -2.4, 0.2, 2.4, 0.1), kt.rockets(4.6, 1), kt.rise(6.4, 5, 2), kt.rockets(8.6, 2, 3.4), kt.wing(26 + R() * 6, 10);
+        kt.say(0.4, "Takeoff"), kt.rise(1.8, 3, 2.6), kt.rings(4.2, 3, -2.4, 0.2, 2.4, 0.1), kt.rockets(4.6, 1), kt.rise(6.4, 5, 2), kt.rockets(8.6, 2, 3.4), kt.crate(21), kt.wing(26 + R() * 6, 10), kt.ace(35);
         z1 = z2 = (q) => q < 125 ? 0 : q < 250 ? 1 : 2, t = 11, a1 = 150, a2 = 145;
       } else {
-        kt.say(0.4, nm), kt.rings(1.5, 4, -3, 0.4, 2, 0), kt.wing(22 + R() * 5, 10);
+        kt.say(0.4, nm), kt.rings(1.5, 4, -3, 0.4, 2, 0), kt.wing(22 + R() * 5, 10), kt.ace(34);
         z1 = () => pools[0], z2 = () => pools[1], t = 4, a1 = 145, a2 = 140;
       }
       let tm = this.compose(kt, t, a1, z1, 0, 0.5) + 3;
@@ -2967,8 +3085,8 @@ var hA = class {
       return k.B.sort((a, b) => a.t - b.t);
     }
     crateTaken(B) {
-      let pl = this.player;
-      pl.hull = Math.min(pl.max, pl.hull + pl.max * 0.15), this.score += 200, this.popup("Supply +15% hull", [B.x, B.y, B.z], "#ffe1a8", 20), this.burst([B.x, B.y, B.z], "#ffd58a", 26, 6, 1), this.sfx.play("ring", 0.8, 1.2, 0.05);
+      let pl = this.player, c = this.mode === "sector" ? 8 + ((this.chapter | 0) > 1 ? 2 : 0) : 0;
+      pl.hull = Math.min(pl.max, pl.hull + pl.max * 0.15), this.score += 200, c > 0 && this.awardCoins(c), this.popup(c > 0 ? `Supply +15% +${c}c` : "Supply +15% hull", [B.x, B.y, B.z], "#ffe1a8", 20), this.burst([B.x, B.y, B.z], "#ffd58a", 26, 6, 1), this.sfx.play("ring", 0.8, 1.2, 0.05);
     }
     up(id) {
       return (this.ups ?? {})[id] ?? 0;
@@ -3417,20 +3535,68 @@ var hA = class {
     }
     stepEnemyAI(v, B) {
       let P = v.kind === "gunner", A = this.player;
-      v.dodgeCd = (v.dodgeCd ?? (0.25 + Math.random() * 0.35)) - B;
-      v.aiT = (v.aiT ?? (1 + Math.random() * 1.4)) - B;
+      v.dodgeCd = (v.dodgeCd ?? (0.22 + Math.random() * 0.25)) - B;
+      v.manT = (v.manT ?? 1.1) - B;
       v.evx = (v.evx ?? 0) * Math.exp(-3.8 * B);
       v.evy = (v.evy ?? 0) * Math.exp(-3.8 * B);
-      if (v.tx === void 0) v.tx = v.bx, v.ty = v.by, v.vx = v.vx || 0, v.vy = v.vy || 0;
-      if (v.aiT <= 0) {
-        v.aiT = (P ? 1.8 : 1.25) + Math.random() * 1.25;
-        let sd = Math.random() < 0.5 ? -1 : 1;
-        if (v.drift) v.bx = u(v.bx, -9.8, 9.8);
-        let aimX = v.sniper ? sd * (4.2 + Math.random() * 5.2) : P ? u(v.bx + sd * (1.5 + Math.random() * 2.8), -10.2, 10.2) : u(v.bx * 0.72 + A.x * 0.18 + sd * (1.8 + Math.random() * 3.4), -10.6, 10.6);
-        let aimY = u((Math.random() * 2 - 1) * (P ? 1.7 : 2.3), -2.4, 2.4);
-        v.tx = aimX, v.ty = aimY;
+      v.rollEvT = Math.max(0, (v.rollEvT ?? 0) - B);
+      if (v.tx === void 0) v.tx = v.bx, v.ty = v.by, v.tz = v.tz ?? v.hold, v.vx = v.vx || 0, v.vy = v.vy || 0;
+      let laneOff = v.sqId ? ((v.sqSlot % 3) - 1) * 3.4 : 0;
+      if (v.sniper && v.state === "tell") {
+        v.tx = v.x, v.ty = v.y, v.tz = 26.5;
+      } else if (v.manT <= 0) {
+        if (v.sniper) {
+          v.man = "perch", v.manT = 1.6 + Math.random() * 0.9;
+          let sd = v.x >= 0 ? 1 : -1;
+          if (Math.random() < 0.4) sd = -sd;
+          v.tx = u(sd * (4.6 + Math.random() * 5.2), -10.4, 10.4);
+          v.ty = u((Math.random() < 0.5 ? 1 : -1) * (0.9 + Math.random() * 1.3), -2.3, 2.3);
+          v.tz = 26.5;
+        } else if (P && !v.ace) {
+          v.man = "crossfire", v.manT = 1.9 + Math.random() * 1.1;
+          let sd = v.arcDir || (v.x >= 0 ? -1 : 1);
+          v.arcDir = -sd;
+          v.tx = u(A.x * 0.4 + sd * (2.6 + Math.random() * 3.4) + laneOff * 0.6, -10.2, 10.2);
+          v.ty = u((A.y >= 0 ? -1 : 1) * (0.6 + Math.random() * 1.2), -2.2, 2.2);
+          v.tz = 22.5 + (v.sqSlot % 2) * 3.0;
+        } else {
+          if (v.man === "flank" || v.man === "cover") v.man = "strafe", v.manT = 1.4 + Math.random() * 0.7;
+          else if (v.man === "strafe") v.man = "breakaway", v.manT = 1.1 + Math.random() * 0.6;
+          else v.man = "flank", v.manT = 1.3 + Math.random() * 0.8;
+          let cov = null;
+          if (v.man === "flank") {
+            let bestZ = 99;
+            for (let o of this.ents) {
+              if (o.alive && o.kind === "rock" && o.z > 10 && o.z < 36 && o.z < bestZ && Math.abs(o.x - v.x) < 6) cov = o, bestZ = o.z;
+            }
+          }
+          if (cov) {
+            v.man = "cover", v.manT = 1.3;
+            let sd = cov.x > A.x ? 1 : -1;
+            v.tx = u(cov.x + sd * ((cov.r || 1) + 1.8), -10.5, 10.5);
+            v.ty = u(cov.y + (cov.y > 0 ? -0.8 : 0.8), -2.3, 2.3);
+            v.tz = u(cov.z + 2.8, 16, 29);
+          } else if (v.man === "strafe") {
+            let sd = v.arcDir || (v.x >= 0 ? -1 : 1);
+            v.tx = u(A.x + sd * 2.4 + laneOff * 0.55, -10.2, 10.2);
+            v.ty = u(A.y * 0.65 + (Math.random() - 0.5) * 1.1, -2.2, 2.2);
+            v.tz = v.ace ? 20.5 : 17.5 + (v.sqSlot % 3) * 1.4;
+          } else if (v.man === "breakaway") {
+            let sd = v.x >= A.x ? 1 : -1;
+            v.arcDir = -sd;
+            v.tx = u(v.x + sd * (4.4 + Math.random() * 3.0), -10.8, 10.8);
+            v.ty = u(v.y > 0 ? -1.4 - Math.random() * 0.9 : 1.4 + Math.random() * 0.9, -2.4, 2.4);
+            v.tz = 28.5;
+          } else {
+            let sd = v.arcDir || (v.x >= 0 ? 1 : -1);
+            v.tx = u(A.x * 0.25 + sd * (5.0 + Math.random() * 3.6) + laneOff * 0.4, -10.6, 10.6);
+            v.ty = u((Math.random() * 2 - 1) * 1.9, -2.3, 2.3);
+            v.tz = 23.0 + (v.sqSlot % 2) * 2.5;
+          }
+        }
       }
-      if (v.dodgeCd <= 0) {
+      if (v.man === "strafe" && !P) v.tx = u(A.x + (v.arcDir || 1) * 2.0 + laneOff * 0.45, -10.2, 10.2);
+      if (v.dodgeCd <= 0 && !(v.sniper && v.state === "tell")) {
         let best = null, bestDt = 0.72;
         for (let b of this.bolts) {
           if (!b.friendly || b.dec || b.z >= v.z - 0.6 || b.vz <= 6) continue;
@@ -3444,9 +3610,10 @@ var hA = class {
           if (v.x > 8.6 && sx > 0 || v.x < -8.6 && sx < 0) sx = -sx;
           let sy = Math.abs(best.dy) > 0.2 ? Math.sign(best.dy) : (v.y > 0.4 ? -1 : 1);
           if (v.y > 2.1 && sy > 0 || v.y < -2.1 && sy < 0) sy = -sy;
-          let spd = P ? 7.8 : (v.sniper ? 11.2 : 12.6);
-          v.evx += sx * spd, v.evy += sy * (spd * 0.45), v.tx = u(v.x + sx * 3.6, -10.6, 10.6), v.ty = u(v.y + sy * 1.3, -2.4, 2.4);
-          v.dodgeCd = P ? 1.0 : (v.sniper ? 0.75 : 0.62);
+          let spd = P ? 7.6 : (v.sniper ? 10.6 : 11.4);
+          v.evx += sx * spd, v.evy += sy * (spd * 0.48), v.tx = u(v.x + sx * 3.6, -10.8, 10.8), v.ty = u(v.y + sy * 1.3, -2.4, 2.4);
+          if (!P || v.ace) v.rollEvT = 0.42, v.rollDir = -sx;
+          v.dodgeCd = P ? 1.15 : (v.sniper ? 0.9 : 0.85);
         }
       }
       let ax = 0, ay = 0;
@@ -3462,19 +3629,18 @@ var hA = class {
           }
         } else if ((o.kind === "drone" || o.kind === "gunner" || o.kind === "seeker") && !o.cruiser && Math.abs(o.z - v.z) < 5.5) {
           let dx = (v.x + (v.vx || 0) * 0.16) - (o.x + (o.vx || 0) * 0.16), dy = v.y - o.y, d = Math.hypot(dx, dy);
-          if (d < 3.6 && d > 0.01) { let f = (3.6 - d) / 3.6 * 24; ax += dx / d * f, ay += dy / d * f; }
+          if (d < 3.8 && d > 0.01) { let f = (3.8 - d) / 3.8 * 28; ax += dx / d * f, ay += dy / d * f; }
         }
       }
-      let wx = v.tx + Math.sin(v.t * (P ? 0.95 : 1.7) + v.phase) * (P ? 1.4 : 2.2);
-      let wy = v.ty + Math.cos(v.t * 1.35 + v.phase) * (P ? 0.55 : 0.95);
-      let kp = P ? 3.2 : 5.2, dvx = u((wx - v.x) * kp + v.evx + ax, -15, 15), dvy = u((wy - v.y) * kp + v.evy + ay, -8, 8);
+      let kp = P && !v.ace ? 3.3 : 5.4, dvx = u((v.tx - v.x) * kp + v.evx + ax, -15.5, 15.5), dvy = u((v.ty - v.y) * kp + v.evy + ay, -8.5, 8.5);
       v.vx += (dvx - v.vx) * (1 - Math.exp(-8.5 * B));
       v.vy += (dvy - v.vy) * (1 - Math.exp(-8.5 * B));
       v.x = u(v.x + v.vx * B, -11.6, 11.6), v.y = u(v.y + v.vy * B, -2.75, 2.75);
       let f = v.inst;
-      f.roll = u(-v.vx * 0.095, -0.82, 0.82);
+      let bank = u(-v.vx * 0.095, -0.82, 0.82);
+      f.roll = v.rollEvT > 0 ? bank + (1 - v.rollEvT / 0.42) * 6.2832 * (v.rollDir || 1) : bank;
       f.yaw = Math.PI + u(v.vx * 0.032, -0.32, 0.32);
-      f.pitch = u(-v.vy * 0.045, -0.28, 0.28);
+      f.pitch = u(-v.vy * 0.045 - (v.vz || 0) * 0.012, -0.32, 0.32);
     }
     updateEnts(B) {
       let A = this.player, surgeZ = this.liftLock() ? 0 : 42 * (A.surge || 0);
@@ -3517,7 +3683,12 @@ var hA = class {
               }
               if (midHold) v.z = Math.max(v.hold - 3.5, v.z - surgeZ * 0.12 * B), A.boosting || (v.z += (v.hold - v.z) * (1 - Math.exp(-4 * B)));
               else {
-                surgeZ > 1.5 ? v.z -= surgeZ * B : v.z < v.hold - 0.05 && (v.z = Math.min(v.hold, v.z + 10 * B));
+                if (surgeZ > 1.5) v.vz = -surgeZ, v.z -= surgeZ * B;
+                else if (v.cruiser) v.vz = 0, v.z < v.hold - 0.05 && (v.z = Math.min(v.hold, v.z + 10 * B));
+                else {
+                  let dz = (v.tz ?? v.hold) - v.z;
+                  v.vz = u(dz * 3.4, -12, 12), v.z += v.vz * B;
+                }
                 if (v.z <= 4.2 && A.surge > 0.28 || v.z <= 1.8) {
                   if (!v.snapShot && v.z > 2 && !A.dead) {
                     v.snapShot = true;
@@ -3528,20 +3699,27 @@ var hA = class {
                   break;
                 }
               }
-              if (v.state === "hold") v.fireCd -= B, v.fireCd <= 0 && (v.state = "tell", v.st = 0, this.sfx.play("tell", 0.45, P ? 1 : 1.3, 0.15));
-              else {
+              if (v.state === "hold") {
+                v.fireCd -= B;
+                if (v.fireCd <= 0) {
+                  let sqNext = v.sqId ? (this.sqFire.get(v.sqId) || 0) : 0;
+                  if (v.sqId && this.runT < sqNext) v.fireCd = 0.08 + Math.random() * 0.14;
+                  else v.state = "tell", v.st = 0, v.sqId && this.sqFire.set(v.sqId, this.runT + 0.34), this.sfx.play("tell", 0.45, P ? 1 : 1.3, 0.15);
+                }
+              } else {
                 let w = Math.min(1, v.st / v.tellDur);
                 if (f.tint = T(y), f.tintA = (0.12 + 0.28 * Math.abs(Math.sin(v.st * 15))) * w, f.boost = 1 + 2 * w, f.lights = P ? v.muzzles.map((C) => ({ p: C, r: 0.4 + 1 * w, col: y, a: 0.3 + 0.7 * w })) : [{ p: [0, 0, 0.3], r: 0.5 + 1.2 * w, col: y, a: 0.3 + 0.7 * w }], v.st >= v.tellDur) {
                   f.tintA = 0, f.boost = 0, f.lights = [];
                   let C = P ? v.muzzles.map((Q) => [-Q[0] + v.x, Q[1] + v.y, -Q[2] + v.z]) : [[v.x, v.y, v.z - 0.4]];
                   for (let Q of C) {
-                    let dd = this.dirTo(Q), nf = v.fan || 1;
+                    let lead = (this.cfg.inten | 0) * 0.05 + (P ? 0.14 : 0.08);
+                    let dd = v.cruiser || v.sniper ? this.dirTo(Q) : this.dirToLead(Q, lead), nf = v.fan || 1;
                     for (let q2 = 0; q2 < nf; q2++) {
                       let an = (q2 - (nf - 1) / 2) * 0.14, c2 = Math.cos(an), s2 = Math.sin(an);
                       this.fireBossBolt(Q, [dd[0] * c2 + dd[2] * s2, dd[1], -dd[0] * s2 + dd[2] * c2], v.sniper ? 40 : P ? 23 : 20, v.tellDur, v.sniper ? 16 : P ? 12 : 10, v.kind);
                     }
                   }
-                  if (v.sniper) v.tx = (v.x > 0 ? -1 : 1) * (3.5 + Math.random() * 5), v.aiT = 1.2;
+                  if (v.sniper) v.tx = (v.x > 0 ? -1 : 1) * (4.2 + Math.random() * 5), v.manT = 1.4;
                   this.sfx.play("enemyshoot", 0.55, P ? 1 : 1.3, 0.05, v.x / 14), v.state = "hold", v.shDown = 0.7, v.fireCd = ((v.cruiser ? 1.45 : v.sniper ? 3.1 : P ? 1.85 : 2.5) + Math.random() * 0.8) / ((this.dmE ?? this.dm) * 1.5);
                 }
               }
@@ -3552,16 +3730,17 @@ var hA = class {
           case "seeker": {
             if (f.roll += v.spin * B * 3, v.state === "in") {
               v.dodgeCd = (v.dodgeCd ?? 0.2) - B;
-              let wv = Math.cos(v.t * 3.1 + v.phase) * 4.4;
               if (v.dodgeCd <= 0) for (let b of this.bolts) if (b.friendly && !b.dec && b.z < v.z && b.vz > 6) {
                 let dt = (v.z - b.z) / b.vz;
                 if (dt > 0.02 && dt < 0.5 && Math.hypot(v.x - (b.x + b.vx * dt), v.y - (b.y + b.vy * dt)) < 2.2) {
-                  v.evx = (v.x >= b.x ? 1 : -1) * 11, v.dodgeCd = 0.65;
+                  v.evx = (v.x >= b.x ? 1 : -1) * 11.5, v.dodgeCd = 0.6;
                   break;
                 }
               }
-              v.evx = (v.evx ?? 0) * Math.exp(-4 * B);
-              v.x = u(v.x + (wv + v.evx) * B, -11.4, 11.4), v.z -= (38 + surgeZ) * B, v.z <= v.hold && (v.state = "tell", v.st = 0, this.sfx.play("tell", 0.5, 1.5, 0.15));
+              v.evx = (v.evx ?? 0) * Math.exp(-4.2 * B);
+              let ad = v.arcDir || 1, frac = u((v.z - v.hold) / 48, 0, 1), leadX = A.x + ad * frac * 4.2, leadY = A.y + (v.by > 0 ? 1 : -1) * frac * 1.1;
+              let svx = u((leadX - v.x) * 2.3 + v.evx, -11, 11), svy = u((leadY - v.y) * 2.0, -5, 5);
+              v.x = u(v.x + svx * B, -11.4, 11.4), v.y = u(v.y + svy * B, -2.7, 2.7), f.yaw = Math.PI + u(svx * 0.04, -0.35, 0.35), v.z -= (38 + surgeZ) * B, v.z <= v.hold && (v.state = "tell", v.st = 0, this.sfx.play("tell", 0.5, 1.5, 0.15));
             } else if (v.state === "tell") {
               v.z -= surgeZ * B;
               let P = Math.min(1, v.st / v.tellDur);
@@ -3614,8 +3793,9 @@ var hA = class {
               v.passed = true;
               let P = hyp(v.x - A.x, v.y - A.y);
               if (P < 1.5 && !A.dead) {
-                let w = P < 0.5;
-                this.score += w ? 750 : 250, this.combo++, this.comboT = 3.6, A.hull = Math.min(A.max, A.hull + 3), this.popup(w ? "Perfect +750" : "Ring +250", [v.x, v.y, 2], w ? "#fff1d6" : "#ffd58a", w ? 22 : 17), this.burst([v.x, v.y, 0], "#ffd58a", 16, 4, 0.6), this.sfx.play("ring", 0.7, w ? 1.25 : 1, 0.08), v.alive = false;
+                let w = P < 0.5, rc = w && this.mode === "sector" ? 3 : 0;
+                rc > 0 && this.awardCoins(rc);
+                this.score += w ? 750 : 250, this.combo++, this.comboT = 3.6, A.hull = Math.min(A.max, A.hull + 3), this.popup(w ? (rc ? "Perfect +750 +3c" : "Perfect +750") : "Ring +250", [v.x, v.y, 2], w ? "#fff1d6" : "#ffd58a", w ? 22 : 17), this.burst([v.x, v.y, 0], "#ffd58a", 16, 4, 0.6), this.sfx.play("ring", 0.7, w ? 1.25 : 1, 0.08), v.alive = false;
               }
             }
             v.z < -6 && (v.alive = false);
@@ -3711,8 +3891,8 @@ var hA = class {
     crashEnt(e, ix = 0, iy = 0, iz = 0, label = "", sc = 0) {
       if (!e || !e.alive) return;
       e.alive = false;
-      if (e.cruiser) {
-        this.score += e.bonus, this.popup(`${e.title} down +${e.bonus}`, [e.x, e.y, e.z - 3], "#ffe1a8", 24), this.burst([e.x, e.y, e.z], "#ffb066", 60, 11, 1.4), this.burst([e.x, e.y, e.z], y, 30, 8, 1.2), this.shake(10), this.sfx.play("boombig", 0.9, 1), this.flashScreen(255, 220, 160, 0.35), e.heal && (this.player.hull = Math.min(this.player.max, this.player.hull + e.heal)), e.pick && (this.pickT = 1.6), this.mid === e && (this.mid = null);
+      if (e.cruiser || e.ace) {
+        this.score += e.bonus, this.popup(`${e.title} down +${e.bonus}`, [e.x, e.y, e.z - 3], "#ffe1a8", 24), this.burst([e.x, e.y, e.z], "#ffb066", 60, 11, 1.4), this.burst([e.x, e.y, e.z], y, 30, 8, 1.2), this.shake(10), this.sfx.play("boombig", 0.9, 1), this.flashScreen(255, 220, 160, 0.35), e.heal && (this.player.hull = Math.min(this.player.max, this.player.hull + e.heal)), e.coins && this.mode === "sector" && this.awardCoins(e.coins), e.pick && (this.pickT = 1.6), this.mid === e && (this.mid = null);
       }
       let big = e.kind === "gunner" || e.cruiser;
       this.burst([e.x, e.y, e.z], "#ffb066", big ? 28 : 18, 7, 1), this.burst([e.x, e.y, e.z], y, big ? 18 : 10, 6, 0.8), this.sfx.play("boom", big ? 0.8 : 0.65, 0.85 + Math.random() * 0.25, 0.04), this.shake(big ? 5 : 3);
@@ -3755,8 +3935,8 @@ var hA = class {
           this.addBolt(true, [B.x, B.y, B.z], [Math.cos(an) * 14, Math.sin(an) * 9, 8], 3, 0.16, 0, "split");
         }
       }
-      if (B.cruiser) {
-        this.score += B.bonus, this.popup(`${B.title} down +${B.bonus}`, [B.x, B.y, B.z - 3], "#ffe1a8", 24), this.burst([B.x, B.y, B.z], "#ffb066", 60, 11, 1.4), this.burst([B.x, B.y, B.z], y, 30, 8, 1.2), this.shake(10), this.sfx.play("boombig", 0.9, 1), this.flashScreen(255, 220, 160, 0.35), B.heal && (this.player.hull = Math.min(this.player.max, this.player.hull + B.heal)), B.pick && (this.pickT = 1.6), this.mid === B && (this.mid = null);
+      if (B.cruiser || B.ace) {
+        this.score += B.bonus, this.popup(`${B.title} down +${B.bonus}`, [B.x, B.y, B.z - 3], "#ffe1a8", 24), this.burst([B.x, B.y, B.z], "#ffb066", 60, 11, 1.4), this.burst([B.x, B.y, B.z], y, 30, 8, 1.2), this.shake(10), this.sfx.play("boombig", 0.9, 1), this.flashScreen(255, 220, 160, 0.35), B.heal && (this.player.hull = Math.min(this.player.max, this.player.hull + B.heal)), B.coins && this.mode === "sector" && this.awardCoins(B.coins), B.pick && (this.pickT = 1.6), this.mid === B && (this.mid = null);
       }
       let v = B.kind === "rock" ? "#b8a4ff" : y;
       let big = B.kind === "gunner", hot = Math.min(20, this.combo), pl = this.player;
@@ -4791,14 +4971,38 @@ var hA = class {
       let open = k <= c.cleared;
       return `<button class="pip ${open ? "" : "lock"} ${!done && k === t.k ? "cur" : ""}" data-k="${k}" ${open ? "" : "disabled"} aria-label="Chapter ${k + 1}, ${q.name}"><b>${k + 1}</b><span>${starStr(popc(c.sb[k]))}</span></button>`;
     }).join(""), M("hmStrip").querySelectorAll("button:not(.lock)").forEach((b) => b.addEventListener("click", () => openCard(+b.dataset.k, "brief")));
-    M("play").innerHTML = done ? "<b>Replay</b><small>Pick a chapter</small>" : `<b>${t.mode === "cont" ? "Continue" : "Launch"}</b><small>Chapter ${t.k + 1}: ${d.name}</small>`, M("hmShip").textContent = s.name, M("hmCh").textContent = `${Math.min(c.cleared, n)} of ${n} cleared`, M("homeHangar").classList.toggle("hint", !done && !match && L.shipState(recI) === "own"), M("homeCoins").innerHTML = coinsHTML(L.getCoins()), document.documentElement.style.setProperty("--accent", s.accent);
+    M("play").innerHTML = done ? "<b>Replay</b><small>Pick a chapter</small>" : `<b>${t.mode === "cont" ? "Continue" : "Launch"}</b><small>Chapter ${t.k + 1}: ${d.name}</small>`, M("hmShip").textContent = s.name, M("hmCh").textContent = `${Math.min(c.cleared, n)} of ${n} cleared`, M("homeHangar").classList.toggle("hint", L.canBuyAnyTech() || !done && !match && L.shipState(recI) === "own"), M("homeCoins").innerHTML = coinsHTML(L.getCoins()), document.documentElement.style.setProperty("--accent", s.accent);
+  }
+  var hgTab = "ship";
+  function setHgTab(tab) {
+    hgTab = tab === "tech" ? "tech" : "ship";
+    BA.hangar.classList.toggle("tech", hgTab === "tech");
+    M("hgTabShip").classList.toggle("on", hgTab === "ship");
+    M("hgTabTech").classList.toggle("on", hgTab === "tech");
+    M("hgSub").textContent = hgTab === "tech" ? "Permanent Hangar Tech applies from takeoff in every Campaign chapter." : "Matched ships take 15% less damage and score 10% more in their best chapters.";
+    hgTab === "tech" && renderTech();
+  }
+  function renderTech() {
+    let coins = L.getCoins();
+    M("hgCoins").innerHTML = coinsHTML(coins);
+    M("hgTabTech").classList.toggle("hint", L.canBuyAnyTech());
+    M("hgTechGrid").innerHTML = TECH_UPS.map((t) => {
+      let lv = L.techLevel(t.id), cost = L.techCost(t.id), pips = Array.from({ length: t.max }, (_, k) => `<i class="${k < lv ? "on" : ""}"></i>`).join("");
+      let btn = cost === null ? `<button disabled>Maxed (Lv ${lv})</button>` : `<button data-tid="${t.id}" ${coins < cost ? "disabled" : ""}>${coins >= cost ? `Upgrade \xB7 ${cost}c` : `Need ${cost}c (${cost - coins} more)`}</button>`;
+      return `<div class="tcard" style="--c:${CATC[t.cat]}"><em>${t.cat} \xB7 Lv ${lv}/${t.max}</em><b>${t.name}</b><div class="tpips">${pips}</div><span>${t.desc}</span>${btn}</div>`;
+    }).join("");
+    M("hgTechGrid").querySelectorAll("button[data-tid]").forEach((b) => b.addEventListener("click", () => {
+      L.buyTech(b.dataset.tid) && (renderTech(), hs());
+    }));
   }
   function hg() {
     let i = L.view, s = a[i], st = L.shipState(i), n = CHAPTERS.length, coins = L.getCoins(), uk = SHIP_UNLOCK[s.id], price = SHIP_PRICE[s.id], best = CHAPTERS.map((d, k) => ({ d, k })).filter((o) => o.d.rec === s.id), act = M("hgAct");
     M("hgName").textContent = s.name, M("hgTag").textContent = s.tag, yA("hgHull", s.hull / 170), yA("hgSpeed", (s.speed - 0.8) / 0.4), yA("hgFire", (s.fire - 0.8) / 0.8), document.documentElement.style.setProperty("--accent", s.accent), M("hgDots").innerHTML = a.map((q, k) => `<i class="${k === i ? "on" : ""}"></i>`).join("");
     M("hgBest").innerHTML = best.length ? `Best for ${best.map((o) => `chapter ${o.k + 1}`).join(" and ")}. ${best[0].d.cond}` : "An all-round pick.", M("hgStory").innerHTML = st === "lock" ? `Locked. Clear chapter ${uk + 1} (${CHAPTERS[uk].name}) to find this ship.` : uk === void 0 ? "Standard issue. Every pilot starts here." : CHAPTERS[uk].story;
-    st === "own" ? (act.textContent = i === L.sel ? "Selected" : "Select", act.disabled = i === L.sel) : st === "buy" ? (act.textContent = coins >= price ? `Buy for ${price}` : `${price} coins, need ${price - coins} more`, act.disabled = coins < price) : (act.textContent = `Clear chapter ${uk + 1} to unlock`, act.disabled = true), M("hgCoins").innerHTML = coinsHTML(coins);
+    st === "own" ? (act.textContent = i === L.sel ? "Selected" : "Select", act.disabled = i === L.sel) : st === "buy" ? (act.textContent = coins >= price ? `Buy for ${price}` : `${price} coins, need ${price - coins} more`, act.disabled = coins < price) : (act.textContent = `Clear chapter ${uk + 1} to unlock`, act.disabled = true), M("hgCoins").innerHTML = coinsHTML(coins), M("hgTabTech").classList.toggle("hint", L.canBuyAnyTech()), hgTab === "tech" && renderTech();
   }
+  M("hgTabShip").addEventListener("click", () => setHgTab("ship"));
+  M("hgTabTech").addEventListener("click", () => setHgTab("tech"));
   M("hPrev").addEventListener("click", () => {
     L.carousel(-1), hg();
   });
@@ -4944,11 +5148,11 @@ var hA = class {
     let B = Math.floor(g.time);
     M("overStars").textContent = g.victory && g.clear ? `${CHAPTERS[g.clear.k].name}   ${"★".repeat(popc(g.clear.bits))}${"☆".repeat(3 - popc(g.clear.bits))}` : "", M("overMeta").textContent = `${sector ? `Chapter ${n}   \xB7   ` : ""}${Math.floor(B / 60)}:${String(B % 60).padStart(2, "0")} in the rift   \xB7   ${g.hits} hits taken   \xB7   +${g.coins} coins${g.retries ? `   \xB7   ${g.retries} retr${g.retries > 1 ? "ies" : "y"}` : ""}`, M("overBest").textContent = g.victory ? "" : g.newBest ? "New best" : `Best ${String(g.best).padStart(6, "0")}`, M("overBest").classList.toggle("new", g.newBest);
     let rec = sector ? a.find((q) => q.id === CHAPTERS[g.chapter].rec) : null, ri = rec ? a.indexOf(rec) : -1, dead = !g.victory;
-    M("overNote").textContent = sector && dead ? `Chapter ${n} restarts with the upgrades you had when it began.${a[L.sel].id === rec.id ? " Your ship is matched to this chapter." : L.shipState(ri) === "own" ? ` The ${rec.name} suits this chapter better.` : ""}` : sector ? "All 6 chapters cleared. Every ship and Boss Practice mission is unlocked." : "";
-    M("retry").style.display = sector && g.victory ? "none" : "", M("retry").textContent = sector ? `Retry chapter ${n}` : g.victory ? "Fight again" : "Retry boss", M("again").style.display = sector ? "" : "none", M("again").textContent = g.victory ? "Chapters" : "Change ship", M("over").classList.toggle("win", g.victory);
+    M("overNote").textContent = sector && dead ? `Chapter ${n} restarts with the upgrades you had when it began.${L.canBuyAnyTech() ? " You have enough coins for a permanent Hangar Tech upgrade!" : ` Banked coins: ${L.getCoins()} (buy Hangar Tech upgrades from 50c).`}${a[L.sel].id === rec.id ? " Your ship is matched to this chapter." : L.shipState(ri) === "own" ? ` The ${rec.name} suits this chapter better.` : ""}` : sector ? "All 6 chapters cleared. Every ship and Boss Practice mission is unlocked." : "";
+    M("retry").style.display = sector && g.victory ? "none" : "", M("retry").textContent = sector ? `Retry chapter ${n}` : g.victory ? "Fight again" : "Retry boss", M("again").style.display = sector ? "" : "none", M("again").textContent = g.victory ? "Chapters" : L.canBuyAnyTech() ? "Hangar · Tech!" : "Hangar & Tech", M("over").classList.toggle("win", g.victory);
   }
   L.onState = (g) => {
-    (g !== "play" || L.paused) && (L.keys.clear(), L.fireHeld = false, L.lockHeld = false, L.boostHeld = false, L.pointer.active = false, L.stick.on = false, L.stick.dx = L.stick.dy = L.stick.mag = 0), g === "play" && !L.paused && document.activeElement && document.activeElement.blur && document.activeElement.blur(), vA(BA.pick, g === "pick"), g === "pick" && vA(BA.intro, false), g !== "home" && (vA(BA.map, false), vA(BA.prac, false)), g === "clear" ? (vA(BA.intro, false), openCard(L.chapter + 1, "clear")) : g !== "home" && hideCard(), g === "home" && (hideCard(), hs()), vA(BA.home, g === "home"), vA(BA.hangar, g === "hangar"), g === "hangar" && hg(), vA(BA.over, g === "over"), vA(BA.pause, g === "play" && L.paused || L.settingsOpen), g === "play" && L.paused && updPauseUI(), vA(BA.touch, g === "play" && L.touchUI), M("pauseBtn").style.display = g === "play" ? "block" : "none", g === "over" && TB();
+    (g !== "play" || L.paused) && (L.keys.clear(), L.fireHeld = false, L.lockHeld = false, L.boostHeld = false, L.pointer.active = false, L.stick.on = false, L.stick.dx = L.stick.dy = L.stick.mag = 0), g === "play" && !L.paused && document.activeElement && document.activeElement.blur && document.activeElement.blur(), vA(BA.pick, g === "pick"), g === "pick" && vA(BA.intro, false), g !== "home" && (vA(BA.map, false), vA(BA.prac, false)), g === "clear" ? (vA(BA.intro, false), openCard(L.chapter + 1, "clear")) : g !== "home" && hideCard(), g === "home" && (hideCard(), hs()), vA(BA.home, g === "home"), vA(BA.hangar, g === "hangar"), g === "hangar" && (setHgTab(L.hangarFrom === "over" && L.canBuyAnyTech() ? "tech" : hgTab), hg()), vA(BA.over, g === "over"), vA(BA.pause, g === "play" && L.paused || L.settingsOpen), g === "play" && L.paused && updPauseUI(), vA(BA.touch, g === "play" && L.touchUI), M("pauseBtn").style.display = g === "play" ? "block" : "none", g === "over" && TB();
   };
   var DB = 0;
   L.onBossIntro = (g, B) => {

@@ -487,7 +487,7 @@ box(cockpit,0,.52,1.55,3.15,.12,.24,bone);box(cockpit,0,.59,1.55,3.00,.035,.16,d
     play(B, A = 1, v = 1, f = 0.03, pan = 0) {
       if (this.muted) return;
       if (!this.ctx || !this.ready) {
-        (B === "launch" || B === "boost" || B === "liftoff" || B === "warn") && this.pending.length < 8 && this.pending.push({ name: B, vol: A, pitch: v, cd: f, pan, t: performance.now() });
+        (B === "launch" || B === "boost" || B === "liftoff" || B === "warn" || B === "missilewarn") && this.pending.length < 8 && this.pending.push({ name: B, vol: A, pitch: v, cd: f, pan, t: performance.now() });
         return;
       }
       let P = this.ctx.currentTime, w = this.last.get(B) ?? -1, cp = SFX_CAP[B];
@@ -513,7 +513,7 @@ box(cockpit,0,.52,1.55,3.15,.12,.24,bone);box(cockpit,0,.59,1.55,3.00,.035,.16,d
       }, Q.start(), SFX_DUCK.has(B) && this.busA.gain.cancelScheduledValues(P) === this.busA.gain && (this.busA.gain.setTargetAtTime(0.45, P, 0.02), this.busA.gain.setTargetAtTime(1, P + 0.12, 0.2));
     }
   };
-  var SFX_CAP = { enemyshoot: [3, 0.055], shoot: [4, 0.04], gunnershot: [3, 0.06], hit: [4, 0.04], tink: [3, 0.05], shieldblock: [3, 0.06], boom: [3, 0.07], tell: [3, 0.1], rocketlaunch: [2, 0.14], evade: [2, 0.22], liftoff: [1, 0.6], levelup: [1, 0.4], swoop: [1, 0.3], boost: [1, 0.3], boostend: [1, 0.3], bosslaser: [3, 0.06], beam: [1, 0.5], beamcharge: [1, 0.5], ring: [3, 0.05], lock: [3, 0.05] };
+  var SFX_CAP = { enemyshoot: [3, 0.055], shoot: [4, 0.04], gunnershot: [3, 0.06], hit: [4, 0.04], tink: [3, 0.05], shieldblock: [3, 0.06], boom: [3, 0.07], tell: [3, 0.1], rocketlaunch: [2, 0.14], missilewarn: [1, 0.45], warn: [1, 0.35], evade: [2, 0.22], liftoff: [1, 0.6], levelup: [1, 0.4], swoop: [1, 0.3], boost: [1, 0.3], boostend: [1, 0.3], bosslaser: [3, 0.06], beam: [1, 0.5], beamcharge: [1, 0.5], ring: [3, 0.05], lock: [3, 0.05] };
   var SFX_AMB = /* @__PURE__ */ new Set(["enemyshoot", "hit", "tink", "shieldblock", "tell", "swoop", "shoot", "gunnershot"]);
   var SFX_DUCK = /* @__PURE__ */ new Set(["boombig", "hurt", "cannondown", "stun"]);
   function T(g) {
@@ -2267,7 +2267,7 @@ var hA = class {
       E(this, "homeT", 0);
       E(this, "player", { x: 0, y: 0, tx: 0, ty: 0, vx: 0, vy: 0, hull: 110, max: 110, grace: 0, rolling: false, rollT: 0, rollCd: 0, rollCh: 1, rollLen: 0.55, rollRef: false, rollDir: 1, fireCd: 0, boostE: 100, boosting: false, surge: 0, lockT: 0, lockAdd: 0, locks: [], lockCd: 0, bank: 0, pitch: 0, spin: 0, deflects: 0, dead: false, deadT: 0 });
       E(this, "shipInst");
-      E(this, "ents", []), E(this, "HOST", { gunner: 1, drone: 1, seeker: 1, rocket: 1, mine: 1 }), E(this, "hostCap", 12), E(this, "capDrops", 0);
+      E(this, "ents", []), E(this, "wrecks", []), E(this, "rkSalvo", null), E(this, "rkSalvoCd", 0), E(this, "HOST", { gunner: 1, drone: 1, seeker: 1, rocket: 1, mine: 1 }), E(this, "hostCap", 12), E(this, "capDrops", 0);
       E(this, "bolts", []);
       E(this, "parts", []);
       E(this, "pops", []);
@@ -2600,10 +2600,10 @@ var hA = class {
     }
     beginBoss() {
       let B = this.queue[0];
-      this.boss = B === "halyard" ? new LA(this) : B === "cormorant" ? new $(this) : B === "bulwark" ? new BW(this) : B === "maelstrom" ? new MS(this) : B === "lantern" ? new LT(this) : new DR(this), this.lastBossName = this.boss.name, this.stage = "boss", this.wing = null, this.mid = null, this.pickT = 0, this.bossIntroT = 3, this._bph = void 0, this._dfin = false, this._dfx = 0, this.bossDownT = 0, this.ents = this.ents.filter((A) => A.kind === "rock" || A.kind === "ring"), this.sfx.play("warn", 0.9, 1), this.onBossIntro(this.boss.name, BOSS_SUB[B]), this.combo = 0;
+      this.rkSalvo = null, this.rkSalvoCd = 0, this.boss = B === "halyard" ? new LA(this) : B === "cormorant" ? new $(this) : B === "bulwark" ? new BW(this) : B === "maelstrom" ? new MS(this) : B === "lantern" ? new LT(this) : new DR(this), this.lastBossName = this.boss.name, this.stage = "boss", this.wing = null, this.mid = null, this.pickT = 0, this.bossIntroT = 3, this._bph = void 0, this._dfin = false, this._dfx = 0, this.bossDownT = 0, this.ents = this.ents.filter((A) => A.kind === "rock" || A.kind === "ring"), this.sfx.play("warn", 0.9, 1), this.onBossIntro(this.boss.name, BOSS_SUB[B]), this.combo = 0;
     }
     resetField() {
-      this.ents.length = 0, this.bolts.length = 0, this.parts.length = 0, this.pops.length = 0, this.boss = null, this.pickT = 0, this.bPrev = this.bOn = this.bOff = this.bPending = false, this.keys.clear(), this.fireHeld = this.lockHeld = this.boostHeld = false, this.pointer.active = false, this.resetClouds();
+      this.ents.length = 0, this.wrecks.length = 0, this.rkSalvo = null, this.rkSalvoCd = 0, this.bolts.length = 0, this.parts.length = 0, this.pops.length = 0, this.boss = null, this.pickT = 0, this.bPrev = this.bOn = this.bOff = this.bPending = false, this.keys.clear(), this.fireHeld = this.lockHeld = this.boostHeld = false, this.pointer.active = false, this.resetClouds();
       let B = this.player;
       B.x = B.tx = 0, B.y = B.ty = 0, B.vx = B.vy = 0, B.grace = 1.2, B.rolling = false, B.rollCd = 0, B.rollCh = this.rollMax(), B.rollRef = false, B.boostE = 100, B.boosting = false, B.surge = 0, B.locks = [], B.lockT = 0, B.lockCd = 0, B.lockCdMax = 1, B.dead = false, B.deadT = 0, B.deflects = 0, this.shipInst.visible = true, this.scriptI = 0, this.bossDownT = 0, this.chainT = 0, this.chainN = 0, this.wing = null, this.gun = { cd: 0.6, scan: 0, tgt: null, yaw: 0, pit: 0, dcd: 0, flash: 0, act: 0, shotT: -9, defT: -9, lvT: -9, side: 1, kills: 0, intercepts: 0 }, this.mid = null;
     }
@@ -2611,7 +2611,7 @@ var hA = class {
       this.state !== "over" && !this.player.dead || (this.retries++, this.bossBonus = Math.max(1e3, Math.floor(this.bossBonus / 2)), this.state = "play", this.resetField(), this.player.hull = this.player.max, this.combo = 0, this.endT = 0, this.resultCache = null, this.queue.length > 0 && (this.mode !== "sector" || this.stage === "boss") ? this.beginBoss() : (this.stage = "waves", this.waveT = 0, this.buildScript()), this.onState("play"));
     }
     toHome() {
-      this.chapter = 0, this.envT = 0, this.airfield = false, this.afObjs = [], this.launchT = this.launchAlt = this.launchDist = this.launchPitch = this.launchBoost = 0, this.spdK = 1, this.climbA = 0, this.view = this.sel, this.state = "home", this.paused = false, this.boss = null, this.ents.length = 0, this.bolts.length = 0, this.resetClouds(), this.onState("home");
+      this.chapter = 0, this.envT = 0, this.airfield = false, this.afObjs = [], this.launchT = this.launchAlt = this.launchDist = this.launchPitch = this.launchBoost = 0, this.spdK = 1, this.climbA = 0, this.view = this.sel, this.state = "home", this.paused = false, this.boss = null, this.ents.length = 0, this.wrecks.length = 0, this.rkSalvo = null, this.rkSalvoCd = 0, this.bolts.length = 0, this.resetClouds(), this.onState("home");
     }
     finish(B) {
       this.endT > 0 || (this.won = B, this.endT = B ? 2.2 : 1.6, this.mode === "sector" && (B ? this.clearSave() : this.awardCoins(Math.floor(Math.max(0, this.score - this.chScore0) / 3200))));
@@ -2801,7 +2801,7 @@ var hA = class {
           w = this.meshes.mine, C = 1, Q = 0.55;
           break;
         case "rocket":
-          w = this.meshes.rocket, C = 2, Q = 0.56;
+          w = this.meshes.rocket, C = 2, Q = 0.42;
           break;
         case "crate":
           w = this.meshes.rocks[0], C = 4, Q = 0.7;
@@ -2811,9 +2811,37 @@ var hA = class {
       }
       let e = V(w);
       (B === "gunner" || B === "drone") && (e.yaw = Math.PI, e.sx = e.sy = e.sz = 1.18), B === "rock" && (e.sx = e.sy = e.sz = P), B === "seeker" && (e.yaw = Math.PI, e.sx = e.sy = e.sz = 1.18), B === "rocket" && (f = Math.min(f, -24), e.yaw = 0, e.pitch = 0, e.sx = e.sy = e.sz = 1.65);
-      let r = { id: this.nextId++, kind: B, x: A, y: v, z: f, z0: f, vx: 0, vy: 0, vz: 0, hp: C, maxhp: C, r: Q, inst: e, alive: true, t: 0, state: "in", st: 0, bx: A, by: v, phase: Math.random() * 6, hold: B === "gunner" ? 24 : B === "drone" ? 26 : 30, lx: 0, ly: 0, fireCd: 0.95 + Math.random() * 0.75, size: P, spin: (Math.random() - 0.5) * 2, tellDur: B === "rocket" ? 0.78 : B === "seeker" ? 0.9 : 0.8, leave: B === "gunner" ? 9 : 8, passed: false, surpassed: false, boostDodged: false, muzzles: D };
+      let r = { id: this.nextId++, kind: B, x: A, y: v, z: f, z0: f, vx: 0, vy: 0, vz: 0, hp: C, maxhp: C, r: Q, inst: e, alive: true, t: 0, state: "in", st: 0, bx: A, by: v, phase: Math.random() * 6, hold: B === "gunner" ? 24 : B === "drone" ? 26 : 30, lx: 0, ly: 0, fireCd: 0.95 + Math.random() * 0.75, size: P, spin: (Math.random() - 0.5) * 2, tellDur: B === "rocket" ? 0.92 : B === "seeker" ? 0.9 : 0.8, leave: B === "gunner" ? 9 : 8, passed: false, surpassed: false, boostDodged: false, muzzles: D };
       r.targetPlayer = B === "rocket";
       return B === "ring" && (e.lights = [{ p: [0, 0, 0], r: 2.2, col: "#ff9a4a", a: 0.3 }]), B === "mine" && (e.lights = [{ p: [0, 0, 0], r: 1.2, col: y, a: 0.5 }]), B === "rocket" && (e.lights = [{ p: [0, 0, -0.9], r: 1.6, col: "#ff9a4a", a: 0.75 }]), B === "crate" && (e.tint = T("#ffd58a"), e.tintA = 0.5, e.sx = e.sy = e.sz = 0.8, e.lights = [{ p: [0, 0, 0], r: 2, col: "#ffd58a", a: 0.5 }]), this.ents.push(r), r;
+    }
+    spawnRocketOne(i, spread = 4.5) {
+      let c = 0;
+      for (let q of this.ents) q.alive && this.HOST[q.kind] && !q.cruiser && c++;
+      if (c >= this.hostCap) return this.capDrops = (this.capDrops | 0) + 1, null;
+      let x = u(this.player.x + (i === 0 ? 0 : (Math.random() * 2 - 1) * spread), -J + 0.6, J - 0.6), yy = u(this.player.y + (i === 0 ? 0 : (Math.random() * 2 - 1) * 1.4), -p, p), e = this.spawnEnemy("rocket", x, yy, -24 - i * 4.5);
+      return e.state = "tell", e;
+    }
+    queueRocketSalvo(n = 2, spread = 4.5, gap = 0.85) {
+      if (!this.paused && (this.rkSalvoCd > 0 || this.rkSalvo && this.rkSalvo.left > 0)) return;
+      let cnt = Math.max(1, n | 0);
+      this.spawnRocketOne(0, spread), this.sfx.play("missilewarn", 0.54, 1, 0.45);
+      if (cnt > 1 && !this.paused) this.rkSalvo = { left: cnt - 1, idx: 1, timer: gap, gap, spread };
+      else {
+        if (this.paused) for (let i = 1; i < cnt; i++) this.spawnRocketOne(i, spread);
+        this.rkSalvoCd = Math.max(4.2, 5.2 - 0.16 * (this.chapter | 0));
+      }
+    }
+    stepRocketSalvo(dt) {
+      this.rkSalvoCd > 0 && (this.rkSalvoCd = Math.max(0, this.rkSalvoCd - dt));
+      let s = this.rkSalvo;
+      if (!s || s.left <= 0) return;
+      s.timer -= dt;
+      if (s.timer <= 0) {
+        this.spawnRocketOne(s.idx++, s.spread), s.left--;
+        if (s.left <= 0) this.rkSalvo = null, this.rkSalvoCd = Math.max(4.2, 5.2 - 0.16 * (this.chapter | 0));
+        else s.timer = s.gap;
+      }
     }
     kit() {
       let B = [], A = (t, fn) => B.push({ t, fn }), S = (k, x, yy, z = 76, P2 = 1) => { let e = this.spawnEnemy(k, x, yy, z, P2); if (this.HOST[k]) { let c = 0; for (let q of this.ents) q.alive && q !== e && this.HOST[q.kind] && !q.cruiser && c++; c >= this.hostCap && (e.alive = false, this.capDrops = (this.capDrops | 0) + 1); } return e; }, K2 = {};
@@ -2860,7 +2888,7 @@ var hA = class {
         });
       };
       K2.rise = (t, n = 5, gap = 2.1) => { let h = (n - 1) / 2; for (let i = 0; i < n; i++) A(t + Math.abs(i - h) * 0.3, () => { let e = S("drone", (i - h) * gap, -8, 76); e.by = 1.5 - Math.abs(i - h) * 0.55, e.rise = true, e.phase = 0; }); };
-      K2.rockets = (t, n = 2, spread = 4.5) => { for (let i = 0; i < n; i++) A(t + i * 0.55, () => { let x = u(this.player.x + (i === 0 ? 0 : (Math.random() * 2 - 1) * spread), -J + 0.6, J - 0.6), yy = u(this.player.y + (i === 0 ? 0 : (Math.random() * 2 - 1) * 1.4), -p, p), e = S("rocket", x, yy, -24 - i * 4.5); e.state = "tell", this.sfx.play("warn", 0.48, 1.35, 0.08); }); };
+      K2.rockets = (t, n = 2, spread = 4.5) => { A(t, () => this.queueRocketSalvo(n, spread, 0.78)); };
       K2.crate = (t) => A(t, () => { this.toast("Supply drop: shoot or grab it", 2), S("crate", (Math.random() * 2 - 1) * 4, (Math.random() * 2 - 1) * 1.8, 76); });
       return K2;
     }
@@ -2873,7 +2901,7 @@ var hA = class {
       let R = Math.random, side = () => R() < 0.5 ? -1 : 1, last = "", n = 0, t0 = t;
       let lite = { rings: [4.5, (t2) => k.rings(t2, 5, -3 + R() * 2, R() - 0.5, 1.4, (R() - 0.5) * 0.7)], rocks: [4, (t2) => k.rocks(t2, [-10.2, -5.8, -1.4, 2.2, 6.4, 10.4].map((x) => x + (R() - 0.5) * 1.6))], v: [5.5, (t2) => k.v(t2, "drone")], line: [5, (t2) => k.line(t2, "drone", 5 + Math.floor(R() * 3))], seekers: [5, (t2) => k.seekers(t2, 3 + Math.floor(R() * 3))], crate: [4.5, (t2) => (k.crate(t2), k.rings(t2 + 1.5, 3, -1, 0, 1.2, 0))], shields: [7, (t2) => k.shields(t2)] };
       let heavy = { pincer: [7, (t2) => k.pincer(t2)], gv: [6.5, (t2) => k.v(t2, "gunner", 3, 3.2)], slalom: [9, (t2) => k.slalom(t2, this.gaps(6 + Math.floor(R() * 3)))], gpair: [5.5, (t2) => (k.at(t2, () => this.spawnEnemy("gunner", -3.4, 0.6, 76)), k.at(t2 + 0.4, () => this.spawnEnemy("gunner", 3.4, -0.4, 76)), k.seekers(t2 + 3, 3))], frig: [11, (t2) => { let sd = side(); k.say(t2 - 1, "Frigate crossing"), k.cruiser(t2, { x: -5.2 * sd, y: 0.4 + R(), s: 2.2, hp: 45, title: "Frigate", leave: 13, drift: 0.8 * sd, bonus: 1500, hold: 28 }); }], mines: [7, (t2) => k.mines(t2)], snipers: [8, (t2) => k.snipers(t2)], storm: [7, (t2) => k.storm(t2)] };
-      let S2 = { ...lite, ...heavy, rise: [5, (t2) => k.rise(t2, 5, 2.1)], rise3: [4.5, (t2) => k.rise(t2, 3, 3)], rockets: [4.5, (t2) => k.rockets(t2, 3, 4.2)], rockets2: [6, (t2) => (k.rockets(t2, 3, 4.5), k.rockets(t2 + 2.6, 3, 4.5))], riseRock: [7, (t2) => (k.rise(t2, 3, 2.8), k.rockets(t2 + 1.6, 3, 4.2))], riseLine: [5, (t2) => k.rise(t2, 7, 1.5)] };
+      let S2 = { ...lite, ...heavy, rise: [5, (t2) => k.rise(t2, 5, 2.1)], rise3: [4.5, (t2) => k.rise(t2, 3, 3)], rockets: [4.5, (t2) => k.rockets(t2, 3, 4.2)], rockets2: [6, (t2) => k.rockets(t2, 4, 4.5)], riseRock: [7, (t2) => (k.rise(t2, 3, 2.8), k.rockets(t2 + 1.6, 3, 4.2))], riseLine: [5, (t2) => k.rise(t2, 7, 1.5)] };
       let Z = [
         { lite: ["rise", "rise3", "rockets", "rings", "line", "crate"], heavy: ["pincer", "riseRock", "rockets2", "gpair"], over: ["rockets", "rise3", "line"] },
         { lite: ["v", "rockets", "seekers", "rings", "crate", "rise3"], heavy: ["gv", "gpair", "frig", "snipers", "shields"], over: ["rockets", "seekers", "v"] },
@@ -2902,6 +2930,7 @@ var hA = class {
       return t;
     }
     buildScript() {
+      this.rkSalvo = null, this.rkSalvoCd = 0;
       let k = this.kit(), t = 5, Rr = Math.random;
       k.say(0.4, "Takeoff"), k.rise(1.8, 3, 2.6), k.rings(4.2, 3, -2.4, 0.2, 2.4, 0.1), k.rockets(4.6, 1), k.rise(6.4, 5, 2), k.rockets(8.6, 2, 3.4), k.wing(26 + Rr() * 6, 10);
       t = this.compose(k, 11, 62, (q) => q < 27 ? 0 : q < 54 ? 1 : 2) + 3;
@@ -2910,6 +2939,7 @@ var hA = class {
       return this.script = k.B.sort((a, b) => a.t - b.t), this.scriptI = 0;
     }
     chScript(k) {
+      this.rkSalvo = null, this.rkSalvoCd = 0;
       let kt = this.kit(), R = Math.random, M = MIDS[k], pools = CH_POOLS[k], nm = CHAPTERS[k].name;
       let cru = (t0, o) => {
         kt.cruiser(t0, { x: 0, y: 0.6, s: o.s, hp: o.hp, title: o.title, sub: o.sub, mid: true, pick: true, leave: o.leave, bonus: o.bonus, heal: 15, hold: 27, fan: o.fan, shield: o.shield }), kt.escort(t0, null, o.esc[0], o.esc[1], o.esc[2]);
@@ -3136,6 +3166,13 @@ var hA = class {
       let w = this.wing, A = this.player;
       w.t -= B;
       let tx = u(A.x < 0 ? A.x + 3.4 : A.x - 3.4, -J, J), ty = u(A.y * 0.7 + 0.3, -p, p);
+      for (let e of this.ents) {
+        if (!e.alive || e.z < -6 || e.z > 14) continue;
+        if (e.kind === "rock" || e.kind === "mine" || e.kind === "rocket" && e.state === "fly") {
+          let dx = tx - e.x, dy = ty - e.y, d = Math.hypot(dx, dy);
+          if (d < 3.2 && d > 0.01) tx = u(tx + dx / d * 2.5, -J, J), ty = u(ty + dy / d * 1.4, -p, p);
+        }
+      }
       w.vx = (tx - w.x) * (1 - Math.exp(-4 * B)), w.x += w.vx, w.y += (ty - w.y) * (1 - Math.exp(-4 * B)), w.vx /= Math.max(B, 1e-4), w.cd -= B;
       w.cd <= 0 && (w.cd = 0.3, this.addBolt(true, [w.x, w.y, 1.6], [0, 0, 78], 1, 0.13, 0, "wingman")), w.t <= 0 && (this.wing = null, this.toast("Wingman peels off", 1.4));
     }
@@ -3262,7 +3299,7 @@ var hA = class {
         for (let s of this.ents) {
           if (s.alive && s.kind === "rocket" && s.z < 1 && (!hm || s.state !== "tell" || s.st > this.botSk.r0)) {
             let dx = Math.abs(s.x - I);
-            dx < 2.4 && (t += (2.4 - dx) * 45);
+            dx < 2.9 && (t += (2.9 - dx) * 45);
           }
           if (!s.alive || s.kind === "ring") continue;
           let isRk = s.kind === "rocket" && s.state === "fly" && s.z < 1;
@@ -3309,7 +3346,7 @@ var hA = class {
           this.doRoll(Math.random() < 0.5 ? -1 : 1), rolled = true;
           break;
         }
-        if (!rolled) for (let s of this.ents) if (s.alive && s.kind === "rocket" && s.state === "fly" && s.z > -9 && s.z < 0 && hyp(s.x - A.x, s.y - A.y) < 2 && (!hm || Math.random() < 0.15)) {
+        if (!rolled) for (let s of this.ents) if (s.alive && s.kind === "rocket" && s.state === "fly" && s.z > -11 && s.z < 0 && hyp(s.x - A.x, s.y - A.y) < 2.5 && (!hm || Math.random() < (this.botSk.r0 < 0.5 ? 0.3 : 0.15))) {
           this.doRoll(Math.random() < 0.5 ? -1 : 1);
           break;
         }
@@ -3324,18 +3361,18 @@ var hA = class {
       }
       if (!this.paused) {
         if (this.state === "pick") {
-          this.stepScenery(B, 6), this.stepParticles(B), this.bot && this.choose(this.pickOpts[0]);
+          this.stepScenery(B, 6), this.stepWrecks(B), this.stepParticles(B), this.bot && this.choose(this.pickOpts[0]);
           return;
         }
         if (this.state === "over") {
-          this.stepScenery(B, 6), this.stepParticles(B);
+          this.stepScenery(B, 6), this.stepWrecks(B), this.stepParticles(B);
           return;
         }
         if (this.state === "clear") {
-          this.stepScenery(B, 6), this.stepParticles(B), this.bot && this.nextChapter();
+          this.stepScenery(B, 6), this.stepWrecks(B), this.stepParticles(B), this.bot && this.nextChapter();
           return;
         }
-        this.runT += A, this.hitCd = Math.max(0, (this.hitCd ?? 0) - B), this.nmFx = Math.max(0, (this.nmFx ?? 0) - B), this.rushA += ((this.rushOn() ? 1 : 0) - this.rushA) * (1 - Math.exp(-6 * B)), this.rushOn() && (this.rushT -= B) <= 0 && (this.rushT = 1.15, this.sfx.play("warn", 0.22, 1.3, 0.02)), this.tickLaunch(A), this.envT = (this.envT || 0) + A * (1 + 0.55 * (this.player.surge || 0)), this.zoneCheck(), this.updatePlayer(A), this.updateGunner(A), this.updateStage(A), this.updateEnts(A), this.updateBolts(A), this.updateBoss(A), this.collide(A), this.stepParticles(A), this.stepScenery(A, (this.player.boosting ? 50 : 28) * this.spdK), this.comboT -= A, this.comboT <= 0 && (this.combo = 0), this.endT > 0 && (this.endT -= B, this.endT <= 0 && (this.state = "over", this.resultCache = this.makeResult(), this.onState("over")));
+        this.runT += A, this.hitCd = Math.max(0, (this.hitCd ?? 0) - B), this.nmFx = Math.max(0, (this.nmFx ?? 0) - B), this.rushA += ((this.rushOn() ? 1 : 0) - this.rushA) * (1 - Math.exp(-6 * B)), this.rushOn() && (this.rushT -= B) <= 0 && (this.rushT = 1.75, this.sfx.play("warn", 0.14, 0.72, 0.25)), this.tickLaunch(A), this.envT = (this.envT || 0) + A * (1 + 0.55 * (this.player.surge || 0)), this.zoneCheck(), this.updatePlayer(A), this.updateGunner(A), this.updateStage(A), this.stepRocketSalvo(A), this.updateEnts(A), this.updateBolts(A), this.updateBoss(A), this.collide(A), this.stepWrecks(A), this.stepParticles(A), this.stepScenery(A, (this.player.boosting ? 50 : 28) * this.spdK), this.comboT -= A, this.comboT <= 0 && (this.combo = 0), this.endT > 0 && (this.endT -= B, this.endT <= 0 && (this.state = "over", this.resultCache = this.makeResult(), this.onState("over")));
       }
     }
     stepScenery(B, A) {
@@ -3379,10 +3416,72 @@ var hA = class {
         A.dying < 0.2 && !this._dfin && (this._dfin = true, this.burst([A.pos[0], A.pos[1], A.pos[2]], "#fff1d6", 90, 14, 1.4), this.burst([A.pos[0], A.pos[1], A.pos[2]], "#ffb066", 70, 10, 1.6), this.flashScreen(255, 245, 220, 0.85), this.shake(18), this.hitstop = 0.12, this.sfx.play("boombig", 1, 0.8));
       }
     }
+    stepEnemyAI(v, B) {
+      let P = v.kind === "gunner", A = this.player;
+      v.dodgeCd = (v.dodgeCd ?? (0.25 + Math.random() * 0.35)) - B;
+      v.aiT = (v.aiT ?? (1 + Math.random() * 1.4)) - B;
+      v.evx = (v.evx ?? 0) * Math.exp(-3.8 * B);
+      v.evy = (v.evy ?? 0) * Math.exp(-3.8 * B);
+      if (v.tx === void 0) v.tx = v.bx, v.ty = v.by, v.vx = v.vx || 0, v.vy = v.vy || 0;
+      if (v.aiT <= 0) {
+        v.aiT = (P ? 1.8 : 1.25) + Math.random() * 1.25;
+        let sd = Math.random() < 0.5 ? -1 : 1;
+        if (v.drift) v.bx = u(v.bx, -9.8, 9.8);
+        let aimX = v.sniper ? sd * (4.2 + Math.random() * 5.2) : P ? u(v.bx + sd * (1.5 + Math.random() * 2.8), -10.2, 10.2) : u(v.bx * 0.72 + A.x * 0.18 + sd * (1.8 + Math.random() * 3.4), -10.6, 10.6);
+        let aimY = u((Math.random() * 2 - 1) * (P ? 1.7 : 2.3), -2.4, 2.4);
+        v.tx = aimX, v.ty = aimY;
+      }
+      if (v.dodgeCd <= 0) {
+        let best = null, bestDt = 0.72;
+        for (let b of this.bolts) {
+          if (!b.friendly || b.dec || b.z >= v.z - 0.6 || b.vz <= 6) continue;
+          let dt = (v.z - b.z) / b.vz;
+          if (dt <= 0.02 || dt >= bestDt) continue;
+          let px = b.x + b.vx * dt, py = b.y + b.vy * dt, dx = v.x - px, dy = v.y - py;
+          if (dx * dx + dy * dy < (P ? 5.6 : 4.8)) best = { dx, dy }, bestDt = dt;
+        }
+        if (best) {
+          let sx = Math.abs(best.dx) > 0.18 ? Math.sign(best.dx) : (v.x > 0 ? -1 : 1);
+          if (v.x > 8.6 && sx > 0 || v.x < -8.6 && sx < 0) sx = -sx;
+          let sy = Math.abs(best.dy) > 0.2 ? Math.sign(best.dy) : (v.y > 0.4 ? -1 : 1);
+          if (v.y > 2.1 && sy > 0 || v.y < -2.1 && sy < 0) sy = -sy;
+          let spd = P ? 7.8 : (v.sniper ? 11.2 : 12.6);
+          v.evx += sx * spd, v.evy += sy * (spd * 0.45), v.tx = u(v.x + sx * 3.6, -10.6, 10.6), v.ty = u(v.y + sy * 1.3, -2.4, 2.4);
+          v.dodgeCd = P ? 1.0 : (v.sniper ? 0.75 : 0.62);
+        }
+      }
+      let ax = 0, ay = 0;
+      for (let o of this.ents) {
+        if (!o.alive || o === v) continue;
+        if (o.kind === "rock" || o.kind === "mine") {
+          let dz = o.z - v.z;
+          if (dz > -4 && dz < 26) {
+            let dx = v.x - o.x, dy = v.y - o.y;
+            if (Math.abs(dy) < 0.25 && Math.abs(dx) < (o.r || 1) + 1.5) dy = v.y >= 0 ? -0.6 : 0.6;
+            let d = Math.hypot(dx, dy), lim = (o.r || 1) + 3.4;
+            if (d < lim && d > 0.01) { let f = (lim - d) / lim * 48; ax += dx / d * f, ay += dy / d * f * 1.45; }
+          }
+        } else if ((o.kind === "drone" || o.kind === "gunner" || o.kind === "seeker") && !o.cruiser && Math.abs(o.z - v.z) < 5.5) {
+          let dx = (v.x + (v.vx || 0) * 0.16) - (o.x + (o.vx || 0) * 0.16), dy = v.y - o.y, d = Math.hypot(dx, dy);
+          if (d < 3.6 && d > 0.01) { let f = (3.6 - d) / 3.6 * 24; ax += dx / d * f, ay += dy / d * f; }
+        }
+      }
+      let wx = v.tx + Math.sin(v.t * (P ? 0.95 : 1.7) + v.phase) * (P ? 1.4 : 2.2);
+      let wy = v.ty + Math.cos(v.t * 1.35 + v.phase) * (P ? 0.55 : 0.95);
+      let kp = P ? 3.2 : 5.2, dvx = u((wx - v.x) * kp + v.evx + ax, -15, 15), dvy = u((wy - v.y) * kp + v.evy + ay, -8, 8);
+      v.vx += (dvx - v.vx) * (1 - Math.exp(-8.5 * B));
+      v.vy += (dvy - v.vy) * (1 - Math.exp(-8.5 * B));
+      v.x = u(v.x + v.vx * B, -11.6, 11.6), v.y = u(v.y + v.vy * B, -2.75, 2.75);
+      let f = v.inst;
+      f.roll = u(-v.vx * 0.095, -0.82, 0.82);
+      f.yaw = Math.PI + u(v.vx * 0.032, -0.32, 0.32);
+      f.pitch = u(-v.vy * 0.045, -0.28, 0.28);
+    }
     updateEnts(B) {
       let A = this.player, surgeZ = this.liftLock() ? 0 : 42 * (A.surge || 0);
       for (let v of this.ents) {
         if (!v.alive) continue;
+        v.px = v.x, v.py = v.y, v.pz = v.z;
         v.t += B, v.st += B;
         let f = v.inst;
         switch (v.kind) {
@@ -3399,12 +3498,24 @@ var hA = class {
               break;
             }
             if (v.rise && v.state === "in" && (v.y += (v.by - v.y) * (1 - Math.exp(-2.4 * B))), v.state === "in") {
+              if (!v.cruiser) {
+                for (let o of this.ents) if (o.alive && o !== v && (o.kind === "drone" || o.kind === "gunner") && Math.abs(o.z - v.z) < 6) {
+                  let dx = v.x - o.x, d = Math.abs(dx);
+                  if (d < 2.6 && d > 0.01) v.x = u(v.x + Math.sign(dx) * (2.6 - d) * 3.5 * B, -11.4, 11.4), v.bx = v.x;
+                }
+              }
               v.z -= ((P ? 38 : 30) + (midHold ? 0 : surgeZ)) * B;
               v.z <= v.hold && (!midHold && A.surge > 0.25 ? (v.state = "hold", v.st = 0) : (v.z = v.hold, v.state = "hold", v.st = 0));
             } else if (v.state === "hold" || v.state === "tell") {
-              if (v.drift && (v.bx += v.drift * B), v.x = v.bx + Math.sin(v.t * (P ? 0.8 : 1.6) + v.phase) * (P ? 2.2 : 3)) ;
-              let ty = v.by + Math.cos(v.t * 1.1 + v.phase) * (P ? 0.5 : 1.1);
-              v.y += (ty - v.y) * (v.rise && v.t < 2 ? 1 - Math.exp(-4 * B) : 1);
+              if (v.cruiser) {
+                if (v.drift && (v.bx += v.drift * B), v.x = v.bx + Math.sin(v.t * 0.7 + v.phase) * 1.8) ;
+                let ty = v.by + Math.cos(v.t * 0.9 + v.phase) * 0.45;
+                v.y += (ty - v.y) * (1 - Math.exp(-4 * B));
+                f.roll = u(-Math.cos(v.t * 0.7 + v.phase) * 0.14, -0.3, 0.3);
+              } else {
+                if (v.drift && (v.bx += v.drift * B, v.tx = (v.tx ?? v.bx) + v.drift * B)) ;
+                this.stepEnemyAI(v, B);
+              }
               if (midHold) v.z = Math.max(v.hold - 3.5, v.z - surgeZ * 0.12 * B), A.boosting || (v.z += (v.hold - v.z) * (1 - Math.exp(-4 * B)));
               else {
                 surgeZ > 1.5 ? v.z -= surgeZ * B : v.z < v.hold - 0.05 && (v.z = Math.min(v.hold, v.z + 10 * B));
@@ -3431,6 +3542,7 @@ var hA = class {
                       this.fireBossBolt(Q, [dd[0] * c2 + dd[2] * s2, dd[1], -dd[0] * s2 + dd[2] * c2], v.sniper ? 40 : P ? 23 : 20, v.tellDur, v.sniper ? 16 : P ? 12 : 10, v.kind);
                     }
                   }
+                  if (v.sniper) v.tx = (v.x > 0 ? -1 : 1) * (3.5 + Math.random() * 5), v.aiT = 1.2;
                   this.sfx.play("enemyshoot", 0.55, P ? 1 : 1.3, 0.05, v.x / 14), v.state = "hold", v.shDown = 0.7, v.fireCd = ((v.cruiser ? 1.45 : v.sniper ? 3.1 : P ? 1.85 : 2.5) + Math.random() * 0.8) / ((this.dmE ?? this.dm) * 1.5);
                 }
               }
@@ -3439,8 +3551,19 @@ var hA = class {
             break;
           }
           case "seeker": {
-            if (f.roll += v.spin * B * 3, v.state === "in") v.z -= (38 + surgeZ) * B, v.z <= v.hold && (v.state = "tell", v.st = 0, this.sfx.play("tell", 0.5, 1.5, 0.15));
-            else if (v.state === "tell") {
+            if (f.roll += v.spin * B * 3, v.state === "in") {
+              v.dodgeCd = (v.dodgeCd ?? 0.2) - B;
+              let wv = Math.cos(v.t * 3.1 + v.phase) * 4.4;
+              if (v.dodgeCd <= 0) for (let b of this.bolts) if (b.friendly && !b.dec && b.z < v.z && b.vz > 6) {
+                let dt = (v.z - b.z) / b.vz;
+                if (dt > 0.02 && dt < 0.5 && Math.hypot(v.x - (b.x + b.vx * dt), v.y - (b.y + b.vy * dt)) < 2.2) {
+                  v.evx = (v.x >= b.x ? 1 : -1) * 11, v.dodgeCd = 0.65;
+                  break;
+                }
+              }
+              v.evx = (v.evx ?? 0) * Math.exp(-4 * B);
+              v.x = u(v.x + (wv + v.evx) * B, -11.4, 11.4), v.z -= (38 + surgeZ) * B, v.z <= v.hold && (v.state = "tell", v.st = 0, this.sfx.play("tell", 0.5, 1.5, 0.15));
+            } else if (v.state === "tell") {
               v.z -= surgeZ * B;
               let P = Math.min(1, v.st / v.tellDur);
               if (f.tint = T(y), f.tintA = (0.1 + 0.3 * Math.abs(Math.sin(v.st * 18))) * P, f.boost = 1 + 2 * P, v.st < v.tellDur - 0.4 && (v.lx = A.x, v.ly = A.y), v.z <= 1.5) {
@@ -3459,23 +3582,18 @@ var hA = class {
               let w = Math.min(1, v.st / v.tellDur);
               f.yaw = 0, f.pitch = 0, f.tint = T(y), f.tintA = 0.28 + 0.22 * w, f.lights = [{ p: [0, 0, -0.8], r: 0.9 + 1.2 * w, col: "#ff9a4a", a: 0.45 + 0.55 * w }];
               if (v.st >= v.tellDur) {
-                v.state = "fly", v.st = 0, v.vx = u((A.x - v.x) * 2.4, -14, 14), v.vy = u((A.y - v.y) * 2.4, -10, 10), v.vz = 52;
+                v.state = "fly", v.st = 0, v.vx = u((A.x - v.x) * 2.0, -13, 13), v.vy = u((A.y - v.y) * 2.0, -9, 9), v.vz = 52;
                 this.sfx.play("rocketlaunch", 0.5, 0.98 + Math.random() * 0.1, 0.14, v.x / 14);
               }
             } else {
-              if (v.z < -1.8) {
-                v.vx += u((A.x - v.x) * 5.2 - v.vx, -24 * B, 24 * B);
-                v.vy += u((A.y - v.y) * 5.2 - v.vy, -18 * B, 18 * B);
+              if (v.z < -5.2) {
+                v.vx += u((A.x - v.x) * 3.8 - v.vx, -18 * B, 18 * B);
+                v.vy += u((A.y - v.y) * 3.8 - v.vy, -14 * B, 14 * B);
               } else {
-                v.vx *= Math.exp(-2 * B), v.vy *= Math.exp(-2 * B);
+                v.vx *= Math.exp(-1.5 * B), v.vy *= Math.exp(-1.5 * B);
               }
               let rvz = 52 - surgeZ * 0.42, sp = hyp(v.vx, v.vy, rvz) || 1;
-              v.x += v.vx * B, v.y += v.vy * B, v.z += rvz * B, f.yaw = Math.atan2(v.vx, rvz), f.pitch = -Math.asin(u(v.vy / sp, -0.95, 0.95));
-              if (!v.nm && v.z >= 0) {
-                v.nm = 1;
-                let pd = hyp(v.x - A.x, v.y - A.y);
-                pd > v.r + 0.5 && pd < 2.8 && !A.rolling && this.nearMiss(v.x, v.y);
-              }
+              v.x += v.vx * B, v.y += v.vy * B, v.z += rvz * B, v.vz = rvz, f.yaw = Math.atan2(v.vx, rvz), f.pitch = -Math.asin(u(v.vy / sp, -0.95, 0.95));
               f.tint = T(y), f.tintA = 0.4, f.lights = [{ p: [0, 0, -0.9], r: 1.8, col: "#ffb066", a: 0.85 }], (v.z > 44 || v.z < -38) && (v.alive = false);
             }
             break;
@@ -3548,6 +3666,79 @@ var hA = class {
       for (let v of B.parts) if (!(!v.alive && v.kind === "gun")) for (let f of B.worldSpheres(v)) A.push({ part: v, boss: B, s: f });
       return A;
     }
+    playerSpheres() {
+      let A = this.player, sp = SA[a[this.sel]?.id] ?? SA.lark;
+      let roll = -A.bank + A.spin, cr = Math.cos(roll), sr = Math.sin(roll), ln = sp.len, sw = sp.span;
+      let arr = this._psp || (this._psp = Array.from({ length: 6 }, () => ({ x: 0, y: 0, z: 0, r: 0 })));
+      arr[0].x = A.x, arr[0].y = A.y, arr[0].z = 0.1, arr[0].r = Math.max(0.42, sp.fw * 1.18);
+      arr[1].x = A.x, arr[1].y = A.y, arr[1].z = 0.85 * ln, arr[1].r = 0.34;
+      let x1 = 0.44 * sw, x2 = 0.78 * sw;
+      arr[2].x = A.x - x1 * cr, arr[2].y = A.y - x1 * sr, arr[2].z = -0.15, arr[2].r = 0.3;
+      arr[3].x = A.x + x1 * cr, arr[3].y = A.y + x1 * sr, arr[3].z = -0.15, arr[3].r = 0.3;
+      arr[4].x = A.x - x2 * cr, arr[4].y = A.y - x2 * sr, arr[4].z = -0.45, arr[4].r = 0.22;
+      arr[5].x = A.x + x2 * cr, arr[5].y = A.y + x2 * sr, arr[5].z = -0.45, arr[5].r = 0.22;
+      return arr;
+    }
+    entSpheres(e) {
+      let sp = e._sph, roll = e.inst ? e.inst.roll : 0, cr = Math.cos(roll), sr = Math.sin(roll);
+      let set = (n, ...pts) => {
+        if (!sp || sp.length !== n) sp = e._sph = Array.from({ length: n }, () => ({ x: 0, y: 0, z: 0, r: 0 }));
+        for (let i = 0; i < n; i++) {
+          let p2 = pts[i];
+          sp[i].x = p2[0], sp[i].y = p2[1], sp[i].z = p2[2], sp[i].r = p2[3];
+        }
+        return sp;
+      };
+      if (e.kind === "rock" || e.kind === "crate" || e.kind === "ring") return set(1, [e.x, e.y, e.z, e.r]);
+      if (e.kind === "mine") return set(1, [e.x, e.y, e.z, 0.72]);
+      if (e.kind === "rocket") return set(3, [e.x, e.y, e.z - 0.65, e.r], [e.x, e.y, e.z, e.r], [e.x, e.y, e.z + 0.75, e.r]);
+      if (e.kind === "seeker") return set(3, [e.x, e.y, e.z, 0.64], [e.x - 0.56, e.y, e.z, 0.4], [e.x + 0.56, e.y, e.z, 0.4]);
+      if (e.kind === "drone") return set(3, [e.x, e.y, e.z, 0.58], [e.x - 0.92 * cr, e.y - 0.92 * sr, e.z, 0.38], [e.x + 0.92 * cr, e.y + 0.92 * sr, e.z, 0.38]);
+      if (e.cruiser) {
+        let sc = e.inst?.sx || 2.5;
+        return set(5, [e.x, e.y, e.z, 0.78 * sc], [e.x, e.y, e.z - 0.95 * sc, 0.55 * sc], [e.x, e.y, e.z + 0.9 * sc, 0.58 * sc], [e.x - 1.35 * sc * cr, e.y - 1.35 * sc * sr, e.z, 0.54 * sc], [e.x + 1.35 * sc * cr, e.y + 1.35 * sc * sr, e.z, 0.54 * sc]);
+      }
+      return set(4, [e.x, e.y, e.z, 0.72], [e.x, e.y, e.z - 0.85, 0.48], [e.x - 1.24 * cr, e.y - 1.24 * sr, e.z, 0.5], [e.x + 1.24 * cr, e.y + 1.24 * sr, e.z, 0.5]);
+    }
+    wingSpheres() {
+      let w = this.wing;
+      if (!w) return [];
+      let arr = this._wsp || (this._wsp = Array.from({ length: 3 }, () => ({ x: 0, y: 0, z: 0, r: 0 })));
+      arr[0].x = w.x, arr[0].y = w.y, arr[0].z = 0, arr[0].r = 0.52;
+      arr[1].x = w.x - 1.05, arr[1].y = w.y, arr[1].z = -0.2, arr[1].r = 0.36;
+      arr[2].x = w.x + 1.05, arr[2].y = w.y, arr[2].z = -0.2, arr[2].r = 0.36;
+      return arr;
+    }
+    crashEnt(e, ix = 0, iy = 0, iz = 0, label = "", sc = 0) {
+      if (!e || !e.alive) return;
+      e.alive = false;
+      if (e.cruiser) {
+        this.score += e.bonus, this.popup(`${e.title} down +${e.bonus}`, [e.x, e.y, e.z - 3], "#ffe1a8", 24), this.burst([e.x, e.y, e.z], "#ffb066", 60, 11, 1.4), this.burst([e.x, e.y, e.z], y, 30, 8, 1.2), this.shake(10), this.sfx.play("boombig", 0.9, 1), this.flashScreen(255, 220, 160, 0.35), e.heal && (this.player.hull = Math.min(this.player.max, this.player.hull + e.heal)), e.pick && (this.pickT = 1.6), this.mid === e && (this.mid = null);
+      }
+      let big = e.kind === "gunner" || e.cruiser;
+      this.burst([e.x, e.y, e.z], "#ffb066", big ? 28 : 18, 7, 1), this.burst([e.x, e.y, e.z], y, big ? 18 : 10, 6, 0.8), this.sfx.play("boom", big ? 0.8 : 0.65, 0.85 + Math.random() * 0.25, 0.04), this.shake(big ? 5 : 3);
+      sc > 0 && this.kill(sc, [e.x, e.y, e.z]);
+      label && this.popup(label, [e.x, e.y + 0.9, e.z], "#ffd9a0", 17);
+      if (e.inst) {
+        this.wrecks.length >= 24 && this.wrecks.shift();
+        e.inst.visible = true, e.inst.tint = T("#ff6a2a"), e.inst.tintA = 0.35, e.inst.lights = [{ p: [0, 0, 0], r: 1.8, col: "#ff7a3d", a: 0.9 }];
+        this.wrecks.push({ inst: e.inst, x: e.x, y: e.y, z: e.z, vx: (e.vx || 0) * 0.55 + ix + (Math.random() - 0.5) * 4, vy: (e.vy || 0) * 0.35 + iy + 1.6, vz: (e.vz || 0) * 0.4 + iz, vrx: (Math.random() < 0.5 ? -1 : 1) * (3.2 + Math.random() * 3.5), vry: (Math.random() - 0.5) * 4.5, vrz: (Math.random() < 0.5 ? -1 : 1) * (4.5 + Math.random() * 5.2), life: 1.45, smokeT: 0, size: e.cruiser ? e.inst.sx : 1 });
+      }
+    }
+    stepWrecks(B) {
+      if (!this.wrecks.length) return;
+      let surgeZ = this.liftLock() ? 0 : 42 * (this.player?.surge || 0);
+      for (let w of this.wrecks) {
+        w.life -= B, w.vy -= 19.5 * B;
+        w.x += w.vx * B, w.y += w.vy * B, w.z += (w.vz - surgeZ * 0.55) * B;
+        let ins = w.inst;
+        ins.x = w.x, ins.y = w.y, ins.z = w.z, ins.pitch += w.vrx * B, ins.yaw += w.vry * B, ins.roll += w.vrz * B;
+        w.smokeT -= B;
+        if (w.smokeT <= 0) w.smokeT = 0.055, this.burst([w.x, w.y, w.z], Math.random() < 0.55 ? "#ff8c42" : "#ff4a38", 2, 3.6, 0.72 * w.size);
+        if (w.y < -15 || w.life <= 0 || w.z < MB - 2) w.life = 0, this.burst([w.x, w.y, w.z], "#ffb066", 14, 6.5, 0.9 * w.size), this.burst([w.x, w.y, w.z], "#fff1d6", 6, 8, 0.55 * w.size);
+      }
+      this.wrecks = this.wrecks.filter((w) => w.life > 0);
+    }
     destroyEnt(B, A = false, C2 = false) {
       if (B.alive = false, B.kind === "crate") {
         this.crateTaken(B);
@@ -3573,16 +3764,21 @@ var hA = class {
       this.burst([B.x, B.y, B.z], v, big ? 44 : 22, 7, 0.9), this.burst([B.x, B.y, B.z], "#ffb066", big ? 26 : 12, 5, 1), this.burst([B.x, B.y, B.z], "#fff1d6", big ? 10 : 5, 9, 0.5), this.sfx.play(big ? "boom" : "hit", big ? 0.75 : 0.55, 0.85 + hot * 0.035 + Math.random() * 0.1, 0.03), this.shake(big ? 4 : 2), (big || hot >= 5 && B.kind !== "rock") && (this.hitCd ?? 0) <= 0 && (this.hitstop = Math.max(this.hitstop, big ? 0.05 : 0.028), this.hitCd = 0.22), this.rushOn() && B.kind !== "rock" && (pl.hull = Math.min(pl.max, pl.hull + pl.max * 0.025), this.burst([pl.x, pl.y, 0], "#c6f542", 10, 4, 0.6), this.popup("+2%", [pl.x, pl.y + 1.2, 1], "#c6f542", 14)), this.kill(B.kind === "gunner" ? 300 : B.kind === "rock" ? 60 : 120, [B.x, B.y, B.z]);
     }
     collide(B) {
-      let A = this.player, v = this.bossSpheres();
+      let A = this.player, v = this.bossSpheres(), psp = this.playerSpheres();
       for (let f of this.bolts) if (f.dec) continue; else if (f.friendly) {
         let P = false;
-        for (let w of this.ents) if (!(!w.alive || w.kind === "ring" || f.last === w) && FB(f.px, f.py, f.pz, f.x, f.y, f.z, w.x, w.y, w.z) < w.r + f.r) {
-          if (w.shield && w.state === "hold" && !(w.shDown > 0) && !f.missile) {
-          this.sfx.play("shieldblock", 0.55, 1 + Math.random() * 0.15, 0.06, w.x / 14), this.burst([f.x, f.y, f.z], "#6ad7ff", 4, 4.5, 0.4), f.pierceN = 0, P = true;
-          break;
-        }
-        f.last = w, w.hp -= f.dmg, w.inst.flash = 1, this.sfx.play("hit", 0.35, 1 + Math.random() * 0.4, 0.04), this.burst([f.x, f.y, f.z], "#ffd9a0", 3, 4, 0.4), f.src === "gunner" && w.hp <= 0 && this.gun && this.gun.kills++, w.hp <= 0 && this.destroyEnt(w, false, f.missile), P = true;
-          break;
+        for (let w of this.ents) {
+          if (!w.alive || w.kind === "ring" || f.last === w) continue;
+          let hit = false;
+          for (let es of this.entSpheres(w)) if (FB(f.px, f.py, f.pz, f.x, f.y, f.z, es.x, es.y, es.z) < es.r + f.r) { hit = true; break; }
+          if (hit) {
+            if (w.shield && w.state === "hold" && !(w.shDown > 0) && !f.missile) {
+              this.sfx.play("shieldblock", 0.55, 1 + Math.random() * 0.15, 0.06, w.x / 14), this.burst([f.x, f.y, f.z], "#6ad7ff", 4, 4.5, 0.4), f.pierceN = 0, P = true;
+              break;
+            }
+            f.last = w, w.hp -= f.dmg, w.inst.flash = 1, this.sfx.play("hit", 0.35, 1 + Math.random() * 0.4, 0.04), this.burst([f.x, f.y, f.z], "#ffd9a0", 3, 4, 0.4), f.src === "gunner" && w.hp <= 0 && this.gun && this.gun.kills++, w.hp <= 0 && this.destroyEnt(w, false, f.missile), P = true;
+            break;
+          }
         }
         if (!P && v.length) {
           let w = null, C = 2;
@@ -3599,24 +3795,64 @@ var hA = class {
       } else {
         if (A.dead) continue;
         let P = hyp(f.x - A.x, f.y - A.y, f.z);
-        if (A.rolling && P < 2) {
+        if (A.rolling && P < 2.2) {
           f.friendly = true, f.vx = -f.vx * 1.1, f.vy = -f.vy * 1.1, f.vz = Math.abs(f.vz) * 1.3 + 20, f.dmg = (f.refl ? 20 : 3) + 3 * this.up("deflect"), f.life = 2, f.inst.lights = [{ p: [0, 0, 0], r: 0.6, col: "#ff9a4a", a: 0.6 }], A.deflects++, this.rollRefund(), this.score += 40, this.popup("Deflect", [f.x, f.y, 1], "#fff1d6", 15), this.sfx.play("tink", 0.6, 1.4, 0.04);
           continue;
         }
-        P < f.r + 0.5 && (A.grace > 0 || this.damage(f.dmg, `bolt:${f.src}`, f.tell, P, f.r + 0.5), f.life = 0);
+        let minP = 99, hitP = false;
+        for (let ps of psp) {
+          let dp = FB(f.px, f.py, f.pz, f.x, f.y, f.z, ps.x, ps.y, ps.z);
+          if (dp < minP) minP = dp;
+          if (dp < ps.r + f.r) { hitP = true; break; }
+        }
+        hitP && (A.grace > 0 || this.damage(f.dmg, `bolt:${f.src}`, f.tell, minP, f.r + 0.5), f.life = 0);
       }
       if (!A.dead) {
-        for (let P of this.ents) P.alive && P.kind === "crate" && hyp(P.x - A.x, P.y - A.y, P.z) < P.r + 0.7 && (P.alive = false, this.crateTaken(P));
+        for (let P of this.ents) P.alive && P.kind === "crate" && hyp(P.x - A.x, P.y - A.y, P.z) < P.r + 0.9 && (P.alive = false, this.crateTaken(P));
         for (let P of this.ents) {
           if (!P.alive || P.kind === "ring" || P.kind === "crate" || P.kind === "rocket" && P.state === "tell" || P.surpassed && P.z < -0.5 || (P.kind === "gunner" || P.kind === "drone") && P.state !== "leave" && P.z > 6) continue;
-          let w = hyp(P.x - A.x, P.y - A.y, P.z), pr = P.r;
-          if (w < pr + 0.5) {
-            if (A.rolling) {
-              this.destroyEnt(P, true), this.rollRefund(), this.popup("Smash", [P.x, P.y, P.z], "#fff1d6", 17);
+          if (P.kind === "rocket") {
+            let hitR = false, minD = 99, req = 0.9;
+            let px0 = P.px ?? P.x, py0 = P.py ?? P.y, pz0 = (P.pz ?? P.z) - 0.35, pz1 = P.z + 0.45;
+            for (let ps of psp) {
+              let d = FB(px0, py0, pz0, P.x, P.y, pz1, ps.x, ps.y, ps.z);
+              if (d < minD) minD = d;
+              if (d < ps.r + P.r) { hitR = true, req = ps.r + P.r; break; }
+            }
+            if (hitR) {
+              if (A.rolling) {
+                P.alive = false, this.rollRefund(), this.score += 50, this.burst([P.x, P.y, P.z], "#fff1d6", 18, 7, 0.8), this.popup("Roll dodge", [P.x, P.y + 0.8, 0.5], "#c6f542", 16), this.sfx.play("evade", 0.5, 1.25, 0.15);
+              } else {
+                this.damage(18, "contact:rocket", P.tellDur, minD, req);
+                P.alive = false, this.burst([P.x, P.y, P.z], y, 16, 6, 0.8), this.sfx.play("boom", 0.7, 1.0, 0.05);
+              }
               continue;
             }
-            let C = P.kind === "rocket" ? 24 : P.kind === "rock" ? 16 : P.kind === "seeker" ? 18 : 14, Q = P.kind === "seeker" || P.kind === "rocket" ? P.tellDur : 0;
-            this.damage(C, `contact:${P.kind}`, Q, w, pr + 0.5) && (P.kind !== "rock" && (P.alive = false), this.burst([P.x, P.y, P.z], y, 12, 5, 0.7));
+            if (!P.nm && P.z >= 0.6 && !A.rolling) {
+              P.nm = 1;
+              if (minD < 3.0) this.nearMiss(P.x, P.y);
+            }
+            continue;
+          }
+          let hitE = false, minD = 99, req = P.r + 0.5;
+          for (let es of this.entSpheres(P)) {
+            for (let ps of psp) {
+              let d = hyp(es.x - ps.x, es.y - ps.y, es.z - ps.z);
+              if (d < minD) minD = d;
+              if (d < es.r + ps.r) { hitE = true, req = es.r + ps.r; break; }
+            }
+            if (hitE) break;
+          }
+          if (hitE) {
+            if (A.rolling) {
+              P.kind === "rock" ? (this.destroyEnt(P, true), this.popup("Smash", [P.x, P.y, P.z], "#fff1d6", 17)) : this.crashEnt(P, (P.x - A.x) * 6, -2.5, 8, "Smash", P.kind === "gunner" ? 300 : 120);
+              this.rollRefund();
+              continue;
+            }
+            let C = P.kind === "rock" ? 16 : P.kind === "seeker" ? 18 : P.kind === "mine" ? 16 : 20, Q = P.kind === "seeker" ? P.tellDur : 0;
+            if (this.damage(C, `contact:${P.kind}`, Q, minD, req)) {
+              P.kind === "gunner" || P.kind === "drone" || P.kind === "seeker" ? this.crashEnt(P, (P.x - A.x) * 6, -2, 6, "", 0) : P.kind !== "rock" && (P.alive = false, this.burst([P.x, P.y, P.z], y, 12, 5, 0.7));
+            }
           }
         }
         let f = this.boss;
@@ -3635,6 +3871,89 @@ var hA = class {
           }
         }
       }
+      // Dodged rockets colliding with enemy planes, rocks, boss, and wingman
+      for (let rk of this.ents) {
+        if (!rk.alive || rk.kind !== "rocket" || rk.state !== "fly") continue;
+        let rx0 = rk.px ?? rk.x, ry0 = rk.py ?? rk.y, rz0 = (rk.pz ?? rk.z) - 0.35, rz1 = rk.z + 0.45;
+        for (let w of this.ents) {
+          if (!w.alive || w === rk || w.kind === "ring" || w.kind === "crate" || w.kind === "rocket") continue;
+          if (!(rk.z > 0.1 || w.surpassed)) continue;
+          if (Math.abs(w.z - rk.z) > (w.cruiser ? 7 : 4.2)) continue;
+          let hit = false;
+          for (let es of this.entSpheres(w)) if (FB(rx0, ry0, rz0, rk.x, rk.y, rz1, es.x, es.y, es.z) < es.r + rk.r) { hit = true; break; }
+          if (hit) {
+            rk.alive = false, this.burst([rk.x, rk.y, rk.z], "#ffb066", 24, 8, 1.0), this.sfx.play("boom", 0.75, 0.95, 0.05);
+            if (w.kind === "rock" || w.kind === "mine") {
+              w.kind === "mine" && this.destroyEnt(w, false, false);
+            } else if (w.cruiser) {
+              w.hp -= 30, w.inst.flash = 1, this.popup("Rocket hit!", [w.x, w.y + 1, w.z], "#c6f542", 18), w.hp <= 0 && this.crashEnt(w, (rk.vx || 0) * 0.35, -2, 12, "Rocket KO", 300);
+            } else {
+              this.crashEnt(w, (rk.vx || 0) * 0.35, -1, 12, "Rocket KO", w.kind === "gunner" ? 300 : 150);
+            }
+            break;
+          }
+        }
+        if (rk.alive && rk.z > 2 && v.length) {
+          for (let Q of v) {
+            if (iB(rx0, ry0, rz0, rk.x, rk.y, rz1, Q.s.c[0], Q.s.c[1], Q.s.c[2], Q.s.r + rk.r) >= 0) {
+              rk.alive = false, this.burst([rk.x, rk.y, rk.z], "#ffb066", 24, 8, 1.0), this.sfx.play("boom", 0.7, 0.9, 0.05);
+              let D = Q.boss.hit(Q.part, 14, true);
+              D !== "armor" && (this.score += 60, this.popup("Rocket hit!", [rk.x, rk.y + 0.8, rk.z], "#c6f542", 17), D === "down" && this.partDown(Q.boss, Q.part));
+              break;
+            }
+          }
+        }
+        if (rk.alive && this.wing && rk.z > -1.5 && rk.z < 2) {
+          for (let ws of this.wingSpheres()) if (FB(rx0, ry0, rz0, rk.x, rk.y, rz1, ws.x, ws.y, ws.z) < ws.r + rk.r) {
+            rk.alive = false, this.burst([rk.x, rk.y, rk.z], "#ffb066", 22, 7, 0.9), this.sfx.play("boom", 0.7, 0.95, 0.05), this.popup("Wingman hit!", [this.wing.x, this.wing.y + 0.8, 0.5], "#ff9a4a", 16), this.wing.t = Math.min(this.wing.t, 0.5);
+            break;
+          }
+        }
+      }
+      // Enemy-vs-enemy and enemy-vs-rock crash-and-fall collisions
+      let ships = this._cships || (this._cships = []);
+      ships.length = 0;
+      for (let e of this.ents) if (e.alive && (e.kind === "gunner" || e.kind === "drone" || e.kind === "seeker") && !e.surpassed && e.z > -2 && e.z < 58 && (e.state !== "in" || e.t > 1.35)) ships.push(e);
+      for (let i = 0; i < ships.length; i++) {
+        let a2 = ships[i];
+        if (!a2.alive) continue;
+        let sa = this.entSpheres(a2);
+        for (let j = i + 1; j < ships.length; j++) {
+          let b2 = ships[j];
+          if (!b2.alive || Math.abs(a2.z - b2.z) > (a2.cruiser || b2.cruiser ? 5.5 : 2.2) || Math.abs(a2.x - b2.x) > 10) continue;
+          let dynamic = a2.cruiser || b2.cruiser || a2.drift || b2.drift || Math.abs((a2.vx || 0) - (b2.vx || 0)) > 2.4 || Math.abs(a2.evx || 0) > 1.5 || Math.abs(b2.evx || 0) > 1.5;
+          if (!dynamic) continue;
+          let hit = false, sb = this.entSpheres(b2), sc = a2.cruiser || b2.cruiser ? 0.85 : 0.62;
+          for (let p1 of sa) {
+            for (let p2 of sb) if (hyp(p1.x - p2.x, p1.y - p2.y, p1.z - p2.z) < (p1.r + p2.r) * sc) { hit = true; break; }
+            if (hit) break;
+          }
+          if (hit) {
+            let dx = b2.x - a2.x, dy = b2.y - a2.y, dz = b2.z - a2.z, dl = hyp(dx, dy, dz) || 1;
+            let nx = dx / dl, ny = dy / dl;
+            if (a2.cruiser && !b2.cruiser) {
+              this.crashEnt(b2, nx * 8, -2 + ny * 3, 4, "Collision", 120), a2.hp -= 20, a2.inst.flash = 1, a2.hp <= 0 && this.crashEnt(a2, -nx * 4, -2, 4, "Cruiser crash", 300);
+            } else if (b2.cruiser && !a2.cruiser) {
+              this.crashEnt(a2, -nx * 8, -2 - ny * 3, 4, "Collision", 120), b2.hp -= 20, b2.inst.flash = 1, b2.hp <= 0 && this.crashEnt(b2, nx * 4, -2, 4, "Cruiser crash", 300);
+            } else {
+              this.crashEnt(a2, -nx * 7, -1, 3, "Mid-air crash", a2.kind === "gunner" ? 300 : 120);
+              this.crashEnt(b2, nx * 7, -2, 3, "", b2.kind === "gunner" ? 300 : 120);
+            }
+            break;
+          }
+        }
+        if (!a2.alive || a2.cruiser) continue;
+        for (let rk of this.ents) {
+          if (!rk.alive || rk.kind !== "rock" || Math.abs(rk.z - a2.z) > rk.r + 1.8 || Math.abs(rk.x - a2.x) > rk.r + 2.5) continue;
+          let hit = false;
+          for (let p1 of sa) if (hyp(p1.x - rk.x, p1.y - rk.y, p1.z - rk.z) < p1.r * 0.68 + rk.r * 0.68) { hit = true; break; }
+          if (hit) {
+            this.crashEnt(a2, (a2.x - rk.x) * 6, -3, -4, "Rock crash", a2.kind === "gunner" ? 300 : 120);
+            break;
+          }
+        }
+      }
+      this.ents = this.ents.filter((e) => e.alive);
     }
     partDown(B, A) {
       let v = B.worldSpheres(A)[0], f = v ? v.c : [B.pos[0], B.pos[1], B.pos[2]];
@@ -3677,6 +3996,7 @@ var hA = class {
       if (this.homeLike) this.homeScene(f);
       else {
         for (let P of this.ents) f.push(P.inst);
+        for (let P of this.wrecks) f.push(P.inst);
         if (this.boss) for (let P of this.boss.parts) f.push(P.inst);
         this.pushBolts(f, B);
         this.playerInst(f), this.gunInst2(f), this.wing && this.wingInst2(f);
@@ -4064,13 +4384,17 @@ var hA = class {
         }
       }
       const mx0=W*(.35-Math.max(0,H/W-.46)*.17),blink=Math.sin(t*(mHot?30:16))>0;
-      A.font=`700 ${Math.max(8,H*.02)}px ${gB}`;
+      A.font=`700 ${Math.max(9.5,H*.023)}px ${gB}`;
       if(mN){
-        A.fillStyle=mHot?(blink?'#ff4a38':'#ffb0a0'):(blink?'#ff755e':'#ffc9a8');
+        const bw=W*.185,bh=H*.052,bx=mx0-W*.008,by=H*.162;
+        A.fillStyle=mHot?(blink?'rgba(90,12,18,.88)':'rgba(45,8,16,.80)'):'rgba(24,18,46,.80)';
+        A.fillRect(bx,by,bw,bh);
+        A.strokeStyle=mHot?(blink?'#ff4a38':'#ff9a7c'):'#ffd58a';A.lineWidth=Math.max(1.5,H*.003);A.strokeRect(bx,by,bw,bh);
+        A.fillStyle=mHot?(blink?'#ff6552':'#ffd0c4'):(blink?'#ffd58a':'#fff1d6');
         A.fillText((mBear<-.8?'◄ ':'')+(mHot?'▲ MISSILE INBOUND':'▲ MISSILE LOCK')+(mN>1?' ×'+mN:'')+(mBear>.8?' ►':''),mx0,H*.19);
-        A.fillStyle='rgba(255,120,94,.25)';A.fillRect(mx0,H*.205,W*.12,Math.max(2,H*.006));
-        A.fillStyle=mHot?'#ff4a38':'#ff9a7c';A.fillRect(mx0,H*.205,W*.12*mProg,Math.max(2,H*.006));
-      }else{A.fillStyle='rgba(255,210,170,.60)';A.fillText('◇ MISSILE / CLEAR',mx0,H*.19)}
+        A.fillStyle='rgba(255,120,94,.25)';A.fillRect(mx0,H*.202,bw-W*.016,Math.max(2.5,H*.007));
+        A.fillStyle=mHot?'#ff4a38':'#ffd58a';A.fillRect(mx0,H*.202,(bw-W*.016)*mProg,Math.max(2.5,H*.007));
+      }else{A.font=`700 ${Math.max(8,H*.02)}px ${gB}`;A.fillStyle='rgba(255,210,170,.60)';A.fillText('◇ MISSILE / CLEAR',mx0,H*.19)}
       // AI gunner status on the right canopy, mirroring the missile warning.
       this.gunnerTag(A,W*(.59+Math.max(0,H/W-.46)*.17),H*.19,Math.max(8,H*.02),'left');
       if(this.gun&&(t-this.gun.shotT<0.11||t-this.gun.defT<0.16)){let gf=t-this.gun.defT<0.16?0.22:0.12,side=this.gun.side>0?1:-1,gx=W*(0.5+side*0.26),gy=H*0.86,gg=A.createRadialGradient(gx,gy,0,gx,gy,W*0.09);gg.addColorStop(0,`rgba(106,215,255,${gf})`);gg.addColorStop(1,'rgba(106,215,255,0)');A.fillStyle=gg;A.fillRect(gx-W*0.1,gy-W*0.1,W*0.2,W*0.2)}
@@ -4274,16 +4598,52 @@ var hA = class {
         }
       }
       {
-        let rk = this.ents.filter((e) => e.alive && e.kind === "rocket" && (e.state === "tell" || e.state === "fly" && e.z < 1.5)).sort((p, q) => (q.state === "fly" ? 2 + q.z * 0.04 : q.st / q.tellDur) - (p.state === "fly" ? 2 + p.z * 0.04 : p.st / p.tellDur)), sk = this.ents.filter((e) => e.alive && e.kind === "seeker" && e.state === "tell"), crowd = rk.length + sk.length > 3 ? 0.7 : 1, pp = B.project(w.x, w.y, 16);
+        let rk = this.ents.filter((e) => e.alive && e.kind === "rocket" && (e.state === "tell" || e.state === "fly" && e.z < 1.5)).sort((p, q) => (q.state === "fly" ? 2 + q.z * 0.04 : q.st / q.tellDur) - (p.state === "fly" ? 2 + p.z * 0.04 : p.st / p.tellDur)), sk = this.ents.filter((e) => e.alive && e.kind === "seeker" && e.state === "tell"), crowd = rk.length + sk.length > 3 ? 0.75 : 1, pp = B.project(w.x, w.y, 16), p0 = B.project(w.x, w.y, 0);
+        if (rk.length && !w.dead) {
+          let lead = rk[0], hot = lead.state === "fly", wv = hot ? u(1 - -lead.z / 24, 0.25, 1) : Math.min(1, lead.st / lead.tellDur), pul = 0.55 + 0.45 * Math.sin(this.time * (hot ? 26 : 16));
+          let rgb = hot ? "255,74,56" : "255,204,92", bear = lead.x - w.x;
+          // Peripheral screen-edge danger vignette
+          A.save();
+          let bg = A.createLinearGradient(0, f, 0, f * 0.72);
+          bg.addColorStop(0, `rgba(${rgb},${(hot ? 0.34 : 0.2) * (0.65 + 0.35 * pul)})`), bg.addColorStop(1, `rgba(${rgb},0)`);
+          A.fillStyle = bg, A.fillRect(0, f * 0.72, v, f * 0.28);
+          if (Math.abs(bear) > 0.6) {
+            let sx0 = bear < 0 ? 0 : v, sx1 = bear < 0 ? v * 0.14 : v * 0.86;
+            let sg2 = A.createLinearGradient(sx0, 0, sx1, 0);
+            sg2.addColorStop(0, `rgba(${rgb},${(hot ? 0.26 : 0.14) * pul})`), sg2.addColorStop(1, `rgba(${rgb},0)`);
+            A.fillStyle = sg2, A.fillRect(Math.min(sx0, sx1), 0, v * 0.14, f);
+          }
+          // Prominent chase-cam upper tactical alert banner (cockpit renders its own canopy pill)
+          if (this.cfg.view !== "first") {
+            let hasTopBar = (this.boss && this.boss.dying <= 0) || (this.mid && this.mid.alive);
+            let pw = Math.min(v * 0.56, 300 * P), ph = 34 * P, px = v / 2 - pw / 2, py = hasTopBar ? 84 * P : 22 * P;
+            A.fillStyle = hot ? "rgba(62,10,16,0.84)" : "rgba(18,14,42,0.8)", A.fillRect(px, py, pw, ph);
+            A.strokeStyle = `rgba(${rgb},${0.65 + 0.35 * pul})`, A.lineWidth = 2 * P, A.strokeRect(px, py, pw, ph);
+            let txt = (bear < -0.8 ? "◄ " : "") + (hot ? "▲ MISSILE INBOUND · ROLL" : "▲ MISSILE LOCK") + (rk.length > 1 ? ` ×${rk.length}` : "") + (bear > 0.8 ? " ►" : "");
+            A.textAlign = "center", A.font = `800 ${13 * P}px ${gB}`, A.fillStyle = hot ? (pul > 0.55 ? "#ffffff" : "#ff9b8a") : "#ffe18a";
+            A.fillText(txt, v / 2, py + 17 * P);
+            A.fillStyle = `rgba(${rgb},0.22)`, A.fillRect(px + 10 * P, py + 24 * P, pw - 20 * P, 4 * P);
+            A.fillStyle = `rgb(${rgb})`, A.fillRect(px + 10 * P, py + 24 * P, (pw - 20 * P) * wv, 4 * P);
+          }
+          // Player-centric directional chevron pointer showing threat offset
+          let cxp = this.cfg.view === "first" ? B.cx : (p0.ok ? p0.sx : B.cx), cyp = this.cfg.view === "first" ? B.cy : (p0.ok ? p0.sy : B.cy);
+          let ang = Math.atan2(-(lead.y - w.y), lead.x - w.x), rad = (this.cfg.view === "first" ? 54 : 44) * P;
+          if (Math.hypot(lead.x - w.x, lead.y - w.y) < 0.4) ang = Math.PI / 2;
+          let ax = cxp + Math.cos(ang) * rad, ay = cyp + Math.sin(ang) * rad;
+          A.translate(ax, ay), A.rotate(ang);
+          A.fillStyle = `rgba(${rgb},${0.7 + 0.3 * pul})`, A.strokeStyle = "rgba(11,8,32,0.8)", A.lineWidth = 2 * P;
+          A.beginPath(), A.moveTo(11 * P, 0), A.lineTo(-6 * P, -7 * P), A.lineTo(-3 * P, 0), A.lineTo(-6 * P, 7 * P), A.closePath();
+          A.fill(), A.stroke(), A.restore();
+        }
         rk.forEach((t, i) => {
-          let hot = t.state === "fly", wv = hot ? u(1 - -t.z / 24, 0.15, 1) : Math.min(1, t.st / t.tellDur), sx = B.cx + u((t.x - B.cam.x) * (B.f / 26), -v * 0.44, v * 0.44), hw = Math.min(36 * P, Math.max(15 * P, 18 * P + 14 * P * wv)), by = f - 20 * P, pulse = 0.55 + 0.45 * Math.sin((t.st || 0) * (hot ? 28 : 20)), col = hot ? (pulse > 0.65 ? "255,82,64" : "255,156,74") : "198,245,66";
+          let hot = t.state === "fly", wv = hot ? u(1 - -t.z / 24, 0.15, 1) : Math.min(1, t.st / t.tellDur), sx = B.cx + u((t.x - B.cam.x) * (B.f / 26), -v * 0.44, v * 0.44), hw = Math.min(40 * P, Math.max(18 * P, 20 * P + 16 * P * wv)), by = f - 24 * P, pulse = 0.55 + 0.45 * Math.sin((t.st || 0) * (hot ? 28 : 20)), col = hot ? (pulse > 0.65 ? "255,74,56" : "255,156,74") : "255,212,92";
           A.save(), A.globalAlpha = crowd;
           if (i < 2 && pp.ok) {
-            A.strokeStyle = `rgba(${col},${0.16 + 0.28 * wv})`, A.lineWidth = 1.4 * P, A.setLineDash([3 * P, 6 * P]), A.beginPath(), A.moveTo(sx, by - 36 * P), A.lineTo(sx, Math.max(pp.sy + 26 * P, by - 120 * P)), A.stroke(), A.setLineDash([]);
+            A.strokeStyle = `rgba(${col},${0.22 + 0.32 * wv})`, A.lineWidth = 1.8 * P, A.setLineDash([4 * P, 5 * P]), A.beginPath(), A.moveTo(sx, by - 40 * P), A.lineTo(sx, Math.max(pp.sy + 26 * P, by - 130 * P)), A.stroke(), A.setLineDash([]);
           }
-          A.beginPath(), A.moveTo(sx - hw, by - 11 * P), A.lineTo(sx - hw, by), A.lineTo(sx + hw, by), A.lineTo(sx + hw, by - 11 * P), A.strokeStyle = "rgba(20,16,46,0.58)", A.lineWidth = 4.5 * P, A.stroke(), A.strokeStyle = `rgba(${col},${0.65 + 0.35 * pulse})`, A.lineWidth = 2 * P, A.stroke();
-          A.fillStyle = `rgba(${col},${0.45 + 0.45 * wv})`, A.fillRect(sx - hw, by - 5 * P, hw * 2 * wv, 4 * P);
-          A.beginPath(), A.moveTo(sx, by - 33 * P), A.lineTo(sx - 7 * P, by - 21 * P), A.lineTo(sx + 7 * P, by - 21 * P), A.closePath(), A.fillStyle = `rgba(${col},${0.65 + 0.35 * pulse})`, A.fill(), A.restore();
+          A.beginPath(), A.moveTo(sx - hw, by - 12 * P), A.lineTo(sx - hw, by), A.lineTo(sx + hw, by), A.lineTo(sx + hw, by - 12 * P), A.strokeStyle = "rgba(20,16,46,0.7)", A.lineWidth = 5 * P, A.stroke(), A.strokeStyle = `rgba(${col},${0.75 + 0.25 * pulse})`, A.lineWidth = 2.4 * P, A.stroke();
+          A.fillStyle = `rgba(${col},${0.55 + 0.45 * wv})`, A.fillRect(sx - hw, by - 5 * P, hw * 2 * wv, 4 * P);
+          A.beginPath(), A.moveTo(sx, by - 36 * P), A.lineTo(sx - 8 * P, by - 22 * P), A.lineTo(sx + 8 * P, by - 22 * P), A.closePath(), A.fillStyle = `rgba(${col},${0.75 + 0.25 * pulse})`, A.fill(), A.restore();
         });
         for (let t of sk) {
           let o = B.project(t.x, t.y, t.z), s = B.project(t.lx, t.ly, 0);
@@ -4376,8 +4736,9 @@ var hA = class {
         let C = B.project(f[0], f[1], f[2]);
         C.ok && (A.strokeStyle = w, A.beginPath(), A.arc(C.sx, C.sy, Math.max(2, P * C.s), 0, Math.PI * 2), A.stroke());
       };
-      v([this.player.x, this.player.y, 0], 0.5, "#8ef");
-      for (let f of this.ents) v([f.x, f.y, f.z], f.r, "#ff0");
+      for (let ps of this.playerSpheres()) v([ps.x, ps.y, ps.z], ps.r, "#8ef");
+      for (let ws of this.wingSpheres()) v([ws.x, ws.y, ws.z], ws.r, "#6cf");
+      for (let f of this.ents) for (let es of this.entSpheres(f)) v([es.x, es.y, es.z], es.r, f.kind === "rocket" ? "#f94" : "#ff0");
       for (let f of this.bolts) v([f.x, f.y, f.z], f.r, f.friendly ? "#fa0" : "#f4f");
       for (let f of this.bossSpheres()) v(f.s.c, f.s.r, f.part.kind === "armor" ? "#aaa" : "#6f6");
     }

@@ -90,20 +90,23 @@ background:linear-gradient(to top,rgba(20,16,46,.94) 0,rgba(20,16,46,.84) 62%,rg
 #hgTechWrap{display:none;position:absolute;inset:0;padding:74px max(24px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left));background:rgba(20,16,46,.76);backdrop-filter:blur(4px);flex-direction:column;align-items:center;justify-content:center;gap:12px;pointer-events:auto;overflow-y:auto;touch-action:pan-y}
 #hangar.tech #hgTechWrap{display:flex}
 .hg-tech-head{text-align:center;max-width:54ch}
-.hg-tech-head h2{margin:0 0 4px;font:900 clamp(20px,3.2vw,28px)/1 var(--d)}
-.hg-tech-head p{margin:0;font:500 13px/1.35 var(--b);opacity:.78}
-.hg-tech-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:min(780px,96vw)}
-.tcard{display:flex;flex-direction:column;gap:5px;padding:11px 12px;border-radius:8px 16px 8px 16px;background:linear-gradient(160deg,#2a1f4a,#1b1440);border:1.5px solid rgba(236,230,216,.22);text-align:left}
+.hg-tech-head h2{margin:0 0 4px;font:900 clamp(18px,3vw,26px)/1 var(--d)}
+.hg-tech-head p{margin:0;font:500 12.5px/1.35 var(--b);opacity:.8}
+.hg-tech-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;width:min(980px,96vw)}
+.tcard{display:flex;flex-direction:column;gap:5px;padding:10px 10px;border-radius:8px 16px 8px 16px;background:linear-gradient(160deg,#2a1f4a,#1b1440);border:1.5px solid rgba(236,230,216,.22);text-align:left}
 .tcard em{font:700 9.5px var(--d);font-style:normal;letter-spacing:.1em;color:var(--c);text-transform:uppercase}
-.tcard b{font:900 14px/1.15 var(--d)}
-.tcard span{font:400 12px/1.3 var(--b);opacity:.82}
-.tcard .tpips{display:flex;gap:4px;margin:2px 0 4px}
-.tcard .tpips i{flex:1;height:5px;border-radius:3px;background:rgba(236,230,216,.16)}
-.tcard .tpips i.on{background:var(--c)}
-.tcard button{margin-top:auto;padding:8px 10px;border-radius:6px 12px 6px 12px;font:700 12.5px var(--b);background:var(--horizon);color:#1a0f2e;text-align:center}
+.tcard b{font:900 13.5px/1.15 var(--d)}
+.tcard .tsteps{display:flex;flex-direction:column;gap:4px;margin:2px 0}
+.tcard .tstep{padding:5px 7px;border-radius:6px;background:rgba(236,230,216,.05);border:1px solid rgba(236,230,216,.1);font:500 11px/1.25 var(--b);opacity:.55}
+.tcard .tstep strong{display:block;font:700 11.5px/1.2 var(--b);color:var(--bone)}
+.tcard .tstep.done{opacity:1;border-color:var(--c);background:rgba(255,255,255,.07)}
+.tcard .tstep.done strong{color:var(--c)}
+.tcard .tstep.next{opacity:.95;border-color:rgba(255,213,138,.45)}
+.tcard button{margin-top:auto;padding:8px 9px;border-radius:6px 12px 6px 12px;font:700 12px var(--b);background:var(--horizon);color:#1a0f2e;text-align:center}
 .tcard button:disabled{background:rgba(236,230,216,.12);color:rgba(236,230,216,.65);cursor:default}
-@media (max-width:720px){.hg-tech-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-height:480px){#hgTechWrap{justify-content:flex-start;padding-top:64px}.hg-tech-head p{display:none}.tcard{padding:8px 10px;gap:3px}.tcard span{font-size:11px}}
+@media (max-width:860px){.hg-tech-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:560px){.hg-tech-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-height:480px){#hgTechWrap{justify-content:flex-start;padding-top:62px}.hg-tech-head p{display:none}.tcard{padding:8px 8px;gap:3px}.tcard .tstep{padding:4px 5px;font-size:10.5px}}
 .shipline b{color:var(--lime)}
 .shipline u{text-decoration:none;color:var(--lime)}
 .lnk{padding:3px 10px;margin-left:4px;border:1.5px solid var(--lime);border-radius:999px;color:var(--lime);font:700 12px var(--b)}
@@ -202,7 +205,12 @@ details.adv summary::before{content:"\25B8\00a0\00a0"}details.adv[open] summary:
 .pickbox h2{font:900 clamp(20px,4vw,30px)/1 var(--d);margin:0 0 4px}
 .pickbox .keys{margin:0 0 10px}
 .cards{display:flex;gap:8px;justify-content:center;align-items:stretch}
-.ucard{flex:1 1 0;max-width:190px;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:10px 8px 9px;border-radius:8px 16px 8px 16px;background:linear-gradient(160deg,#2a1f4a,#1b1440);border:2px solid rgba(236,230,216,.22);color:var(--bone);transition:transform .12s,border-color .12s,box-shadow .12s}
+.ucard{flex:1 1 0;max-width:196px;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:10px 8px 9px;border-radius:8px 16px 8px 16px;background:linear-gradient(160deg,#2a1f4a,#1b1440);border:2px solid rgba(236,230,216,.22);color:var(--bone);transition:transform .12s,border-color .12s,box-shadow .12s;position:relative}
+.ucard.rare{border-color:#ffd58a;background:linear-gradient(160deg,#442d56,#221646);box-shadow:0 0 18px -4px rgba(255,213,138,.42)}
+.ucard.cap{border-color:#6ad7ff;background:linear-gradient(160deg,#1f3e5e,#1a1746);box-shadow:0 0 22px -3px rgba(106,215,255,.52)}
+.ucard .tier{font:800 8.5px/1 var(--d);letter-spacing:.08em;padding:3px 7px;border-radius:999px;text-transform:uppercase;margin-bottom:2px}
+.ucard.rare .tier{background:#ffd58a;color:#1a0f2e}
+.ucard.cap .tier{background:linear-gradient(90deg,#6ad7ff,#c6f542);color:#121028}
 .ucard:hover{border-color:var(--c)}
 .ucard.sel{border-color:var(--c);box-shadow:0 0 0 2px var(--c),0 8px 22px -6px var(--c);transform:translateY(-4px)}
 .ucard .ic{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--c);background:rgba(255,255,255,.07);border:1.5px solid var(--c)}
@@ -249,7 +257,7 @@ details.adv summary::before{content:"\25B8\00a0\00a0"}details.adv[open] summary:
   <button id="hPrev" class="chev" aria-label="Previous ship"><svg viewBox="0 0 30 46"><path d="M24 4 6 23l18 19"/></svg></button>
   <button id="hNext" class="chev" aria-label="Next ship"><svg viewBox="0 0 30 46"><path d="M6 4l18 19L6 42"/></svg></button>
   <div id="hgTechWrap">
-    <div class="hg-tech-head"><h2>Ship Tech Workshop</h2><p>Permanent upgrades earned with coins. Applies from the start of every Campaign chapter. Fresh saves start at zero.</p></div>
+    <div class="hg-tech-head"><h2>Ship Systems Workshop</h2><p>5 permanent 3-tier paths bought with coins. Tier 3 unlocks Path Lv 3 from takeoff so Super Rare Lv 4 branches appear sooner. Fresh saves start at zero.</p></div>
     <div class="hg-tech-grid" id="hgTechGrid"></div>
   </div>
   <div class="dock">
@@ -823,7 +831,7 @@ box(cockpit,0,.52,1.55,3.15,.12,.24,bone);box(cockpit,0,.59,1.55,3.00,.035,.16,d
   var CHAPTERS_ALL = [
     { name: "Takeoff", boss: "halyard", bossName: "Halyard", mid: "Warden", par: { hits: 7, score: 190000 }, rec: "lark", cond: "Ground rockets and gunners on the climb. The Lark is the steady pick.", unlock: "wren", story: "A thin, fast ship answers your signal on the climb out. Its pilot, Wren, hands you the keys.", brief: "The rift tore open over Harbor Delta. Every ship that tried to climb out was shot down on the way up. You are the last one on the runway. Get airborne and get out.", tip: "Roll through rocket lanes. Hold Lock, then release to launch missiles." },
     { name: "Wreck Orbit", boss: "cormorant", bossName: "Cormorant", mid: "Picket", par: { hits: 10, score: 230000 }, rec: "wren", cond: "Drifting debris and diving hunters. Speed beats armor.", unlock: "kite", story: "A salvage crew pulls a battered Kite out of the wreck belt. Heavy plating, and they want to see it fly again.", brief: "Above the atmosphere the first fleet drifts in pieces, lit by the rift. Something that hunts by diving is feeding on the wreckage.", tip: "Roll through the Cormorant's dive to stun it, then hit its heart." },
-    { name: "Ember Reach", boss: "bulwark", bossName: "Bulwark", mid: "Reaver", par: { hits: 12, score: 300000 }, rec: "kite", cond: "Raider volleys and the Bulwark's wall. Soak what you cannot dodge.", unlock: "sparrow", story: "The Sparrow's long guns survived the star-forge. Its gunner says she owes you one.", brief: "Past the wreck belt the rift feeds a dying star. Raiders hold the pass, and the gun-proof hull of the Bulwark guards the road.", tip: "Bulwark shrugs off bolts. Lock its vents and fire missiles. Missiles recharge, so make each volley count." },
+    { name: "Ember Reach", boss: "bulwark", bossName: "Bulwark", mid: "Reaver", par: { hits: 12, score: 300000 }, rec: "kite", cond: "Raider volleys and the Bulwark's wall. Soak what you cannot dodge.", unlock: "sparrow", story: "The Sparrow's long guns survived the star-forge. Its combat AI core still holds every firing solution.", brief: "Past the wreck belt the rift feeds a dying star. Raiders hold the pass, and the gun-proof hull of the Bulwark guards the road.", tip: "Bulwark shrugs off bolts. Lock its vents and fire missiles. Missiles recharge, so make each volley count." },
     { name: "Hollow Gate", boss: "maelstrom", bossName: "Maelstrom", mid: "Aegis", par: { hits: 10, score: 310000 }, rec: "sparrow", cond: "Satellites to snipe and a beam to outrun. Long guns help.", unlock: "kestrel", story: "The gate's keeper is gone. The Kestrel's owner stops hiding. It is fast, tough and expensive, and it knows.", brief: "The rift's heart is a gate, and the gate has a keeper. Break its satellites, split its shell, and stay ahead of the beam.", tip: "Beam sweeps: stay ahead of the band or roll through it." },
     { name: "Lantern Deep", boss: "lantern", bossName: "Lantern", mid: "Beacon", par: { hits: 9, score: 380000 }, rec: "kestrel", cond: "Slow orbs to roll into and a dark that hides the snipers. Fast and tough wins.", brief: "Beyond the gate every sun is dark. Lights hang in the deep and something is signalling with them. It wants you to come closer.", tip: "The Lantern's core shrugs off guns. Roll into its orbs to send them back." },
     { name: "Dredge Fields", boss: "dredger", bossName: "Dredger", mid: "Hauler", par: { hits: 10, score: 470000 }, rec: "kite", cond: "Drone swarms and falling slag. Plating pays.", brief: "The rift is not a wound. It is a mine, and the Dredger works the fields that feed it. Cut its escorts and the hatch opens.", tip: "The hatch opens only when its escorts are gone. Clear them fast." }
@@ -860,24 +868,72 @@ box(cockpit,0,.52,1.55,3.15,.12,.24,bone);box(cockpit,0,.59,1.55,3.00,.035,.16,d
     { id: "split", cat: "Lock-on", name: "Split missiles", desc: "Missile kills burst into 2 fragments per level." },
     { id: "hull", cat: "Defence", name: "Hull plating", desc: "+20 max hull, and repair 30% now." },
     { id: "grace", cat: "Defence", name: "Long grace", desc: "+0.3s of safety after each hit." },
+    { id: "shld", cat: "Defence", name: "Energy plating", desc: "+10 max hull and -15/25/35% incoming hit damage." },
     { id: "rollcd", cat: "Roll", name: "Quick roll", desc: "Roll recharges 20% faster per level." },
     { id: "deflect", cat: "Roll", name: "Hard deflect", desc: "Rolled-back bolts hit for +3 damage per level." },
     { id: "rolldur", cat: "Roll", name: "Long roll", desc: "Each roll lasts 0.1s longer per level, so you stay untouchable longer." },
     { id: "rollbank", cat: "Roll", name: "Roll reserve", desc: "Store one extra roll per level (max 2). Rolls recharge one at a time.", max: 2 },
     { id: "rollrefund", cat: "Roll", name: "Roll echo", desc: "Smashing or deflecting mid-roll cuts the recharge by 0.35s per level." },
-    { id: "gunrate", cat: "Crew", name: "Fast hands", desc: "Your gunner fires 15% faster per level." },
-    { id: "gundmg", cat: "Crew", name: "Hot rounds", desc: "Gunner bolts hit 40% harder per level." },
-    { id: "gunsplit", cat: "Crew", name: "Twin barrels", desc: "Your gunner fires one extra barrel per level.", max: 2 },
-    { id: "gundef", cat: "Crew", name: "Point defence", desc: "Your gunner shoots down incoming bolts. Each level reacts faster." }
+    { id: "gunrate", cat: "Ship AI", name: "AI clock speed", desc: "In-ship AI turret fires 15% faster per level." },
+    { id: "gundmg", cat: "Ship AI", name: "Disruptor rounds", desc: "AI bolts hit +40% harder & strip enemy shields." },
+    { id: "gunsplit", cat: "Ship AI", name: "Multi-node array", desc: "Ship AI fires one extra barrel per level.", max: 2 },
+    { id: "gundef", cat: "Ship AI", name: "Aegis protocol", desc: "Ship AI shoots down enemy bolts, seekers & rockets faster." },
+    { id: "gunpaint", cat: "Ship AI", name: "Target painter", desc: "AI paints targets: +20% damage taken & +35% lock speed." },
+    { id: "guns_4a", cat: "Guns", tier: "rare", br: "A", max: 1, name: "Storm Vulcan", desc: "Path A: +35% cannon rate, +2 spread bolts & twin tracer bursts." },
+    { id: "guns_4b", cat: "Guns", tier: "rare", br: "B", max: 1, name: "Solar Lance", desc: "Path B: Center bolts deal +75% dmg, +2 pierce & shatter shields." },
+    { id: "guns_5a", cat: "Guns", tier: "cap", req: "guns_4a", max: 1, name: "Hyper-Rift Barrage", desc: "Capstone: Continuous 6-bolt salvo with +1 pierce & +35% bolt dmg." },
+    { id: "guns_5b", cat: "Guns", tier: "cap", req: "guns_4b", max: 1, name: "Singularity Beam", desc: "Capstone: Wide rail bolts deal 2.2x dmg to bosses & arc on kill." },
+    { id: "ai_4a", cat: "Ship AI", tier: "rare", br: "A", max: 1, name: "Hunter-Killer Core", desc: "Path A: AI +1 barrel, +35% rate, +50% dmg & paints 2 targets." },
+    { id: "ai_4b", cat: "Ship AI", tier: "rare", br: "B", max: 1, name: "Aegis Guardian Core", desc: "Path B: AI intercepts 2.5x faster & fires auto-missiles." },
+    { id: "ai_5a", cat: "Ship AI", tier: "cap", req: "ai_4a", max: 1, name: "Apex Overmind", desc: "Capstone: AI triggers 6-bolt Overclock Salvos & +50% painted dmg." },
+    { id: "ai_5b", cat: "Ship AI", tier: "cap", req: "ai_4b", max: 1, name: "Sanctuary Matrix", desc: "Capstone: Each AI intercept heals +2 hull, strips shields & counters." },
+    { id: "lock_4a", cat: "Lock-on", tier: "rare", br: "A", max: 1, name: "Swarm Rack", desc: "Path A: +4 lock slots, +35% lock speed & 25% faster recharge." },
+    { id: "lock_4b", cat: "Lock-on", tier: "rare", br: "B", max: 1, name: "Siege Warheads", desc: "Path B: +80% missile dmg & splash blasts hit nearby foes." },
+    { id: "lock_5a", cat: "Lock-on", tier: "cap", req: "lock_4a", max: 1, name: "Macross Tempest", desc: "Capstone: Launch 2 missiles per lock that split into mini-darts." },
+    { id: "lock_5b", cat: "Lock-on", tier: "cap", req: "lock_4b", max: 1, name: "Nova Torpedo", desc: "Capstone: Armor-piercing 2.2x splash warheads reset 40% cooldown." },
+    { id: "def_4a", cat: "Defence", tier: "rare", br: "A", max: 1, name: "Vanguard Plating", desc: "Path A: +40 max hull, repair 40% & +1.5/s passive nano-repair." },
+    { id: "def_4b", cat: "Defence", tier: "rare", br: "B", max: 1, name: "Reactive Aegis", desc: "Path B: Hits & Close Calls clear nearby enemy bolts & +0.5s grace." },
+    { id: "def_5a", cat: "Defence", tier: "cap", req: "def_4a", max: 1, name: "Undying Bastion", desc: "Capstone: Survive 1 lethal hit/chapter at 30% hull + 2.5/s regen." },
+    { id: "def_5b", cat: "Defence", tier: "cap", req: "def_4b", max: 1, name: "Rift Capacitor", desc: "Capstone: Close Calls heal +4 hull & +25% boost; -30% hit dmg." },
+    { id: "roll_4a", cat: "Roll", tier: "rare", br: "A", max: 1, name: "Mirage Interceptor", desc: "Path A: Rolling fires 5 deflect bolts ahead, +0.15s roll & +1 roll." },
+    { id: "roll_4b", cat: "Roll", tier: "rare", br: "B", max: 1, name: "Afterburn Slipstream", desc: "Path B: Rolling grants +35% boost, wide smash & slows nearby shots." },
+    { id: "roll_5a", cat: "Roll", tier: "cap", req: "roll_4a", max: 1, name: "Phantom Vortex", desc: "Capstone: Deflect/Mirage bolts home at 2x dmg & reset roll cooldown." },
+    { id: "roll_5b", cat: "Roll", tier: "cap", req: "roll_4b", max: 1, name: "Sonic Comet", desc: "Capstone: Boost+Roll rams deal 3x damage & heal +3 hull per smash." }
   ];
-  var UPN = { spread: "Spread", pierce: "Pierce", rapid: "Rapid", mdmg: "Missiles", locks: "Locks", lockspd: "Fast lock", chain: "Chain", split: "Split", hull: "Hull", grace: "Grace", rollcd: "Roll", deflect: "Deflect", rolldur: "Long roll", rollbank: "Reserve", rollrefund: "Echo", gunrate: "Hands", gundmg: "Rounds", gunsplit: "Barrels", gundef: "Defence" };
-  var TECH_UPS = [
-    { id: "hull", name: "Composite Armor", cat: "Defence", max: 3, costs: [50, 110, 200], desc: "+20 max hull per level from takeoff." },
-    { id: "rapid", name: "Gun Capacitors", cat: "Guns", max: 3, costs: [60, 130, 240], desc: "+20% primary cannon fire rate per level." },
-    { id: "spread", name: "Wing Mounts", cat: "Guns", max: 2, costs: [90, 200], desc: "Adds angled twin wing-bolts per level." },
-    { id: "rollcd", name: "Thruster Vanes", cat: "Roll", max: 3, costs: [60, 120, 210], desc: "Barrel rolls recharge 20% faster per level." },
-    { id: "mdmg", name: "Warhead Rack", cat: "Lock-on", max: 3, costs: [70, 150, 260], desc: "+40% lock-on missile damage per level." },
-    { id: "gunrate", name: "Crew Targeting", cat: "Crew", max: 3, costs: [65, 140, 240], desc: "Rear gunner fires 15% faster & starts +1 Lv." }
+  var UPN = { spread: "Spread", pierce: "Pierce", rapid: "Rapid", mdmg: "Missiles", locks: "Locks", lockspd: "Fast lock", chain: "Chain", split: "Split", hull: "Hull", grace: "Grace", shld: "Plating", rollcd: "Roll", deflect: "Deflect", rolldur: "Long roll", rollbank: "Reserve", rollrefund: "Echo", gunrate: "AI Clock", gundmg: "Disruptor", gunsplit: "AI Array", gundef: "Aegis AI", gunpaint: "AI Paint", guns_4a: "Storm Vulcan", guns_4b: "Solar Lance", guns_5a: "Hyper-Rift", guns_5b: "Singularity", ai_4a: "Hunter-Killer", ai_4b: "Aegis Core", ai_5a: "Overmind", ai_5b: "Sanctuary", lock_4a: "Swarm Rack", lock_4b: "Siege Rack", lock_5a: "Tempest", lock_5b: "Nova Torp", def_4a: "Vanguard", def_4b: "React Aegis", def_5a: "Bastion", def_5b: "Rift Cap", roll_4a: "Mirage", roll_4b: "Slipstream", roll_5a: "Vortex", roll_5b: "Comet" };
+  var SYS_PATHS = {
+    Guns: { base: ["rapid", "spread", "pierce"], b: ["guns_4a", "guns_4b"], c: ["guns_5a", "guns_5b"] },
+    "Ship AI": { base: ["gunrate", "gundmg", "gunsplit", "gundef", "gunpaint"], b: ["ai_4a", "ai_4b"], c: ["ai_5a", "ai_5b"] },
+    "Lock-on": { base: ["mdmg", "locks", "lockspd", "chain", "split"], b: ["lock_4a", "lock_4b"], c: ["lock_5a", "lock_5b"] },
+    Defence: { base: ["hull", "grace", "shld"], b: ["def_4a", "def_4b"], c: ["def_5a", "def_5b"] },
+    Roll: { base: ["rollcd", "deflect", "rolldur", "rollbank", "rollrefund"], b: ["roll_4a", "roll_4b"], c: ["roll_5a", "roll_5b"] }
+  };
+  var TECH_PATHS = [
+    { id: "guns", cat: "Guns", name: "Primary Guns", tiers: [
+      { id: "rapid", lv: 1, cost: 60, name: "Gun Capacitors", desc: "+20% primary fire rate." },
+      { id: "spread", lv: 1, cost: 135, name: "Wing Mounts", desc: "Twin angled wing-bolts." },
+      { id: "pierce", lv: 1, cost: 240, name: "Rail Penetrators", desc: "+1 pierce · unlocks Lv 4 Rare!" }
+    ] },
+    { id: "ai", cat: "Ship AI", name: "Ship AI Core", tiers: [
+      { id: "gunrate", lv: 1, cost: 65, name: "Clock Matrix", desc: "AI turret fires 15% faster." },
+      { id: "gunpaint", lv: 1, cost: 145, name: "Target Painter", desc: "AI paints targets (+20% dmg & lock)." },
+      { id: "gundmg", lv: 1, cost: 255, name: "Disruptor Core", desc: "+40% AI dmg · unlocks Lv 4 Rare!" }
+    ] },
+    { id: "lock", cat: "Lock-on", name: "Lock-on Rack", tiers: [
+      { id: "lockspd", lv: 1, cost: 70, name: "Fast Telemetry", desc: "+22% lock speed & cooldown." },
+      { id: "locks", lv: 1, cost: 150, name: "Expanded Bay", desc: "+2 homing lock slots." },
+      { id: "mdmg", lv: 1, cost: 260, name: "Heavy Warheads", desc: "+40% missile dmg · unlocks Lv 4!" }
+    ] },
+    { id: "def", cat: "Defence", name: "Hull & Plating", tiers: [
+      { id: "hull", lv: 1, cost: 50, name: "Composite Armor", desc: "+20 max hull from takeoff." },
+      { id: "grace", lv: 1, cost: 120, name: "Impact Dampeners", desc: "+0.3s safety grace after hits." },
+      { id: "shld", lv: 1, cost: 220, name: "Energy Plating", desc: "-15% hit dmg · unlocks Lv 4 Rare!" }
+    ] },
+    { id: "roll", cat: "Roll", name: "Thrusters & Roll", tiers: [
+      { id: "rollcd", lv: 1, cost: 60, name: "Thruster Vanes", desc: "Roll recharges 20% faster." },
+      { id: "rollbank", lv: 1, cost: 135, name: "Reserve Cell", desc: "+1 stored barrel roll charge." },
+      { id: "deflect", lv: 1, cost: 230, name: "Vector Deflector", desc: "+3 deflect dmg · unlocks Lv 4!" }
+    ] }
   ];
   var BEAMS = {
     p: { v0: 0, v1: 1, l: [{ c: "#ff8a2a", w: 0.95, a: 0.6, m: 2 }, { c: "#fff0c8", w: 0.26, a: 1, m: 1.3 }] },
@@ -2284,7 +2340,7 @@ var hA = class {
       E(this, "paused", false);
       E(this, "debug", false);
       E(this, "bot", false);
-      E(this, "botMode", "pro"), E(this, "dm", 1.3), E(this, "rushA", 0), E(this, "rushT", 0), E(this, "nmN", 0), E(this, "cfg", loadCfg()), E(this, "waveEnd", 90), E(this, "chDens", 1), E(this, "chCleared", 0), E(this, "starCoins", 0), E(this, "clearInfo", null), E(this, "chScore0", 0), E(this, "chHits0", 0), E(this, "airfield", false), E(this, "launchT", 0), E(this, "launchAlt", 0), E(this, "launchDist", 0), E(this, "spdK", 1), E(this, "launchPitch", 0), E(this, "launchBoost", 0), E(this, "afObjs", []), E(this, "liftShake", false), E(this, "lockDenyT", -9), E(this, "lockPrev", false), E(this, "stick", { on: false, id: -1, ox: 0, oy: 0, dx: 0, dy: 0, mag: 0, hist: [], flashT: -9, denyT: -9 }), E(this, "touchUI", typeof matchMedia == "function" && matchMedia("(pointer: coarse)").matches), E(this, "safe", { t: 0, r: 0, b: 0, l: 0 }), E(this, "settingsOpen", false), E(this, "cPrev", 0), E(this, "cPulseT", -9), E(this, "stickUsed", false), E(this, "botSk", { r0: 0.3, r1: 0.2, ns: 8, nx: 0.9, ny: 0.7 }), E(this, "view", 0), E(this, "chSnap", null), E(this, "matched", false), E(this, "lastCoins", 0), E(this, "hangarFrom", "home"), E(this, "memCoins", 0), E(this, "memShips", null), E(this, "memMetaUps", null), E(this, "nextSqId", 1), E(this, "sqFire", /* @__PURE__ */ new Map()), E(this, "kills", 0);
+      E(this, "botMode", "pro"), E(this, "dm", 1.3), E(this, "rushA", 0), E(this, "rushT", 0), E(this, "nmN", 0), E(this, "cfg", loadCfg()), E(this, "waveEnd", 90), E(this, "chDens", 1), E(this, "chCleared", 0), E(this, "starCoins", 0), E(this, "clearInfo", null), E(this, "chScore0", 0), E(this, "chHits0", 0), E(this, "airfield", false), E(this, "launchT", 0), E(this, "launchAlt", 0), E(this, "launchDist", 0), E(this, "spdK", 1), E(this, "launchPitch", 0), E(this, "launchBoost", 0), E(this, "afObjs", []), E(this, "liftShake", false), E(this, "lockDenyT", -9), E(this, "lockPrev", false), E(this, "stick", { on: false, id: -1, ox: 0, oy: 0, dx: 0, dy: 0, mag: 0, hist: [], flashT: -9, denyT: -9 }), E(this, "touchUI", typeof matchMedia == "function" && matchMedia("(pointer: coarse)").matches), E(this, "safe", { t: 0, r: 0, b: 0, l: 0 }), E(this, "settingsOpen", false), E(this, "cPrev", 0), E(this, "cPulseT", -9), E(this, "stickUsed", false), E(this, "botSk", { r0: 0.3, r1: 0.2, ns: 8, nx: 0.9, ny: 0.7 }), E(this, "view", 0), E(this, "chSnap", null), E(this, "matched", false), E(this, "lastCoins", 0), E(this, "hangarFrom", "home"), E(this, "memCoins", 0), E(this, "memShips", null), E(this, "memMetaUps", null), E(this, "nextSqId", 1), E(this, "sqFire", /* @__PURE__ */ new Map()), E(this, "kills", 0), E(this, "picksSinceRare", 0), E(this, "lastHitT", -99), E(this, "bastionUsed", false), E(this, "shotSeq", 0);
       E(this, "wanderT", 0);
       E(this, "dpr", 1);
       E(this, "time", 0);
@@ -2547,17 +2603,17 @@ var hA = class {
         let q = localStorage.getItem("riftwake-proto-tech");
         if (q) {
           let o = JSON.parse(q);
-          for (let t of TECH_UPS) if (o[t.id] > 0) d[t.id] = Math.min(t.max, o[t.id] | 0);
+          for (let p of TECH_PATHS) if (o[p.id] > 0) d[p.id] = Math.min(p.tiers.length, o[p.id] | 0);
           return d;
         }
       } catch {
       }
-      if (this.memMetaUps) for (let t of TECH_UPS) if (this.memMetaUps[t.id] > 0) d[t.id] = Math.min(t.max, this.memMetaUps[t.id] | 0);
+      if (this.memMetaUps) for (let p of TECH_PATHS) if (this.memMetaUps[p.id] > 0) d[p.id] = Math.min(p.tiers.length, this.memMetaUps[p.id] | 0);
       return d;
     }
     saveMetaUps(o) {
       let d = {};
-      for (let t of TECH_UPS) if ((o[t.id] | 0) > 0) d[t.id] = Math.min(t.max, o[t.id] | 0);
+      for (let p of TECH_PATHS) if ((o[p.id] | 0) > 0) d[p.id] = Math.min(p.tiers.length, o[p.id] | 0);
       this.memMetaUps = d;
       try {
         localStorage.setItem("riftwake-proto-tech", JSON.stringify(d));
@@ -2569,19 +2625,30 @@ var hA = class {
     }
     techTotal() {
       let m = this.loadMetaUps(), n = 0;
-      for (let t of TECH_UPS) n += m[t.id] | 0;
+      for (let p of TECH_PATHS) n += m[p.id] | 0;
       return n;
     }
     techCost(id) {
-      let t = TECH_UPS.find((q) => q.id === id);
-      if (!t) return null;
+      let p = TECH_PATHS.find((q) => q.id === id);
+      if (!p) return null;
       let lv = this.techLevel(id);
-      return lv >= t.max ? null : t.costs[lv];
+      return lv >= p.tiers.length ? null : p.tiers[lv].cost;
+    }
+    metaUpsBonus() {
+      let m = this.loadMetaUps(), b = {};
+      for (let p of TECH_PATHS) {
+        let lv = m[p.id] | 0;
+        for (let i = 0; i < lv && i < p.tiers.length; i++) {
+          let tr = p.tiers[i];
+          b[tr.id] = (b[tr.id] || 0) + tr.lv;
+        }
+      }
+      return b;
     }
     canBuyAnyTech() {
       let c = this.getCoins();
-      return TECH_UPS.some((t) => {
-        let cost = this.techCost(t.id);
+      return TECH_PATHS.some((p) => {
+        let cost = this.techCost(p.id);
         return cost !== null && c >= cost;
       });
     }
@@ -2601,11 +2668,11 @@ var hA = class {
     retryChapter() {
       let sn = this.chSnap;
       if (this.mode !== "sector" || !sn) return;
-      let meta = this.loadMetaUps(), merged = { ...sn.ups };
+      let meta = this.metaUpsBonus(), merged = { ...sn.ups };
       for (let k in meta) merged[k] = Math.max(merged[k] || 0, meta[k] || 0);
-      this.retries++, this.state = "play", this.paused = false, this.ups = merged, this.syncGunLv(false), this.score = sn.score, this.hits = sn.hits, this.kills = 0, this.runT = sn.runT, this.combo = 0, this.endT = 0, this.won = false, this.resultCache = null, this.dmgLog = [], this.resetField();
+      this.retries++, this.state = "play", this.paused = false, this.ups = merged, this.syncGunLv(false), this.score = sn.score, this.hits = sn.hits, this.kills = 0, this.lastHitT = -99, this.bastionUsed = false, this.picksSinceRare = sn.picksSinceRare || 0, this.runT = sn.runT, this.combo = 0, this.endT = 0, this.won = false, this.resultCache = null, this.dmgLog = [], this.resetField();
       let A = a[this.sel], pl = this.player;
-      pl.max = A.hull + 20 * this.up("hull"), pl.hull = pl.max, this.shipInst.mesh = this.shipModels.get(A.id).mesh, this.airfield = false, this.afObjs = [], this.launchT = this.launchAlt = this.launchDist = this.launchPitch = this.launchBoost = 0, this.spdK = 1, this.liftShake = false, this.takeoffT = 0, this.climbA = 0, this.beginChapter(sn.k, true), this.onState("play");
+      pl.max = this.maxHull(), pl.hull = pl.max, this.shipInst.mesh = this.shipModels.get(A.id).mesh, this.airfield = false, this.afObjs = [], this.launchT = this.launchAlt = this.launchDist = this.launchPitch = this.launchBoost = 0, this.spdK = 1, this.liftShake = false, this.takeoffT = 0, this.climbA = 0, this.beginChapter(sn.k, true), this.onState("play");
     }
     carousel(B) {
       let A = a.length;
@@ -2615,10 +2682,10 @@ var hA = class {
       this.paused = B, B && (this.keys.clear(), this.stick.on = false, this.stick.dx = this.stick.dy = this.stick.mag = 0, this.fireHeld = this.lockHeld = this.boostHeld = false, this.pointer.active = false), this.onState(this.state);
     }
     startRun(B, cont = false, k0 = 0) {
-      this.bot || (this.dm = DMS[this.cfg.inten]), this.dmE = this.dm, this.stick.on = false, this.sfx.unlock(), this.mode = B, this.state = "play", this.paused = false, this.score = 0, this.combo = 0, this.hits = 0, this.kills = 0, this.retries = 0, this.runT = 0, this.bossBonus = 4e3, this.dmgLog = [], this.won = false, this.endT = 0, this.resultCache = null, this.ups = {}, this.gunLv = 1, this.takeoffT = 0, this.climbA = 0, this.contRun = false, this.zoneDone = {}, this.pickT = 0, this.chCleared = 0, this.starCoins = 0, this.lastCoins = 0, this.chSnap = null, this.clearInfo = null, this.mid = null, this.view = this.sel, B === "sector" && !this.bot && (this.cfg.seen = 1, this.saveCfg());
+      this.bot || (this.dm = DMS[this.cfg.inten]), this.dmE = this.dm, this.stick.on = false, this.sfx.unlock(), this.mode = B, this.state = "play", this.paused = false, this.score = 0, this.combo = 0, this.hits = 0, this.kills = 0, this.picksSinceRare = 0, this.lastHitT = -99, this.bastionUsed = false, this.shotSeq = 0, this.retries = 0, this.runT = 0, this.bossBonus = 4e3, this.dmgLog = [], this.won = false, this.endT = 0, this.resultCache = null, this.ups = {}, this.gunLv = 1, this.takeoffT = 0, this.climbA = 0, this.contRun = false, this.zoneDone = {}, this.pickT = 0, this.chCleared = 0, this.starCoins = 0, this.lastCoins = 0, this.chSnap = null, this.clearInfo = null, this.mid = null, this.view = this.sel, B === "sector" && !this.bot && (this.cfg.seen = 1, this.saveCfg());
       let camp = B === "sector", k = camp ? k0 : BOSS_CH[B] ?? 0;
       this.chapter = k, this.envT = camp ? 0 : k === 0 ? ENV_LEN[0] : ENV_LEN[k] * 0.55, this.queue = camp ? [CHAPTERS[k].boss] : [B], this.resetField();
-      let sv = camp && cont ? this.loadSave() : null, meta = camp ? this.loadMetaUps() : {};
+      let sv = camp && cont ? this.loadSave() : null, meta = camp ? this.metaUpsBonus() : {};
       if (sv) {
         this.ups = { ...sv.ups || {} };
         for (let m in meta) this.ups[m] = Math.max(this.ups[m] || 0, meta[m] || 0);
@@ -2631,10 +2698,10 @@ var hA = class {
       } else if (!camp && k > 0) this.ups = this.loadout(Math.min(3, k));
       this.syncGunLv(false);
       let A = a[this.sel];
-      this.player.max = A.hull + 20 * this.up("hull"), this.player.hull = this.player.max, this.shipInst.mesh = this.shipModels.get(A.id).mesh, this.airfield = camp && !sv && k === 0, this.airfield && this.toast("Hold BOOST for afterburner takeoff", 3.2), this.launchT = this.launchAlt = this.launchDist = this.launchPitch = this.launchBoost = 0, this.spdK = this.airfield ? 0 : 1, this.liftShake = false, this.afObjs = this.airfield ? this.makeAirfield() : [], this.airfield && (this.player.y = this.player.ty = -3.6, this.sfx.play("launch", 0.9, 0.8)), camp ? this.beginChapter(k, true) : this.beginBoss(), this.onState("play");
+      this.player.max = this.maxHull(), this.player.hull = this.player.max, this.shipInst.mesh = this.shipModels.get(A.id).mesh, this.airfield = camp && !sv && k === 0, this.airfield && this.toast("Hold BOOST for afterburner takeoff", 3.2), this.launchT = this.launchAlt = this.launchDist = this.launchPitch = this.launchBoost = 0, this.spdK = this.airfield ? 0 : 1, this.liftShake = false, this.afObjs = this.airfield ? this.makeAirfield() : [], this.airfield && (this.player.y = this.player.ty = -3.6, this.sfx.play("launch", 0.9, 0.8)), camp ? this.beginChapter(k, true) : this.beginBoss(), this.onState("play");
     }
     loadout(k) {
-      let o = {}, order = ["rapid", "hull", "rollcd", "mdmg", "rolldur", "spread", "lockspd", "rollbank", "locks", "grace", "pierce", "rollrefund", "chain", "deflect", "split", "gunrate", "gundmg", "gundef", "gunsplit"];
+      let o = {}, order = ["rapid", "hull", "rollcd", "mdmg", "rolldur", "spread", "lockspd", "rollbank", "locks", "grace", "pierce", "rollrefund", "chain", "deflect", "split", "gunrate", "gundmg", "gunpaint", "gundef", "shld", "gunsplit"];
       for (let i = 0; i < 3 * k; i++) {
         let id = order[i % order.length];
         o[id] = (o[id] || 0) + 1;
@@ -2643,14 +2710,14 @@ var hA = class {
     }
     beginChapter(k, banner) {
       let d = CHAPTERS[k];
-      this.syncGunLv(false), this.player.rollCh = this.rollMax(), this.player.rollCd = 0, this.dmE = this.dm * [0.88, 0.96, 1.04, 1.12, 1.18, 1.25][k] ?? this.dm, this.matched = this.mode === "sector" && a[this.sel].id === d.rec, this.lastCoins = 0, this.chSnap = { k, ups: { ...this.ups }, gunLv: this.gunLv || 1, score: this.score, hits: this.hits, runT: this.runT }, this.chapter = k, this.envT = 0, this.zoneDone = {}, this.stage = "waves", this.waveT = this.airfield && k === 0 ? -3.4 : 0, this.chDens = [1.06, 1.12, 1.18, 1.24, 1.3, 1.35][k] ?? 1.3, this.queue = [d.boss], this.chScore0 = this.score, this.chHits0 = this.hits, this.bossBonus = 4e3 + 1e3 * k, this.mid = null, this.pickT = 0, this.chScript(k), this.scriptI = 0, banner && this.onBossIntro("Chapter " + (k + 1), d.name);
+      this.bastionUsed = false, this.lastHitT = -99, this.syncGunLv(false), this.player.rollCh = this.rollMax(), this.player.rollCd = 0, this.dmE = this.dm * [0.88, 0.96, 1.04, 1.12, 1.18, 1.25][k] ?? this.dm, this.matched = this.mode === "sector" && a[this.sel].id === d.rec, this.lastCoins = 0, this.chSnap = { k, ups: { ...this.ups }, gunLv: this.gunLv || 1, score: this.score, hits: this.hits, runT: this.runT, picksSinceRare: this.picksSinceRare }, this.chapter = k, this.envT = 0, this.zoneDone = {}, this.stage = "waves", this.waveT = this.airfield && k === 0 ? -3.4 : 0, this.chDens = [1.06, 1.12, 1.18, 1.24, 1.3, 1.35][k] ?? 1.3, this.queue = [d.boss], this.chScore0 = this.score, this.chHits0 = this.hits, this.bossBonus = 4e3 + 1e3 * k, this.mid = null, this.pickT = 0, this.chScript(k), this.scriptI = 0, banner && this.onBossIntro("Chapter " + (k + 1), d.name);
     }
     nextChapter() {
       if (this.state !== "clear") return;
       let k = Math.min(CHAPTERS.length - 1, this.chapter + 1);
       this.state = "play", this.paused = false, this.airfield = false, this.afObjs = [], this.launchT = this.launchAlt = this.launchDist = this.launchPitch = this.launchBoost = 0, this.spdK = 1, this.liftShake = false, this.takeoffT = 0, this.climbA = 0, this.endT = 0, this.won = false, this.resultCache = null, this.hitstop = 0, this.hurtVig = 0, this.zoneFxA = 0, this.resetField();
       let A = a[this.sel], pl = this.player, oldMax = pl.max || A.hull;
-      pl.max = A.hull + 20 * this.up("hull"), pl.hull = Math.min(pl.max, Math.max(1, Math.round(pl.hull * (pl.max / oldMax)))), this.shipInst.mesh = this.shipModels.get(A.id).mesh, this.beginChapter(k, true), this.onState("play");
+      pl.max = this.maxHull(), pl.hull = Math.min(pl.max, Math.max(1, Math.round(pl.hull * (pl.max / oldMax)))), this.shipInst.mesh = this.shipModels.get(A.id).mesh, this.beginChapter(k, true), this.onState("play");
     }
     calcStars(k) {
       let ch = CHAPTERS[k], sc = Math.max(0, Math.round(this.score - this.chScore0)), hits = this.hits - this.chHits0, bits = 1 | (hits <= ch.par.hits ? 2 : 0) | (sc >= ch.par.score ? 4 : 0), c = this.loadCamp(), prev = c.sb[k], add = bits & ~prev, STC = [20, 25, 35], sCoins = 0;
@@ -2811,11 +2878,15 @@ var hA = class {
       gp && (A.fillStyle = "rgba(11,8,32,0.55)", A.fillRect(D - 4, gy + (this.touchUI ? -2 : 4) * P, 112 * P, 31 * P), this.gunnerTag(A, D, gy + (this.touchUI ? 10 : 16) * P, 10 * P, "left"));
       if (!this.homeLike) for (let [id, lv] of Object.entries(this.ups || {})) {
         if (!(lv > 0)) continue;
-        let q = UPS.find((z) => z.id === id), col = q ? CATC[q.cat] : "#ece6d8", x = D + n * (cs + 6 * P);
-        A.fillStyle = "rgba(11,8,32,0.62)", A.fillRect(x, cy, cs, cs), A.strokeStyle = col, A.lineWidth = 1.5, A.strokeRect(x + 0.5, cy + 0.5, cs - 1, cs - 1);
+        let q = UPS.find((z) => z.id === id), col = q ? CATC[q.cat] : "#ece6d8", bcol = q?.tier === "cap" ? "#7ee6ff" : q?.tier === "rare" ? "#ffe18a" : col, x = D + n * (cs + 6 * P);
+        A.fillStyle = q?.tier ? "rgba(24,18,52,0.82)" : "rgba(11,8,32,0.62)", A.fillRect(x, cy, cs, cs), A.strokeStyle = bcol, A.lineWidth = q?.tier ? 2 : 1.5, A.strokeRect(x + 0.5, cy + 0.5, cs - 1, cs - 1);
         let im = iconImg(id, col);
         im.complete && im.naturalWidth && A.drawImage(im, x + 4 * P, cy + 2.5 * P, cs - 8 * P, cs - 8 * P);
-        for (let k = 0; k < lv; k++) A.fillStyle = col, A.fillRect(x + 4 * P + k * 6.5 * P, cy + cs - 4.5 * P, 5 * P, 2.5 * P);
+        if (q?.tier) {
+          A.fillStyle = bcol, A.font = `800 ${7.5 * P}px ${gB}`, A.textAlign = "center", A.fillText(q.tier === "cap" ? "◈5" : "★4", x + cs / 2, cy + cs - 2.2 * P), A.textAlign = "left";
+        } else {
+          for (let k = 0; k < lv; k++) A.fillStyle = col, A.fillRect(x + 4 * P + k * 6.5 * P, cy + cs - 4.5 * P, 5 * P, 2.5 * P);
+        }
         n++;
       }
     }
@@ -2862,7 +2933,8 @@ var hA = class {
     nearMiss(x, y) {
       let P = this.player;
       if (P.dead) return;
-      this.nmN = (this.nmN || 0) + 1, this.combo++, this.comboT = this.rushOn() ? 4.6 : 3.6, this.score += 30, P.boostE = Math.min(100, P.boostE + 8), this.nmFx = 0.35, this.popup("Close +30", [x, y + 0.8, 1], "#bfeaff", 15), this.sfx.play("swoop", 0.12, 1.5 + Math.random() * 0.3, 0.6), this.shake(1);
+      let cap = this.up("def_5b");
+      this.nmN = (this.nmN || 0) + 1, this.combo++, this.comboT = this.rushOn() ? 4.6 : 3.6, this.score += 30, P.boostE = Math.min(100, P.boostE + (cap ? 25 : 8)), cap && (P.hull = Math.min(P.max, P.hull + 4)), this.up("def_4b") && this.bolts.forEach((b) => !b.friendly && hyp(b.x - P.x, b.y - P.y, b.z) < 3.4 && (b.life = 0)), this.nmFx = 0.35, this.popup(cap ? "Rift +4 hull" : "Close +30", [x, y + 0.8, 1], cap ? "#6ad7ff" : "#bfeaff", 15), this.sfx.play("swoop", 0.12, 1.5 + Math.random() * 0.3, 0.6), this.shake(1);
     }
     rushOn() {
       let P = this.player;
@@ -3092,14 +3164,40 @@ var hA = class {
     up(id) {
       return (this.ups ?? {})[id] ?? 0;
     }
+    maxHull() {
+      return a[this.sel].hull + 20 * this.up("hull") + 10 * this.up("shld") + 40 * this.up("def_4a");
+    }
     rollMax() {
-      return 1 + this.up("rollbank");
+      return 1 + this.up("rollbank") + (this.up("roll_4a") ? 1 : 0);
     }
     liftLock() {
       return this.airfield && this.launchT < 4.2;
     }
+    pathBranch(cat) {
+      let sp = SYS_PATHS[cat];
+      if (!sp) return null;
+      return this.up(sp.b[0]) ? sp.b[0] : this.up(sp.b[1]) ? sp.b[1] : null;
+    }
+    pathCap(cat) {
+      let sp = SYS_PATHS[cat];
+      if (!sp) return null;
+      return this.up(sp.c[0]) ? sp.c[0] : this.up(sp.c[1]) ? sp.c[1] : null;
+    }
+    pathLv(cat) {
+      let sp = SYS_PATHS[cat];
+      if (!sp) return 0;
+      if (this.pathCap(cat)) return 5;
+      if (this.pathBranch(cat)) return 4;
+      let s = 0;
+      for (let id of sp.base) s += this.up(id);
+      return Math.min(3, s);
+    }
     rollRefund() {
       let A = this.player, L = this.up("rollrefund");
+      if (this.up("roll_5a")) {
+        A.rollCh = Math.min(this.rollMax(), A.rollCh + 1), A.rollCd = 0;
+        return;
+      }
       L && !A.rollRef && (A.rollRef = true, A.rollCd = Math.max(0, A.rollCd - 0.35 * L));
     }
     get q() {
@@ -3119,28 +3217,77 @@ var hA = class {
       });
     }
     openPick(cb) {
-      let pool = UPS.filter((q) => this.up(q.id) < (q.max ?? 3)), o = [], rl = pool.filter((q) => q.cat === "Roll"), cr = pool.filter((q) => q.cat === "Crew");
-      if (rl.length) {
-        let r0 = rl[Math.floor(Math.random() * rl.length)].id;
-        o.push(r0), pool = pool.filter((q) => q.id !== r0);
+      let pool = UPS.filter((q) => !q.tier && this.up(q.id) < (q.max ?? 3)), o = [];
+      let rareCats = Object.keys(SYS_PATHS).filter((c) => this.pathLv(c) === 3 && !this.pathBranch(c));
+      let capCards = UPS.filter((q) => q.tier === "cap" && this.up(q.req) > 0 && !this.up(q.id));
+      let pushBase = () => {
+        if (!pool.length) return false;
+        let rl = pool.filter((q) => q.cat === "Roll"), ai = pool.filter((q) => q.cat === "Ship AI");
+        if (rl.length && !o.some((id) => UPS.find((q) => q.id === id)?.cat === "Roll") && Math.random() < 0.6) {
+          let r0 = rl[Math.floor(Math.random() * rl.length)].id;
+          o.push(r0), pool = pool.filter((q) => q.id !== r0);
+          return true;
+        }
+        if (ai.length && !o.some((id) => UPS.find((q) => q.id === id)?.cat === "Ship AI") && Math.random() < 0.65) {
+          let a0 = ai[Math.floor(Math.random() * ai.length)].id;
+          o.push(a0), pool = pool.filter((q) => q.id !== a0);
+          return true;
+        }
+        let pick = pool.splice(Math.floor(Math.random() * pool.length), 1)[0].id;
+        o.push(pick);
+        return true;
+      };
+      let doCap = capCards.length > 0 && (pool.length < 2 || Math.random() < (this.picksSinceRare >= 1 ? 0.85 : 0.45));
+      let doRare = !doCap && rareCats.length > 0 && (pool.length < 2 || Math.random() < (this.picksSinceRare >= 2 ? 1.0 : this.picksSinceRare === 1 ? 0.5 : 0.3));
+      if (doCap) {
+        let c0 = capCards[Math.floor(Math.random() * capCards.length)];
+        o.push(c0.id), this.picksSinceRare = 0;
+        if (rareCats.length) {
+          let cat = rareCats[Math.floor(Math.random() * rareCats.length)], sp = SYS_PATHS[cat];
+          o.push(sp.b[0]), o.push(sp.b[1]);
+        }
+      } else if (doRare) {
+        let cat = rareCats[Math.floor(Math.random() * rareCats.length)], sp = SYS_PATHS[cat];
+        o.push(sp.b[0], sp.b[1]), this.picksSinceRare = 0;
+        if (capCards.length) o.push(capCards[Math.floor(Math.random() * capCards.length)].id);
+      } else if (rareCats.length || capCards.length) {
+        this.picksSinceRare++;
       }
-      if (cr.length && o.length < 3) {
-        let c0 = cr[Math.floor(Math.random() * cr.length)].id;
-        o.push(c0), pool = pool.filter((q) => q.id !== c0);
+      while (o.length < 3 && pushBase()) ;
+      if (o.length < 3 && rareCats.length) {
+        for (let cat of rareCats) {
+          let sp = SYS_PATHS[cat];
+          for (let bid of sp.b) if (o.length < 3 && !o.includes(bid)) o.push(bid);
+        }
       }
-      for (; o.length < 3 && pool.length; ) o.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0].id);
-      o.sort(() => Math.random() - 0.5);
+      if (o.length < 3 && capCards.length) {
+        for (let c of capCards) if (o.length < 3 && !o.includes(c.id)) o.push(c.id);
+      }
+      if (!doRare && !doCap) o.sort(() => Math.random() - 0.5);
       if (!o.length) {
         cb && cb();
         return;
       }
-      this.pickOpts = o, this.pickCb = cb, this.state = "pick", this.onState("pick"), this.onPick(o.map((id) => ({ ...UPS.find((q) => q.id === id), lv: this.up(id) })));
+      let hasSpecial = o.some((id) => UPS.find((q) => q.id === id)?.tier);
+      hasSpecial && this.sfx.play("levelup", 0.72, 1.15);
+      this.pickOpts = o, this.pickCb = cb, this.state = "pick", this.onState("pick"), this.onPick(o.map((id) => {
+        let q = UPS.find((z) => z.id === id);
+        return { ...q, lv: q.tier === "rare" ? 3 : q.tier === "cap" ? 4 : this.up(id) };
+      }));
     }
     choose(id) {
       if (this.state !== "pick" || !this.pickOpts.includes(id)) return;
+      let q = UPS.find((z) => z.id === id);
       this.ups[id] = this.up(id) + 1;
       let pl = this.player;
-      id === "rollbank" && (pl.rollCh = Math.min(this.rollMax(), pl.rollCh + 1)), id === "hull" && (pl.max = a[this.sel].hull + 20 * this.up("hull"), pl.hull = Math.min(pl.max, pl.hull + pl.max * 0.3)), this.syncGunLv(true), this.state = "play", this.onState("play"), this.sfx.play("ui", 0.8, 1), this.toast(`${UPN[id]} level ${this.up(id)}`, 1.6);
+      if (id === "rollbank" || id === "roll_4a") pl.rollCh = Math.min(this.rollMax(), pl.rollCh + 1);
+      if (id === "hull" || id === "shld" || id === "def_4a") {
+        let old = pl.max;
+        pl.max = this.maxHull();
+        let pct = id === "def_4a" ? 0.4 : id === "hull" ? 0.3 : 0.15;
+        pl.hull = Math.min(pl.max, pl.hull + (pl.max - old) + pl.max * pct);
+      }
+      this.syncGunLv(true), this.state = "play", this.onState("play"), this.sfx.play(q?.tier ? "levelup" : "ui", 0.85, q?.tier === "cap" ? 1.25 : 1), this.toast(q?.tier === "cap" ? `Capstone: ${q.name}!` : q?.tier === "rare" ? `Path Lv 4: ${q.name}!` : `${UPN[id] || q?.name} level ${this.up(id)}`, 1.8);
       let cb = this.pickCb;
       this.pickCb = null, cb && cb();
     }
@@ -3176,45 +3323,56 @@ var hA = class {
     }
     syncGunLv(announce = false) {
       let prev = this.gunLv || 1;
-      let lv = Math.min(5, 1 + this.up("gunrate") + this.up("gundmg") + this.up("gunsplit") + this.up("gundef"));
+      let plv = this.pathLv("Ship AI");
+      let lv = plv >= 5 ? 5 : plv === 4 ? 4 : Math.min(3, 1 + this.up("gunrate") + this.up("gundmg") + this.up("gunsplit") + this.up("gundef") + this.up("gunpaint"));
       this.gunLv = lv;
       if (announce && lv > prev) {
         this.gun && (this.gun.lvT = this.time);
         let A = this.player;
-        this.popup(`Gunner Lv ${lv}!`, [A.x, A.y + 1, 4], "#6ad7ff", 20), this.sfx.play("levelup", 0.78, 1);
+        this.popup(`Ship AI Lv ${lv}!`, [A.x, A.y + 1, 4], "#6ad7ff", 20), this.sfx.play("levelup", 0.78, 1);
       }
       return lv;
     }
     gunTarget(A) {
-      let best = null, bd = 1e9;
+      let cands = [];
       for (let e of this.ents) {
         if (!e.alive || e.kind === "rock" || e.kind === "ring" || e.kind === "crate" || e.kind === "rocket" || e.z < 4 || e.z > 58) continue;
-        if (e.shield && e.state === "hold" && !(e.shDown > 0)) continue;
-        let d = hyp(e.x - A.x, e.y - A.y, e.z) - (e.kind === "seeker" || e.state === "dash" ? 8 : 0);
-        d < bd && (bd = d, best = { p: [e.x, e.y, e.z], v: [e.vx || 0, e.vy || 0, e.vz || 0] });
+        if (e.shield && e.state === "hold" && !(e.shDown > 0) && !this.up("gundmg")) continue;
+        let d = hyp(e.x - A.x, e.y - A.y, e.z) - (e.kind === "seeker" || e.state === "dash" ? 8 : 0) - (e.ace || e.cruiser ? 10 : 0);
+        cands.push({ d, ent: e, p: [e.x, e.y, e.z], v: [e.vx || 0, e.vy || 0, e.vz || 0] });
       }
       for (let q of this.bossSpheres()) {
         if (q.part.kind === "armor" || !q.part.exposed && q.part.exposed !== undefined) continue;
         let c = q.s.c;
         if (c[2] < 4 || c[2] > 70) continue;
         let d = hyp(c[0] - A.x, c[1] - A.y, c[2]) - 14;
-        d < bd && (bd = d, best = { p: [c[0], c[1], c[2]], v: [0, 0, 0] });
+        cands.push({ d, part: q.part, p: [c[0], c[1], c[2]], v: [0, 0, 0] });
       }
-      return best;
+      cands.sort((p, q) => p.d - q.d);
+      if (this.gun) {
+        let maxP = (this.up("gunpaint") > 0 || this.up("ai_4a") > 0) ? (this.up("ai_4a") ? 2 : 1) : 0;
+        let pts = [];
+        for (let i = 0; i < maxP && i < cands.length; i++) {
+          let c = cands[i];
+          c.ent && (c.ent.painted = this.time + 1.8), c.part && (c.part.painted = this.time + 1.8), pts.push(c.p);
+        }
+        this.gun.paintPts = pts;
+      }
+      return cands[0] || null;
     }
     updateGunner(B) {
       let A = this.player;
       if (A.dead || this.state !== "play" || this.paused || this.airfield && this.launchT < 4.2) return;
-      let g = this.gun || (this.gun = { cd: 0.6, scan: 0, tgt: null, yaw: 0, pit: 0, dcd: 0, flash: 0, act: 0, shotT: -9, defT: -9, lvT: -9, side: 1, kills: 0, intercepts: 0 });
-      if (!this.cfg.gnr) this.cfg.gnr = 1, this.saveCfg(), this.toast("Your gunner locks targets automatically and upgrades with Crew cards.", 3.2);
+      let g = this.gun || (this.gun = { cd: 0.6, scan: 0, tgt: null, yaw: 0, pit: 0, dcd: 0, overT: 1.5, autoMslT: 2.0, flash: 0, act: 0, shotT: -9, defT: -9, lvT: -9, side: 1, kills: 0, intercepts: 0, paintPts: [] });
+      if (!this.cfg.gnr) this.cfg.gnr = 1, this.saveCfg(), this.toast("Your Ship AI locks targets automatically and upgrades with Ship AI cards.", 3.2);
       let lv = this.syncGunLv(false), lvB = lv - 1;
-      g.cd -= B, g.dcd -= B, g.scan -= B, g.flash = Math.max(0, g.flash - B);
+      g.cd -= B, g.dcd -= B, g.scan -= B, g.overT = (g.overT ?? 1.5) - B, g.autoMslT = (g.autoMslT ?? 2.0) - B, g.flash = Math.max(0, g.flash - B);
       let mx = A.x, my = A.y - 0.36, mz = 2.15;
       if (g.scan <= 0 && (g.scan = 0.16, g.tgt = this.gunTarget(A)), g.tgt) {
         let t = g.tgt, dx = t.p[0] - mx, dy = t.p[1] - my, dz = Math.max(1, t.p[2] - mz);
         g.yaw += (Math.atan2(dx, dz) - g.yaw) * (1 - Math.exp(-15 * B)), g.pit += (Math.atan2(dy, Math.hypot(dx, dz)) - g.pit) * (1 - Math.exp(-15 * B));
       } else g.yaw += (0 - g.yaw) * (1 - Math.exp(-5 * B)), g.pit += (0 - g.pit) * (1 - Math.exp(-5 * B));
-      let gd = this.up("gundef"), defTier = gd > 0 ? gd + (lv >= 3 ? 1 : 0) : lv >= 2 ? 0.5 : 0;
+      let gd = this.up("gundef"), ag = this.up("ai_4b"), defTier = gd > 0 ? gd + (lv >= 3 ? 1 : 0) + (ag ? 2 : 0) : (lv >= 2 || ag) ? (ag ? 2.5 : 0.5) : 0;
       if (defTier > 0 && g.dcd <= 0) {
         let hit = null, ht = 9, entHit = null;
         for (let f of this.bolts) {
@@ -3222,36 +3380,61 @@ var hA = class {
           let tt = f.z / -f.vz;
           tt < ht && Math.hypot(f.x - A.x, f.y - A.y) < 10 && (ht = tt, hit = f);
         }
-        if (!hit && (gd > 0 || lv >= 3)) {
+        if (!hit && (gd > 0 || lv >= 3 || ag)) {
           for (let e of this.ents) {
             if (!e.alive || e.z < -2 || e.z > 28) continue;
-            if ((e.kind === "seeker" && e.state === "dash" || e.kind === "rocket" && e.state === "fly" && gd > 0) && Math.hypot(e.x - A.x, e.y - A.y) < 11) {
+            if ((e.kind === "seeker" && e.state === "dash" || e.kind === "rocket" && e.state === "fly" && (gd > 0 || ag)) && Math.hypot(e.x - A.x, e.y - A.y) < 11) {
               entHit = e;
               break;
             }
           }
         }
-        let cdList = [1.5, 0.9, 0.52, 0.38];
+        let cdList = [1.5, 0.9, 0.52, 0.38], baseDcd = defTier < 1 ? 2.1 : cdList[Math.min(3, gd - 1 + (lv >= 3 ? 1 : 0))] ?? 0.42;
+        let onIntercept = (ix, iy, iz) => {
+          if (this.up("ai_5b")) {
+            A.hull = Math.min(A.max, A.hull + 2), this.popup("+2", [A.x, A.y + 0.9, 1], "#6ad7ff", 14);
+            for (let w of this.ents) if (w.alive && w.shield && hyp(w.x - A.x, w.y - A.y) < 12) w.shDown = Math.max(w.shDown || 0, 2.0);
+            if (g.tgt) {
+              let dx = g.tgt.p[0] - mx, dy = g.tgt.p[1] - my, dz = Math.max(1, g.tgt.p[2] - mz), d = hyp(dx, dy, dz) || 1;
+              this.addBolt(true, [mx, my, mz], [dx / d * 82, dy / d * 82, dz / d * 82], 3.5, 0.16, 0, "gunner");
+            }
+          }
+        };
         if (hit) {
-          g.dcd = defTier < 1 ? 2.1 : cdList[Math.min(3, gd - 1 + (lv >= 3 ? 1 : 0))] ?? 0.45;
+          g.dcd = baseDcd / (ag ? 2.5 : 1);
           hit.life = 0;
           let dx = hit.x - mx, dy = hit.y - my, dz = hit.z - mz, L = Math.hypot(dx, dy, dz) || 1;
           this.addBolt(true, [mx, my, mz], [dx / L * 120, dy / L * 120, dz / L * 120], 0, 0.06, 0, "gunner");
           let tb = this.bolts[this.bolts.length - 1];
-          tb.dec = true, tb.life = L / 120, tb.inst.lights = [{ p: [0, 0, 0], r: 0.5, col: "#6ad7ff", a: 0.5 }], this.burst([hit.x, hit.y, hit.z], "#6ad7ff", 5, 4, 0.3), this.sfx.play("tink", 0.25, 1.6, 0.08), g.flash = 0.08, g.defT = this.time, g.intercepts++;
+          tb.dec = true, tb.life = L / 120, tb.inst.lights = [{ p: [0, 0, 0], r: 0.5, col: "#6ad7ff", a: 0.5 }], this.burst([hit.x, hit.y, hit.z], "#6ad7ff", 5, 4, 0.3), this.sfx.play("tink", 0.25, 1.6, 0.08), g.flash = 0.08, g.defT = this.time, g.intercepts++, onIntercept(hit.x, hit.y, hit.z);
         } else if (entHit) {
-          g.dcd = (cdList[Math.min(3, gd)] ?? 0.55) * 1.15;
+          g.dcd = (cdList[Math.min(3, gd)] ?? 0.55) * 1.15 / (ag ? 2.5 : 1);
           let dx = entHit.x - mx, dy = entHit.y - my, dz = entHit.z - mz, L = Math.hypot(dx, dy, dz) || 1;
           this.addBolt(true, [mx, my, mz], [dx / L * 130, dy / L * 130, dz / L * 130], 0, 0.07, 0, "gunner");
           let tb = this.bolts[this.bolts.length - 1];
-          tb.dec = true, tb.life = L / 130, tb.inst.lights = [{ p: [0, 0, 0], r: 0.65, col: "#6ad7ff", a: 0.7 }], entHit.hp -= 1 + Math.floor(defTier), entHit.inst.flash = 1, this.burst([entHit.x, entHit.y, entHit.z], "#6ad7ff", 8, 5, 0.45), this.sfx.play("gunnershot", 0.32, 1.35, 0.06), g.flash = 0.1, g.defT = this.time, g.intercepts++, entHit.hp <= 0 && (g.kills++, this.destroyEnt(entHit, false, false));
+          tb.dec = true, tb.life = L / 130, tb.inst.lights = [{ p: [0, 0, 0], r: 0.65, col: "#6ad7ff", a: 0.7 }], entHit.hp -= 1 + Math.floor(defTier), entHit.inst.flash = 1, this.burst([entHit.x, entHit.y, entHit.z], "#6ad7ff", 8, 5, 0.45), this.sfx.play("gunnershot", 0.32, 1.35, 0.06), g.flash = 0.1, g.defT = this.time, g.intercepts++, onIntercept(entHit.x, entHit.y, entHit.z), entHit.hp <= 0 && (g.kills++, this.destroyEnt(entHit, false, false));
         }
       }
+      if (ag && g.autoMslT <= 0 && g.tgt) {
+        g.autoMslT = 2.6;
+        let cand = g.tgt.ent ? { ent: g.tgt.ent } : g.tgt.part && this.boss ? { boss: this.boss, part: g.tgt.part } : null;
+        if (cand) this.addBolt(true, [mx, my, mz], [g.side * 4, 3, 28], 5, 0.2, 0, "missile", true, cand), this.sfx.play("lock", 0.35, 1.5, 0.1);
+      }
+      if (this.up("ai_5a") && g.overT <= 0 && g.tgt) {
+        g.overT = 3.0;
+        let t = g.tgt;
+        for (let k = 0; k < 6; k++) {
+          let ox = (k - 2.5) * 0.45, dx = t.p[0] - (mx + ox), dy = t.p[1] - my, dz = Math.max(1, t.p[2] - mz), d = hyp(dx, dy, dz) || 1;
+          this.addBolt(true, [mx + ox, my, mz], [dx / d * 92, dy / d * 92, dz / d * 92], 1.1, 0.15, 0, "gunner");
+        }
+        g.flash = 0.14, this.sfx.play("gunnershot", 0.38, 1.35, 0.06), this.popup("Overmind salvo", [mx, my + 0.9, 2], "#6ad7ff", 14);
+      }
       g.act = Math.max(0, g.act - B * 2.5);
-      let iv = 0.075 * Math.pow(0.85, this.up("gunrate")) * Math.pow(0.92, lvB), spd = 80 + lvB * 4;
+      let hk = this.up("ai_4a");
+      let iv = 0.075 * Math.pow(0.85, this.up("gunrate")) * Math.pow(0.92, lvB) / (hk ? 1.35 : 1), spd = 80 + lvB * 4;
       if (g.cd <= 0 && g.tgt) {
         g.cd = iv, g.shotT = this.time, g.act = Math.min(1, g.act + 0.24), g.side = -(g.side || 1);
-        let t = g.tgt, nb = Math.min(4, 1 + this.up("gunsplit") + (lv >= 4 ? 1 : 0)), dm = 0.6 * (1 + 0.4 * this.up("gundmg")) * (1 + 0.16 * lvB);
+        let t = g.tgt, nb = Math.min(5, 1 + this.up("gunsplit") + (lv >= 4 ? 1 : 0) + (hk ? 1 : 0)), dm = 0.6 * (1 + 0.4 * this.up("gundmg")) * (1 + 0.16 * lvB) * (hk ? 1.5 : 1);
         for (let k = 0; k < nb; k++) {
           let ox = nb === 1 ? g.side * 0.62 : (k - (nb - 1) / 2) * 0.72, px = mx + ox * Math.cos(A.spin || 0), py = my + ox * Math.sin(A.spin || 0), tl = Math.min(0.8, hyp(t.p[0] - px, t.p[1] - py, t.p[2] - mz) / spd) * 0.6, dx = t.p[0] + t.v[0] * tl - px, dy = t.p[1] + t.v[1] * tl - py, dz = Math.max(1, t.p[2] + t.v[2] * tl - mz);
           let yw = Math.atan2(dx, dz) + (Math.random() - 0.5) * 0.05, pt = Math.atan2(dy, Math.hypot(dx, dz)) + (Math.random() - 0.5) * 0.04, cp = Math.cos(pt);
@@ -3266,11 +3449,11 @@ var hA = class {
       let g = this.gun, T = this.time;
       if (!g || this.player.dead) return;
       let lv = this.gunLv || 1, lvUp = T - (g.lvT ?? -9) < 1.3;
-      let br = this.up("gundef") > 0 ? "AEGIS" : this.up("gunsplit") > 0 ? "TWIN" : (this.up("gunrate") > 0 || this.up("gundmg") > 0) ? "STRIKE" : lv >= 2 ? "AUTO" : "";
+      let br = this.up("ai_5a") ? "OVERMIND" : this.up("ai_5b") ? "SANCTUARY" : this.up("ai_4a") ? "STRIKER" : this.up("ai_4b") ? "AEGIS" : this.up("gundef") > 0 ? "AEGIS" : this.up("gunpaint") > 0 ? "PAINT" : this.up("gunsplit") > 0 ? "ARRAY" : (this.up("gunrate") > 0 || this.up("gundmg") > 0) ? "STRIKE" : lv >= 2 ? "AUTO" : "";
       let st = lvUp ? ["LEVEL UP!", "#fff1d6"] : T - g.defT < 0.4 ? ["INTERCEPT", "#bff0ff"] : g.tgt && T - g.shotT < 0.3 ? ["FIRING", "#6ad7ff"] : g.tgt ? ["TRACKING", "#9fdcf0"] : ["SCANNING", "rgba(160,205,225,0.6)"], tw = fs * 8.6;
       A.save(), A.textAlign = align, A.textBaseline = "alphabetic";
       let x0 = align === "right" ? x - tw : x;
-      A.fillStyle = lvUp ? "#ffe1a8" : st[1], A.font = `700 ${fs}px ${gB}`, A.fillText(`◈ GUNNER${br ? " · " + br : ""}`, x, y), A.font = `800 ${fs * 1.05}px ${gB}`, A.fillText(st[0], x, y + fs * 1.25);
+      A.fillStyle = lvUp ? "#ffe1a8" : st[1], A.font = `700 ${fs}px ${gB}`, A.fillText(`◈ SHIP AI${br ? " · " + br : ""}`, x, y), A.font = `800 ${fs * 1.05}px ${gB}`, A.fillText(st[0], x, y + fs * 1.25);
       for (let k = 0; k < 10; k++) A.fillStyle = (k + 0.5) / 10 <= g.act ? st[1] : "rgba(160,205,225,0.18)", A.fillRect(x0 + k * tw / 10, y + fs * 1.55, tw / 10 - Math.max(1, fs * 0.15), Math.max(2, fs * 0.24));
       A.restore();
     }
@@ -3304,12 +3487,40 @@ var hA = class {
     }
     doRoll(B) {
       let A = this.player;
-      this.state !== "play" || this.paused || this.liftLock() || A.rollCh <= 0 || A.rolling || A.dead || (A.rolling = true, A.rollT = 0, A.rollDir = B || 1, A.rollLen = 0.55 + 0.1 * this.up("rolldur"), A.rollRef = false, A.rollCh >= this.rollMax() && (A.rollCd = Math.pow(0.8, this.up("rollcd"))), A.rollCh--, this.sfx.play("roll", 0.8, 1));
+      if (this.state !== "play" || this.paused || this.liftLock() || A.rollCh <= 0 || A.rolling || A.dead) return;
+      A.rolling = true, A.rollT = 0, A.rollDir = B || 1, A.rollLen = 0.55 + 0.1 * this.up("rolldur") + (this.up("roll_4a") ? 0.15 : 0), A.rollRef = false, A.rollCh >= this.rollMax() && (A.rollCd = Math.pow(0.8, this.up("rollcd"))), A.rollCh--, this.sfx.play("roll", 0.8, 1);
+      if (this.up("roll_4a")) {
+        let dmg = (this.up("roll_5a") ? 4.5 : 3) + 1.5 * this.up("deflect");
+        for (let i = 0; i < 5; i++) {
+          let an = (i - 2) * 0.16;
+          this.addBolt(true, [A.x, A.y, 1.4], [Math.sin(an) * 46, 0, Math.cos(an) * 62], dmg, 0.2, 0, "mirage");
+          let b = this.bolts[this.bolts.length - 1];
+          b.life = 1.6, b.inst.lights = [{ p: [0, 0, 0], r: 0.55, col: "#b48cff", a: 0.5 }];
+          if (this.up("roll_5a")) b.homing = true;
+        }
+      }
+      if (this.up("roll_4b")) {
+        A.boostE = Math.min(100, A.boostE + 35);
+        for (let f of this.bolts) if (!f.friendly && !f.dec && hyp(f.x - A.x, f.y - A.y, f.z) < 6) f.vx *= 0.65, f.vy *= 0.65, f.vz *= 0.65;
+      }
     }
     damage(B, A, v, f, P) {
       let w = this.player;
       this.matched && (B *= 0.85);
-      return w.dead || w.grace > 0 || w.rolling ? false : (w.hull -= B, w.grace = 0.9 + 0.3 * this.up("grace"), this.hits++, this.dmgLog.push({ t: this.runT, src: A, tell: v, dist: f, rad: P, amount: B }), this.shake(7), this.hitstop = 0.055, this.hurtVig = 1, this.flashScreen(255, 70, 60, this.cfg.view === "first" ? 0 : 0.35), this.sfx.play("hurt", 1, 1), this.combo = 0, this.burst([w.x, w.y, 0], "#ff9a6a", 14, 5, 0.7), w.hull <= 0 && (w.hull = 0, w.dead = true, w.deadT = 0, this.burst([w.x, w.y, 0], "#ffd9a0", 40, 9, 1.1), this.burst([w.x, w.y, 0], "#ff7a3d", 30, 6, 1.4), this.sfx.play("boombig", 1, 1), this.shipInst.visible = false, this.shake(12), this.finish(false)), true);
+      let shLv = this.up("shld");
+      shLv > 0 && (B *= [1, 0.85, 0.75, 0.65][Math.min(3, shLv)]), this.up("def_5b") && (B *= 0.7);
+      if (w.dead || w.grace > 0 || w.rolling) return false;
+      w.hull -= B, this.lastHitT = this.time, w.grace = 0.9 + 0.3 * this.up("grace") + (this.up("def_4b") ? 0.5 : 0);
+      if (this.up("def_4b")) {
+        for (let b of this.bolts) if (!b.friendly && hyp(b.x - w.x, b.y - w.y, b.z) < 5.5) b.life = 0;
+        this.burst([w.x, w.y, 0.5], "#6ad7ff", 18, 6, 0.6), this.sfx.play("shieldblock", 0.5, 1.3, 0.1);
+      }
+      if (w.hull <= 0 && this.up("def_5a") && !this.bastionUsed) {
+        this.bastionUsed = true, w.hull = Math.max(10, Math.round(w.max * 0.3)), w.grace = 2.5;
+        for (let b of this.bolts) if (!b.friendly && hyp(b.x - w.x, b.y - w.y, b.z) < 8) b.life = 0;
+        this.burst([w.x, w.y, 0.5], "#fff1d6", 34, 8, 1.1), this.flashScreen(180, 230, 255, 0.45), this.popup("BASTION SURGE!", [w.x, w.y + 1, 1], "#6ad7ff", 22), this.sfx.play("levelup", 0.85, 0.95);
+      }
+      return this.hits++, this.dmgLog.push({ t: this.runT, src: A, tell: v, dist: f, rad: P, amount: B }), this.shake(7), this.hitstop = 0.055, this.hurtVig = 1, this.flashScreen(255, 70, 60, this.cfg.view === "first" ? 0 : 0.35), this.sfx.play("hurt", 1, 1), this.combo = 0, this.burst([w.x, w.y, 0], "#ff9a6a", 14, 5, 0.7), w.hull <= 0 && (w.hull = 0, w.dead = true, w.deadT = 0, this.burst([w.x, w.y, 0], "#ffd9a0", 40, 9, 1.1), this.burst([w.x, w.y, 0], "#ff7a3d", 30, 6, 1.4), this.sfx.play("boombig", 1, 1), this.shipInst.visible = false, this.shake(12), this.finish(false)), true;
     }
     candidates() {
       let B = [];
@@ -3355,22 +3566,37 @@ var hA = class {
       this.bot && (this.botMode === "pro" || this.botMode === "human" ? this.botSteer(B) : (this.fireHeld = true, this.lockHeld = Math.floor(this.runT / 2.2) % 3 === 0, this.wanderT -= B, this.botMode === "wander" && this.wanderT <= 0 && (this.wanderT = 0.4 + Math.random() * 0.5, A.tx = (Math.random() * 2 - 1) * J, A.ty = (Math.random() * 2 - 1) * p)));
       this.liftLock() && (A.tx = 0, A.ty = -3.6); let Q = A.x + (A.tx - A.x) * (1 - Math.exp(-9.5 * B)), D = A.y + (A.ty - A.y) * (1 - Math.exp(-9.5 * B)), e = u(Q - A.x, -f * B * 1.4, f * B * 1.4), r = u(D - A.y, -f * B * 1.4, f * B * 1.4);
       A.vx = e / Math.max(B, 1e-4), A.vy = r / Math.max(B, 1e-4), A.x += e, A.y += r, A.bank += (u(-A.vx * 0.07, -0.7, 0.7) - A.bank) * (1 - Math.exp(-8 * B)), A.pitch += (u(A.vy * 0.03, -0.35, 0.35) - A.pitch) * (1 - Math.exp(-8 * B)), A.rolling && (A.rollT += B, A.spin = A.rollDir * (A.rollT / A.rollLen) * Math.PI * 2, A.rollT >= A.rollLen && (A.rolling = false, A.spin = 0));
-      let I = 0.115 / (v.fire * (1 + 0.2 * this.up("rapid")));
+      let reg = 1.5 * this.up("def_4a") + 2.5 * this.up("def_5a");
+      reg > 0 && this.time - this.lastHitT >= 4 && A.hull < A.max && (A.hull = Math.min(A.max, A.hull + reg * B));
+      let I = 0.115 / (v.fire * (1 + 0.2 * this.up("rapid")) * (this.up("guns_4a") ? 1.35 : 1));
       this.liftLock() && (A.ty = -3.6);
       if (this.fireHeld && A.fireCd <= 0 && !A.rolling && !this.liftLock()) {
-        A.fireCd = I;
-        let H = this.shipModels.get(v.id).muzzles, fpv = this.cfg.view === "first";
+        A.fireCd = I, this.shotSeq = (this.shotSeq || 0) + 1;
+        let H = this.shipModels.get(v.id).muzzles, fpv = this.cfg.view === "first", g4a = this.up("guns_4a"), g5a = this.up("guns_5a"), g4b = this.up("guns_4b"), g5b = this.up("guns_5b");
+        let baseDmg = 1 * (g5a ? 1.35 : 1) * (g4b ? 1.75 : 1), pn = this.up("pierce") + (g4b ? 2 : 0) + (g5a ? 1 : 0), br = g5b ? 0.26 : 0.13;
         for (let t of H) {
-          let wx = fpv ? (t[0] < 0 ? -1 : 1) * u(Math.abs(t[0]) * 2.1, 1.7, 2.5) : t[0], bx = A.x + wx * Math.cos(A.spin), by = A.y + (fpv ? -0.34 : t[1]) + wx * Math.sin(A.spin), pn = this.up("pierce");
-          this.addBolt(true, [bx, by, fpv ? 1.1 : 1.6], fpv ? [(A.x - bx) * 1.7, (A.y - by) * 1.7, 78] : [0, 0, 78], 1, 0.13, 0, "player"), pn && (this.bolts[this.bolts.length - 1].pierceN = pn);
+          let wx = fpv ? (t[0] < 0 ? -1 : 1) * u(Math.abs(t[0]) * 2.1, 1.7, 2.5) : t[0], bx = A.x + wx * Math.cos(A.spin), by = A.y + (fpv ? -0.34 : t[1]) + wx * Math.sin(A.spin);
+          this.addBolt(true, [bx, by, fpv ? 1.1 : 1.6], fpv ? [(A.x - bx) * 1.7, (A.y - by) * 1.7, 78] : [0, 0, 78], baseDmg, br, 0, "player");
+          let nb = this.bolts[this.bolts.length - 1];
+          pn && (nb.pierceN = pn), g4b && (nb.shatter = true), g5b && (nb.bossMul = 2.2, nb.arcKill = true);
         }
-        for (let k2 = 1; k2 <= this.up("spread"); k2++) for (let sg of [-1, 1]) this.addBolt(true, fpv ? [A.x + sg * 1.9, A.y - 0.34, 1.1] : [A.x, A.y, 1.6], [sg * 5.5 * k2, 0, 77], 1, 0.13, 0, "player");
+        if (g4a && this.shotSeq % 4 === 0) for (let sg of [-1, 1]) {
+          this.addBolt(true, [A.x + sg * 0.45, A.y, 1.6], [sg * 1.2, 0, 82], baseDmg * 0.85, br, 0, "player");
+          pn && (this.bolts[this.bolts.length - 1].pierceN = pn);
+        }
+        let spN = g5a ? 3 : this.up("spread") + (g4a ? 1 : 0);
+        for (let k2 = 1; k2 <= spN; k2++) for (let sg of [-1, 1]) {
+          this.addBolt(true, fpv ? [A.x + sg * 1.9, A.y - 0.34, 1.1] : [A.x, A.y, 1.6], [sg * 5.2 * k2, 0, 77], g5a ? baseDmg : 1, br, 0, "player");
+          g5a && pn && (this.bolts[this.bolts.length - 1].pierceN = pn);
+        }
         this.sfx.play("shoot", 0.28, 0.9 + Math.random() * 0.25 + this.rushA * 0.3, 0.045);
       }
       this.lockHeld && !this.lockPrev && A.lockCd > 0 && (this.lockDenyT = this.time, this.sfx.play("tell", 0.22, 0.5, 0.05)), this.lockPrev = this.lockHeld;
       if (this.lockHeld && A.lockCd <= 0 && !A.rolling && !this.liftLock()) {
-        let H = A.lockT === 0;
-        if (A.lockT += B, A.lockAdd += B, H && this.sfx.play("charge", 0.5, 1, 0.3), A.lockAdd >= 0.28 * Math.pow(0.78, this.up("lockspd")) && A.locks.length < 4 + 2 * this.up("locks")) {
+        let H = A.lockT === 0, paintNear = this.up("gunpaint") > 0 && this.gun?.paintPts?.length > 0;
+        let tickIv = 0.28 * Math.pow(0.78, this.up("lockspd")) * (this.up("lock_4a") ? 0.72 : 1) * (paintNear ? Math.pow(0.74, this.up("gunpaint")) : 1);
+        let maxLk = 4 + 2 * this.up("locks") + (this.up("lock_4a") ? 4 : 0);
+        if (A.lockT += B, A.lockAdd += B, H && this.sfx.play("charge", 0.5, 1, 0.3), A.lockAdd >= tickIv && A.locks.length < maxLk) {
           A.lockAdd = 0;
           let t = this.candidates().filter((n) => !A.locks.some((z) => "ent" in z && "ent" in n.t && z.ent === n.t.ent || "part" in z && "part" in n.t && z.part === n.t.part)), o = null, s = 1e9;
           for (let n of t) {
@@ -3381,14 +3607,20 @@ var hA = class {
           }
           o && (A.locks.push(o.t), this.sfx.play("lock", 0.7, 1 + A.locks.length * 0.12, 0.05));
         }
-      } else A.lockT > 0 && (A.locks.length > 0 && (this.launchMissiles(), A.lockCd = A.lockCdMax = (1.2 + 0.4 * A.locks.length) * Math.pow(0.88, this.up("lockspd"))), A.lockT = 0, A.lockAdd = 0, A.locks = []);
+      } else A.lockT > 0 && (A.locks.length > 0 && (this.launchMissiles(), A.lockCd = A.lockCdMax = (1.2 + 0.4 * A.locks.length) * Math.pow(0.88, this.up("lockspd")) * (this.up("lock_4a") ? 0.75 : 1)), A.lockT = 0, A.lockAdd = 0, A.locks = []);
       A.locks = A.locks.filter((H) => this.targetPos(H) !== null);
     }
     launchMissiles() {
-      let B = this.player;
+      let B = this.player, dm = 7 * (1 + 0.4 * this.up("mdmg")) * (this.up("lock_4b") ? 1.8 : 1);
+      let cnt = this.up("lock_5a") ? 2 : 1, spR = this.up("lock_5b") ? 5 : this.up("lock_4b") ? 3.5 : 0;
+      let salvo = { kills: 0, refunded: false };
       this.sfx.play("launch", 0.9, 1), B.locks.forEach((A, v) => {
-        let f = (v % 2 ? -1 : 1) * Math.ceil(v / 2);
-        this.addBolt(true, this.cfg.view === "first" ? [B.x + (v % 2 ? -1 : 1) * 1.9, B.y - 0.34, 1.2] : [B.x + f * 0.5, B.y, 1.5], [f * 9, 4, 28], 7 * (1 + 0.4 * this.up("mdmg")), 0.22, 0, "missile", true, A);
+        for (let k = 0; k < cnt; k++) {
+          let idx = v * cnt + k, f = (idx % 2 ? -1 : 1) * Math.ceil(idx / 2);
+          this.addBolt(true, this.cfg.view === "first" ? [B.x + (idx % 2 ? -1 : 1) * 1.9, B.y - 0.34, 1.2] : [B.x + f * 0.5, B.y, 1.5], [f * 9, 4 + k * 2, 28], dm, 0.22, 0, "missile", true, A);
+          let mb = this.bolts[this.bolts.length - 1];
+          spR > 0 && (mb.splash = spR, mb.splashMul = this.up("lock_5b") ? 1.0 : 0.5), this.up("lock_5b") && (mb.armorBreak = true, mb.salvo = salvo);
+        }
       });
     }
     botSteer(B) {
@@ -3811,12 +4043,15 @@ var hA = class {
       let RK = null;
       for (let q of this.ents) q.alive && q.kind === "rock" && q.z > -1 && q.z < 62 && (RK || (RK = [])).push(q);
       for (let A of this.bolts) {
-        if (A.px = A.x, A.py = A.y, A.pz = A.z, A.missile && A.target) {
+        if (A.px = A.x, A.py = A.y, A.pz = A.z, (A.missile || A.homing) && A.target) {
           let P = this.targetPos(A.target);
           if (P) {
-            let w = [P[0] - A.x, P[1] - A.y, P[2] - A.z], C = hyp(w[0], w[1], w[2]) || 1, Q = 44, D = Math.min(1, 6 * B);
+            let w = [P[0] - A.x, P[1] - A.y, P[2] - A.z], C = hyp(w[0], w[1], w[2]) || 1, Q = A.missile ? 44 : 62, D = Math.min(1, (A.missile ? 6 : 8) * B);
             A.vx += (w[0] / C * Q - A.vx) * D, A.vy += (w[1] / C * Q - A.vy) * D, A.vz += (w[2] / C * Q - A.vz) * D;
           } else A.target = null;
+        } else if (A.homing && !A.target) {
+          let cd = this.candidates()[0];
+          cd && (A.target = cd.t);
         }
         if (A.x += A.vx * B, A.y += A.vy * B, A.z += A.vz * B, A.life -= B, !A.friendly && !A.nmDone && A.pz > 0 && A.z <= 0) {
           A.nmDone = true;
@@ -3930,10 +4165,22 @@ var hA = class {
           let bn = Math.round(50 * this.chainN * this.chainN * (1 + 0.5 * this.up("chain")));
           this.score += bn, this.popup(`Lock chain x${this.chainN} +${bn}`, [B.x, B.y + 1, B.z], "#fff1d6", 18 + this.chainN * 2), this.sfx.play("ring", 0.6, 0.9 + this.chainN * 0.1, 0.05);
         }
-        let sp = this.up("split");
+        let sp = this.up("split") + (this.up("lock_5a") ? 1 : 0);
         for (let i = 0; i < sp * 2; i++) {
           let an = i / (sp * 2) * 6.2832;
           this.addBolt(true, [B.x, B.y, B.z], [Math.cos(an) * 14, Math.sin(an) * 9, 8], 3, 0.16, 0, "split");
+        }
+      }
+      if (this.up("guns_5b") && B.kind !== "rock") {
+        let nxt = null, bd = 14;
+        for (let w of this.ents) if (w.alive && w !== B && w.kind !== "rock" && w.kind !== "ring" && w.kind !== "crate") {
+          let d = hyp(w.x - B.x, w.y - B.y, w.z - B.z);
+          d < bd && (bd = d, nxt = w);
+        }
+        if (nxt) {
+          let dx = nxt.x - B.x, dy = nxt.y - B.y, dz = nxt.z - B.z, d = hyp(dx, dy, dz) || 1;
+          this.addBolt(true, [B.x, B.y, B.z], [dx / d * 88, dy / d * 88, dz / d * 88], 3, 0.16, 0, "player");
+          this.bolts[this.bolts.length - 1].inst.lights = [{ p: [0, 0, 0], r: 0.55, col: "#7ee6ff", a: 0.65 }];
         }
       }
       if (B.cruiser || B.ace) {
@@ -3945,6 +4192,7 @@ var hA = class {
     }
     collide(B) {
       let A = this.player, v = this.bossSpheres(), psp = this.playerSpheres();
+      let paintBonus = (obj) => obj && obj.painted > this.time ? 1 + 0.2 * this.up("gunpaint") + (this.up("ai_5a") ? 0.3 : 0) : 1;
       for (let f of this.bolts) if (f.dec) continue; else if (f.friendly) {
         let P = false;
         for (let w of this.ents) {
@@ -3952,11 +4200,27 @@ var hA = class {
           let hit = false;
           for (let es of this.entSpheres(w)) if (FB(f.px, f.py, f.pz, f.x, f.y, f.z, es.x, es.y, es.z) < es.r + f.r) { hit = true; break; }
           if (hit) {
-            if (w.shield && w.state === "hold" && !(w.shDown > 0) && !f.missile) {
+            let shUp = w.shield && w.state === "hold" && !(w.shDown > 0);
+            if (shUp && f.shatter) {
+              w.shDown = 2.5, this.burst([f.x, f.y, f.z], "#ff9a4a", 12, 6, 0.6), this.sfx.play("shieldblock", 0.55, 1.35, 0.05);
+            } else if (shUp && f.src === "gunner" && this.up("gundmg") > 0) {
+              w.shDown = Math.max(w.shDown || 0, 0.8 + 0.4 * this.up("gundmg"));
+              let dmg = f.dmg * 0.5 * paintBonus(w);
+              f.last = w, w.hp -= dmg, w.inst.flash = 1, this.burst([f.x, f.y, f.z], "#7ee6ff", 6, 4.5, 0.4), w.hp <= 0 && (this.gun && this.gun.kills++, this.destroyEnt(w, false, f.missile)), P = true;
+              break;
+            } else if (shUp && !f.missile) {
               this.sfx.play("shieldblock", 0.55, 1 + Math.random() * 0.15, 0.06, w.x / 14), this.burst([f.x, f.y, f.z], "#6ad7ff", 4, 4.5, 0.4), f.pierceN = 0, P = true;
               break;
             }
-            f.last = w, w.hp -= f.dmg, w.inst.flash = 1, this.sfx.play("hit", 0.35, 1 + Math.random() * 0.4, 0.04), this.burst([f.x, f.y, f.z], "#ffd9a0", 3, 4, 0.4), f.src === "gunner" && w.hp <= 0 && this.gun && this.gun.kills++, w.hp <= 0 && this.destroyEnt(w, false, f.missile), P = true;
+            let dmg = f.dmg * (w.cruiser && f.bossMul ? f.bossMul : 1) * paintBonus(w);
+            f.last = w, w.hp -= dmg, w.inst.flash = 1, this.sfx.play("hit", 0.35, 1 + Math.random() * 0.4, 0.04), this.burst([f.x, f.y, f.z], "#ffd9a0", 3, 4, 0.4);
+            if (f.splash > 0) {
+              this.burst([f.x, f.y, f.z], "#c6f542", 14, 7, 0.7);
+              for (let oe of this.ents) if (oe.alive && oe !== w && oe.kind !== "ring" && oe.kind !== "crate" && hyp(oe.x - f.x, oe.y - f.y, oe.z - f.z) <= f.splash) {
+                oe.hp -= dmg * (f.splashMul || 0.5), oe.inst.flash = 1, oe.hp <= 0 && this.destroyEnt(oe, false, true);
+              }
+            }
+            f.src === "gunner" && w.hp <= 0 && this.gun && this.gun.kills++, w.hp <= 0 && (f.salvo && (f.salvo.kills++, !f.salvo.refunded && f.salvo.kills >= 2 && (f.salvo.refunded = true, A.lockCd *= 0.6)), this.destroyEnt(w, false, f.missile)), P = true;
             break;
           }
         }
@@ -3967,8 +4231,12 @@ var hA = class {
             D >= 0 && D < C && (C = D, w = Q);
           }
           if (w) {
-            let Q = w, D = Q.boss.hit(Q.part, f.dmg, f.refl ? 2 : f.missile);
-            D === "armor" ? (this.sfx.play("tink", 0.4, 0.9 + Math.random() * 0.4, 0.05), this.burst([f.x, f.y, f.z], "#fff1d6", 4, 5, 0.35)) : (this.sfx.play("hit", 0.5, 0.9 + Math.random() * 0.3, 0.04), this.burst([f.x, f.y, f.z], y, 5, 5, 0.5), this.score += 10, D === "down" && this.partDown(Q.boss, Q.part)), f.pierceN = 0, P = true;
+            let Q = w, bm = (f.bossMul || 1) * paintBonus(Q.part);
+            let D = Q.boss.hit(Q.part, f.dmg * bm, f.refl ? 2 : f.missile);
+            if (D === "armor" && f.armorBreak && Q.part.kind !== "armor" && Q.part.alive) {
+              Q.part.hp -= f.dmg * 0.5, Q.part.flash = 1, this.score += 10, this.burst([f.x, f.y, f.z], "#c6f542", 7, 5, 0.45), Q.part.hp <= 0 && (Q.part.hp = 0, Q.part.alive = false, Q.part.exposed = false, this.partDown(Q.boss, Q.part));
+            } else D === "armor" ? (this.sfx.play("tink", 0.4, 0.9 + Math.random() * 0.4, 0.05), this.burst([f.x, f.y, f.z], "#fff1d6", 4, 5, 0.35)) : (this.sfx.play("hit", 0.5, 0.9 + Math.random() * 0.3, 0.04), this.burst([f.x, f.y, f.z], y, 5, 5, 0.5), this.score += 10, D === "down" && this.partDown(Q.boss, Q.part));
+            f.pierceN = 0, P = true;
           }
         }
         P && (f.pierceN > 0 ? f.pierceN-- : f.life = 0);
@@ -3976,7 +4244,8 @@ var hA = class {
         if (A.dead) continue;
         let P = hyp(f.x - A.x, f.y - A.y, f.z);
         if (A.rolling && P < 2.2) {
-          f.friendly = true, f.vx = -f.vx * 1.1, f.vy = -f.vy * 1.1, f.vz = Math.abs(f.vz) * 1.3 + 20, f.dmg = (f.refl ? 20 : 3) + 3 * this.up("deflect"), f.life = 2, f.inst.lights = [{ p: [0, 0, 0], r: 0.6, col: "#ff9a4a", a: 0.6 }], A.deflects++, this.rollRefund(), this.score += 40, this.popup("Deflect", [f.x, f.y, 1], "#fff1d6", 15), this.sfx.play("tink", 0.6, 1.4, 0.04);
+          let ph = this.up("roll_5a");
+          f.friendly = true, f.vx = -f.vx * 1.1, f.vy = -f.vy * 1.1, f.vz = Math.abs(f.vz) * 1.3 + 20, f.dmg = ((f.refl ? 20 : 3) + 3 * this.up("deflect")) * (ph ? 2 : 1), f.life = 2, f.inst.lights = [{ p: [0, 0, 0], r: 0.6, col: ph ? "#b48cff" : "#ff9a4a", a: 0.6 }], ph && (f.homing = true), A.deflects++, this.rollRefund(), this.score += 40, this.popup("Deflect", [f.x, f.y, 1], "#fff1d6", 15), this.sfx.play("tink", 0.6, 1.4, 0.04);
           continue;
         }
         let minP = 99, hitP = false;
@@ -3989,6 +4258,7 @@ var hA = class {
       }
       if (!A.dead) {
         for (let P of this.ents) P.alive && P.kind === "crate" && hyp(P.x - A.x, P.y - A.y, P.z) < P.r + 0.9 && (P.alive = false, this.crateTaken(P));
+        let smashExt = A.rolling ? (this.up("roll_4b") ? 0.55 : 0) + (this.up("roll_5b") && A.boosting ? 0.45 : 0) : 0;
         for (let P of this.ents) {
           if (!P.alive || P.kind === "ring" || P.kind === "crate" || P.kind === "rocket" && P.state === "tell" || P.surpassed && P.z < -0.5 || (P.kind === "gunner" || P.kind === "drone") && P.state !== "leave" && P.z > 6) continue;
           if (P.kind === "rocket") {
@@ -3997,7 +4267,7 @@ var hA = class {
             for (let ps of psp) {
               let d = FB(px0, py0, pz0, P.x, P.y, pz1, ps.x, ps.y, ps.z);
               if (d < minD) minD = d;
-              if (d < ps.r + P.r) { hitR = true, req = ps.r + P.r; break; }
+              if (d < ps.r + P.r + smashExt) { hitR = true, req = ps.r + P.r; break; }
             }
             if (hitR) {
               if (A.rolling) {
@@ -4019,13 +4289,15 @@ var hA = class {
             for (let ps of psp) {
               let d = hyp(es.x - ps.x, es.y - ps.y, es.z - ps.z);
               if (d < minD) minD = d;
-              if (d < es.r + ps.r) { hitE = true, req = es.r + ps.r; break; }
+              if (d < es.r + ps.r + smashExt) { hitE = true, req = es.r + ps.r; break; }
             }
             if (hitE) break;
           }
           if (hitE) {
             if (A.rolling) {
-              P.kind === "rock" ? (this.destroyEnt(P, true), this.popup("Smash", [P.x, P.y, P.z], "#fff1d6", 17)) : this.crashEnt(P, (P.x - A.x) * 6, -2.5, 8, "Smash", P.kind === "gunner" ? 300 : 120);
+              let comet = this.up("roll_5b") && A.boosting;
+              comet && (A.hull = Math.min(A.max, A.hull + 3));
+              P.kind === "rock" ? (this.destroyEnt(P, true), this.popup(comet ? "Comet Smash" : "Smash", [P.x, P.y, P.z], "#fff1d6", 17)) : this.crashEnt(P, (P.x - A.x) * 6, -2.5, 8, comet ? "Comet Smash" : "Smash", P.kind === "gunner" ? 300 : 120);
               this.rollRefund();
               continue;
             }
@@ -4865,6 +5137,12 @@ var hA = class {
         }
         A.closePath(), A.stroke(), A.restore();
       }
+      if (this.gun?.paintPts?.length) for (let p of this.gun.paintPts) {
+        let o = B.project(p[0], p[1], p[2]);
+        if (!o.ok) continue;
+        let pr = Math.max(11 * P, Math.min(34 * P, 0.85 * o.s));
+        A.save(), A.strokeStyle = "rgba(255,122,176,0.9)", A.lineWidth = 2 * P, A.beginPath(), A.moveTo(o.sx, o.sy - pr), A.lineTo(o.sx + pr, o.sy), A.lineTo(o.sx, o.sy + pr), A.lineTo(o.sx - pr, o.sy), A.closePath(), A.stroke(), A.restore();
+      }
       let Q = this.boss;
       if (Q && Q.intro <= 0 && Q.dying <= 0) for (let t of Q.parts) {
         if (t.kind === "armor" || !t.alive || !t.exposed) continue;
@@ -4988,10 +5266,11 @@ var hA = class {
     let coins = L.getCoins();
     M("hgCoins").innerHTML = coinsHTML(coins);
     M("hgTabTech").classList.toggle("hint", L.canBuyAnyTech());
-    M("hgTechGrid").innerHTML = TECH_UPS.map((t) => {
-      let lv = L.techLevel(t.id), cost = L.techCost(t.id), pips = Array.from({ length: t.max }, (_, k) => `<i class="${k < lv ? "on" : ""}"></i>`).join("");
-      let btn = cost === null ? `<button disabled>Maxed (Lv ${lv})</button>` : `<button data-tid="${t.id}" ${coins < cost ? "disabled" : ""}>${coins >= cost ? `Upgrade \xB7 ${cost}c` : `Need ${cost}c (${cost - coins} more)`}</button>`;
-      return `<div class="tcard" style="--c:${CATC[t.cat]}"><em>${t.cat} \xB7 Lv ${lv}/${t.max}</em><b>${t.name}</b><div class="tpips">${pips}</div><span>${t.desc}</span>${btn}</div>`;
+    M("hgTechGrid").innerHTML = TECH_PATHS.map((p) => {
+      let lv = L.techLevel(p.id), cost = L.techCost(p.id), next = lv < p.tiers.length ? p.tiers[lv] : null;
+      let steps = p.tiers.map((tr, k) => `<div class="tstep ${k < lv ? "done" : k === lv ? "next" : ""}"><b>${k < lv ? "✓" : k + 1}</b><div><strong>${tr.name}</strong><small>${tr.desc}</small></div></div>`).join("");
+      let btn = cost === null ? `<button disabled>Path Maxed (Tier 3)</button>` : `<button data-tid="${p.id}" ${coins < cost ? "disabled" : ""}>${coins >= cost ? `Unlock T${lv + 1}: ${next.name} · ${cost}c` : `Need ${cost}c (${cost - coins} more)`}</button>`;
+      return `<div class="tcard" style="--c:${CATC[p.cat]}"><em>${p.cat} · Tier ${lv}/${p.tiers.length}</em><b>${p.name}</b><div class="tsteps">${steps}</div>${btn}</div>`;
     }).join("");
     M("hgTechGrid").querySelectorAll("button[data-tid]").forEach((b) => b.addEventListener("click", () => {
       L.buyTech(b.dataset.tid) && (renderTech(), hs());
@@ -5113,7 +5392,7 @@ var hA = class {
   L.updRings = () => {
     let lk = !!L.liftLock();
     lk !== rv.k && (rv.k = lk, rTouch.classList.toggle("lift", lk));
-    let p = L.player, b = Math.round(p.boostE / 2) / 50, mx = 4 + 2 * L.up("locks"), cd = p.lockCd > 0, l = Math.round((cd ? 1 - p.lockCd / p.lockCdMax : Math.min(1, p.locks.length / mx)) * 50) / 50 + (cd ? 2 : 0);
+    let p = L.player, b = Math.round(p.boostE / 2) / 50, mx = 4 + 2 * L.up("locks") + (L.up("lock_4a") ? 4 : 0), cd = p.lockCd > 0, l = Math.round((cd ? 1 - p.lockCd / p.lockCdMax : Math.min(1, p.locks.length / mx)) * 50) / 50 + (cd ? 2 : 0);
     b !== rv.b && (rv.b = b, rB.style.setProperty("--p", String(b)), rB.style.setProperty("--rc", p.boostE < 25 ? "#ff5a4a" : "#ffd9a0")), l !== rv.l && (rv.l = l, rLk.style.setProperty("--p", String(l % 2 === l ? l : l - 2)), rLk.style.setProperty("--rc", cd ? "#ff9a4a" : "#c6f542"), rLk.classList.toggle("cool", cd));
     let rl = p.rolling ? 0 : p.rollCh > 0 ? 1 : Math.max(0, Math.min(1, 1 - p.rollCd / Math.pow(0.8, L.up("rollcd")))), rr = Math.round(rl * 50) / 50, rcd = p.rollCh <= 0;
     rr !== rv.r && (rv.r = rr, rRoll.style.setProperty("--p", String(rr))), rcd !== rv.rc && (rv.rc = rcd, rRoll.classList.toggle("cool", rcd)), p.rollCh !== rv.n && (rv.n = p.rollCh, rRoll.textContent = L.rollMax() > 1 ? "Roll " + p.rollCh : "Roll");
@@ -5123,9 +5402,57 @@ var hA = class {
     L.sfx.setMuted(g), M("mute").textContent = g ? "Sound: off" : "Sound: on";
   });
   L.onPick = (o) => {
-    selId = null, pickOpenT = performance.now(), M("pickOk").disabled = true, M("cards").innerHTML = o.map((q) => `<button class="ucard" data-id="${q.id}" style="--c:${CATC[q.cat]}"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[q.id]}</svg></div><em>${q.cat}</em><b>${q.name}</b><span>${q.desc}</span><i>Lv ${q.lv} \u2192 ${q.lv + 1}</i></button>`).join(""), M("cards").querySelectorAll("button").forEach((q) => q.addEventListener("click", () => selCard(q.dataset.id)));
+    selId = null, pickOpenT = performance.now(), M("pickOk").disabled = true;
+    M("cards").innerHTML = o.map((q) => {
+      let cls = "ucard" + (q.tier === "rare" ? " rare" : q.tier === "cap" ? " cap" : "");
+      let badge = q.tier === "rare" ? `<div class="tier">★ SUPER RARE · BRANCH ${q.br}</div>` : q.tier === "cap" ? `<div class="tier">◈ CAPSTONE · LV 5</div>` : "";
+      let lvTxt = q.tier === "rare" ? "Lv 3 → Lv 4 Path" : q.tier === "cap" ? "Lv 4 → Lv 5 Max" : `Lv ${q.lv} → ${q.lv + 1}`;
+      return `<button class="${cls}" data-id="${q.id}" style="--c:${CATC[q.cat]}">${badge}<div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[q.id]}</svg></div><em>${q.cat}</em><b>${q.name}</b><span>${q.desc}</span><i>${lvTxt}</i></button>`;
+    }).join(""), M("cards").querySelectorAll("button").forEach((q) => q.addEventListener("click", () => selCard(q.dataset.id)));
   };
-  var selId = null, CATC = { Guns: "#ff9a4a", "Lock-on": "#c6f542", Defence: "#6ad7ff", Roll: "#b48cff", Crew: "#ff7ab0" }, ICONS = { gunrate: '<circle cx="12" cy="12" r="6"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><path d="M10 10l4 2-4 2"/>', gundmg: '<circle cx="12" cy="12" r="6"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><path d="M12 9l1 2.2 2.2.3-1.7 1.6.5 2.3-2-1.2-2 1.2.5-2.3-1.7-1.6 2.2-.3z"/>', gunsplit: '<path d="M12 20V8M12 20l-5-9M12 20l5-9"/><circle cx="12" cy="6" r="1.2"/><circle cx="6" cy="9" r="1.2"/><circle cx="18" cy="9" r="1.2"/>', gundef: '<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/><circle cx="12" cy="11" r="2.5"/>', rolldur: '<path d="M20 12a8 8 0 1 1-3-6.2"/><path d="M20 4v4h-4"/><path d="M12 8v4l3 2"/>', rollbank: '<path d="M4 12a6 6 0 0 1 10-4M14 4v4h-4"/><path d="M20 12a6 6 0 0 1-10 4M10 20v-4h4"/>', rollrefund: '<path d="M20 12a8 8 0 1 1-8-8"/><path d="M12 2l3 2-3 2"/><path d="M9 12l2 2 4-4"/>', spread: '<path d="M12 20V9M12 20L5 8M12 20l7-12"/><circle cx="12" cy="6" r="1"/><circle cx="4" cy="5" r="1"/><circle cx="20" cy="5" r="1"/>', pierce: '<path d="M3 12h18M16 7l5 5-5 5"/><path d="M9 5v14"/>', rapid: '<path d="M5 6l6 6-6 6M13 6l6 6-6 6"/>', mdmg: '<path d="M5 19l4-4M9 15l8-8 3-3-1 4-8 8z"/><path d="M6 14l4 4"/>', locks: '<circle cx="12" cy="12" r="3"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/>', lockspd: '<path d="M13 3L6 13h5l-1 8 7-11h-5z"/>', chain: '<rect x="3" y="9" width="11" height="6" rx="3"/><rect x="10" y="9" width="11" height="6" rx="3"/>', split: '<circle cx="12" cy="12" r="2"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l3 3M15 15l3 3M18 6l-3 3M9 15l-3 3"/>', hull: '<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/><path d="M12 8v8M8 12h8"/>', grace: '<circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/>', rollcd: '<path d="M20 12a8 8 0 1 1-3-6.2M20 4v5h-5"/>', deflect: '<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/><path d="M15 9l-5 5M10 9v5h5"/>' };
+  var selId = null, CATC = { Guns: "#ff9a4a", "Lock-on": "#c6f542", Defence: "#6ad7ff", Roll: "#b48cff", "Ship AI": "#ff7ab0" }, ICONS = {
+    gunrate: '<circle cx="12" cy="12" r="6"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><path d="M10 10l4 2-4 2"/>',
+    gundmg: '<circle cx="12" cy="12" r="6"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><path d="M12 9l1 2.2 2.2.3-1.7 1.6.5 2.3-2-1.2-2 1.2.5-2.3-1.7-1.6 2.2-.3z"/>',
+    gunsplit: '<path d="M12 20V8M12 20l-5-9M12 20l5-9"/><circle cx="12" cy="6" r="1.2"/><circle cx="6" cy="9" r="1.2"/><circle cx="18" cy="9" r="1.2"/>',
+    gundef: '<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/><circle cx="12" cy="11" r="2.5"/>',
+    gunpaint: '<circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><polygon points="12,8 16,12 12,16 8,12"/>',
+    shld: '<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/><path d="M8 12h8"/>',
+    rolldur: '<path d="M20 12a8 8 0 1 1-3-6.2"/><path d="M20 4v4h-4"/><path d="M12 8v4l3 2"/>',
+    rollbank: '<path d="M4 12a6 6 0 0 1 10-4M14 4v4h-4"/><path d="M20 12a6 6 0 0 1-10 4M10 20v-4h4"/>',
+    rollrefund: '<path d="M20 12a8 8 0 1 1-8-8"/><path d="M12 2l3 2-3 2"/><path d="M9 12l2 2 4-4"/>',
+    spread: '<path d="M12 20V9M12 20L5 8M12 20l7-12"/><circle cx="12" cy="6" r="1"/><circle cx="4" cy="5" r="1"/><circle cx="20" cy="5" r="1"/>',
+    pierce: '<path d="M3 12h18M16 7l5 5-5 5"/><path d="M9 5v14"/>',
+    rapid: '<path d="M5 6l6 6-6 6M13 6l6 6-6 6"/>',
+    mdmg: '<path d="M5 19l4-4M9 15l8-8 3-3-1 4-8 8z"/><path d="M6 14l4 4"/>',
+    locks: '<circle cx="12" cy="12" r="3"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/>',
+    lockspd: '<path d="M13 3L6 13h5l-1 8 7-11h-5z"/>',
+    chain: '<rect x="3" y="9" width="11" height="6" rx="3"/><rect x="10" y="9" width="11" height="6" rx="3"/>',
+    split: '<circle cx="12" cy="12" r="2"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l3 3M15 15l3 3M18 6l-3 3M9 15l-3 3"/>',
+    hull: '<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/><path d="M12 8v8M8 12h8"/>',
+    grace: '<circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/>',
+    rollcd: '<path d="M20 12a8 8 0 1 1-3-6.2M20 4v5h-5"/>',
+    deflect: '<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/><path d="M15 9l-5 5M10 9v5h5"/>',
+    guns_4a: '<path d="M6 20V7M12 20V4M18 20V7"/><path d="M3 11l3-4 3 4M9 8l3-4 3 4M15 11l3-4 3 4"/>',
+    guns_4b: '<path d="M4 12h16M14 6l6 6-6 6"/><path d="M7 5v14"/>',
+    guns_5a: '<path d="M4 20L8 5M9 20L11 4M15 20L13 4M20 20L16 5"/><circle cx="12" cy="12" r="2"/>',
+    guns_5b: '<circle cx="12" cy="12" r="4"/><path d="M2 12h6M16 12h6M12 2v6M12 16v6"/>',
+    ai_4a: '<polygon points="12,3 20,12 12,21 4,12"/><circle cx="12" cy="12" r="3"/>',
+    ai_4b: '<path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/>',
+    ai_5a: '<polygon points="12,2 15,9 22,12 15,15 12,22 9,15 2,12 9,9"/><circle cx="12" cy="12" r="2.5"/>',
+    ai_5b: '<circle cx="12" cy="12" r="9"/><path d="M12 6l5 3v4c0 3.5-2.2 5.5-5 6.5-2.8-1-5-3-5-6.5V9z"/>',
+    lock_4a: '<circle cx="7" cy="7" r="2"/><circle cx="17" cy="7" r="2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><circle cx="12" cy="12" r="2.5"/>',
+    lock_4b: '<path d="M12 2v5M12 17v5M2 12h5M17 12h5"/><circle cx="12" cy="12" r="5"/>',
+    lock_5a: '<path d="M4 19l5-5M15 19l-5-5M12 12L4 4M12 12l8-8"/><circle cx="12" cy="12" r="3"/>',
+    lock_5b: '<polygon points="12,2 19,8 16,20 8,20 5,8"/><circle cx="12" cy="12" r="3"/>',
+    def_4a: '<path d="M12 2l9 4v6c0 5.5-4 9-9 10-5-1-9-4.5-9-10V6z"/><path d="M12 7v10M7 12h10"/>',
+    def_4b: '<circle cx="12" cy="12" r="8"/><path d="M12 4v3M12 17v3M4 12h3M17 12h3"/>',
+    def_5a: '<path d="M12 2l9 3.5v6.5c0 6-4 9.5-9 10.5-5-1-9-4.5-9-10.5V5.5z"/><polygon points="12,7 15,12 12,17 9,12"/>',
+    def_5b: '<circle cx="12" cy="12" r="9"/><path d="M8 12l3-5v4h5l-3 5v-4z"/>',
+    roll_4a: '<path d="M4 16l4-10 4 6 4-6 4 10"/><circle cx="12" cy="18" r="2"/>',
+    roll_4b: '<path d="M3 12h14M13 6l6 6-6 6"/><path d="M5 7c3 2 3 8 0 10"/>',
+    roll_5a: '<path d="M12 3a9 9 0 1 1-6.5 2.8"/><path d="M12 3l-3 3 3 3"/><circle cx="12" cy="12" r="3"/>',
+    roll_5b: '<path d="M13 2L4 14h7l-1 8 10-12h-7z"/>'
+  };
   function selCard(id) {
     selId = id, M("pickOk").disabled = false, M("cards").querySelectorAll("button").forEach((q) => q.classList.toggle("sel", q.dataset.id === id));
   }

@@ -87,26 +87,43 @@ background:linear-gradient(to top,rgba(20,16,46,.94) 0,rgba(20,16,46,.84) 62%,rg
 .hg-tabs button.on{background:var(--horizon);color:#1a0f2e;opacity:1}
 .hg-tabs button.hint::after{content:"";position:absolute;top:5px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 6px var(--lime)}
 #hangar.tech .dock,#hangar.tech .chev{display:none}
-#hgTechWrap{display:none;position:absolute;inset:0;padding:74px max(24px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left));background:rgba(20,16,46,.76);backdrop-filter:blur(4px);flex-direction:column;align-items:center;justify-content:center;gap:12px;pointer-events:auto;overflow-y:auto;touch-action:pan-y}
+#hgTechWrap{display:none;position:absolute;inset:0;padding:66px max(18px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));background:rgba(16,12,38,.82);backdrop-filter:blur(6px);flex-direction:column;align-items:center;justify-content:center;gap:10px;pointer-events:auto;overflow-y:auto;touch-action:pan-y}
 #hangar.tech #hgTechWrap{display:flex}
-.hg-tech-head{text-align:center;max-width:54ch}
-.hg-tech-head h2{margin:0 0 4px;font:900 clamp(18px,3vw,26px)/1 var(--d)}
+.hg-tech-head{text-align:center;max-width:60ch}
+.hg-tech-head h2{margin:0 0 3px;font:900 clamp(18px,2.8vw,25px)/1 var(--d)}
 .hg-tech-head p{margin:0;font:500 12.5px/1.35 var(--b);opacity:.8}
-.hg-tech-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;width:min(980px,96vw)}
-.tcard{display:flex;flex-direction:column;gap:5px;padding:10px 10px;border-radius:8px 16px 8px 16px;background:linear-gradient(160deg,#2a1f4a,#1b1440);border:1.5px solid rgba(236,230,216,.22);text-align:left}
-.tcard em{font:700 9.5px var(--d);font-style:normal;letter-spacing:.1em;color:var(--c);text-transform:uppercase}
-.tcard b{font:900 13.5px/1.15 var(--d)}
-.tcard .tsteps{display:flex;flex-direction:column;gap:4px;margin:2px 0}
-.tcard .tstep{padding:5px 7px;border-radius:6px;background:rgba(236,230,216,.05);border:1px solid rgba(236,230,216,.1);font:500 11px/1.25 var(--b);opacity:.55}
-.tcard .tstep strong{display:block;font:700 11.5px/1.2 var(--b);color:var(--bone)}
-.tcard .tstep.done{opacity:1;border-color:var(--c);background:rgba(255,255,255,.07)}
-.tcard .tstep.done strong{color:var(--c)}
-.tcard .tstep.next{opacity:.95;border-color:rgba(255,213,138,.45)}
-.tcard button{margin-top:auto;padding:8px 9px;border-radius:6px 12px 6px 12px;font:700 12px var(--b);background:var(--horizon);color:#1a0f2e;text-align:center}
-.tcard button:disabled{background:rgba(236,230,216,.12);color:rgba(236,230,216,.65);cursor:default}
-@media (max-width:860px){.hg-tech-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (max-width:560px){.hg-tech-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-height:480px){#hgTechWrap{justify-content:flex-start;padding-top:62px}.hg-tech-head p{display:none}.tcard{padding:8px 8px;gap:3px}.tcard .tstep{padding:4px 5px;font-size:10.5px}}
+.hg-tree-shell{display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:12px;width:min(1120px,96vw);align-items:stretch}
+.hg-tree-board{position:relative;min-height:420px;border-radius:12px 22px 12px 22px;background:radial-gradient(circle at 12% 50%,rgba(255,154,74,.14),transparent 42%),linear-gradient(155deg,#221a46,#140f32);border:1.5px solid rgba(236,230,216,.22);overflow:auto;touch-action:pan-x pan-y}
+.hg-tree-canvas{position:relative;width:100%;min-width:700px;height:420px}
+.hg-tree-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.tedge{fill:none;stroke-linecap:round;transition:stroke .2s,stroke-width .2s,opacity .2s}
+.tedge.lock{stroke:rgba(236,230,216,.16);stroke-width:2.2;stroke-dasharray:5 5}
+.tedge.avail{stroke:#ffd58a;stroke-width:2.8;stroke-dasharray:none;opacity:.75}
+.tedge.done{stroke-width:3.4;opacity:1;filter:drop-shadow(0 0 5px currentColor)}
+.tnode{position:absolute;transform:translate(-50%,-50%);width:96px;padding:6px 5px 5px;border-radius:10px 14px 10px 14px;background:linear-gradient(160deg,#251d49,#181236);border:1.5px solid rgba(236,230,216,.2);color:var(--bone);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;transition:transform .12s,border-color .15s,box-shadow .15s,opacity .15s;z-index:2}
+.tnode:hover{transform:translate(-50%,-52%) scale(1.04)}
+.tnode .tic{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:rgba(236,230,216,.08);color:var(--c)}
+.tnode .tic svg{width:15px;height:15px}
+.tnode strong{font:800 10.5px/1.15 var(--b);text-align:center;display:block}
+.tnode span{font:700 9.5px/1 var(--b);opacity:.78;color:var(--c)}
+.tnode.lock{opacity:.52}
+.tnode.avail{border-color:#ffd58a;box-shadow:0 0 12px rgba(255,213,138,.28)}
+.tnode.avail span{color:#ffd58a;opacity:1}
+.tnode.done{border-color:var(--c);background:linear-gradient(160deg,#30265c,#1f1745);box-shadow:0 0 12px rgba(255,255,255,.12)}
+.tnode.done .tic{background:var(--c);color:#14102e}
+.tnode.apex{border-radius:14px;width:104px}
+.tnode.root{width:84px;border-color:rgba(236,230,216,.45)}
+.tnode.sel{outline:2.5px solid #fff1d6;outline-offset:2px;z-index:3}
+.hg-tree-info{display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:10px 20px 10px 20px;background:linear-gradient(160deg,#2a1f4a,#1b1440);border:1.5px solid rgba(236,230,216,.24);text-align:left}
+.hg-tree-info em{font:700 10.5px var(--d);font-style:normal;letter-spacing:.1em;color:var(--c);text-transform:uppercase}
+.hg-tree-info h3{margin:0;font:900 17px/1.15 var(--d)}
+.hg-tree-info p{margin:0;font:500 13px/1.4 var(--b);opacity:.9}
+.hg-tree-info .treqs{font:600 11.5px/1.35 var(--b);opacity:.75;padding:7px 9px;border-radius:7px;background:rgba(236,230,216,.06);border:1px solid rgba(236,230,216,.12)}
+.hg-tree-info .tsum{margin-top:auto;font:600 11.5px/1.35 var(--b);opacity:.72}
+.hg-tree-info button{padding:11px 12px;border-radius:7px 14px 7px 14px;font:800 13.5px var(--b);background:var(--horizon);color:#1a0f2e;text-align:center}
+.hg-tree-info button:disabled{background:rgba(236,230,216,.12);color:rgba(236,230,216,.65);cursor:default}
+@media (max-width:860px){.hg-tree-shell{grid-template-columns:1fr}.hg-tree-info{flex-direction:row;flex-wrap:wrap;align-items:center}.hg-tree-info>*{flex:1 1 180px}}
+@media (max-height:500px){#hgTechWrap{justify-content:flex-start;padding-top:58px}.hg-tech-head p{display:none}.hg-tree-board,.hg-tree-canvas{min-height:330px;height:330px}}
 .shipline b{color:var(--lime)}
 .shipline u{text-decoration:none;color:var(--lime)}
 .lnk{padding:3px 10px;margin-left:4px;border:1.5px solid var(--lime);border-radius:999px;color:var(--lime);font:700 12px var(--b)}
@@ -257,8 +274,11 @@ details.adv summary::before{content:"\25B8\00a0\00a0"}details.adv[open] summary:
   <button id="hPrev" class="chev" aria-label="Previous ship"><svg viewBox="0 0 30 46"><path d="M24 4 6 23l18 19"/></svg></button>
   <button id="hNext" class="chev" aria-label="Next ship"><svg viewBox="0 0 30 46"><path d="M6 4l18 19L6 42"/></svg></button>
   <div id="hgTechWrap">
-    <div class="hg-tech-head"><h2>Ship Systems Workshop</h2><p>5 permanent 3-tier paths bought with coins. Tier 3 unlocks Path Lv 3 from takeoff so Super Rare Lv 4 branches appear sooner. Fresh saves start at zero.</p></div>
-    <div class="hg-tech-grid" id="hgTechGrid"></div>
+    <div class="hg-tech-head"><h2>Ship Systems Tech Tree</h2><p>Branching permanent upgrade tree unlocked with coins. Tier 3 primes Path Lv 3 from takeoff so Super Rare Lv 4 branches trigger sooner; Apex nodes fuse dual Tier 3 branches.</p></div>
+    <div class="hg-tree-shell">
+      <div class="hg-tree-board"><div class="hg-tree-canvas" id="hgTechGrid"><svg class="hg-tree-svg" id="hgTechSvg" viewBox="0 0 1000 420" preserveAspectRatio="none"></svg></div></div>
+      <div class="hg-tree-info" id="hgTechInfo"></div>
+    </div>
   </div>
   <div class="dock">
     <div>
@@ -935,6 +955,43 @@ box(cockpit,0,.52,1.55,3.15,.12,.24,bone);box(cockpit,0,.59,1.55,3.00,.035,.16,d
       { id: "deflect", lv: 1, cost: 230, name: "Vector Deflector", desc: "+3 deflect dmg · unlocks Lv 4!" }
     ] }
   ];
+  var TECH_TREE = [
+    { id: "core", cat: "Defence", tier: 0, x: 7, y: 50, cost: 0, req: [], free: true, grant: {}, icon: "hull", name: "Flight Core", desc: "Stock Lark airframe. Zero default buffs until you research branches below." },
+    { id: "t_guns1", cat: "Guns", path: "guns", tier: 1, x: 27, y: 11, cost: 60, req: ["core"], grant: { rapid: 1 }, icon: "rapid", name: "Gun Capacitors", desc: "+20% primary gun fire rate from takeoff." },
+    { id: "t_ai1", cat: "Ship AI", path: "ai", tier: 1, x: 27, y: 30.5, cost: 65, req: ["core"], grant: { gunrate: 1 }, icon: "gunrate", name: "AI Clock Matrix", desc: "In-ship AI turret fires 15% faster." },
+    { id: "t_lock1", cat: "Lock-on", path: "lock", tier: 1, x: 27, y: 50, cost: 70, req: ["core"], grant: { lockspd: 1 }, icon: "lockspd", name: "Fast Telemetry", desc: "+22% lock-on acquisition & cooldown speed." },
+    { id: "t_def1", cat: "Defence", path: "def", tier: 1, x: 27, y: 69.5, cost: 50, req: ["core"], grant: { hull: 1 }, icon: "hull", name: "Composite Armor", desc: "+20 max hull from takeoff." },
+    { id: "t_roll1", cat: "Roll", path: "roll", tier: 1, x: 27, y: 89, cost: 60, req: ["core"], grant: { rollcd: 1 }, icon: "rollcd", name: "Thruster Vanes", desc: "Barrel roll recharges 20% faster." },
+    { id: "t_guns2", cat: "Guns", path: "guns", tier: 2, x: 49, y: 11, cost: 135, req: ["t_guns1"], grant: { spread: 1 }, icon: "spread", name: "Wing Mounts", desc: "Fires twin angled wing-bolts alongside main guns." },
+    { id: "t_ai2", cat: "Ship AI", path: "ai", tier: 2, x: 49, y: 30.5, cost: 145, req: ["t_ai1"], grant: { gunpaint: 1 }, icon: "gunpaint", name: "Target Painter", desc: "Ship AI paints targets (+20% dmg & faster locks)." },
+    { id: "t_lock2", cat: "Lock-on", path: "lock", tier: 2, x: 49, y: 50, cost: 150, req: ["t_lock1"], grant: { locks: 1 }, icon: "locks", name: "Expanded Bay", desc: "+2 homing lock slots per salvo." },
+    { id: "t_def2", cat: "Defence", path: "def", tier: 2, x: 49, y: 69.5, cost: 120, req: ["t_def1"], grant: { grace: 1 }, icon: "grace", name: "Impact Dampeners", desc: "+0.3s safety grace window after taking a hit." },
+    { id: "t_roll2", cat: "Roll", path: "roll", tier: 2, x: 49, y: 89, cost: 135, req: ["t_roll1"], grant: { rollbank: 1 }, icon: "rollbank", name: "Reserve Cell", desc: "+1 stored barrel roll charge." },
+    { id: "t_guns3", cat: "Guns", path: "guns", tier: 3, x: 71, y: 11, cost: 240, req: ["t_guns2"], grant: { pierce: 1 }, icon: "pierce", name: "Rail Penetrators", desc: "+1 pierce & primes Guns Lv 3 for Super Rare branches!" },
+    { id: "t_ai3", cat: "Ship AI", path: "ai", tier: 3, x: 71, y: 30.5, cost: 255, req: ["t_ai2"], grant: { gundmg: 1 }, icon: "gundmg", name: "Disruptor Core", desc: "+40% AI dmg, strips shields & primes Ship AI Lv 3!" },
+    { id: "t_lock3", cat: "Lock-on", path: "lock", tier: 3, x: 71, y: 50, cost: 260, req: ["t_lock2"], grant: { mdmg: 1 }, icon: "mdmg", name: "Heavy Warheads", desc: "+40% missile dmg & primes Lock-on Lv 3!" },
+    { id: "t_def3", cat: "Defence", path: "def", tier: 3, x: 71, y: 69.5, cost: 220, req: ["t_def2"], grant: { shld: 1 }, icon: "shld", name: "Energy Plating", desc: "-15% incoming hit dmg & primes Defence Lv 3!" },
+    { id: "t_roll3", cat: "Roll", path: "roll", tier: 3, x: 71, y: 89, cost: 230, req: ["t_roll2"], grant: { deflect: 1 }, icon: "deflect", name: "Vector Deflector", desc: "+3 deflect bolt dmg & primes Roll Lv 3!" },
+    { id: "t_apex_off", cat: "Guns", apex: true, tier: 4, x: 91, y: 21, cost: 360, req: ["t_guns3", "t_ai3"], grant: { gunsplit: 1, chain: 1 }, icon: "guns_5a", name: "Arsenal Overdrive", desc: "Dual-branch Apex: +1 AI twin barrel & +50% Lock Chain bonus." },
+    { id: "t_apex_str", cat: "Lock-on", apex: true, tier: 4, x: 91, y: 50, cost: 350, req: ["t_ai3", "t_lock3"], grant: { gunpaint: 1, split: 1 }, icon: "lock_5a", name: "Overwatch Network", desc: "Dual-branch Apex: +1 Target Paint tier & missile split fragments." },
+    { id: "t_apex_def", cat: "Roll", apex: true, tier: 4, x: 91, y: 79, cost: 340, req: ["t_def3", "t_roll3"], grant: { rolldur: 1, shld: 1 }, icon: "def_5b", name: "Valkyrie Frame", desc: "Dual-branch Apex: +0.1s roll duration & +1 Energy Plating tier." }
+  ];
+  var NN_W = {"drone":{"w1":[0.146,0.993,-0.291,-0.103,0.447,-0.24,-0.18,0.079,0.077,0.05,-0.399,-0.594,0.034,0.137,0.055,-0.386,0.374,-0.306,0.602,-0.372,0.13,0.545,0.445,0.19,-0.415,0.378,0.545,0.372,0.654,0.117,-0.245,0.482,-0.316,0.325,-0.101,0.428,-0.12,0.401,-0.441,-0.377,-0.26,-0.24,0.454,-0.087,0.068,-0.264,0.346,0.437,-0.216,-0.616,0.481,0.153,-0.83,0.301,-0.431,0.318,-0.025,0.817,0.237,-0.234,-0.262,-0.374,0.488,-0.113,-0.172,-0.332,0.36,0.012,-0.048,0.12,-0.465,0.178,0.154,-0.179,0.053,-0.321,-0.083,0.656,-0.214,0.024,-0.491,0.179,0.281,-0.533,0.3,-0.228,-0.263,0.209,0.45,-0.617,-0.338,0.279,0.144,0.303,0.148,-0.228,0.139,0.298,-0.191,-0.214,0.758,0.305,0.138,0.178,0.436,-0.262,0.533,0.532,-0.086,0.001,-0.091,-0.154,0.546,-0.739,0.156,-0.366,0.588,0.218,-0.314,-0.012],"b1":[0.183,-0.024,0.093,0.052,0.323,-0.085,0.106,0.078,-0.13,0.763,-0.324,-0.085],"w2":[0.132,0.447,-0.104,0.036,0.223,-0.092,0.065,-0.319,0.012,-0.393,0.012,-0.232,-0.064,0.13,0.839,-0.218,-0.222,0.119,-0.475,-0.421,-0.221,-0.17,-0.11,0.215,-0.439,-0.022,0.222,0.685,0.316,-0.149,-0.236,0.037,0.114,-0.058,0.056,0.269,-0.476,0.263,0.288,-0.447,-0.041,-0.482,0.635,-0.184,-0.38,-0.794,0.594,-0.135,0.052,0.265,0.328,0.136,-0.28,0.048,0.092,0.116,-0.506,-0.139,-0.022,0.327],"b2":[-0.119,-0.128,0.081,0.05,-0.084]},"gunner":{"w1":[-0.066,0.045,-0.389,0.049,-0.271,0.437,-0.182,0.507,-0.493,-0.016,0.651,-0.099,-0.127,0.126,0.137,-0.085,0.426,-0.436,0.033,0.373,-0.746,-0.05,-0.276,0,-0.162,-0.034,-0.149,-0.242,-0.317,0.279,0.031,0.237,0.519,0.079,0.917,-0.205,0.213,0.026,0.067,0.012,0.445,-0.215,-0.002,0.041,0.072,0.558,-0.488,0.049,-0.581,-0.56,0.571,-0.237,0.207,0.099,0.343,-0.202,0.153,-0.111,-0.606,-0.126,0.016,-0.35,-0.727,0.161,-0.137,0.144,0.06,0.141,-0.23,-0.112,0.295,0.714,-0.248,-0.372,0.023,-0.14,0.039,-0.097,-0.005,0.072,-0.12,0.224,-0.115,-0.24,0.391,0.597,-0.147,-0.192,0.214,0.093,0.163,0.852,-0.367,-0.113,0.225,-0.433,-0.209,0.701,-0.342,-0.26,-0.513,-0.369,-0.741,-0.147,0.173,0.302,-0.043,0.422,0.194,0.189,-0.135,0.075,0.061,-0.128,-0.352,0.275,-0.083,0.241,-0.465,-0.078],"b1":[0.028,0.029,0.036,-0.035,-0.184,0.139,0.046,-0.038,-0.164,0.058,0.008,0],"w2":[-0.067,0.103,-0.353,0.623,0.309,0.275,-0.198,0.516,0.207,0.141,-0.164,-0.276,0.155,-0.185,-0.626,0.018,-0.241,0.532,0.164,-0.309,0.02,0.092,0.344,0.785,-0.054,0.436,0.207,0.175,-0.161,-0.098,-0.086,-0.094,0.349,-0.162,0.044,0.402,-0.147,0.023,0.032,0.679,0.091,0.076,0.244,0.374,-0.035,0.059,-0.126,0.322,-0.252,-0.211,-0.001,0.125,0.028,0.225,0.586,-0.091,-0.194,0.37,0.04,-0.071],"b2":[0,0.081,0.102,0.064,0]},"seeker":{"w1":[0.119,-0.672,-0.108,0.501,0.189,0.174,0.469,0.113,-0.516,0.027,0.121,0.056,-0.031,0.035,-0.074,0.399,0.158,0.112,-0.09,-0.188,0.192,-0.012,-0.081,0.008,-0.235,-0.089,-0.414,-0.036,-0.006,0.402,0.001,-0.267,0.059,-0.454,-0.485,-0.057,0.091,-0.026,0.133,-0.308,-0.166,0.112,-0.339,-0.3,-0.476,0.026,-0.307,0.361,-0.071,-0.446,-0.653,0.116,-0.49,-0.159,0.067,-0.214,0.673,0.237,-0.249,-0.427,-0.061,0.465,-0.201,0.208,-0.551,0.161,-0.347,-0.002,0.738,0.136,0.162,-0.14,-0.204,0.228,-0.368,0.696,0.595,-0.22,-0.284,-0.13,0.535,0.162,0.315,-0.373,-0.169,0.561,0.134,-0.391,-0.012,0.127,0.118,-0.097,-0.881,0.164,0.082,0.154,-0.367,-0.284,-0.155,-0.222,-0.378,0.052,-0.078,0.546,-0.234,0.281,-0.507,-0.474,0.367,-0.011,-0.623,0.224,-0.187,0.243,-0.193,0.434,-0.102,-0.119,0.021,0.351],"b1":[-0.058,0.101,0.024,-0.052,0.171,0.225,0.139,-0.208,0.171,0.189,0.436,0.189],"w2":[-0.242,0.152,-0.218,-0.105,-0.103,0.109,0.161,-0.243,-0.248,-0.038,0.208,0.231,0.268,-0.417,-0.275,-0.048,0.463,0.557,0.17,-0.208,0.624,0.311,0.029,0.351,-0.228,0.189,-0.249,-0.254,0.277,-0.396,0.098,0.058,-0.246,-0.226,-0.414,0.299,-0.11,-0.148,-0.744,0.309,-0.412,-0.256,-0.716,-0.061,0.243,-0.195,0.138,0.286,0.287,0.31,0.037,-0.222,0.457,0.143,-0.076,-0.186,-0.068,-0.081,-0.455,0.063],"b2":[0.009,0.014,0.018,-0.132,0.109]},"sniper":{"w1":[-0.429,-0.036,-0.011,0.216,-0.051,0.03,-0.523,-0.047,-0.096,0.1,0.054,-0.123,-0.573,-0.069,-0.184,0.327,-0.044,0.261,-0.29,0.071,0.295,0.113,-0.018,0.391,-0.113,0.496,-0.71,-0.403,-0.521,0.073,-0.145,0.072,0.005,-0.164,0.499,0.675,0.25,-0.143,0.235,0.37,-0.606,0.24,-0.229,0.627,-0.048,-0.346,0.218,0.347,-0.413,0.467,0.273,0.12,0.195,0.181,-0.64,-0.031,0.133,-0.043,-0.927,0.465,0,-0.262,-0.208,0.399,0.28,-0.135,-0.56,0.174,-0.411,-0.06,0.181,0.594,-0.299,0.229,-0.184,0.306,-0.48,0.09,-0.213,-0.156,0.004,0.44,-0.389,0.247,-0.636,0.344,0.17,-0.109,0.575,-0.143,0.2,-0.288,-0.037,-0.033,0.019,0.297,0.082,0.036,-0.184,0.419,0.031,-0.067,-0.03,0.023,-0.18,0.28,-0.191,0.214,-0.212,-0.649,0.013,0.439,0.123,0.18,-0.251,0.34,0.001,0.455,-0.302,-0.224],"b1":[-0.212,0.082,0.098,0.018,-0.08,0.163,0.163,-0.17,0.278,-0.33,0.268,-0.027],"w2":[0.041,-0.106,0.143,-0.287,-0.4,-0.486,0.264,0.039,0.552,0.05,-0.262,-0.014,-0.045,-0.239,-0.237,-0.389,0.266,0.304,0.193,-0.227,-0.172,-0.094,0.118,0.199,-0.347,0.066,0.044,0.408,0.153,0.104,-0.328,0.281,-0.161,-0.253,-0.051,0.23,-0.141,-0.042,-0.538,0.217,0.104,-0.379,-0.098,-0.165,0.277,0.179,0.651,-0.277,0.302,0.094,0.255,-0.104,0.119,-0.413,0.263,0.159,0.371,0.229,0.513,0.456],"b2":[-0.037,-0.024,-0.11,0.185,0.066]}};
+  var nnHid = new Float64Array(12), nnOut = new Float64Array(5);
+  function nnStep(arch, inp) {
+    let n = NN_W[arch] || NN_W.drone, w1 = n.w1, b1 = n.b1, w2 = n.w2, b2 = n.b2;
+    for (let h = 0; h < 12; h++) {
+      let s = b1[h], o = h * 10;
+      for (let i = 0; i < 10; i++) s += w1[o + i] * inp[i];
+      nnHid[h] = Math.tanh(s);
+    }
+    for (let k = 0; k < 5; k++) {
+      let s = b2[k], o = k * 12;
+      for (let h = 0; h < 12; h++) s += w2[o + h] * nnHid[h];
+      nnOut[k] = Math.tanh(s);
+    }
+    return nnOut;
+  }
   var BEAMS = {
     p: { v0: 0, v1: 1, l: [{ c: "#ff8a2a", w: 0.95, a: 0.6, m: 2 }, { c: "#fff0c8", w: 0.26, a: 1, m: 1.3 }] },
     m: { v0: 0, v1: 1, l: [{ c: "#ff6a2a", w: 1.2, a: 0.6, m: 2.4 }, { c: "#ffe6b8", w: 0.32, a: 1, m: 1.4 }] },
@@ -2599,36 +2656,61 @@ var hA = class {
     }
     loadMetaUps() {
       let d = {};
+      let parse = (o) => {
+        for (let n of TECH_TREE) if (!n.free && o[n.id] > 0) d[n.id] = 1;
+        for (let p of TECH_PATHS) if (o[p.id] > 0) {
+          let lv = Math.min(3, o[p.id] | 0);
+          for (let i = 1; i <= lv; i++) d[`t_${p.id}${i}`] = 1;
+        }
+        return d;
+      };
       try {
         let q = localStorage.getItem("riftwake-proto-tech");
-        if (q) {
-          let o = JSON.parse(q);
-          for (let p of TECH_PATHS) if (o[p.id] > 0) d[p.id] = Math.min(p.tiers.length, o[p.id] | 0);
-          return d;
-        }
+        if (q) return parse(JSON.parse(q));
       } catch {
       }
-      if (this.memMetaUps) for (let p of TECH_PATHS) if (this.memMetaUps[p.id] > 0) d[p.id] = Math.min(p.tiers.length, this.memMetaUps[p.id] | 0);
+      if (this.memMetaUps) return parse(this.memMetaUps);
       return d;
     }
     saveMetaUps(o) {
       let d = {};
-      for (let p of TECH_PATHS) if ((o[p.id] | 0) > 0) d[p.id] = Math.min(p.tiers.length, o[p.id] | 0);
+      for (let n of TECH_TREE) if (!n.free && (o[n.id] | 0) > 0) d[n.id] = 1;
+      for (let p of TECH_PATHS) if ((o[p.id] | 0) > 0) {
+        let lv = Math.min(3, o[p.id] | 0);
+        for (let i = 1; i <= lv; i++) d[`t_${p.id}${i}`] = 1;
+      }
       this.memMetaUps = d;
       try {
         localStorage.setItem("riftwake-proto-tech", JSON.stringify(d));
       } catch {
       }
     }
+    techUnlocked(id) {
+      let n = TECH_TREE.find((q) => q.id === id);
+      if (!n) return false;
+      return n.free || !!this.loadMetaUps()[id];
+    }
+    techAvail(id) {
+      let n = TECH_TREE.find((q) => q.id === id);
+      if (!n || this.techUnlocked(id)) return false;
+      let m = this.loadMetaUps();
+      return n.req.every((r) => r === "core" || !!m[r]);
+    }
     techLevel(id) {
-      return this.loadMetaUps()[id] | 0;
+      let m = this.loadMetaUps();
+      if (TECH_TREE.some((q) => q.id === id)) return this.techUnlocked(id) ? 1 : 0;
+      let n = 0;
+      for (let nd of TECH_TREE) if (nd.path === id && m[nd.id]) n++;
+      return n;
     }
     techTotal() {
       let m = this.loadMetaUps(), n = 0;
-      for (let p of TECH_PATHS) n += m[p.id] | 0;
+      for (let nd of TECH_TREE) if (!nd.free && m[nd.id]) n++;
       return n;
     }
     techCost(id) {
+      let nd = TECH_TREE.find((q) => q.id === id);
+      if (nd) return this.techUnlocked(id) ? null : nd.cost;
       let p = TECH_PATHS.find((q) => q.id === id);
       if (!p) return null;
       let lv = this.techLevel(id);
@@ -2636,27 +2718,24 @@ var hA = class {
     }
     metaUpsBonus() {
       let m = this.loadMetaUps(), b = {};
-      for (let p of TECH_PATHS) {
-        let lv = m[p.id] | 0;
-        for (let i = 0; i < lv && i < p.tiers.length; i++) {
-          let tr = p.tiers[i];
-          b[tr.id] = (b[tr.id] || 0) + tr.lv;
-        }
+      for (let nd of TECH_TREE) if (!nd.free && m[nd.id]) {
+        for (let k in nd.grant) b[k] = (b[k] || 0) + nd.grant[k];
       }
       return b;
     }
     canBuyAnyTech() {
       let c = this.getCoins();
-      return TECH_PATHS.some((p) => {
-        let cost = this.techCost(p.id);
-        return cost !== null && c >= cost;
-      });
+      return TECH_TREE.some((nd) => !nd.free && this.techAvail(nd.id) && c >= nd.cost);
     }
     buyTech(id) {
-      let cost = this.techCost(id);
-      if (cost === null || this.getCoins() < cost) return false;
+      let nd = TECH_TREE.find((q) => q.id === id);
+      if (!nd && TECH_PATHS.some((p) => p.id === id)) {
+        let lv = this.techLevel(id);
+        nd = TECH_TREE.find((q) => q.id === `t_${id}${lv + 1}`);
+      }
+      if (!nd || !this.techAvail(nd.id) || this.getCoins() < nd.cost) return false;
       let m = this.loadMetaUps();
-      this.setCoins(this.getCoins() - cost), m[id] = (m[id] | 0) + 1, this.saveMetaUps(m), this.sfx.play("levelup", 0.72, 1.05), this.sfx.play("ui", 0.7, 1.3);
+      this.setCoins(this.getCoins() - nd.cost), m[nd.id] = 1, this.saveMetaUps(m), this.sfx.play("levelup", 0.72, 1.05), this.sfx.play("ui", 0.7, 1.3);
       return true;
     }
     openHangar(from) {
@@ -3767,86 +3846,72 @@ var hA = class {
       }
     }
     stepEnemyAI(v, B) {
-      let P = v.kind === "gunner", A = this.player;
-      v.dodgeCd = (v.dodgeCd ?? (0.22 + Math.random() * 0.25)) - B;
-      v.manT = (v.manT ?? 1.1) - B;
-      v.evx = (v.evx ?? 0) * Math.exp(-3.8 * B);
-      v.evy = (v.evy ?? 0) * Math.exp(-3.8 * B);
+      let P = v.kind === "gunner", A = this.player, arch = v.sniper ? "sniper" : P ? "gunner" : "drone";
+      v.dodgeCd = (v.dodgeCd ?? (0.25 + Math.random() * 0.25)) - B;
+      v.manT = (v.manT ?? 1.8) - B;
+      v.evT = Math.max(0, (v.evT ?? 0) - B);
       v.rollEvT = Math.max(0, (v.rollEvT ?? 0) - B);
-      if (v.tx === void 0) v.tx = v.bx, v.ty = v.by, v.tz = v.tz ?? v.hold, v.vx = v.vx || 0, v.vy = v.vy || 0;
-      let laneOff = v.sqId ? ((v.sqSlot % 3) - 1) * 3.4 : 0;
+      if (v.tx === void 0) v.tx = v.bx, v.ty = v.by, v.tz = v.tz ?? v.hold, v.vx = v.vx || 0, v.vy = v.vy || 0, v.vz = v.vz || 0, v.bank = 0;
+      let idealZ = v.sniper ? 27 : P ? 24 : v.ace ? 20.5 : 21;
+      let mate = null, md = 99;
+      for (let o of this.ents) if (o.alive && o !== v && (o.kind === "drone" || o.kind === "gunner") && !o.cruiser) {
+        let d = Math.abs(o.x - v.x) + Math.abs(o.z - v.z) * 0.5;
+        d < md && (md = d, mate = o);
+      }
+      let nearDx = 0, nearDy = 0, nearUrg = 0, bestDt = 0.78;
+      for (let b of this.bolts) {
+        if (!b.friendly || b.dec || b.z >= v.z - 0.6 || b.vz <= 6) continue;
+        let dt = (v.z - b.z) / b.vz;
+        if (dt <= 0.02 || dt >= bestDt) continue;
+        let px = b.x + b.vx * dt, py = b.y + b.vy * dt, dx = v.x - px, dy = v.y - py;
+        if (dx * dx + dy * dy < (P ? 5.6 : 4.8)) nearDx = u(dx / 3.0, -1.5, 1.5), nearDy = dy, nearUrg = u(1 - dt / 0.78, 0, 1), bestDt = dt;
+      }
+      let lockThreat = A.locks.some((z) => z.ent === v) ? 1 : (A.lockT > 0 ? 0.35 : -0.5);
+      let nn = nnStep(arch, [
+        u((A.x - v.x) / 12, -1.5, 1.5),
+        u((A.y - v.y) / 3.5, -1.5, 1.5),
+        u((v.z - idealZ) / 14, -1.5, 1.5),
+        u((A.vx || 0) / 20, -1.5, 1.5),
+        A.surge > 0.2 ? 1 : -0.3,
+        lockThreat,
+        nearDx,
+        nearUrg,
+        mate ? u((v.x - mate.x) / 8, -1.5, 1.5) : 0,
+        1 - u((v.fireCd || 0) / 2.0, 0, 1)
+      ]);
+      v.nnCommit = nn[4];
       if (v.sniper && v.state === "tell") {
         v.tx = v.x, v.ty = v.y, v.tz = 26.5;
-      } else if (v.manT <= 0) {
+      } else if (v.dodgeCd <= 0 && nearUrg > 0.16 && (nn[3] > -0.15 || nearUrg > 0.45)) {
+        let sx = Math.abs(nearDx) > 0.14 ? Math.sign(nearDx) : (v.x > 0 ? -1 : 1);
+        if (v.x > 8.2 && sx > 0 || v.x < -8.2 && sx < 0) sx = -sx;
+        let sy = Math.abs(nearDy) > 0.2 ? Math.sign(nearDy) : (v.y > 0.4 ? -1 : 1);
+        if (v.y > 2.0 && sy > 0 || v.y < -2.0 && sy < 0) sy = -sy;
+        v.evDir = sx, v.evY = sy, v.evT = P ? 0.55 : 0.65, v.manT = Math.max(v.manT, 1.1);
+        v.tx = u(v.x + sx * (P ? 4.2 : 5.4), -10.8, 10.8), v.ty = u(v.y + sy * 1.35, -2.4, 2.4), v.tz = u(idealZ + 2.2, 16, 30);
+        if (!P || v.ace) v.rollEvT = 0.44, v.rollDir = -sx;
+        v.dodgeCd = P ? 1.25 : 0.9;
+      } else if (v.manT <= 0 && v.evT <= 0) {
+        let mvx = v.sniper ? 10.5 : P ? 8.5 : 13.5, laneOff = v.sqId ? ((v.sqSlot % 3) - 1) * 3.4 : 0;
+        let cov = null, bestZ = 99;
+        for (let o of this.ents) if (o.alive && o.kind === "rock" && o.z > 12 && o.z < 34 && o.z < bestZ && Math.abs(o.x - v.x) < 6.5) cov = o, bestZ = o.z;
         if (v.sniper) {
-          v.man = "perch", v.manT = 1.6 + Math.random() * 0.9;
+          v.man = "perch", v.manT = 2.0 + Math.random() * 0.9;
           let sd = v.x >= 0 ? 1 : -1;
-          if (Math.random() < 0.4) sd = -sd;
-          v.tx = u(sd * (4.6 + Math.random() * 5.2), -10.4, 10.4);
-          v.ty = u((Math.random() < 0.5 ? 1 : -1) * (0.9 + Math.random() * 1.3), -2.3, 2.3);
-          v.tz = 26.5;
-        } else if (P && !v.ace) {
-          v.man = "crossfire", v.manT = 1.9 + Math.random() * 1.1;
-          let sd = v.arcDir || (v.x >= 0 ? -1 : 1);
-          v.arcDir = -sd;
-          v.tx = u(A.x * 0.4 + sd * (2.6 + Math.random() * 3.4) + laneOff * 0.6, -10.2, 10.2);
-          v.ty = u((A.y >= 0 ? -1 : 1) * (0.6 + Math.random() * 1.2), -2.2, 2.2);
-          v.tz = 22.5 + (v.sqSlot % 2) * 3.0;
+          if (nn[0] * sd < -0.25 || Math.random() < 0.35) sd = -sd;
+          v.tx = u(sd * (5.2 + Math.random() * 4.8), -10.5, 10.5), v.ty = u((nn[1] >= 0 ? 1 : -1) * (1.0 + Math.random() * 1.1), -2.3, 2.3), v.tz = 27;
+        } else if (cov && Math.random() < 0.38) {
+          v.man = "cover", v.manT = 1.8;
+          let sd = cov.x > A.x ? 1 : -1;
+          v.tx = u(cov.x + sd * ((cov.r || 1) + 2.0), -10.5, 10.5), v.ty = u(cov.y + (cov.y > 0 ? -0.9 : 0.9), -2.3, 2.3), v.tz = u(cov.z + 3.0, 17, 29);
         } else {
-          if (v.man === "flank" || v.man === "cover") v.man = "strafe", v.manT = 1.4 + Math.random() * 0.7;
-          else if (v.man === "strafe") v.man = "breakaway", v.manT = 1.1 + Math.random() * 0.6;
-          else v.man = "flank", v.manT = 1.3 + Math.random() * 0.8;
-          let cov = null;
-          if (v.man === "flank") {
-            let bestZ = 99;
-            for (let o of this.ents) {
-              if (o.alive && o.kind === "rock" && o.z > 10 && o.z < 36 && o.z < bestZ && Math.abs(o.x - v.x) < 6) cov = o, bestZ = o.z;
-            }
-          }
-          if (cov) {
-            v.man = "cover", v.manT = 1.3;
-            let sd = cov.x > A.x ? 1 : -1;
-            v.tx = u(cov.x + sd * ((cov.r || 1) + 1.8), -10.5, 10.5);
-            v.ty = u(cov.y + (cov.y > 0 ? -0.8 : 0.8), -2.3, 2.3);
-            v.tz = u(cov.z + 2.8, 16, 29);
-          } else if (v.man === "strafe") {
-            let sd = v.arcDir || (v.x >= 0 ? -1 : 1);
-            v.tx = u(A.x + sd * 2.4 + laneOff * 0.55, -10.2, 10.2);
-            v.ty = u(A.y * 0.65 + (Math.random() - 0.5) * 1.1, -2.2, 2.2);
-            v.tz = v.ace ? 20.5 : 17.5 + (v.sqSlot % 3) * 1.4;
-          } else if (v.man === "breakaway") {
-            let sd = v.x >= A.x ? 1 : -1;
-            v.arcDir = -sd;
-            v.tx = u(v.x + sd * (4.4 + Math.random() * 3.0), -10.8, 10.8);
-            v.ty = u(v.y > 0 ? -1.4 - Math.random() * 0.9 : 1.4 + Math.random() * 0.9, -2.4, 2.4);
-            v.tz = 28.5;
-          } else {
-            let sd = v.arcDir || (v.x >= 0 ? 1 : -1);
-            v.tx = u(A.x * 0.25 + sd * (5.0 + Math.random() * 3.6) + laneOff * 0.4, -10.6, 10.6);
-            v.ty = u((Math.random() * 2 - 1) * 1.9, -2.3, 2.3);
-            v.tz = 23.0 + (v.sqSlot % 2) * 2.5;
-          }
-        }
-      }
-      if (v.man === "strafe" && !P) v.tx = u(A.x + (v.arcDir || 1) * 2.0 + laneOff * 0.45, -10.2, 10.2);
-      if (v.dodgeCd <= 0 && !(v.sniper && v.state === "tell")) {
-        let best = null, bestDt = 0.72;
-        for (let b of this.bolts) {
-          if (!b.friendly || b.dec || b.z >= v.z - 0.6 || b.vz <= 6) continue;
-          let dt = (v.z - b.z) / b.vz;
-          if (dt <= 0.02 || dt >= bestDt) continue;
-          let px = b.x + b.vx * dt, py = b.y + b.vy * dt, dx = v.x - px, dy = v.y - py;
-          if (dx * dx + dy * dy < (P ? 5.6 : 4.8)) best = { dx, dy }, bestDt = dt;
-        }
-        if (best) {
-          let sx = Math.abs(best.dx) > 0.18 ? Math.sign(best.dx) : (v.x > 0 ? -1 : 1);
-          if (v.x > 8.6 && sx > 0 || v.x < -8.6 && sx < 0) sx = -sx;
-          let sy = Math.abs(best.dy) > 0.2 ? Math.sign(best.dy) : (v.y > 0.4 ? -1 : 1);
-          if (v.y > 2.1 && sy > 0 || v.y < -2.1 && sy < 0) sy = -sy;
-          let spd = P ? 7.6 : (v.sniper ? 10.6 : 11.4);
-          v.evx += sx * spd, v.evy += sy * (spd * 0.48), v.tx = u(v.x + sx * 3.6, -10.8, 10.8), v.ty = u(v.y + sy * 1.3, -2.4, 2.4);
-          if (!P || v.ace) v.rollEvT = 0.42, v.rollDir = -sx;
-          v.dodgeCd = P ? 1.15 : (v.sniper ? 0.9 : 0.85);
+          v.manT = 1.65 + Math.random() * 0.85;
+          let pincerSide = mate ? (v.x === mate.x ? (v.id < mate.id ? -1 : 1) : (v.x < mate.x ? -1 : 1)) : (v.arcDir || (v.x >= 0 ? -1 : 1));
+          v.arcDir = pincerSide;
+          let aimLeadX = A.x + (A.vx || 0) * 0.25 + nn[0] * (mvx * 0.35) + pincerSide * (P ? 4.2 : 4.4) + laneOff * 0.45;
+          v.tx = u(aimLeadX, -10.6, 10.6);
+          v.ty = u(A.y * 0.45 + nn[1] * 2.0 + (mate ? (v.id < mate.id ? -0.55 : 0.55) : 0), -2.35, 2.35);
+          v.tz = u(idealZ - nn[2] * 5.2 + (v.sqSlot % 3) * 1.4 + (v.id % 2) * 1.8, 15.5, 30);
         }
       }
       let ax = 0, ay = 0;
@@ -3854,26 +3919,44 @@ var hA = class {
         if (!o.alive || o === v) continue;
         if (o.kind === "rock" || o.kind === "mine") {
           let dz = o.z - v.z;
-          if (dz > -4 && dz < 26) {
-            let dx = v.x - o.x, dy = v.y - o.y;
-            if (Math.abs(dy) < 0.25 && Math.abs(dx) < (o.r || 1) + 1.5) dy = v.y >= 0 ? -0.6 : 0.6;
-            let d = Math.hypot(dx, dy), lim = (o.r || 1) + 3.4;
-            if (d < lim && d > 0.01) { let f = (lim - d) / lim * 48; ax += dx / d * f, ay += dy / d * f * 1.45; }
+          if (dz > -4.0 && dz < 30) {
+            let tti = dz > 0 ? Math.min(1.2, dz / 20) : 0;
+            let dx = (v.x + v.vx * tti * 0.45) - o.x, dy = (v.y + v.vy * tti * 0.45) - o.y;
+            if (Math.abs(dy) < 0.45 && Math.abs(dx) < (o.r || 1) + 2.2) dy = v.y >= o.y ? 0.95 : -0.95;
+            let d = Math.hypot(dx, dy), lim = (o.r || 1) + 4.5;
+            if (d < lim && d > 0.01) { let f = (lim - d) / lim * 72; ax += dx / d * f, ay += dy / d * f * 1.55; }
           }
-        } else if ((o.kind === "drone" || o.kind === "gunner" || o.kind === "seeker") && !o.cruiser && Math.abs(o.z - v.z) < 5.5) {
-          let dx = (v.x + (v.vx || 0) * 0.16) - (o.x + (o.vx || 0) * 0.16), dy = v.y - o.y, d = Math.hypot(dx, dy);
-          if (d < 3.8 && d > 0.01) { let f = (3.8 - d) / 3.8 * 28; ax += dx / d * f, ay += dy / d * f; }
+        } else if ((o.kind === "drone" || o.kind === "gunner" || o.kind === "seeker") && Math.abs(o.z - v.z) < (o.cruiser ? 9.5 : 6.5)) {
+          let dx = v.x - o.x, dy = v.y - o.y, d = Math.hypot(dx, dy), lim = o.cruiser ? 7.2 : 5.6;
+          if (d < lim && d > 0.01) {
+            let f = (lim - d) / lim * (o.cruiser ? 58 : 42);
+            ax += dx / d * f;
+            let ry = (Math.abs(dy) < 0.4 ? (v.id > o.id ? 1 : -1) * 0.65 : dy / d) * f * 0.9;
+            if ((v.y > 2.0 && ry > 0) || (v.y < -2.0 && ry < 0)) ry = -ry * 0.7;
+            ay += ry;
+          }
         }
       }
-      let kp = P && !v.ace ? 3.3 : 5.4, dvx = u((v.tx - v.x) * kp + v.evx + ax, -15.5, 15.5), dvy = u((v.ty - v.y) * kp + v.evy + ay, -8.5, 8.5);
-      v.vx += (dvx - v.vx) * (1 - Math.exp(-8.5 * B));
-      v.vy += (dvy - v.vy) * (1 - Math.exp(-8.5 * B));
+      let mvx = v.sniper ? 10.5 : P ? 9.2 : 13.5, macc = v.sniper ? 14 : P ? (Math.hypot(ax, ay) > 8 ? 16 : 11.5) : 18;
+      if (v.evT > 0 && mate && Math.abs(mate.z - v.z) < 6 && (mate.x - v.x) * (v.evDir || 1) > 0 && Math.abs(mate.x - v.x) < 5.6 && Math.abs(mate.y - v.y) < 2.2) {
+        v.evDir = -(v.evDir || 1);
+      }
+      if (v.evT > 0 && (v.x > 10.2 && (v.evDir || 1) > 0 || v.x < -10.2 && (v.evDir || 1) < 0)) v.evDir = -(v.evDir || 1);
+      let baseVx = v.evT > 0 ? (v.evDir || 1) * mvx * 0.85 : (v.tx - v.x) * (P ? 2.4 : 3.0);
+      let baseVy = v.evT > 0 ? (v.evY || 1) * mvx * 0.42 : (v.ty - v.y) * 2.8;
+      let colPrio = Math.hypot(ax, ay) > 14 ? 0.1 : 1.0;
+      let desVx = u(baseVx * colPrio + ax, -mvx, mvx), desVy = u(baseVy * colPrio + ay, -mvx * 0.48, mvx * 0.48);
+      let accX = u((desVx - v.vx) * 3.6, -macc, macc), accY = u((desVy - v.vy) * 3.6, -macc * 0.6, macc * 0.6);
+      v.vx = u(v.vx + accX * B, -mvx, mvx), v.vy = u(v.vy + accY * B, -mvx * 0.45, mvx * 0.45);
       v.x = u(v.x + v.vx * B, -11.6, 11.6), v.y = u(v.y + v.vy * B, -2.75, 2.75);
-      let f = v.inst;
-      let bank = u(-v.vx * 0.095, -0.82, 0.82);
-      f.roll = v.rollEvT > 0 ? bank + (1 - v.rollEvT / 0.42) * 6.2832 * (v.rollDir || 1) : bank;
-      f.yaw = Math.PI + u(v.vx * 0.032, -0.32, 0.32);
-      f.pitch = u(-v.vy * 0.045 - (v.vz || 0) * 0.012, -0.32, 0.32);
+      let f = v.inst, targetBank = u(-v.vx * 0.068 - accX * 0.012, -0.78, 0.78);
+      v.bank += (targetBank - v.bank) * (1 - Math.exp(-3.6 * B));
+      if (v.rollEvT > 0) {
+        let rp = 1 - v.rollEvT / 0.44, rs = rp * rp * (3 - 2 * rp);
+        f.roll = v.bank + rs * 6.2832 * (v.rollDir || 1);
+      } else f.roll = v.bank;
+      f.yaw = Math.PI + u(v.vx * 0.03, -0.3, 0.3);
+      f.pitch = u(-v.vy * 0.045 - (v.vz || 0) * 0.01, -0.3, 0.3);
     }
     updateEnts(B) {
       let A = this.player, surgeZ = this.liftLock() ? 0 : 42 * (A.surge || 0);
@@ -3906,10 +3989,18 @@ var hA = class {
               v.z <= v.hold && (!midHold && A.surge > 0.25 ? (v.state = "hold", v.st = 0) : (v.z = v.hold, v.state = "hold", v.st = 0));
             } else if (v.state === "hold" || v.state === "tell") {
               if (v.cruiser) {
-                if (v.drift && (v.bx += v.drift * B), v.x = v.bx + Math.sin(v.t * 0.7 + v.phase) * 1.8) ;
-                let ty = v.by + Math.cos(v.t * 0.9 + v.phase) * 0.45;
-                v.y += (ty - v.y) * (1 - Math.exp(-4 * B));
-                f.roll = u(-Math.cos(v.t * 0.7 + v.phase) * 0.14, -0.3, 0.3);
+                v.helmT = (v.helmT ?? 0) - B;
+                if (v.helmX === void 0 || v.helmT <= 0) {
+                  v.helmT = 2.6 + Math.random() * 1.2;
+                  v.helmX = u((v.drift ? v.bx : A.x * 0.35) + (v.x >= 0 ? -1 : 1) * (2.2 + Math.random() * 2.4), -9.6, 9.6);
+                  v.helmY = u((v.y >= 0 ? -0.45 : 0.45) + (Math.random() - 0.5) * 0.4, -1.5, 1.5);
+                }
+                if (v.drift) v.bx = u(v.bx + v.drift * B, -10.5, 10.5), v.helmX = u(v.helmX + v.drift * B, -10.5, 10.5);
+                let desVx = u((v.helmX - v.x) * 1.6, -4.2, 4.2), desVy = u((v.helmY - v.y) * 1.8, -1.8, 1.8);
+                v.vx = (v.vx || 0) + (desVx - (v.vx || 0)) * (1 - Math.exp(-3.2 * B));
+                v.vy = (v.vy || 0) + (desVy - (v.vy || 0)) * (1 - Math.exp(-3.2 * B));
+                v.x = u(v.x + v.vx * B, -10.8, 10.8), v.y = u(v.y + v.vy * B, -2.0, 2.0);
+                f.roll += (u(-v.vx * 0.055, -0.26, 0.26) - f.roll) * (1 - Math.exp(-4 * B));
               } else {
                 if (v.drift && (v.bx += v.drift * B, v.tx = (v.tx ?? v.bx) + v.drift * B)) ;
                 this.stepEnemyAI(v, B);
@@ -3961,20 +4052,28 @@ var hA = class {
             break;
           }
           case "seeker": {
-            if (f.roll += v.spin * B * 3, v.state === "in") {
+            v.vx = v.vx || 0, v.vy = v.vy || 0, v.bank = v.bank || 0;
+            if (v.state === "in") {
               v.dodgeCd = (v.dodgeCd ?? 0.2) - B;
-              if (v.dodgeCd <= 0) for (let b of this.bolts) if (b.friendly && !b.dec && b.z < v.z && b.vz > 6) {
-                let dt = (v.z - b.z) / b.vz;
-                if (dt > 0.02 && dt < 0.5 && Math.hypot(v.x - (b.x + b.vx * dt), v.y - (b.y + b.vy * dt)) < 2.2) {
-                  v.evx = (v.x >= b.x ? 1 : -1) * 11.5, v.dodgeCd = 0.6;
-                  break;
+              v.evT = Math.max(0, (v.evT ?? 0) - B);
+              let nearDx = 0, nearUrg = 0, bestDt = 0.65;
+              for (let b of this.bolts) if (b.friendly && !b.dec && b.z < v.z && b.vz > 6) {
+                let dt = (v.z - b.z) / (b.vz + 38);
+                if (dt > 0.01 && dt < bestDt && Math.hypot(v.x - (b.x + b.vx * dt), v.y - (b.y + b.vy * dt)) < 2.8) {
+                  nearDx = u((v.x - b.x) / 2.5, -1.5, 1.5), nearUrg = u(1 - dt / 0.65, 0, 1), bestDt = dt;
                 }
               }
-              v.evx = (v.evx ?? 0) * Math.exp(-4.2 * B);
-              let ad = v.arcDir || 1, frac = u((v.z - v.hold) / 48, 0, 1), leadX = A.x + ad * frac * 4.2, leadY = A.y + (v.by > 0 ? 1 : -1) * frac * 1.1;
-              let svx = u((leadX - v.x) * 2.3 + v.evx, -11, 11), svy = u((leadY - v.y) * 2.0, -5, 5);
-              v.x = u(v.x + svx * B, -11.4, 11.4), v.y = u(v.y + svy * B, -2.7, 2.7), f.yaw = Math.PI + u(svx * 0.04, -0.35, 0.35), v.z -= (38 + surgeZ) * B, v.z <= v.hold && (v.state = "tell", v.st = 0, this.sfx.play("tell", 0.5, 1.5, 0.15));
+              let nn = nnStep("seeker", [u((A.x - v.x) / 12, -1.5, 1.5), u((A.y - v.y) / 3.5, -1.5, 1.5), u((v.z - 18) / 14, -1.5, 1.5), u((A.vx || 0) / 20, -1.5, 1.5), A.surge > 0.2 ? 1 : -0.3, A.lockT > 0 ? 1 : -0.5, nearDx, nearUrg, 0, 0.5]);
+              if (v.dodgeCd <= 0 && nearUrg > 0.14) v.evDir = Math.abs(nearDx) > 0.1 ? Math.sign(nearDx) : (v.x >= 0 ? -1 : 1), v.evT = 0.48, v.dodgeCd = 0.65;
+              let ad = v.arcDir || 1, frac = u((v.z - v.hold) / 48, 0, 1), leadX = A.x + ad * frac * 4.4 + nn[0] * 3.5, leadY = A.y + (v.by > 0 ? 1 : -1) * frac * 1.1 + nn[1] * 1.2;
+              let svx = v.evT > 0 ? (v.evDir || 1) * 11.8 : u((leadX - v.x) * 2.5, -11.5, 11.5), svy = u((leadY - v.y) * 2.2, -5.2, 5.2);
+              v.vx += u((svx - v.vx) * 3.6, -15, 15) * B, v.vy += u((svy - v.vy) * 3.6, -9, 9) * B;
+              v.x = u(v.x + v.vx * B, -11.4, 11.4), v.y = u(v.y + v.vy * B, -2.7, 2.7);
+              v.bank += (u(-v.vx * 0.068, -0.76, 0.76) - v.bank) * (1 - Math.exp(-3.8 * B));
+              f.roll = v.bank, f.yaw = Math.PI + u(v.vx * 0.04, -0.35, 0.35), v.z -= (38 + surgeZ) * B, v.z <= v.hold && (v.state = "tell", v.st = 0, this.sfx.play("tell", 0.5, 1.5, 0.15));
             } else if (v.state === "tell") {
+              v.bank += ((v.x > A.x ? 0.35 : -0.35) - v.bank) * (1 - Math.exp(-4.2 * B));
+              f.roll = v.bank;
               v.z -= surgeZ * B;
               let P = Math.min(1, v.st / v.tellDur);
               if (f.tint = T(y), f.tintA = (0.1 + 0.3 * Math.abs(Math.sin(v.st * 18))) * P, f.boost = 1 + 2 * P, v.st < v.tellDur - 0.4 && (v.lx = A.x, v.ly = A.y), v.z <= 1.5) {
@@ -3984,7 +4083,7 @@ var hA = class {
                 let w = [v.lx - v.x, v.ly - v.y, -2 - v.z], C = hyp(w[0], w[1], w[2]) || 1;
                 v.vx = w[0] / C * 32, v.vy = w[1] / C * 32, v.vz = w[2] / C * 32, f.tintA = 0, this.sfx.play("swoop", 0.2, 1.4, 0.4);
               }
-            } else v.x += v.vx * B, v.y += v.vy * B, v.z += (v.vz - surgeZ * 0.75) * B, v.z < -6 && (v.alive = false);
+            } else f.roll += v.spin * B * 3, v.x += v.vx * B, v.y += v.vy * B, v.z += (v.vz - surgeZ * 0.75) * B, v.z < -6 && (v.alive = false);
             break;
           }
           case "rocket": {
@@ -4002,6 +4101,11 @@ var hA = class {
                 v.vy += u((A.y - v.y) * 3.8 - v.vy, -14 * B, 14 * B);
               } else {
                 v.vx *= Math.exp(-1.5 * B), v.vy *= Math.exp(-1.5 * B);
+                let cdx = v.x - A.x, cdy = v.y - (A.y + 0.15), cdist = Math.hypot(cdx, cdy);
+                if (v.z > -4.0 && v.z < 3.2 && cdist >= 0.85 && cdist < 2.2) {
+                  let nx = cdist > 0.05 ? cdx / cdist : (v.id % 2 ? 1 : -1), ny = cdist > 0.05 ? cdy / cdist : 0;
+                  v.vx += nx * 24 * B, v.vy += ny * 12 * B;
+                }
               }
               let rvz = 52 - surgeZ * 0.42, sp = hyp(v.vx, v.vy, rvz) || 1;
               v.x += v.vx * B, v.y += v.vy * B, v.z += rvz * B, v.vz = rvz, f.yaw = Math.atan2(v.vx, rvz), f.pitch = -Math.asin(u(v.vy / sp, -0.95, 0.95));
@@ -4254,6 +4358,10 @@ var hA = class {
           if (dp < minP) minP = dp;
           if (dp < ps.r + f.r) { hitP = true; break; }
         }
+        if (!hitP && this.cfg.view === "first") {
+          let dp = FB(f.px, f.py, f.pz, f.x, f.y, f.z, A.x, A.y + 0.18, 0.55);
+          if (dp < 0.45 + f.r) hitP = true, minP = dp;
+        }
         hitP && (A.grace > 0 || this.damage(f.dmg, `bolt:${f.src}`, f.tell, minP, f.r + 0.5), f.life = 0);
       }
       if (!A.dead) {
@@ -4268,6 +4376,10 @@ var hA = class {
               let d = FB(px0, py0, pz0, P.x, P.y, pz1, ps.x, ps.y, ps.z);
               if (d < minD) minD = d;
               if (d < ps.r + P.r + smashExt) { hitR = true, req = ps.r + P.r; break; }
+            }
+            if (!hitR) {
+              let dc = FB(px0, py0, pz0, P.x, P.y, pz1, A.x, A.y + 0.18, 0.52);
+              if (dc < 0.46 + P.r + smashExt) hitR = true, minD = dc, req = 0.46 + P.r;
             }
             if (hitR) {
               if (A.rolling) {
@@ -4290,6 +4402,10 @@ var hA = class {
               let d = hyp(es.x - ps.x, es.y - ps.y, es.z - ps.z);
               if (d < minD) minD = d;
               if (d < es.r + ps.r + smashExt) { hitE = true, req = es.r + ps.r; break; }
+            }
+            if (!hitE && P.kind === "seeker") {
+              let dc = hyp(es.x - A.x, es.y - (A.y + 0.18), es.z - 0.5);
+              if (dc < es.r + 0.46 + smashExt) hitE = true, minD = dc, req = es.r + 0.46;
             }
             if (hitE) break;
           }
@@ -4373,7 +4489,7 @@ var hA = class {
         for (let j = i + 1; j < ships.length; j++) {
           let b2 = ships[j];
           if (!b2.alive || Math.abs(a2.z - b2.z) > (a2.cruiser || b2.cruiser ? 5.5 : 2.2) || Math.abs(a2.x - b2.x) > 10) continue;
-          let dynamic = a2.cruiser || b2.cruiser || a2.drift || b2.drift || Math.abs((a2.vx || 0) - (b2.vx || 0)) > 2.4 || Math.abs(a2.evx || 0) > 1.5 || Math.abs(b2.evx || 0) > 1.5;
+          let dynamic = a2.cruiser || b2.cruiser || a2.drift || b2.drift || Math.abs((a2.vx || 0) - (b2.vx || 0)) > 2.4 || (a2.evT || 0) > 0 || (b2.evT || 0) > 0;
           if (!dynamic) continue;
           let hit = false, sb = this.entSpheres(b2), sc = a2.cruiser || b2.cruiser ? 0.85 : 0.62;
           for (let p1 of sa) {
@@ -4447,7 +4563,11 @@ var hA = class {
       for (let P of this.scenery) f.push(P.inst);
       if (this.homeLike) this.homeScene(f);
       else {
-        for (let P of this.ents) f.push(P.inst);
+        let fp = this.cfg.view === "first";
+        for (let P of this.ents) {
+          if (fp && (P.kind === "rocket" || P.kind === "seeker" || P.kind === "gunner" || P.kind === "drone") && P.z < v.z + 2.0 && Math.hypot(P.x - v.x, P.y - v.y) < 2.2) continue;
+          f.push(P.inst);
+        }
         for (let P of this.wrecks) f.push(P.inst);
         if (this.boss) for (let P of this.boss.parts) f.push(P.inst);
         this.pushBolts(f, B);
@@ -4501,12 +4621,13 @@ var hA = class {
       }
     }
     pushBolts(f, B) {
-      let gl = !!B.gl, pool = this._bp || (this._bp = []), bl = this._bl || (this._bl = []), bn = 0, nb = (kind, x0, y0, z0, x1, y1, z1, a) => {
+      let gl = !!B.gl, fp = !this.homeLike && this.cfg.view === "first", pool = this._bp || (this._bp = []), bl = this._bl || (this._bl = []), bn = 0, nb = (kind, x0, y0, z0, x1, y1, z1, a) => {
         let o = pool[bn] || (pool[bn] = {});
         bn++, o.kind = kind, o.x0 = x0, o.y0 = y0, o.z0 = z0, o.x1 = x1, o.y1 = y1, o.z1 = z1, o.a = a, bl.push(o);
       };
       bl.length = 0;
       for (let P of this.bolts) {
+        if (fp && !P.friendly && P.z < B.cam.z + 1.15 && Math.hypot(P.x - B.cam.x, P.y - B.cam.y) < 1.5) continue;
         let I = P.inst, sp = hyp(P.vx, P.vy, P.vz) || 1;
         if ((!gl || P.missile) && f.push(I), gl) {
           let kind = P.missile ? "m" : P.friendly ? (P.src === "gunner" ? "g" : "p") : "e", len = kind === "p" ? 5.5 : kind === "g" ? 3 : kind === "m" ? 6.5 : Math.min(3.2, Math.max(1.3, sp * 0.11)), k = len / sp;
@@ -5262,17 +5383,41 @@ var hA = class {
     M("hgSub").textContent = hgTab === "tech" ? "Permanent Hangar Tech applies from takeoff in every Campaign chapter." : "Matched ships take 15% less damage and score 10% more in their best chapters.";
     hgTab === "tech" && renderTech();
   }
+  var selTechId = "t_def1";
   function renderTech() {
-    let coins = L.getCoins();
+    let coins = L.getCoins(), byId = new Map(TECH_TREE.map((n) => [n.id, n]));
     M("hgCoins").innerHTML = coinsHTML(coins);
     M("hgTabTech").classList.toggle("hint", L.canBuyAnyTech());
-    M("hgTechGrid").innerHTML = TECH_PATHS.map((p) => {
-      let lv = L.techLevel(p.id), cost = L.techCost(p.id), next = lv < p.tiers.length ? p.tiers[lv] : null;
-      let steps = p.tiers.map((tr, k) => `<div class="tstep ${k < lv ? "done" : k === lv ? "next" : ""}"><b>${k < lv ? "✓" : k + 1}</b><div><strong>${tr.name}</strong><small>${tr.desc}</small></div></div>`).join("");
-      let btn = cost === null ? `<button disabled>Path Maxed (Tier 3)</button>` : `<button data-tid="${p.id}" ${coins < cost ? "disabled" : ""}>${coins >= cost ? `Unlock T${lv + 1}: ${next.name} · ${cost}c` : `Need ${cost}c (${cost - coins} more)`}</button>`;
-      return `<div class="tcard" style="--c:${CATC[p.cat]}"><em>${p.cat} · Tier ${lv}/${p.tiers.length}</em><b>${p.name}</b><div class="tsteps">${steps}</div>${btn}</div>`;
+    if (!byId.has(selTechId)) selTechId = "t_def1";
+    let W = 1000, H = 420, edges = [];
+    for (let n of TECH_TREE) for (let pid of n.req) {
+      let p = byId.get(pid);
+      if (!p) continue;
+      let x0 = p.x / 100 * W, y0 = p.y / 100 * H, x1 = n.x / 100 * W, y1 = n.y / 100 * H, mx = (x0 + x1) * 0.5;
+      let done = L.techUnlocked(n.id), avail = !done && L.techAvail(n.id);
+      let cls = "tedge " + (done ? "done" : avail ? "avail" : "lock"), col = done ? CATC[n.cat] : "";
+      edges.push(`<path class="${cls}" ${col ? `style="stroke:${col};color:${col}"` : ""} d="M${x0},${y0} C${mx},${y0} ${mx},${y1} ${x1},${y1}"/>`);
+    }
+    let nodes = TECH_TREE.map((n) => {
+      let done = L.techUnlocked(n.id), avail = !done && L.techAvail(n.id), cls = "tnode " + (done ? "done" : avail ? "avail" : "lock") + (n.apex ? " apex" : "") + (n.free ? " root" : "") + (n.id === selTechId ? " sel" : "");
+      let tag = n.free ? "ROOT" : done ? "✓ ACTIVE" : `${n.cost}c`;
+      return `<button class="${cls}" data-node="${n.id}" style="left:${n.x}%;top:${n.y}%;--c:${CATC[n.cat]}"><div class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICONS[n.icon] || ICONS.hull}</svg></div><strong>${n.name}</strong><span>${tag}</span></button>`;
     }).join("");
-    M("hgTechGrid").querySelectorAll("button[data-tid]").forEach((b) => b.addEventListener("click", () => {
+    M("hgTechGrid").innerHTML = `<svg class="hg-tree-svg" id="hgTechSvg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${edges.join("")}</svg>${nodes}`;
+    M("hgTechGrid").querySelectorAll("button[data-node]").forEach((b) => b.addEventListener("click", () => {
+      let nid = b.dataset.node;
+      if (nid === selTechId && L.techAvail(nid) && L.getCoins() >= byId.get(nid).cost) {
+        L.buyTech(nid) && hs();
+      } else selTechId = nid;
+      renderTech();
+    }));
+    let s = byId.get(selTechId), done = L.techUnlocked(s.id), avail = !done && L.techAvail(s.id);
+    let reqNames = s.req.length ? s.req.map((r) => `${byId.get(r).name} ${L.techUnlocked(r) ? "✓" : "○"}`).join(" + ") : "Base airframe (always active)";
+    let actBtn = s.free ? `<button disabled>Stock Origin (0 Buffs)</button>` : done ? `<button disabled>Researched ✓</button>` : !avail ? `<button disabled>Requires ${s.req.map((r) => byId.get(r).name).join(" + ")}</button>` : `<button data-tid="${s.id}" ${coins < s.cost ? "disabled" : ""}>${coins >= s.cost ? `Unlock · ${s.cost}c` : `Need ${s.cost}c (${s.cost - coins} more)`}</button>`;
+    let infoEl = M("hgTechInfo");
+    infoEl.style.setProperty("--c", CATC[s.cat]);
+    infoEl.innerHTML = `<em>${s.cat} · ${s.free ? "ORIGIN" : s.apex ? "APEX NODE" : "TIER " + s.tier}</em><h3>${s.name}</h3><p>${s.desc}</p><div class="treqs">Prerequisites: ${reqNames}</div><div class="tsum">Researched: ${L.techTotal()}/${TECH_TREE.length - 1} nodes</div>${actBtn}`;
+    infoEl.querySelectorAll("button[data-tid]").forEach((b) => b.addEventListener("click", () => {
       L.buyTech(b.dataset.tid) && (renderTech(), hs());
     }));
   }

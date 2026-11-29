@@ -94,31 +94,35 @@ background:linear-gradient(to top,rgba(20,16,46,.94) 0,rgba(20,16,46,.84) 62%,rg
 .hg-tech-head p{margin:0;font:500 12.5px/1.35 var(--b);opacity:.8}
 .hg-tree-shell{display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:12px;width:min(1120px,96vw);align-items:stretch}
 .hg-tree-board{position:relative;min-height:420px;border-radius:12px 22px 12px 22px;background:radial-gradient(circle at 12% 50%,rgba(255,154,74,.14),transparent 42%),linear-gradient(155deg,#221a46,#140f32);border:1.5px solid rgba(236,230,216,.22);overflow:auto;touch-action:pan-x pan-y}
-.hg-tree-canvas{position:relative;width:100%;min-width:700px;height:420px}
+.hg-tree-canvas{position:relative;width:100%;min-width:600px;height:420px}
+.hg-tier-cols{position:absolute;inset:8px 0 auto 0;pointer-events:none;z-index:1}
+.hg-tier-cols span{position:absolute;transform:translateX(-50%);font:700 9px/1 var(--d);letter-spacing:.12em;color:rgba(236,230,216,.4);text-transform:uppercase}
 .hg-tree-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .tedge{fill:none;stroke-linecap:round;transition:stroke .2s,stroke-width .2s,opacity .2s}
 .tedge.lock{stroke:rgba(236,230,216,.16);stroke-width:2.2;stroke-dasharray:5 5}
 .tedge.avail{stroke:#ffd58a;stroke-width:2.8;stroke-dasharray:none;opacity:.75}
 .tedge.done{stroke-width:3.4;opacity:1;filter:drop-shadow(0 0 5px currentColor)}
-.tnode{position:absolute;transform:translate(-50%,-50%);width:96px;padding:6px 5px 5px;border-radius:10px 14px 10px 14px;background:linear-gradient(160deg,#251d49,#181236);border:1.5px solid rgba(236,230,216,.2);color:var(--bone);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;transition:transform .12s,border-color .15s,box-shadow .15s,opacity .15s;z-index:2}
+.tnode{position:absolute;transform:translate(-50%,-50%);width:90px;padding:6px 4px 5px;border-radius:10px 14px 10px 14px;background:linear-gradient(160deg,#251d49,#181236);border:1.5px solid rgba(236,230,216,.2);color:var(--bone);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;transition:transform .12s,border-color .15s,box-shadow .15s,opacity .15s;z-index:2}
 .tnode:hover{transform:translate(-50%,-52%) scale(1.04)}
 .tnode .tic{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:rgba(236,230,216,.08);color:var(--c)}
 .tnode .tic svg{width:15px;height:15px}
-.tnode strong{font:800 10.5px/1.15 var(--b);text-align:center;display:block}
+.tnode strong{font:800 10px/1.15 var(--b);text-align:center;display:block}
 .tnode span{font:700 9.5px/1 var(--b);opacity:.78;color:var(--c)}
 .tnode.lock{opacity:.52}
 .tnode.avail{border-color:#ffd58a;box-shadow:0 0 12px rgba(255,213,138,.28)}
 .tnode.avail span{color:#ffd58a;opacity:1}
 .tnode.done{border-color:var(--c);background:linear-gradient(160deg,#30265c,#1f1745);box-shadow:0 0 12px rgba(255,255,255,.12)}
 .tnode.done .tic{background:var(--c);color:#14102e}
-.tnode.apex{border-radius:14px;width:104px}
-.tnode.root{width:84px;border-color:rgba(236,230,216,.45)}
+.tnode.apex{border-radius:14px;width:98px}
+.tnode.root{width:80px;border-color:rgba(236,230,216,.45)}
 .tnode.sel{outline:2.5px solid #fff1d6;outline-offset:2px;z-index:3}
 .hg-tree-info{display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:10px 20px 10px 20px;background:linear-gradient(160deg,#2a1f4a,#1b1440);border:1.5px solid rgba(236,230,216,.24);text-align:left}
 .hg-tree-info em{font:700 10.5px var(--d);font-style:normal;letter-spacing:.1em;color:var(--c);text-transform:uppercase}
 .hg-tree-info h3{margin:0;font:900 17px/1.15 var(--d)}
 .hg-tree-info p{margin:0;font:500 13px/1.4 var(--b);opacity:.9}
-.hg-tree-info .treqs{font:600 11.5px/1.35 var(--b);opacity:.75;padding:7px 9px;border-radius:7px;background:rgba(236,230,216,.06);border:1px solid rgba(236,230,216,.12)}
+.hg-tree-info .treqs{font:600 11.5px/1.35 var(--b);opacity:.78;padding:7px 9px;border-radius:7px;background:rgba(236,230,216,.06);border:1px solid rgba(236,230,216,.12)}
+.hg-tree-info .tbuffs{display:flex;flex-wrap:wrap;gap:4px;font:700 10.5px/1 var(--b)}
+.hg-tree-info .tbuffs span{padding:3px 6px;border-radius:999px;background:rgba(198,245,66,.14);border:1px solid rgba(198,245,66,.35);color:var(--lime)}
 .hg-tree-info .tsum{margin-top:auto;font:600 11.5px/1.35 var(--b);opacity:.72}
 .hg-tree-info button{padding:11px 12px;border-radius:7px 14px 7px 14px;font:800 13.5px var(--b);background:var(--horizon);color:#1a0f2e;text-align:center}
 .hg-tree-info button:disabled{background:rgba(236,230,216,.12);color:rgba(236,230,216,.65);cursor:default}
@@ -336,7 +340,7 @@ details.adv summary::before{content:"\25B8\00a0\00a0"}details.adv[open] summary:
       <p class="keys">Intensity applies from your next run.</p>
     </details>
   </div>
-  <p class="keys kb">Move: arrows or mouse. Fire: Space or click. Hold F to lock targets, release to launch. Double-tap left or right (or Q, E) to roll. Shift boosts.</p>
+  <p class="keys kb">Move: arrows, WASD or mouse. Fire: Space or left-click. Hold F or right-click to lock targets, release to launch. Roll: Q / E or double-tap left/right. Shift boosts. V toggles cockpit.</p>
   <p class="keys tc">Left thumb steers; flick the stick sideways to roll. Right thumb: Fire, hold Lock to target and release to launch, Boost for speed.</p>
 </div></div></div>
 
@@ -849,12 +853,12 @@ box(cockpit,0,.52,1.55,3.15,.12,.24,bone);box(cockpit,0,.59,1.55,3.00,.035,.16,d
   var ZFX = [[255, 246, 236], [140, 255, 215], [190, 215, 255]];
   var ZONES = [[[0.04, "Troposphere"], [0.3, "Stratosphere"], [0.6, "Upper atmosphere"], [0.93, "Space"]], [[0.3, "Orbital debris"], [0.68, "The rift opens"]], [[0.04, "Ember Reach"], [0.3, "The wreck belt"], [0.62, "Star-forge shadow"]], [[0.04, "Hollow Gate"], [0.34, "Picket line"], [0.66, "The rift's heart"]], [[0.04, "Lantern Deep"], [0.34, "The drift lights"], [0.66, "The signal"]], [[0.04, "Dredge Fields"], [0.33, "The slag line"], [0.66, "The Dredger's lane"]]];
   var CHAPTERS_ALL = [
-    { name: "Takeoff", boss: "halyard", bossName: "Halyard", mid: "Warden", par: { hits: 7, score: 190000 }, rec: "lark", cond: "Ground rockets and gunners on the climb. The Lark is the steady pick.", unlock: "wren", story: "A thin, fast ship answers your signal on the climb out. Its pilot, Wren, hands you the keys.", brief: "The rift tore open over Harbor Delta. Every ship that tried to climb out was shot down on the way up. You are the last one on the runway. Get airborne and get out.", tip: "Roll through rocket lanes. Hold Lock, then release to launch missiles." },
-    { name: "Wreck Orbit", boss: "cormorant", bossName: "Cormorant", mid: "Picket", par: { hits: 10, score: 230000 }, rec: "wren", cond: "Drifting debris and diving hunters. Speed beats armor.", unlock: "kite", story: "A salvage crew pulls a battered Kite out of the wreck belt. Heavy plating, and they want to see it fly again.", brief: "Above the atmosphere the first fleet drifts in pieces, lit by the rift. Something that hunts by diving is feeding on the wreckage.", tip: "Roll through the Cormorant's dive to stun it, then hit its heart." },
-    { name: "Ember Reach", boss: "bulwark", bossName: "Bulwark", mid: "Reaver", par: { hits: 12, score: 300000 }, rec: "kite", cond: "Raider volleys and the Bulwark's wall. Soak what you cannot dodge.", unlock: "sparrow", story: "The Sparrow's long guns survived the star-forge. Its combat AI core still holds every firing solution.", brief: "Past the wreck belt the rift feeds a dying star. Raiders hold the pass, and the gun-proof hull of the Bulwark guards the road.", tip: "Bulwark shrugs off bolts. Lock its vents and fire missiles. Missiles recharge, so make each volley count." },
-    { name: "Hollow Gate", boss: "maelstrom", bossName: "Maelstrom", mid: "Aegis", par: { hits: 10, score: 310000 }, rec: "sparrow", cond: "Satellites to snipe and a beam to outrun. Long guns help.", unlock: "kestrel", story: "The gate's keeper is gone. The Kestrel's owner stops hiding. It is fast, tough and expensive, and it knows.", brief: "The rift's heart is a gate, and the gate has a keeper. Break its satellites, split its shell, and stay ahead of the beam.", tip: "Beam sweeps: stay ahead of the band or roll through it." },
-    { name: "Lantern Deep", boss: "lantern", bossName: "Lantern", mid: "Beacon", par: { hits: 9, score: 380000 }, rec: "kestrel", cond: "Slow orbs to roll into and a dark that hides the snipers. Fast and tough wins.", brief: "Beyond the gate every sun is dark. Lights hang in the deep and something is signalling with them. It wants you to come closer.", tip: "The Lantern's core shrugs off guns. Roll into its orbs to send them back." },
-    { name: "Dredge Fields", boss: "dredger", bossName: "Dredger", mid: "Hauler", par: { hits: 10, score: 470000 }, rec: "kite", cond: "Drone swarms and falling slag. Plating pays.", brief: "The rift is not a wound. It is a mine, and the Dredger works the fields that feed it. Cut its escorts and the hatch opens.", tip: "The hatch opens only when its escorts are gone. Clear them fast." }
+    { name: "Takeoff", boss: "halyard", bossName: "Halyard", mid: "Warden", par: { hits: 7, score: 340000 }, rec: "lark", cond: "Ground rockets and gunners on the climb. The Lark is the steady pick.", unlock: "wren", story: "A thin, fast ship answers your signal on the climb out. Its pilot, Wren, hands you the keys.", brief: "The rift tore open over Harbor Delta. Every ship that tried to climb out was shot down on the way up. You are the last one on the runway. Get airborne and get out.", tip: "Roll through rocket lanes. Hold Lock, then release to launch missiles." },
+    { name: "Wreck Orbit", boss: "cormorant", bossName: "Cormorant", mid: "Picket", par: { hits: 10, score: 400000 }, rec: "wren", cond: "Drifting debris and diving hunters. Speed beats armor.", unlock: "kite", story: "A salvage crew pulls a battered Kite out of the wreck belt. Heavy plating, and they want to see it fly again.", brief: "Above the atmosphere the first fleet drifts in pieces, lit by the rift. Something that hunts by diving is feeding on the wreckage.", tip: "Roll through the Cormorant's dive to stun it, then hit its heart." },
+    { name: "Ember Reach", boss: "bulwark", bossName: "Bulwark", mid: "Reaver", par: { hits: 12, score: 520000 }, rec: "kite", cond: "Raider volleys and the Bulwark's wall. Soak what you cannot dodge.", unlock: "sparrow", story: "The Sparrow's long guns survived the star-forge. Its combat AI core still holds every firing solution.", brief: "Past the wreck belt the rift feeds a dying star. Raiders hold the pass, and the gun-proof hull of the Bulwark guards the road.", tip: "Bulwark shrugs off bolts. Lock its vents and fire missiles. Missiles recharge, so make each volley count." },
+    { name: "Hollow Gate", boss: "maelstrom", bossName: "Maelstrom", mid: "Aegis", par: { hits: 10, score: 580000 }, rec: "sparrow", cond: "Satellites to snipe and a beam to outrun. Long guns help.", unlock: "kestrel", story: "The gate's keeper is gone. The Kestrel's owner stops hiding. It is fast, tough and expensive, and it knows.", brief: "The rift's heart is a gate, and the gate has a keeper. Break its satellites, split its shell, and stay ahead of the beam.", tip: "Beam sweeps: stay ahead of the band or roll through it." },
+    { name: "Lantern Deep", boss: "lantern", bossName: "Lantern", mid: "Beacon", par: { hits: 9, score: 680000 }, rec: "kestrel", cond: "Slow orbs to roll into and a dark that hides the snipers. Fast and tough wins.", brief: "Beyond the gate every sun is dark. Lights hang in the deep and something is signalling with them. It wants you to come closer.", tip: "The Lantern's core shrugs off guns. Roll into its orbs to send them back." },
+    { name: "Dredge Fields", boss: "dredger", bossName: "Dredger", mid: "Hauler", par: { hits: 10, score: 800000 }, rec: "kite", cond: "Drone swarms and falling slag. Plating pays.", brief: "The rift is not a wound. It is a mine, and the Dredger works the fields that feed it. Cut its escorts and the hatch opens.", tip: "The hatch opens only when its escorts are gone. Clear them fast." }
   ];
   var CHAPTERS = CHAPTERS_ALL, CH_N = CHAPTERS.length;
   var SHIP_UNLOCK = { wren: 0, kite: 1, sparrow: 2, kestrel: 3 }, SHIP_PRICE = { wren: 200, kite: 350, sparrow: 500, kestrel: 700 };
@@ -2552,18 +2556,23 @@ var hA = class {
     bindInput() {
       let uk = () => this.sfx.unlock();
       window.addEventListener("pointerdown", uk, { capture: true, passive: true });
+      window.addEventListener("blur", () => {
+        this.keys.clear(), this.fireHeld = false, this.lockHeld = false, this.boostHeld = false, this.pointer.active = false, this.stick.on = false, this.stick.dx = this.stick.dy = this.stick.mag = 0;
+        this.state === "play" && !this.paused && !this.bot && this.setPaused(true);
+      });
       let B = (P) => {
         this.sfx.unlock();
         let w = P.key.toLowerCase();
         if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(w) && P.preventDefault(), !P.repeat) {
           w === "h" && (this.debug = !this.debug), (w === "p" || w === "escape") && this.state === "play" && this.setPaused(!this.paused);
+          w === "v" && this.state === "play" && !this.paused && (this.cfg.view = this.cfg.view === "first" ? "chase" : "first", this.saveCfg(), this.toast(`View: ${this.cfg.view === "first" ? "Cockpit" : "Chase"}`, 1.4));
           if (this.state === "play" && !this.paused) {
             if (this.keys.add(w), w === " " && (this.fireHeld = true), (w === "f" || w === "l") && (this.lockHeld = true), w === "shift" && (this.boostHeld = true), w === "q" && this.doRoll(-1), w === "e" && this.doRoll(1), w === "a" || w === "arrowleft" || w === "d" || w === "arrowright") {
               let C = w === "a" || w === "arrowleft" ? -1 : 1, Q = String(C), D = performance.now();
               D - (this.lastTap[Q] ?? -1e3) < 260 && this.doRoll(C), this.lastTap[Q] = D;
             }
           }
-          this.state === "hangar" && (w === "arrowleft" || w === "a") && this.carousel(-1), this.state === "hangar" && (w === "arrowright" || w === "d") && this.carousel(1);
+          this.state === "hangar" && hgTab !== "tech" && (w === "arrowleft" || w === "a") && this.carousel(-1), this.state === "hangar" && hgTab !== "tech" && (w === "arrowright" || w === "d") && this.carousel(1);
         }
       }, A = (P) => {
         let w = P.key.toLowerCase();
@@ -2571,6 +2580,7 @@ var hA = class {
       };
       window.addEventListener("keydown", B), window.addEventListener("keyup", A);
       let v = this.canvas;
+      v.addEventListener("contextmenu", (P) => { this.state === "play" && P.preventDefault(); });
       v.addEventListener("pointerdown", (P) => {
         this.sfx.unlock(), v.setPointerCapture(P.pointerId), P.pointerType === "touch" && (this.touchUI = true), P.pointerType === "mouse" && (this.touchUI = matchMedia("(pointer: coarse)").matches);
         if (P.pointerType === "touch" && this.state === "play" && !this.paused) {
@@ -2578,7 +2588,11 @@ var hA = class {
           return;
         }
         let w = this.pointer;
-        w.active = this.state === "play", w.type = P.pointerType, w.sx = P.clientX, w.sy = P.clientY, w.px = P.clientX, w.py = P.clientY, w.bx = this.player.tx, w.by = this.player.ty, P.pointerType === "mouse" && this.state === "play" && (this.fireHeld = true);
+        w.active = this.state === "play", w.type = P.pointerType, w.sx = P.clientX, w.sy = P.clientY, w.px = P.clientX, w.py = P.clientY, w.bx = this.player.tx, w.by = this.player.ty;
+        if (P.pointerType === "mouse" && this.state === "play") {
+          if (P.button === 2) this.lockHeld = true;
+          else if (P.button === 0) this.fireHeld = true;
+        }
       }), v.addEventListener("pointermove", (P) => {
         this.stickMove(P);
         let w = this.pointer;
@@ -2587,7 +2601,13 @@ var hA = class {
       let f = (P) => {
         this.stickUp(P);
         let w = this.pointer;
-        this.state === "hangar" && Math.abs(P.clientX - w.sx) > 40 && w.active && this.carousel(P.clientX < w.sx ? 1 : -1), P.pointerType !== "mouse" && (w.active = false), P.pointerType === "mouse" ? this.fireHeld = false : w.active = false, this.pointer.active = P.pointerType === "mouse" && this.state === "play";
+        this.state === "hangar" && hgTab !== "tech" && Math.abs(P.clientX - w.sx) > 40 && w.active && this.carousel(P.clientX < w.sx ? 1 : -1), P.pointerType !== "mouse" && (w.active = false);
+        if (P.pointerType === "mouse") {
+          if (P.button === 2) this.lockHeld = false;
+          else if (P.button === 0) this.fireHeld = false;
+          else this.fireHeld = this.lockHeld = false;
+        } else w.active = false;
+        this.pointer.active = P.pointerType === "mouse" && this.state === "play";
       };
       v.addEventListener("pointerup", f), v.addEventListener("pointercancel", f);
     }
@@ -3585,6 +3605,7 @@ var hA = class {
     }
     damage(B, A, v, f, P) {
       let w = this.player;
+      this.cfg.inten === 0 && !this.bot && (B *= 0.72);
       this.matched && (B *= 0.85);
       let shLv = this.up("shld");
       shLv > 0 && (B *= [1, 0.85, 0.75, 0.65][Math.min(3, shLv)]), this.up("def_5b") && (B *= 0.7);
@@ -4317,7 +4338,7 @@ var hA = class {
               break;
             }
             let dmg = f.dmg * (w.cruiser && f.bossMul ? f.bossMul : 1) * paintBonus(w);
-            f.last = w, w.hp -= dmg, w.inst.flash = 1, this.sfx.play("hit", 0.35, 1 + Math.random() * 0.4, 0.04), this.burst([f.x, f.y, f.z], "#ffd9a0", 3, 4, 0.4);
+            f.last = w, w.hp -= dmg, w.inst.flash = 1, this.hitTickT = this.time, this.sfx.play("hit", 0.35, 1 + Math.random() * 0.4, 0.04), this.burst([f.x, f.y, f.z], "#ffd9a0", 3, 4, 0.4);
             if (f.splash > 0) {
               this.burst([f.x, f.y, f.z], "#c6f542", 14, 7, 0.7);
               for (let oe of this.ents) if (oe.alive && oe !== w && oe.kind !== "ring" && oe.kind !== "crate" && hyp(oe.x - f.x, oe.y - f.y, oe.z - f.z) <= f.splash) {
@@ -4932,10 +4953,10 @@ var hA = class {
       const layer=window.__larkCockpit3D.render(this,W,H);
       if(layer) A.drawImage(layer,0,0,W,H); else A.drawImage(this.cockTex(W,H),0,0);
       // No duplicate targeting reticle: the game's own projected reticle remains on top.
-      const font=Math.max(8,H*.022), value=Math.max(11,H*.035), y=H*.37;
+      const font=Math.max(8,H*.022), value=Math.max(11,H*.035), swayX=u(-(P.vx||0)*0.35,-8,8), swayY=u((P.vy||0)*0.35,-6,6), y=H*.37+swayY;
       A.save();A.textAlign='left';A.textBaseline='alphabetic';
       const hologram=(px,name,f,color)=>{
-        const x=W*px;A.fillStyle=color;A.font=`600 ${font}px ${gB}`;A.fillText(name,x,y);
+        const x=W*px+swayX;A.fillStyle=color;A.font=`600 ${font}px ${gB}`;A.fillText(name,x,y);
         A.font=`700 ${value}px ${gB}`;A.fillText(Math.round(f*100)+'%',x,y+H*.044);
         A.fillStyle='rgba(255,200,150,.20)';A.fillRect(x,y+H*.054,W*.065,Math.max(1,H*.004));
         A.fillStyle=color;A.fillRect(x,y+H*.054,W*.065*f,Math.max(1,H*.004));
@@ -4943,7 +4964,7 @@ var hA = class {
       hologram(.35-Math.max(0,H/W-.46)*.17,'HULL',hf,hf<.3?'#ff6957':'#ffd3a4');
       hologram(.59+Math.max(0,H/W-.46)*.17,'BOOST',bf,bf<.25?'#ff6957':P.boosting?'#ffedca':'#ffd3a4');
       // Combo status lives in the left canopy, as a compact multiplier, with no bar.
-      if(this.combo>=2){const mult=Math.min(8,1+Math.floor(this.combo/3));A.font=`700 ${Math.max(11,H*.028)}px ${gB}`;A.fillStyle='rgba(255,212,164,.9)';A.fillText('×'+mult,W*(.35-Math.max(0,H/W-.46)*.17),H*.50)}
+      if(this.combo>=2){const mult=Math.min(8,1+Math.floor(this.combo/3));A.font=`700 ${Math.max(11,H*.028)}px ${gB}`;A.fillStyle='rgba(255,212,164,.9)';A.fillText('×'+mult,W*(.35-Math.max(0,H/W-.46)*.17)+swayX,H*.50+swayY)}
       // Missile warning: ground rockets and seekers, from acquisition until they pass.
       let mN=0,mProg=0,mHot=false,mBear=0;
       if(!P.dead)for(const e of this.ents){
@@ -5231,6 +5252,13 @@ var hA = class {
           let o = 15 * P;
           w.lockCd > 0 && (A.strokeStyle = "rgba(255,154,74,0.95)", A.lineWidth = 3 * P, A.beginPath(), A.arc(t.sx, t.sy, o * 1.6, -Math.PI / 2, -Math.PI / 2 + (1 - w.lockCd / w.lockCdMax) * Math.PI * 2), A.stroke()), this.time - this.lockDenyT < 0.3 && (A.strokeStyle = "rgba(255,90,74,0.9)", A.lineWidth = 3 * P, A.beginPath(), A.arc(t.sx, t.sy, o * 1.6, 0, 7), A.stroke());
           A.strokeStyle = "rgba(255,241,214,0.75)", A.lineWidth = 2, A.beginPath(), A.arc(t.sx, t.sy, o, 0, Math.PI * 2), A.moveTo(t.sx - o * 1.5, t.sy), A.lineTo(t.sx - o * 0.6, t.sy), A.moveTo(t.sx + o * 1.5, t.sy), A.lineTo(t.sx + o * 0.6, t.sy), A.stroke(), w.lockCd > 0 ? (A.strokeStyle = "rgba(255,122,61,0.6)", A.beginPath(), A.arc(t.sx, t.sy, o + 6, -Math.PI / 2, -Math.PI / 2 + (1 - w.lockCd / 1.5) * Math.PI * 2), A.stroke()) : w.lockT > 0 && (A.strokeStyle = "#ff7a3d", A.lineWidth = 3, A.beginPath(), A.arc(t.sx, t.sy, o + 6, -Math.PI / 2, -Math.PI / 2 + Math.min(1, w.lockT / 1.02) * Math.PI * 2), A.stroke());
+          let htf = this.time - (this.hitTickT ?? -9);
+          if (htf >= 0 && htf < 0.11) {
+            let ha = 1 - htf / 0.11, r0 = o * 0.48, r1 = o * 0.92;
+            A.strokeStyle = `rgba(255,225,168,${ha * 0.9})`, A.lineWidth = 2 * P, A.beginPath();
+            for (let sx of [-1, 1]) for (let sy of [-1, 1]) A.moveTo(t.sx + sx * r0, t.sy + sy * r0), A.lineTo(t.sx + sx * r1, t.sy + sy * r1);
+            A.stroke();
+          }
         }
       }
       {
@@ -5403,7 +5431,7 @@ var hA = class {
       let tag = n.free ? "ROOT" : done ? "✓ ACTIVE" : `${n.cost}c`;
       return `<button class="${cls}" data-node="${n.id}" style="left:${n.x}%;top:${n.y}%;--c:${CATC[n.cat]}"><div class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICONS[n.icon] || ICONS.hull}</svg></div><strong>${n.name}</strong><span>${tag}</span></button>`;
     }).join("");
-    M("hgTechGrid").innerHTML = `<svg class="hg-tree-svg" id="hgTechSvg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${edges.join("")}</svg>${nodes}`;
+    M("hgTechGrid").innerHTML = `<div class="hg-tier-cols"><span style="left:8%">Origin</span><span style="left:28%">Tier 1</span><span style="left:49%">Tier 2</span><span style="left:70%">Tier 3</span><span style="left:90%">Apex</span></div><svg class="hg-tree-svg" id="hgTechSvg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${edges.join("")}</svg>${nodes}`;
     M("hgTechGrid").querySelectorAll("button[data-node]").forEach((b) => b.addEventListener("click", () => {
       let nid = b.dataset.node;
       if (nid === selTechId && L.techAvail(nid) && L.getCoins() >= byId.get(nid).cost) {
@@ -5414,9 +5442,11 @@ var hA = class {
     let s = byId.get(selTechId), done = L.techUnlocked(s.id), avail = !done && L.techAvail(s.id);
     let reqNames = s.req.length ? s.req.map((r) => `${byId.get(r).name} ${L.techUnlocked(r) ? "✓" : "○"}`).join(" + ") : "Base airframe (always active)";
     let actBtn = s.free ? `<button disabled>Stock Origin (0 Buffs)</button>` : done ? `<button disabled>Researched ✓</button>` : !avail ? `<button disabled>Requires ${s.req.map((r) => byId.get(r).name).join(" + ")}</button>` : `<button data-tid="${s.id}" ${coins < s.cost ? "disabled" : ""}>${coins >= s.cost ? `Unlock · ${s.cost}c` : `Need ${s.cost}c (${s.cost - coins} more)`}</button>`;
+    let buffTags = [];
+    for (let tn of TECH_TREE) if (!tn.free && L.techUnlocked(tn.id)) buffTags.push(`<span>${tn.name}</span>`);
     let infoEl = M("hgTechInfo");
     infoEl.style.setProperty("--c", CATC[s.cat]);
-    infoEl.innerHTML = `<em>${s.cat} · ${s.free ? "ORIGIN" : s.apex ? "APEX NODE" : "TIER " + s.tier}</em><h3>${s.name}</h3><p>${s.desc}</p><div class="treqs">Prerequisites: ${reqNames}</div><div class="tsum">Researched: ${L.techTotal()}/${TECH_TREE.length - 1} nodes</div>${actBtn}`;
+    infoEl.innerHTML = `<em>${s.cat} · ${s.free ? "ORIGIN" : s.apex ? "APEX NODE" : "TIER " + s.tier}</em><h3>${s.name}</h3><p>${s.desc}</p><div class="treqs">Prerequisites: ${reqNames}</div>${buffTags.length ? `<div class="tbuffs">${buffTags.join("")}</div>` : ""}<div class="tsum">Researched: ${L.techTotal()}/${TECH_TREE.length - 1} nodes</div>${actBtn}`;
     infoEl.querySelectorAll("button[data-tid]").forEach((b) => b.addEventListener("click", () => {
       L.buyTech(b.dataset.tid) && (renderTech(), hs());
     }));
@@ -5436,7 +5466,15 @@ var hA = class {
     L.carousel(1), hg();
   });
   window.addEventListener("keydown", (g) => {
-    L.state === "hangar" && (["arrowleft", "arrowright", "a", "d"].includes(g.key.toLowerCase()) && hg(), g.key === "Escape" && L.closeHangar());
+    let k = g.key.toLowerCase();
+    L.state === "hangar" && hgTab !== "tech" && ["arrowleft", "arrowright", "a", "d"].includes(k) && hg();
+    if (g.key === "Escape") {
+      if (BA.chcard.classList.contains("on")) hideCard();
+      else if (BA.map.classList.contains("on")) vA(BA.map, false);
+      else if (BA.prac.classList.contains("on")) vA(BA.prac, false);
+      else if (L.settingsOpen && BA.pause.classList.contains("on")) L.settingsOpen = false, vA(BA.pause, false);
+      else if (L.state === "hangar") L.closeHangar();
+    }
   });
   FA.addEventListener("pointerup", () => {
     L.state === "hangar" && hg();

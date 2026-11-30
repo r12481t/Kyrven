@@ -17,31 +17,32 @@ canvas{position:fixed;inset:0;display:block}
 .layer.on{display:block}
 .layer .hit{pointer-events:auto}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;pointer-events:auto}
-button:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
+button:focus-visible,summary:focus-visible,input[type=range]:focus-visible,.hg-tree-board:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;margin:0;padding:0}
 
 /* ---- home */
 #home .mark{position:absolute;left:max(20px,env(safe-area-inset-left));top:max(16px,env(safe-area-inset-top));font:900 clamp(18px,3.2vw,26px)/1 var(--d);letter-spacing:.01em;color:var(--bone)}
 #home .mark b{color:var(--horizon);font-weight:900}
-#home .sub{position:absolute;left:max(20px,env(safe-area-inset-left));top:calc(max(16px,env(safe-area-inset-top)) + 34px);font:600 13px/1.3 var(--b);opacity:.62}
-.chev{position:absolute;top:42%;width:56px;height:84px;display:grid;place-items:center;opacity:.8;transition:transform .12s,opacity .12s}
+#home .sub{position:absolute;left:max(20px,env(safe-area-inset-left));top:calc(max(16px,env(safe-area-inset-top)) + 34px);font:600 13px/1.3 var(--b);opacity:.84}
+.chev{position:absolute;top:42%;width:56px;height:84px;display:grid;place-items:center;opacity:.88;transition:transform .12s,opacity .12s}
 .chev:hover{opacity:1}.chev:active{transform:scale(.9)}
 .chev svg{width:30px;height:46px;stroke:var(--bone);fill:none;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
 #prev{left:max(8px,env(safe-area-inset-left))}#next{right:max(8px,env(safe-area-inset-right))}
 .dock{position:absolute;left:0;right:0;bottom:0;padding:0 max(24px,env(safe-area-inset-left)) max(22px,env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr auto;gap:18px 40px;align-items:end;
 background:linear-gradient(to top,rgba(20,16,46,.94) 0,rgba(20,16,46,.84) 62%,rgba(20,16,46,0) 100%);padding-top:96px}
 .dock h1{margin:0;font:900 clamp(34px,7vw,64px)/.95 var(--d);letter-spacing:-.01em}
-.dock p{margin:8px 0 14px;max-width:34ch;font:400 clamp(14px,1.7vw,17px)/1.4 var(--b);opacity:.82}
+.dock p{margin:8px 0 14px;max-width:34ch;font:400 clamp(14px,1.7vw,17px)/1.4 var(--b);opacity:.88}
 .stats{display:grid;grid-template-columns:52px 150px;width:max-content;gap:6px 12px;align-items:center;font:600 13px var(--b)}
-.stats span{opacity:.7}
+.stats span{opacity:.86}
 .bar{height:8px;border-radius:4px;background:rgba(236,230,216,.14);overflow:hidden}
 .bar i{display:block;height:100%;width:calc(var(--v)*100%);background:var(--accent);border-radius:4px;transition:width .25s}
-.dots{display:flex;gap:7px;margin-top:14px}.dots i{width:7px;height:7px;border-radius:50%;background:rgba(236,230,216,.28)}.dots i.on{background:var(--accent);transform:scale(1.25)}
+.dots{display:flex;gap:7px;margin-top:14px}.dots i{width:7px;height:7px;border-radius:50%;background:rgba(236,230,216,.36)}.dots i.on{background:var(--accent);transform:scale(1.25)}
 .go{display:flex;flex-direction:column;align-items:stretch;gap:10px;min-width:min(300px,42vw)}
 #play{font:900 clamp(20px,3vw,28px)/1 var(--d);padding:22px 30px;background:var(--horizon);color:#1a0f2e;border-radius:6px 22px 6px 22px;box-shadow:0 0 0 0 rgba(255,122,61,.6),0 8px 0 #a8431a;transition:transform .08s,box-shadow .08s}
 #play:hover{box-shadow:0 0 36px 2px rgba(255,122,61,.45),0 8px 0 #a8431a}
 #play:active{transform:translateY(6px);box-shadow:0 2px 0 #a8431a}
 .practice{display:flex;gap:8px;align-items:center;font:600 13px var(--b)}
-.practice em{font-style:normal;opacity:.6;margin-right:2px}
+.practice em{font-style:normal;opacity:.84;margin-right:2px}
 .chip{padding:9px 14px;border:1.5px solid rgba(236,230,216,.4);border-radius:999px;font:600 14px var(--b);transition:background .12s,border-color .12s}
 .chip:hover{background:rgba(236,230,216,.12);border-color:var(--bone)}
 @media (max-width:720px){.dock{grid-template-columns:1fr;padding-top:96px}.go{min-width:0}.stats{grid-template-columns:52px 160px}.chev{top:34%;width:44px}}
@@ -49,41 +50,41 @@ background:linear-gradient(to top,rgba(20,16,46,.94) 0,rgba(20,16,46,.84) 62%,rg
 
 /* ---- home v7 */
 #hangar .mark{position:absolute;left:max(20px,env(safe-area-inset-left));top:max(16px,env(safe-area-inset-top));font:900 clamp(18px,3.2vw,26px)/1 var(--d);letter-spacing:.01em;color:var(--bone)}
-#hangar .sub{position:absolute;left:max(20px,env(safe-area-inset-left));top:calc(max(16px,env(safe-area-inset-top)) + 34px);font:600 13px/1.3 var(--b);opacity:.62;max-width:46ch}
+#hangar .sub{position:absolute;left:max(20px,env(safe-area-inset-left));top:calc(max(16px,env(safe-area-inset-top)) + 34px);font:600 13px/1.3 var(--b);opacity:.84;max-width:46ch}
 #hangar .topr{position:absolute;right:max(20px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));display:flex;gap:8px;align-items:center}
 #home .topr{align-items:center}
 #hPrev{left:max(8px,env(safe-area-inset-left))}#hNext{right:max(8px,env(safe-area-inset-right))}
 .dock .prog em{font:700 10px var(--d);font-style:normal;letter-spacing:.14em;color:var(--horizon);text-transform:uppercase}
 .dock .prog h1{margin:6px 0 0}
-.psub{margin:8px 0 12px;font:400 clamp(14px,1.7vw,16px)/1.4 var(--b);opacity:.88}
+.psub{margin:8px 0 12px;font:400 clamp(14px,1.7vw,16px)/1.4 var(--b);opacity:.92}
 .psub b{color:var(--lime);font-weight:700}
 .psub u{text-decoration:none;color:var(--lime);border:1px solid var(--lime);border-radius:999px;padding:1px 8px;font-size:12px;margin-left:4px;white-space:nowrap}
 .strip{display:flex;gap:6px;max-width:420px}
-.pip{flex:1;min-width:0;max-width:58px;padding:6px 2px 5px;display:flex;flex-direction:column;align-items:center;gap:1px;border-radius:6px 12px 6px 12px;background:rgba(236,230,216,.08);border:1.5px solid rgba(236,230,216,.22)}
+.pip{flex:1;min-width:0;max-width:58px;padding:6px 2px 5px;display:flex;flex-direction:column;align-items:center;gap:1px;border-radius:6px 12px 6px 12px;background:rgba(236,230,216,.08);border:1.5px solid rgba(236,230,216,.28)}
 .pip b{font:900 14px var(--d)}
 .pip span{font:700 9px var(--b);color:var(--lime);letter-spacing:.03em;white-space:nowrap}
-.pip span s{text-decoration:none;opacity:.28}
+.pip span s{text-decoration:none;opacity:.5}
 .pip.cur{border-color:var(--horizon);box-shadow:0 0 14px rgba(255,122,61,.5)}
-.pip.lock{opacity:.36;cursor:default}
+.pip.lock{opacity:.62;cursor:default}
 .pip:not(.lock):hover{background:rgba(236,230,216,.16)}
-#play small{display:block;margin-top:7px;font:600 13px var(--b);letter-spacing:0;opacity:.78}
+#play small{display:block;margin-top:7px;font:600 13px var(--b);letter-spacing:0;opacity:.88}
 .subrow{display:flex;gap:8px}
 .sbtn{flex:1;min-width:0;padding:10px 6px;border-radius:6px 14px 6px 14px;background:rgba(236,230,216,.1);border:1.5px solid rgba(236,230,216,.28);font:700 14px/1.2 var(--b);text-align:center;position:relative}
-.sbtn small{display:block;font:600 11px var(--b);opacity:.7;margin-top:2px}
+.sbtn small{display:block;font:600 11px var(--b);opacity:.86;margin-top:2px}
 .sbtn:hover{background:rgba(236,230,216,.2)}
 .sbtn.hint::after{content:"";position:absolute;top:6px;right:8px;width:9px;height:9px;border-radius:50%;background:var(--lime);box-shadow:0 0 8px var(--lime)}
 .coin{display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border-radius:999px;background:rgba(20,16,46,.55);border:1.5px solid rgba(236,230,216,.3);font:700 14px var(--b);font-variant-numeric:tabular-nums}
 .coin i{width:11px;height:11px;border-radius:50%;background:#ffc15a;box-shadow:0 0 0 2px rgba(255,193,90,.35)}
-.hgnote{font:400 clamp(13px,1.6vw,15px)/1.45 var(--b);opacity:.88;max-width:42ch;margin:0 0 8px}
+.hgnote{font:400 clamp(13px,1.6vw,15px)/1.45 var(--b);opacity:.92;max-width:42ch;margin:0 0 8px}
 .hgnote b{color:var(--lime);font-weight:700}
 .hgnote,.psub,.dock .prog em{text-shadow:0 1px 8px rgba(20,16,46,.95)}
 .dock .hgnote{margin-top:6px}
 #hgAct{font:900 clamp(16px,2.4vw,22px)/1.1 var(--d);padding:20px 26px;background:var(--horizon);color:#1a0f2e;border-radius:6px 22px 6px 22px;box-shadow:0 8px 0 #a8431a;transition:transform .08s,box-shadow .08s;text-align:center}
 #hgAct:active:not(:disabled){transform:translateY(6px);box-shadow:0 2px 0 #a8431a}
-#hgAct:disabled{background:rgba(236,230,216,.14);color:rgba(236,230,216,.75);box-shadow:none;cursor:default}
+#hgAct:disabled{background:rgba(236,230,216,.14);color:rgba(236,230,216,.84);box-shadow:none;cursor:default}
 .shipline{font:600 13px/1.45 var(--b);color:var(--bone);opacity:.95}
 .hg-tabs{display:flex;border:1.5px solid rgba(236,230,216,.34);border-radius:999px;overflow:hidden;background:rgba(20,16,46,.65)}
-.hg-tabs button{padding:7px 14px;font:700 13px var(--b);opacity:.72;position:relative;transition:background .12s,opacity .12s}
+.hg-tabs button{padding:7px 14px;font:700 13px var(--b);opacity:.84;position:relative;transition:background .12s,opacity .12s}
 .hg-tabs button.on{background:var(--horizon);color:#1a0f2e;opacity:1}
 .hg-tabs button.hint::after{content:"";position:absolute;top:5px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 6px var(--lime)}
 #hangar.tech .dock,#hangar.tech .chev{display:none}
@@ -91,41 +92,41 @@ background:linear-gradient(to top,rgba(20,16,46,.94) 0,rgba(20,16,46,.84) 62%,rg
 #hangar.tech #hgTechWrap{display:flex}
 .hg-tech-head{text-align:center;max-width:60ch}
 .hg-tech-head h2{margin:0 0 3px;font:900 clamp(18px,2.8vw,25px)/1 var(--d)}
-.hg-tech-head p{margin:0;font:500 12.5px/1.35 var(--b);opacity:.8}
+.hg-tech-head p{margin:0;font:500 12.5px/1.35 var(--b);opacity:.88}
 .hg-tree-shell{display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:12px;width:min(1120px,96vw);align-items:stretch}
-.hg-tree-board{position:relative;min-height:420px;border-radius:12px 22px 12px 22px;background:radial-gradient(circle at 12% 50%,rgba(255,154,74,.14),transparent 42%),linear-gradient(155deg,#221a46,#140f32);border:1.5px solid rgba(236,230,216,.22);overflow:auto;touch-action:pan-x pan-y}
+.hg-tree-board{position:relative;min-height:420px;border-radius:12px 22px 12px 22px;background:radial-gradient(circle at 12% 50%,rgba(255,154,74,.14),transparent 42%),linear-gradient(155deg,#221a46,#140f32);border:1.5px solid rgba(236,230,216,.26);overflow:auto;touch-action:pan-x pan-y}
 .hg-tree-canvas{position:relative;width:100%;min-width:600px;height:420px}
 .hg-tier-cols{position:absolute;inset:8px 0 auto 0;pointer-events:none;z-index:1}
-.hg-tier-cols span{position:absolute;transform:translateX(-50%);font:700 9px/1 var(--d);letter-spacing:.12em;color:rgba(236,230,216,.4);text-transform:uppercase}
+.hg-tier-cols span{position:absolute;transform:translateX(-50%);font:700 9px/1 var(--d);letter-spacing:.12em;color:rgba(236,230,216,.72);text-transform:uppercase}
 .hg-tree-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .tedge{fill:none;stroke-linecap:round;transition:stroke .2s,stroke-width .2s,opacity .2s}
-.tedge.lock{stroke:rgba(236,230,216,.16);stroke-width:2.2;stroke-dasharray:5 5}
-.tedge.avail{stroke:#ffd58a;stroke-width:2.8;stroke-dasharray:none;opacity:.75}
+.tedge.lock{stroke:rgba(236,230,216,.24);stroke-width:2.2;stroke-dasharray:5 5}
+.tedge.avail{stroke:#ffd58a;stroke-width:2.8;stroke-dasharray:none;opacity:.85}
 .tedge.done{stroke-width:3.4;opacity:1;filter:drop-shadow(0 0 5px currentColor)}
-.tnode{position:absolute;transform:translate(-50%,-50%);width:90px;padding:6px 4px 5px;border-radius:10px 14px 10px 14px;background:linear-gradient(160deg,#251d49,#181236);border:1.5px solid rgba(236,230,216,.2);color:var(--bone);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;transition:transform .12s,border-color .15s,box-shadow .15s,opacity .15s;z-index:2}
+.tnode{position:absolute;transform:translate(-50%,-50%);width:90px;padding:6px 4px 5px;border-radius:10px 14px 10px 14px;background:linear-gradient(160deg,#251d49,#181236);border:1.5px solid rgba(236,230,216,.28);color:var(--bone);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;transition:transform .12s,border-color .15s,box-shadow .15s,opacity .15s;z-index:2}
 .tnode:hover{transform:translate(-50%,-52%) scale(1.04)}
 .tnode .tic{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:rgba(236,230,216,.08);color:var(--c)}
 .tnode .tic svg{width:15px;height:15px}
 .tnode strong{font:800 10px/1.15 var(--b);text-align:center;display:block}
-.tnode span{font:700 9.5px/1 var(--b);opacity:.78;color:var(--c)}
-.tnode.lock{opacity:.52}
+.tnode span{font:700 9.5px/1 var(--b);opacity:.88;color:var(--c)}
+.tnode.lock{opacity:.72;border-style:dashed}
 .tnode.avail{border-color:#ffd58a;box-shadow:0 0 12px rgba(255,213,138,.28)}
 .tnode.avail span{color:#ffd58a;opacity:1}
 .tnode.done{border-color:var(--c);background:linear-gradient(160deg,#30265c,#1f1745);box-shadow:0 0 12px rgba(255,255,255,.12)}
 .tnode.done .tic{background:var(--c);color:#14102e}
 .tnode.apex{border-radius:14px;width:98px}
-.tnode.root{width:80px;border-color:rgba(236,230,216,.45)}
+.tnode.root{width:80px;border-color:rgba(236,230,216,.55)}
 .tnode.sel{outline:2.5px solid #fff1d6;outline-offset:2px;z-index:3}
 .hg-tree-info{display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:10px 20px 10px 20px;background:linear-gradient(160deg,#2a1f4a,#1b1440);border:1.5px solid rgba(236,230,216,.24);text-align:left}
 .hg-tree-info em{font:700 10.5px var(--d);font-style:normal;letter-spacing:.1em;color:var(--c);text-transform:uppercase}
 .hg-tree-info h3{margin:0;font:900 17px/1.15 var(--d)}
-.hg-tree-info p{margin:0;font:500 13px/1.4 var(--b);opacity:.9}
-.hg-tree-info .treqs{font:600 11.5px/1.35 var(--b);opacity:.78;padding:7px 9px;border-radius:7px;background:rgba(236,230,216,.06);border:1px solid rgba(236,230,216,.12)}
+.hg-tree-info p{margin:0;font:500 13px/1.4 var(--b);opacity:.94}
+.hg-tree-info .treqs{font:600 11.5px/1.35 var(--b);opacity:.88;padding:7px 9px;border-radius:7px;background:rgba(236,230,216,.06);border:1px solid rgba(236,230,216,.16)}
 .hg-tree-info .tbuffs{display:flex;flex-wrap:wrap;gap:4px;font:700 10.5px/1 var(--b)}
 .hg-tree-info .tbuffs span{padding:3px 6px;border-radius:999px;background:rgba(198,245,66,.14);border:1px solid rgba(198,245,66,.35);color:var(--lime)}
-.hg-tree-info .tsum{margin-top:auto;font:600 11.5px/1.35 var(--b);opacity:.72}
+.hg-tree-info .tsum{margin-top:auto;font:600 11.5px/1.35 var(--b);opacity:.84}
 .hg-tree-info button{padding:11px 12px;border-radius:7px 14px 7px 14px;font:800 13.5px var(--b);background:var(--horizon);color:#1a0f2e;text-align:center}
-.hg-tree-info button:disabled{background:rgba(236,230,216,.12);color:rgba(236,230,216,.65);cursor:default}
+.hg-tree-info button:disabled{background:rgba(236,230,216,.14);color:rgba(236,230,216,.84);cursor:default}
 @media (max-width:860px){.hg-tree-shell{grid-template-columns:1fr}.hg-tree-info{flex-direction:row;flex-wrap:wrap;align-items:center}.hg-tree-info>*{flex:1 1 180px}}
 @media (max-height:500px){#hgTechWrap{justify-content:flex-start;padding-top:58px}.hg-tech-head p{display:none}.hg-tree-board,.hg-tree-canvas{min-height:330px;height:330px}}
 .shipline b{color:var(--lime)}
@@ -143,10 +144,10 @@ background:linear-gradient(to top,rgba(20,16,46,.94) 0,rgba(20,16,46,.84) 62%,rg
 .btn.main{background:var(--horizon);color:#1a0f2e;box-shadow:0 5px 0 #a8431a}
 .btn.main:active{transform:translateY(4px);box-shadow:0 1px 0 #a8431a}
 .row{display:flex;gap:10px}.row .btn{flex:1;font-size:14px;padding:12px 14px}
-.keys{font:400 13px/1.6 var(--b);opacity:.7;margin:4px 0 0}
+.keys{font:400 13px/1.6 var(--b);opacity:.86;margin:4px 0 0}
 #over .score{font:900 clamp(44px,10vw,80px)/1 var(--d);letter-spacing:.02em;color:var(--bone)}
 #over.win .score{color:var(--lime)}
-#over .meta{font:400 15px var(--b);opacity:.75}
+#over .meta{font:400 15px var(--b);opacity:.88}
 #overBest{font:700 15px var(--b);color:var(--horizon)}#overBest.new{color:var(--lime)}
 #over .card{width:min(460px,90vw)}
 
@@ -155,9 +156,13 @@ background:linear-gradient(to top,rgba(20,16,46,.94) 0,rgba(20,16,46,.84) 62%,rg
 #intro.on{display:block}
 .banner{position:absolute;left:0;right:0;top:12%;padding:18px 0 20px;text-align:center;background:linear-gradient(90deg,transparent,rgba(20,16,46,.82) 20%,rgba(20,16,46,.82) 80%,transparent);animation:bn 2.8s both}
 .banner b{display:block;font:900 clamp(30px,7vw,64px)/1 var(--d);color:var(--lime);letter-spacing:.02em}
-.banner span{display:block;margin-top:8px;font:600 clamp(14px,2vw,18px) var(--b);opacity:.85}
+.banner span{display:block;margin-top:8px;font:600 clamp(14px,2vw,18px) var(--b);opacity:.92}
 @keyframes bn{0%{opacity:0;transform:scaleY(.2)}10%{opacity:1;transform:none}85%{opacity:1}100%{opacity:0}}
-@media (prefers-reduced-motion:reduce){.banner{animation:none}}
+@media (prefers-reduced-motion:reduce){.banner,#rot svg{animation:none!important}.tnode,.ucard,#play,.chev,.bar i{transition:none!important}}
+body.reduce-motion .banner,body.reduce-motion #rot svg{animation:none!important}
+body.reduce-motion .tnode,body.reduce-motion .ucard,body.reduce-motion #play,body.reduce-motion .chev,body.reduce-motion .bar i{transition:none!important}
+body.reduce-motion .tnode:hover,body.reduce-motion .ucard.sel{transform:translate(-50%,-50%)}
+body.reduce-motion .ucard.sel{transform:none}
 
 /* ---- touch */
 #pauseBtn{position:fixed;right:max(12px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));width:44px;height:44px;border-radius:50%;background:rgba(20,16,46,.55);border:1.5px solid rgba(236,230,216,.35);display:none;z-index:5}
@@ -184,23 +189,23 @@ background:linear-gradient(to top,rgba(20,16,46,.94) 0,rgba(20,16,46,.84) 62%,rg
 .chn{flex:1 1 150px;min-width:0;max-width:182px;padding:12px 8px 11px;display:flex;flex-direction:column;gap:4px;align-items:center;border-radius:8px 16px 8px 16px;background:linear-gradient(160deg,#2a1f4a,#1b1440);border:2px solid rgba(236,230,216,.22);text-align:center;position:relative;color:var(--bone)}
 .chn em{font:700 9.5px var(--d);font-style:normal;letter-spacing:.1em;color:var(--horizon);text-transform:uppercase}
 .chn b{font:900 14px/1.1 var(--d)}
-.chn .bn{font:600 12px var(--b);opacity:.75}
+.chn .bn{font:600 12px var(--b);opacity:.88}
 .chn .st{font:700 18px var(--b);color:var(--lime);letter-spacing:.1em}
-.chn .st s{text-decoration:none;opacity:.28}
-.chn i{font:600 11px var(--b);font-style:normal;opacity:.7}
-.chn.lock{opacity:.42;cursor:default}
+.chn .st s{text-decoration:none;opacity:.5}
+.chn i{font:600 11px var(--b);font-style:normal;opacity:.84}
+.chn.lock{opacity:.65;cursor:default}
 .chn:not(.lock):hover{border-color:var(--horizon)}
 #mapBack{margin:0 auto;min-width:160px;text-align:center}
 .ccard{width:min(540px,94vw);max-height:94vh;overflow:auto;touch-action:pan-y;gap:8px}
 .ccard em{font:700 10px var(--d);font-style:normal;letter-spacing:.12em;color:var(--horizon);text-transform:uppercase}
 .ccard h2,.ccard h3{margin:0;font:900 clamp(22px,4.4vw,30px)/1.05 var(--d)}
-.ccard p{margin:0;font:400 14.5px/1.45 var(--b);opacity:.88}
-.ccard .tip{font:600 13px/1.4 var(--b);color:var(--lime);opacity:.95}
+.ccard p{margin:0;font:400 14.5px/1.45 var(--b);opacity:.92}
+.ccard .tip{font:600 13px/1.4 var(--b);color:var(--lime);opacity:.98}
 .ccard .nxt{display:flex;flex-direction:column;gap:6px}
 .clr{border-bottom:1px solid rgba(236,230,216,.15);padding-bottom:10px;display:flex;flex-direction:column;gap:6px}
 .clr ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;font:600 14px var(--b)}
 .clr li{display:flex;gap:10px;align-items:center}.clr li b{color:var(--lime);width:1.2em;font-size:19px;font-weight:700}
-.clr li.no{opacity:.5}.clr li.no b{color:var(--bone)}
+.clr li.no{opacity:.72}.clr li.no b{color:var(--bone)}
 .clr li .new{margin-left:auto;color:var(--horizon);font-weight:700;white-space:nowrap}
 .ccard .btnrow{display:flex;flex-direction:column;gap:8px}
 #overStars{font:700 16px var(--b);color:var(--lime);letter-spacing:.04em}
@@ -213,12 +218,12 @@ background:linear-gradient(to top,rgba(20,16,46,.94) 0,rgba(20,16,46,.84) 62%,rg
 .setrow{display:flex;align-items:center;justify-content:space-between;gap:12px;font:600 15px var(--b);min-height:38px}
 .setrow>span{white-space:nowrap}
 .setrow input[type=range]{flex:1;min-width:90px;accent-color:var(--horizon)}
-.setrow output{min-width:4ch;text-align:right;opacity:.7;font-variant-numeric:tabular-nums}
-.seg{display:flex;border:1.5px solid rgba(236,230,216,.3);border-radius:999px;overflow:hidden;flex:none}
-.seg button{padding:9px 14px;font:700 13px var(--b);opacity:.7}
+.setrow output{min-width:4ch;text-align:right;opacity:.88;font-variant-numeric:tabular-nums}
+.seg{display:flex;border:1.5px solid rgba(236,230,216,.34);border-radius:999px;overflow:hidden;flex:none}
+.seg button{padding:9px 14px;font:700 13px var(--b);opacity:.84}
 .seg button.on{background:var(--horizon);color:#1a0f2e;opacity:1}
 details.adv{border-top:1px solid rgba(236,230,216,.15);padding-top:6px}
-details.adv summary{font:700 14px var(--b);cursor:pointer;opacity:.85;padding:8px 0;list-style:none;pointer-events:auto}
+details.adv summary{font:700 14px var(--b);cursor:pointer;opacity:.92;padding:8px 0;list-style:none;pointer-events:auto}
 details.adv summary::-webkit-details-marker{display:none}
 details.adv summary::before{content:"\25B8\00a0\00a0"}details.adv[open] summary::before{content:"\25BE\00a0\00a0"}
 @media (min-width:600px) and (max-height:560px){.pcard{display:grid;grid-template-columns:minmax(150px,.8fr) 1.4fr;gap:8px 22px;padding:16px 22px;align-items:start}.pcard h2,.pcard .keys{grid-column:1/-1;margin:0}.pcard h2{font-size:24px}.pcard .btn{padding:11px 16px;font-size:15px}}
@@ -226,7 +231,7 @@ details.adv summary::before{content:"\25B8\00a0\00a0"}details.adv[open] summary:
 .pickbox h2{font:900 clamp(20px,4vw,30px)/1 var(--d);margin:0 0 4px}
 .pickbox .keys{margin:0 0 10px}
 .cards{display:flex;gap:8px;justify-content:center;align-items:stretch}
-.ucard{flex:1 1 0;max-width:196px;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:10px 8px 9px;border-radius:8px 16px 8px 16px;background:linear-gradient(160deg,#2a1f4a,#1b1440);border:2px solid rgba(236,230,216,.22);color:var(--bone);transition:transform .12s,border-color .12s,box-shadow .12s;position:relative}
+.ucard{flex:1 1 0;max-width:196px;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:10px 8px 9px;border-radius:8px 16px 8px 16px;background:linear-gradient(160deg,#2a1f4a,#1b1440);border:2px solid rgba(236,230,216,.28);color:var(--bone);transition:transform .12s,border-color .12s,box-shadow .12s;position:relative}
 .ucard.rare{border-color:#ffd58a;background:linear-gradient(160deg,#442d56,#221646);box-shadow:0 0 18px -4px rgba(255,213,138,.42)}
 .ucard.cap{border-color:#6ad7ff;background:linear-gradient(160deg,#1f3e5e,#1a1746);box-shadow:0 0 22px -3px rgba(106,215,255,.52)}
 .ucard .tier{font:800 8.5px/1 var(--d);letter-spacing:.08em;padding:3px 7px;border-radius:999px;text-transform:uppercase;margin-bottom:2px}
@@ -238,31 +243,32 @@ details.adv summary::before{content:"\25B8\00a0\00a0"}details.adv[open] summary:
 .ucard .ic svg{width:24px;height:24px}
 .ucard em{font:700 9.5px var(--d);font-style:normal;letter-spacing:.1em;color:var(--c);text-transform:uppercase}
 .ucard b{font:900 13px/1.1 var(--d)}
-.ucard span{font:400 11.5px/1.3 var(--b);opacity:.85}
+.ucard span{font:400 11.5px/1.3 var(--b);opacity:.92}
 .ucard i{font:700 11px var(--b);font-style:normal;color:var(--horizon);margin-top:auto}
 #pickOk{display:block;margin:12px auto 0;min-width:160px;text-align:center}
-#pickOk:disabled{opacity:.4;cursor:default}
+#pickOk:disabled{opacity:.52;cursor:default}
 #rot{position:fixed;inset:0;z-index:99;display:none;align-items:center;justify-content:center;flex-direction:column;gap:16px;background:var(--void);color:var(--bone);text-align:center;font:700 18px/1.3 var(--d);padding:24px}
 #rot svg{width:72px;height:72px;stroke:var(--horizon);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;animation:rotp 2.4s ease-in-out infinite}
-#rot small{font:600 14px/1.3 var(--b);opacity:.7}
+#rot small{font:600 14px/1.3 var(--b);opacity:.86}
 @keyframes rotp{0%,25%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
 @media (orientation:portrait){#rot{display:flex}}
 </style>
 </head>
 <body>
-<canvas id="c"></canvas>
+<canvas id="c" aria-label="Riftwake game view"></canvas>
+<div id="a11yLive" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 <div id="rot"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg><div>Turn your phone sideways</div><small>Riftwake plays in landscape</small></div>
 <div id="safeProbe"></div>
 
-<div id="home" class="layer on">
+<div id="home" class="layer on" aria-label="Main menu">
   <div class="mark">Rift<b>wake</b></div>
-  <div class="topr"><span class="coin" id="homeCoins"></span><button id="homeSet" class="chip">Settings</button></div>
+  <div class="topr"><span class="coin" id="homeCoins" aria-label="Coins"></span><button id="homeSet" class="chip">Settings</button></div>
   <div class="dock">
     <div class="prog">
       <em id="hmNum"></em>
       <h1 id="hmName"></h1>
       <div class="psub" id="hmSub"></div>
-      <div class="strip" id="hmStrip"></div>
+      <div class="strip" id="hmStrip" role="list" aria-label="Chapters"></div>
     </div>
     <div class="go">
       <button id="play"></button>
@@ -271,17 +277,17 @@ details.adv summary::before{content:"\25B8\00a0\00a0"}details.adv[open] summary:
   </div>
 </div>
 
-<div id="hangar" class="layer">
+<div id="hangar" class="layer" aria-label="Hangar">
   <div class="mark">Hangar</div>
   <div class="sub" id="hgSub">Matched ships take 15% less damage and score 10% more in their best chapters.</div>
-  <div class="topr"><div class="hg-tabs" id="hgTabs"><button id="hgTabShip" class="on" data-tab="ship">Ships</button><button id="hgTabTech" data-tab="tech">Tech</button></div><span class="coin" id="hgCoins"></span><button id="hgDone" class="chip">Done</button></div>
+  <div class="topr"><div class="hg-tabs" id="hgTabs" role="tablist" aria-label="Hangar sections"><button id="hgTabShip" class="on" data-tab="ship" role="tab" aria-selected="true">Ships</button><button id="hgTabTech" data-tab="tech" role="tab" aria-selected="false">Tech</button></div><span class="coin" id="hgCoins" aria-label="Coins"></span><button id="hgDone" class="chip">Done</button></div>
   <button id="hPrev" class="chev" aria-label="Previous ship"><svg viewBox="0 0 30 46"><path d="M24 4 6 23l18 19"/></svg></button>
   <button id="hNext" class="chev" aria-label="Next ship"><svg viewBox="0 0 30 46"><path d="M6 4l18 19L6 42"/></svg></button>
   <div id="hgTechWrap">
-    <div class="hg-tech-head"><h2>Ship Systems Tech Tree</h2><p>Branching permanent upgrade tree unlocked with coins. Tier 3 primes Path Lv 3 from takeoff so Super Rare Lv 4 branches trigger sooner; Apex nodes fuse dual Tier 3 branches.</p></div>
+    <div class="hg-tech-head"><h2>Ship Systems Tech Tree</h2><p>Branching permanent upgrade tree unlocked with coins. Use arrow keys or click a node, then press Unlock.</p></div>
     <div class="hg-tree-shell">
-      <div class="hg-tree-board"><div class="hg-tree-canvas" id="hgTechGrid"><svg class="hg-tree-svg" id="hgTechSvg" viewBox="0 0 1000 420" preserveAspectRatio="none"></svg></div></div>
-      <div class="hg-tree-info" id="hgTechInfo"></div>
+      <div class="hg-tree-board"><div class="hg-tree-canvas" id="hgTechGrid" role="group" aria-label="Ship systems tech tree"><svg class="hg-tree-svg" id="hgTechSvg" viewBox="0 0 1000 420" preserveAspectRatio="none"></svg></div></div>
+      <div class="hg-tree-info" id="hgTechInfo" aria-live="polite"></div>
     </div>
   </div>
   <div class="dock">
@@ -303,8 +309,8 @@ details.adv summary::before{content:"\25B8\00a0\00a0"}details.adv[open] summary:
   </div>
 </div>
 
-<div id="prac" class="layer"><div class="scrim"><div class="mapbox">
-  <h2>Boss practice</h2><p class="keys">Fight any boss on its own with the ship you have selected. No upgrades, no rewards.</p>
+<div id="prac" class="layer" role="dialog" aria-modal="true" aria-labelledby="pracTitle"><div class="scrim"><div class="mapbox">
+  <h2 id="pracTitle">Boss practice</h2><p class="keys">Fight any boss on its own with the ship you have selected. No upgrades, no rewards.</p>
   <div class="chlist">
     <button class="chn" id="pHal"><em>Chapter 1</em><b>Halyard</b></button><button class="chn" id="pCor"><em>Chapter 2</em><b>Cormorant</b></button><button class="chn" id="pBul"><em>Chapter 3</em><b>Bulwark</b></button><button class="chn" id="pMae"><em>Chapter 4</em><b>Maelstrom</b></button><button class="chn" id="pLan"><em>Chapter 5</em><b>Lantern</b></button><button class="chn" id="pDre"><em>Chapter 6</em><b>Dredger</b></button>
   </div>
@@ -318,7 +324,7 @@ details.adv summary::before{content:"\25B8\00a0\00a0"}details.adv[open] summary:
 </div>
 <button id="pauseBtn" aria-label="Pause"><i></i><i></i></button>
 
-<div id="pause" class="layer"><div class="scrim"><div class="card pcard">
+<div id="pause" class="layer" role="dialog" aria-modal="true" aria-labelledby="pTitle"><div class="scrim"><div class="card pcard">
   <h2 id="pTitle">Paused</h2>
   <div class="pcol main">
     <button class="btn main" id="resume">Resume</button>
@@ -327,39 +333,41 @@ details.adv summary::before{content:"\25B8\00a0\00a0"}details.adv[open] summary:
     <button class="btn" id="pauseHome">Home</button>
   </div>
   <div class="pcol set">
-    <div class="setrow"><span>Steering</span><input type="range" id="sSens" min="0.6" max="1.6" step="0.1"><output id="oSens"></output></div>
-    <div class="setrow"><span>Left-handed</span><div class="seg" id="sLeft"><button data-v="0">Off</button><button data-v="1">On</button></div></div>
-    <div class="setrow"><span>Roll button</span><div class="seg" id="sRollBtn"><button data-v="0">Off</button><button data-v="1">On</button></div></div>
-    <div class="setrow"><span>View</span><div class="seg" id="sView"><button data-v="chase">Chase</button><button data-v="first">First person</button></div></div>
-    <div class="setrow"><span>Resolution</span><div class="seg" id="sQual"><button data-v="auto">Auto</button><button data-v="sharp">Sharp</button></div></div>
+    <div class="setrow"><span>Steering</span><input type="range" id="sSens" min="0.6" max="1.6" step="0.1" aria-label="Steering sensitivity"><output id="oSens"></output></div>
+    <div class="setrow"><span>Auto-fire</span><div class="seg" id="sAutoFire" role="group" aria-label="Auto-fire primary guns"><button data-v="0">Off</button><button data-v="1">On</button></div></div>
+    <div class="setrow"><span>Motion</span><div class="seg" id="sMotion" role="group" aria-label="Screen effects and motion"><button data-v="0">Normal</button><button data-v="1">Reduced</button></div></div>
+    <div class="setrow"><span>View</span><div class="seg" id="sView" role="group" aria-label="Camera view"><button data-v="chase">Chase</button><button data-v="first">First person</button></div></div>
+    <div class="setrow"><span>Resolution</span><div class="seg" id="sQual" role="group" aria-label="Resolution scaling"><button data-v="auto">Auto</button><button data-v="sharp">Sharp</button></div></div>
     <details class="adv" id="adv"><summary>Advanced</summary>
-      <div class="setrow"><span>Control size</span><input type="range" id="sSize" min="0.8" max="1.3" step="0.05"><output id="oSize"></output></div>
-      <div class="setrow"><span>Joystick</span><div class="seg" id="sStick"><button data-v="float">Floating</button><button data-v="fixed">Fixed</button></div></div>
-      <div class="setrow"><span>Intensity</span><div class="seg" id="sInt"><button data-v="0">Chill</button><button data-v="1">Standard</button><button data-v="2">Intense</button></div></div>
+      <div class="setrow"><span>Left-handed</span><div class="seg" id="sLeft" role="group" aria-label="Left-handed touch layout"><button data-v="0">Off</button><button data-v="1">On</button></div></div>
+      <div class="setrow"><span>Roll button</span><div class="seg" id="sRollBtn" role="group" aria-label="Touch roll button"><button data-v="0">Off</button><button data-v="1">On</button></div></div>
+      <div class="setrow"><span>Control size</span><input type="range" id="sSize" min="0.8" max="1.3" step="0.05" aria-label="Touch control size"><output id="oSize"></output></div>
+      <div class="setrow"><span>Joystick</span><div class="seg" id="sStick" role="group" aria-label="Touch joystick mode"><button data-v="float">Floating</button><button data-v="fixed">Fixed</button></div></div>
+      <div class="setrow"><span>Intensity</span><div class="seg" id="sInt" role="group" aria-label="Difficulty intensity"><button data-v="0">Chill</button><button data-v="1">Standard</button><button data-v="2">Intense</button></div></div>
       <div class="setrow"><span>Hurtboxes</span><div class="seg" id="sDbg"><button data-v="0">Off</button><button data-v="1">On</button></div></div>
       <p class="keys">Intensity applies from your next run.</p>
     </details>
   </div>
-  <p class="keys kb">Move: arrows, WASD or mouse. Fire: Space or left-click. Hold F or right-click to lock targets, release to launch. Roll: Q / E or double-tap left/right. Shift boosts. V toggles cockpit.</p>
+  <p class="keys kb">Move: arrows, WASD or mouse. Fire: Space or left-click (or Auto-fire in Settings). Hold F or right-click to lock targets, release to launch. Roll: Q / E or double-tap left/right. Shift boosts. V toggles cockpit.</p>
   <p class="keys tc">Left thumb steers; flick the stick sideways to roll. Right thumb: Fire, hold Lock to target and release to launch, Boost for speed.</p>
 </div></div></div>
 
-<div id="pick" class="layer"><div class="scrim"><div class="pickbox"><h2>Choose an upgrade</h2><p class="keys">Lasts this run only. Tap a card, then Select.</p><div id="cards" class="cards"></div><button id="pickOk" class="btn main" disabled>Select</button></div></div></div>
+<div id="pick" class="layer" role="dialog" aria-modal="true" aria-labelledby="pickTitle"><div class="scrim"><div class="pickbox"><h2 id="pickTitle">Choose an upgrade</h2><p class="keys">Lasts this run only. Use 1–3 or arrow keys, then Enter or Select.</p><div id="cards" class="cards"></div><button id="pickOk" class="btn main" disabled>Select</button></div></div></div>
 
-<div id="map" class="layer"><div class="scrim"><div class="mapbox">
-  <h2>Campaign</h2><p class="keys">Clear a chapter to unlock the next. Replays start with a standard upgrade loadout.</p>
+<div id="map" class="layer" role="dialog" aria-modal="true" aria-labelledby="mapTitle"><div class="scrim"><div class="mapbox">
+  <h2 id="mapTitle">Campaign</h2><p class="keys">Clear a chapter to unlock the next. Replays start with a standard upgrade loadout.</p>
   <div id="chList" class="chlist"></div>
   <p class="keys">More chapters are on the way.</p>
   <button class="btn" id="mapBack">Back</button>
 </div></div></div>
 
-<div id="chcard" class="layer"><div class="scrim"><div class="card ccard">
+<div id="chcard" class="layer" role="dialog" aria-modal="true" aria-labelledby="nxtName"><div class="scrim"><div class="card ccard">
   <div id="clrBox" class="clr"><em id="clrNum"></em><h2 id="clrTitle"></h2><ul id="clrStars"></ul><div class="keys" id="clrCoins"></div><p class="shipline" id="clrShip"></p></div>
   <div class="nxt"><em id="nxtNum"></em><h3 id="nxtName"></h3><p id="nxtBrief"></p><p class="tip" id="nxtTip"></p><p class="shipline" id="nxtShip"></p></div>
   <div class="btnrow"><button class="btn main" id="chGo">Launch</button><div class="row"><button class="btn" id="chHang">Hangar</button><button class="btn" id="chMap">Chapters</button><button class="btn" id="chHome">Home</button></div></div>
 </div></div></div>
 
-<div id="over" class="layer"><div class="scrim"><div class="card">
+<div id="over" class="layer" role="dialog" aria-modal="true" aria-labelledby="overTitle"><div class="scrim"><div class="card">
   <h2 id="overTitle"></h2>
   <div class="score" id="overScore"></div>
   <div class="meta" id="overMeta"></div>
@@ -417,9 +425,8 @@ let sheenMat=new THREE.MeshBasicMaterial({color:0xc0d5df,transparent:true,opacit
 // Very faint off-axis grazing reflection, kept near the canopy's edge.
 tube([[-2.69,1.56,.64],[-2.58,1.94,.62],[-2.39,2.30,.60],[-2.14,2.61,.56]],.006,sheenMat);
 // Angular instrument housings with canvas-textured animated glass.
-function makeDisplay(x,y,z,w,hg,angle){let group=new THREE.Group();group.position.set(x,y,z);group.rotation.y=angle;group.rotation.x=-.16;cockpit.add(group);group.visible=false;// Free-floating light projection: no glass, casing, support or panel.
-let texCanvas=document.createElement('canvas');texCanvas.width=512;texCanvas.height=256;let texture=new THREE.CanvasTexture(texCanvas);texture.colorSpace=THREE.SRGBColorSpace;let plane=new THREE.Mesh(new THREE.PlaneGeometry(w,hg),new THREE.MeshBasicMaterial({map:texture,transparent:true,depthWrite:false,side:THREE.DoubleSide}));plane.position.z=.143;group.add(plane);return {c:texCanvas.getContext('2d'),texture}}
-let left=makeDisplay(-1.22,.9,.95,1.20,.52,-.30),center=makeDisplay(0,1.00,.72,1.45,.59,0),right=makeDisplay(1.22,.9,.95,1.20,.52,.30);
+function makeDisplay(x,y,z,w,hg,angle){let group=new THREE.Group();group.position.set(x,y,z);group.rotation.y=angle;group.rotation.x=-.16;cockpit.add(group);group.visible=false;return null}
+makeDisplay(-1.22,.9,.95,1.20,.52,-.30);makeDisplay(0,1.00,.72,1.45,.59,0);makeDisplay(1.22,.9,.95,1.20,.52,.30);
 // Faceted fitted console details: inset service plates, fasteners, guard rails and legends.
 for(const sign of [-1,1]){let xx=sign*1.84;
 box(cockpit,xx,.648,1.89,.84,.028,.31,black);box(cockpit,xx,.666,1.89,.76,.012,.25,steel);
@@ -428,8 +435,6 @@ for(let z of [2.05,3.10])for(let x of [xx-.42,xx+.42]){cylinder(cockpit,x,.668,z
 for(let z of [2.22,2.38,2.54]){box(cockpit,xx+sign*.30,.67,z,.16,.02,.075,black);box(cockpit,xx+sign*.30,.686,z,.10,.008,.012,orange)}
 box(cockpit,sign*2.42,.50,2.1,.025,.20,1.7,dark);box(cockpit,sign*2.40,.56,2.1,.02,.026,1.5,orange);
 }
-// Tapered inset armrests with beveled outlines rather than floating rectangular slabs.
-function deckPlate(sign){let sh=new THREE.Shape();sh.moveTo(-.47,-.89);sh.lineTo(.38,-.89);sh.lineTo(.52,-.61);sh.lineTo(.48,.70);sh.lineTo(.30,.87);sh.lineTo(-.37,.87);sh.lineTo(-.49,.64);sh.closePath();let geo=new THREE.ExtrudeGeometry(sh,{depth:.035,bevelEnabled:true,bevelThickness:.012,bevelSize:.012,bevelSegments:2});let mesh=new THREE.Mesh(geo,dark);mesh.rotation.x=-Math.PI/2;mesh.position.set(sign*1.84,.633,2.35);cockpit.add(mesh);return mesh}
 // Fore-and-aft guard lip gives the side stations a single continuous silhouette.
 for(const sign of [-1,1]){box(cockpit,sign*2.33,.68,2.30,.10,.10,1.98,boneLight,sign*.05);box(cockpit,sign*2.33,.737,2.30,.035,.012,1.78,steel,sign*.05);box(cockpit,sign*1.34,.67,2.30,.08,.08,1.97,bone,sign*.04);
 for(let k=0;k<4;k++){let z=1.95+k*.19;box(cockpit,sign*2.22,.665,z,.12,.012,.11,black);box(cockpit,sign*2.22,.675,z,.08,.008,.055,k===0?orange:steel)}
@@ -445,18 +450,65 @@ for(let i=0;i<3;i++){box(cockpit,(i-1)*.14,.52,2.68,.10,.018,.075,steel);box(coc
 for(const sign of [-1,1]){box(cockpit,sign*2.81,1.08,.86,.32,.34,.25,bone);box(cockpit,sign*2.81,1.08,1.0,.22,.22,.035,dark);for(let y of [.99,1.17])cylinder(cockpit,sign*2.81,y,1.025,.022,.022,.03,steel,'z');}
 // Visible coaming: layered lip, rivets, and warm edge strip.
 box(cockpit,0,.52,1.55,3.15,.12,.24,bone);box(cockpit,0,.59,1.55,3.00,.035,.16,dark);box(cockpit,0,.57,1.53,2.9,.018,.035,orange);for(let i=0;i<9;i++)cylinder(cockpit,(i-4)*.36,.581,1.56,.015,.015,.015,steel);
+// Batch static cockpit meshes by material to cut WebGL draw calls from ~180 to ~8 without changing appearance.
+(function mergeStatic(){
+  cockpit.updateMatrixWorld(true);
+  const buckets=new Map(),remove=[];
+  for(const ch of cockpit.children){
+    if(!ch.isMesh||ch===canopyGlass)continue;
+    let list=buckets.get(ch.material);if(!list)buckets.set(ch.material,list=[]);
+    list.push(ch);remove.push(ch);
+  }
+  for(const [mat,list] of buckets){
+    if(list.length<2)continue;
+    let totalV=0,totalI=0,hasUv=true;
+    for(const m of list){
+      const g=m.geometry,pos=g.attributes.position;
+      if(!pos)continue;
+      if(!g.attributes.uv)hasUv=false;
+      totalV+=pos.count;
+      totalI+=g.index?g.index.count:pos.count;
+    }
+    const posOut=new Float32Array(totalV*3),normOut=new Float32Array(totalV*3),uvOut=hasUv?new Float32Array(totalV*2):null,idxOut=new Uint32Array(totalI);
+    const vp=new THREE.Vector3(),vn=new THREE.Vector3(),nm=new THREE.Matrix3();
+    let vOff=0,iOff=0;
+    for(const m of list){
+      const g=m.geometry,pos=g.attributes.position,norm=g.attributes.normal,uv=g.attributes.uv,idx=g.index;
+      if(!pos)continue;
+      nm.getNormalMatrix(m.matrixWorld);
+      for(let i=0;i<pos.count;i++){
+        vp.fromBufferAttribute(pos,i).applyMatrix4(m.matrixWorld);
+        posOut[(vOff+i)*3]=vp.x;posOut[(vOff+i)*3+1]=vp.y;posOut[(vOff+i)*3+2]=vp.z;
+        if(norm){vn.fromBufferAttribute(norm,i).applyMatrix3(nm).normalize();normOut[(vOff+i)*3]=vn.x;normOut[(vOff+i)*3+1]=vn.y;normOut[(vOff+i)*3+2]=vn.z;}
+        if(uvOut&&uv){uvOut[(vOff+i)*2]=uv.getX(i);uvOut[(vOff+i)*2+1]=uv.getY(i);}
+      }
+      if(idx){for(let i=0;i<idx.count;i++)idxOut[iOff+i]=idx.getX(i)+vOff;iOff+=idx.count;}
+      else{for(let i=0;i<pos.count;i++)idxOut[iOff+i]=vOff+i;iOff+=pos.count;}
+      vOff+=pos.count;
+      cockpit.remove(m);
+    }
+    const mg=new THREE.BufferGeometry();
+    mg.setAttribute('position',new THREE.BufferAttribute(posOut,3));
+    mg.setAttribute('normal',new THREE.BufferAttribute(normOut,3));
+    if(uvOut)mg.setAttribute('uv',new THREE.BufferAttribute(uvOut,2));
+    mg.setIndex(new THREE.BufferAttribute(idxOut,1));
+    cockpit.add(new THREE.Mesh(mg,mat));
+  }
+})();
 
   let width=0,height=0,pixelRatio=0;
-  return {render(g,w,h) {
+  return {
+    warmup(){ if(!width){width=64;height=64;pixelRatio=1;renderer.setPixelRatio(1);renderer.setSize(64,64,false);renderer.compile(scene,camera);} },
+    render(g,w,h) {
     // Match the game canvas backing resolution rather than stretching a 1x render
     // onto a higher-density display. Respect the game's adaptive resolution.
     let ratio=Math.max(.5,Math.min(2,g.r.canvas.width / Math.max(1,w)));
     if(width!==w||height!==h||pixelRatio!==ratio){width=w;height=h;pixelRatio=ratio;renderer.setPixelRatio(ratio);renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=2*Math.atan(Math.tan(57*Math.PI/360)*(844/390)/camera.aspect)*180/Math.PI;camera.updateProjectionMatrix()}
-    let p=g.player,t=g.time||0;
-    let shake=Math.min(.015,(g.shakeA||0)*.0015);
-    cockpit.position.x=Math.sin(t*71)*shake+(p.boosting?Math.sin(t*44)*.003:0);
-    cockpit.position.y=Math.cos(t*59)*shake;
-    cockpit.position.z=(p.surge||0)*.045+(g.launchBoost||0)*.035;
+    let p=g.player,t=g.time||0,rm=g.reducedMotion&&g.reducedMotion();
+    let shake=rm?0:Math.min(.015,(g.shakeA||0)*.0015);
+    cockpit.position.x=shake?Math.sin(t*71)*shake+(p.boosting?Math.sin(t*44)*.003:0):0;
+    cockpit.position.y=shake?Math.cos(t*59)*shake:0;
+    cockpit.position.z=rm?0:(p.surge||0)*.045+(g.launchBoost||0)*.035;
     cockpit.rotation.x=Math.max(-.07,Math.min(.095,(g.launchPitch||0)*.18+(p.pitch||0)*.09));
     cockpit.rotation.z=Math.max(-.055,Math.min(.055,-(p.bank||0)*.075));
     stick.rotation.z=Math.max(-.07,Math.min(.07,(p.bank||0)*.1));
@@ -465,7 +517,10 @@ box(cockpit,0,.52,1.55,3.15,.12,.24,bone);box(cockpit,0,.59,1.55,3.00,.035,.16,d
     renderer.render(scene,camera);return renderer.domElement;
   }};
  }
- return { render(g,w,h){ if(failed)return null;try{if(!api)api=init();return api.render(g,w,h)}catch(e){failed=true;console.warn('3D cockpit unavailable; using 2D fallback',e);return null} } };
+ return {
+   warmup(){ if(failed)return;try{if(!api)api=init();api.warmup&&api.warmup()}catch(e){failed=true;} },
+   render(g,w,h){ if(failed)return null;try{if(!api)api=init();return api.render(g,w,h)}catch(e){failed=true;console.warn('3D cockpit unavailable; using 2D fallback',e);return null} }
+ };
 })();
 </script>
 <script>"use strict";
@@ -501,7 +556,7 @@ box(cockpit,0,.52,1.55,3.15,.12,.24,bone);box(cockpit,0,.59,1.55,3.00,.035,.16,d
         let comp = this.ctx.createDynamicsCompressor();
         comp.threshold.value = -16, comp.knee.value = 14, comp.ratio.value = 5, comp.attack.value = 0.003, comp.release.value = 0.22, this.master.connect(comp), comp.connect(this.ctx.destination);
         this.busM = this.ctx.createGain(), this.busA = this.ctx.createGain(), this.busM.connect(this.master), this.busA.connect(this.master);
-        await Promise.all(Object.entries(pA).map(async ([A, v]) => {
+        let dec = async ([A, v]) => {
           let f = atob(v), P = new Uint8Array(f.length);
           for (let w = 0; w < f.length; w++) P[w] = f.charCodeAt(w);
           try {
@@ -509,12 +564,21 @@ box(cockpit,0,.52,1.55,3.15,.12,.24,bone);box(cockpit,0,.59,1.55,3.00,.035,.16,d
             list || this.bufs.set(base, list = []), list.push(b);
           } catch {
           }
-        })), this.ready = true;
+        };
+        let prio = new Set(["ui", "shoot", "gunnershot", "boost", "boostend", "boostloop", "liftoff", "hit", "boom", "boombig", "warn", "missilewarn", "lock", "launch", "roll"]);
+        let ents = Object.entries(pA), batch1 = [], rest = [];
+        for (let e of ents) (prio.has(e[0].replace(/_\d+$/, "")) ? batch1 : rest).push(e);
+        await Promise.all(batch1.map(dec));
+        this.ready = true;
         let now = performance.now();
         for (let q of this.pending) now - q.t < 850 && this.play(q.name, q.vol, q.pitch, q.cd, q.pan);
         this.pending.length = 0;
         if (this.pendingLoop) for (let [nm, st] of Object.entries(this.pendingLoop)) st && st.on && this.loop(nm, st.on, st.vol);
         this.pendingLoop = null;
+        for (let i = 0; i < rest.length; i += 6) {
+          await new Promise((res) => setTimeout(res, 0));
+          await Promise.all(rest.slice(i, i + 6).map(dec));
+        }
       } catch {
         this.ctx = null;
       }
@@ -1051,10 +1115,10 @@ box(cockpit,0,.52,1.55,3.15,.12,.24,bone);box(cockpit,0,.59,1.55,3.00,.035,.16,d
         for (let c of D.f) {
           let h = c.a * 3, U = c.b * 3, k = c.c * 3, G = n[h + 2], l = n[U + 2], PA = n[k + 2], nb = (G < IA ? 1 : 0) + (l < IA ? 1 : 0) + (PA < IA ? 1 : 0);
           if (nb === 3) continue;
-          let wA = n[h], QA = n[h + 1], XA = n[U] - wA, YA = n[U + 1] - QA, aA = l - G, lA = n[k] - wA, NA = n[k + 1] - QA, dA = PA - G, gA = YA * dA - aA * NA, CA = aA * lA - XA * dA, DA = XA * NA - YA * lA, tA = hyp(gA, CA, DA);
+          let wA = n[h], QA = n[h + 1], XA = n[U] - wA, YA = n[U + 1] - QA, aA = l - G, lA = n[k] - wA, NA = n[k + 1] - QA, dA = PA - G, gA = YA * dA - aA * NA, CA = aA * lA - XA * dA, DA = XA * NA - YA * lA, tA = Math.sqrt(gA * gA + CA * CA + DA * DA);
           if (tA < 1e-9) continue;
           gA /= tA, CA /= tA, DA /= tA;
-          let sB = hyp(wA, QA, G), KA = (gA * wA + CA * QA + DA * G) / sB;
+          let sB = Math.sqrt(wA * wA + QA * QA + G * G), KA = (gA * wA + CA * QA + DA * G) / sB;
           if (KA >= 0) continue;
           if (P >= nA) break;
           let S = c.em, JA = (G + l + PA) / 3, R, X, Y;
@@ -1062,7 +1126,7 @@ box(cockpit,0,.52,1.55,3.15,.12,.24,bone);box(cockpit,0,.59,1.55,3.00,.035,.16,d
             let sun = this.cloudSun || [255, 232, 214], shd = this.cloudShd || [120, 88, 140], fog = this.cloudFog || [220, 150, 128];
             let ndl = Math.max(0, gA * kA[0] + CA * kA[1] + DA * kA[2]), upL = Math.max(0, CA * 0.55 + 0.45), tone = c.col.r / 255;
             let lit = Math.min(1, Math.max(0, ndl * 0.58 + upL * 0.42 + (tone - 0.86) * 1.25));
-            let rim = Math.pow(1 - Math.abs(KA), 2.5) * (0.3 + 0.7 * ndl) * 0.28;
+            let rm1 = Math.max(0, 1 - Math.abs(KA)), rim = rm1 * rm1 * Math.sqrt(rm1) * (0.3 + 0.7 * ndl) * 0.28;
             R = shd[0] + (sun[0] - shd[0]) * lit + sun[0] * rim;
             X = shd[1] + (sun[1] - shd[1]) * lit + sun[1] * rim * 0.85;
             Y = shd[2] + (sun[2] - shd[2]) * lit + sun[2] * rim * 0.7;
@@ -1073,7 +1137,7 @@ box(cockpit,0,.52,1.55,3.15,.12,.24,bone);box(cockpit,0,.59,1.55,3.00,.035,.16,d
               let b = 1 + Q.boost * 0.5;
               R = c.col.r * b, X = c.col.g * b, Y = c.col.b * b;
             } else {
-              let b = Math.max(0, gA * kA[0] + CA * kA[1] + DA * kA[2]), TA = Math.max(0, gA * OA[0] + CA * OA[1] + DA * OA[2]), bA = Math.pow(1 - Math.abs(KA), 4), tB = 0.4 + b * 0.82 + TA * 0.3, rB = 0.4 + b * 0.8 + TA * 0.14, eB = 0.52 + b * 0.84 + TA * 0.05;
+              let b = Math.max(0, gA * kA[0] + CA * kA[1] + DA * kA[2]), TA = Math.max(0, gA * OA[0] + CA * OA[1] + DA * OA[2]), b1 = 1 - Math.abs(KA), bA = b1 * b1 * b1 * b1, tB = 0.4 + b * 0.82 + TA * 0.3, rB = 0.4 + b * 0.8 + TA * 0.14, eB = 0.52 + b * 0.84 + TA * 0.05;
               if (R = c.col.r * tB + jA.r * bA * 0.4, X = c.col.g * rB + jA.g * bA * 0.22, Y = c.col.b * eB + jA.b * bA * 0.1, S > 0) {
                 let uA = 1 + Q.boost * 0.5;
                 R = R * (1 - S) + c.col.r * S * uA, X = X * (1 - S) + c.col.g * S * uA, Y = Y * (1 - S) + c.col.b * S * uA;
@@ -2126,7 +2190,7 @@ box(cockpit,0,.52,1.55,3.15,.12,.24,bone);box(cockpit,0,.59,1.55,3.00,.035,.16,d
   }
   var PlanetGL = class {
     constructor() {
-      this.mode = "wait", this.row = 0, this.TW = 768, this.TH = 384, this.sc = 1, this.lvl = 0, this.slow = 0, this.pw = 0, this.ph = 0;
+      this.mode = "wait", this.row = 0, this.TW = 768, this.TH = 384, this.sc = 1, this.lvl = 0, this.slow = 0, this.good = 0, this.pw = 0, this.ph = 0;
       this.t0 = new Uint8Array(this.TW * this.TH * 4), this.t1 = new Uint8Array(this.TW * this.TH * 4), this.det = null, this.snap = null, this.gl = null, this.cv = null, this.err = null;
       this.perm = new Uint8Array(512);
       let s = 1337, p = this.perm;
@@ -2258,12 +2322,17 @@ box(cockpit,0,.52,1.55,3.15,.12,.24,bone);box(cockpit,0,.59,1.55,3.00,.035,.16,d
       }
       this.mode = this.snap ? "static" : "off";
     }
-    // called once per second of play with the measured fps: step quality down, then freeze
+    // called once per second of play with the measured fps: step quality down on slow devices, recover if headroom returns
     watch(fps, dt) {
       if (this.mode !== "gl") return;
-      if (fps < 24) {
-        if (this.slow += dt, this.slow > 3.5) this.slow = 0, this.lvl === 0 ? this.lvl = 1 : this.half ? this.goStatic() : this.half = true;
-      } else this.slow = Math.max(0, this.slow - dt);
+      if (fps < 36) {
+        if (this.good = 0, this.slow += dt, this.slow > 1.8) this.slow = 0, this.lvl === 0 ? this.lvl = 1 : this.half ? (fps < 22 && this.goStatic()) : this.half = true;
+      } else {
+        this.slow = Math.max(0, this.slow - dt * 1.5);
+        if (fps > 54 && (this.lvl > 0 || this.half)) {
+          if (this.good += dt, this.good > 4.5) this.good = 0, this.half ? this.half = false : this.lvl = 0;
+        } else this.good = Math.max(0, this.good - dt);
+      }
     }
   };
   var PLANET_FS = `precision highp float;
@@ -2316,13 +2385,13 @@ void main(){
   vec3 dA = texture2D(uD, gll * 52.0).rgb;
   vec3 dB = texture2D(uD, gll * 7.0 + 0.37).rgb;
   vec3 dN = texture2D(uD, gll * 150.0 + 0.11).rgb;
-  float pF = hitG ? fbm3(rg * 42.0) : 0.5;
-  float pF2 = hitG ? fbm3(rg * 115.0 + 3.7) : 0.5;
+  float pF = (hitG && uDet > 0.02) ? fbm3(rg * 42.0) : 0.5;
+  float pF2 = (hitG && uDet > 0.25) ? fbm3(rg * 115.0 + 3.7) : pF;
   vec2 cll = ll(rotT(nc));
   vec2 cuv = vec2(cll.x / (2.0*PI) + 0.5 + uCloud, cll.y / PI + 0.5);
   float ca = texture2D(uT0, cuv).a;
   vec3 dC = texture2D(uD, cll * 38.0 + vec2(0.11, 0.53)).rgb;
-  float cF = hitC ? fbm3(rotT(nc) * 28.0 + vec3(uCloud * 6.0, 1.3, 4.1)) : 0.5;
+  float cF = (hitC && uDet > 0.02) ? fbm3(rotT(nc) * 28.0 + vec3(uCloud * 6.0, 1.3, 4.1)) : 0.5;
   float land = smoothstep(0.45, 0.55, (1.0 - B.g) + (pF - 0.5) * 0.24 * uDet);
   float ocean = 1.0 - land;
   float det = ((dA.r - 0.5) * 0.65 + (dB.r - 0.5) * 0.65 + (pF - 0.5) * 0.75 + (pF2 - 0.5) * 0.45) * (0.25 + 0.75 * uDet);
@@ -2377,13 +2446,13 @@ void main(){
 
   var CFG_KEY = "riftwake-proto-cfg", DMS = [1.0, 1.3, 1.6];
   function loadCfg() {
-    let c = { sens: 1, lefty: false, size: 1, stick: "float", inten: 1, tip: 0, rk: 0, ship: "lark", seen: 0, rbtn: 1, view: "chase", qual: "auto", fpd: 0 };
+    let c = { sens: 1, lefty: false, size: 1, stick: "float", inten: 1, tip: 0, rk: 0, ship: "lark", seen: 0, rbtn: 1, view: "chase", qual: "auto", fpd: 0, autofire: 0, motion: 0 };
     try {
       let q = JSON.parse(localStorage.getItem(CFG_KEY) || "{}");
       for (let k in c) k in q && typeof q[k] === typeof c[k] && (c[k] = q[k]);
     } catch (e) {
     }
-    return c.fpd || (c.view = "first", c.fpd = 1), c.sens = Math.min(1.6, Math.max(0.6, c.sens)), c.size = Math.min(1.3, Math.max(0.8, c.size)), c.stick = c.stick === "fixed" ? "fixed" : "float", c.view = c.view === "first" ? "first" : "chase", c.qual = c.qual === "sharp" ? "sharp" : "auto", c.rbtn = c.rbtn ? 1 : 0, c.inten = Math.min(2, Math.max(0, c.inten | 0)), c;
+    return c.fpd || (c.view = "first", c.fpd = 1), c.sens = Math.min(1.6, Math.max(0.6, c.sens)), c.size = Math.min(1.3, Math.max(0.8, c.size)), c.stick = c.stick === "fixed" ? "fixed" : "float", c.view = c.view === "first" ? "first" : "chase", c.qual = c.qual === "sharp" ? "sharp" : "auto", c.rbtn = c.rbtn ? 1 : 0, c.autofire = c.autofire ? 1 : 0, c.motion = c.motion ? 1 : 0, c.inten = Math.min(2, Math.max(0, c.inten | 0)), c;
   }
   var ICO_CACHE = {};
   function iconImg(id, col) {
@@ -2416,11 +2485,16 @@ var hA = class {
       E(this, "sel", 0);
       E(this, "carX", 0);
       E(this, "homeT", 0);
-      E(this, "player", { x: 0, y: 0, tx: 0, ty: 0, vx: 0, vy: 0, hull: 110, max: 110, grace: 0, rolling: false, rollT: 0, rollCd: 0, rollCh: 1, rollLen: 0.55, rollRef: false, rollDir: 1, fireCd: 0, boostE: 100, boosting: false, surge: 0, lockT: 0, lockAdd: 0, locks: [], lockCd: 0, bank: 0, pitch: 0, spin: 0, deflects: 0, dead: false, deadT: 0 });
+      E(this, "player", { x: 0, y: 0, tx: 0, ty: 0, vx: 0, vy: 0, hull: 110, max: 110, grace: 0, rolling: false, rollT: 0, rollCd: 0, rollCh: 1, rollLen: 0.55, rollRef: false, rollDir: 1, fireCd: 0, boostE: 100, boosting: false, boostLock: false, boostCool: 0, surge: 0, lockT: 0, lockAdd: 0, locks: [], lockCd: 0, bank: 0, pitch: 0, spin: 0, deflects: 0, dead: false, deadT: 0 });
       E(this, "shipInst");
       E(this, "ents", []), E(this, "wrecks", []), E(this, "rkSalvo", null), E(this, "rkSalvoCd", 0), E(this, "HOST", { gunner: 1, drone: 1, seeker: 1, rocket: 1, mine: 1 }), E(this, "hostCap", 12), E(this, "capDrops", 0);
       E(this, "bolts", []);
       E(this, "parts", []);
+      E(this, "_ppool", []);
+      E(this, "_afSort", []);
+      E(this, "_hudRk", []);
+      E(this, "_hudSk", []);
+      E(this, "_stB", [[], [], [], []]);
       E(this, "pops", []);
       E(this, "scenery", []);
       E(this, "dust", []);
@@ -2493,7 +2567,26 @@ var hA = class {
         let P = V(A[f % A.length]);
         this.resetScenery(P, v, true), this.scenery.push({ inst: P, spin: (v() - 0.5) * 0.6 });
       }
-      this.bindInput();
+      this.syncMotion(), this.bindInput();
+    }
+    reducedMotion() {
+      if (this.cfg && this.cfg.motion) return true;
+      return !!(this._rmMQ && this._rmMQ.matches);
+    }
+    syncMotion() {
+      if (!this._rmMQ && typeof matchMedia === "function") {
+        this._rmMQ = matchMedia("(prefers-reduced-motion: reduce)");
+        let fn = () => this.syncMotion();
+        this._rmMQ.addEventListener ? this._rmMQ.addEventListener("change", fn) : this._rmMQ.addListener && this._rmMQ.addListener(fn);
+      }
+      typeof document !== "undefined" && document.body && document.body.classList.toggle("reduce-motion", this.reducedMotion());
+    }
+    announce(msg) {
+      if (!msg || typeof document === "undefined") return;
+      let el = document.getElementById("a11yLive");
+      if (!el) return;
+      if (el.textContent === msg) el.textContent = "";
+      el.textContent = msg;
     }
     placeCloud(c, rnd, init = false, cx = 0) {
       let layer = c.idx % 10;
@@ -2865,7 +2958,7 @@ var hA = class {
     resetField() {
       this.ents.length = 0, this.wrecks.length = 0, this.rkSalvo = null, this.rkSalvoCd = 0, this.sqFire.clear(), this.bolts.length = 0, this.parts.length = 0, this.pops.length = 0, this.boss = null, this.pickT = 0, this.bPrev = this.bOn = this.bOff = this.bPending = false, this.keys.clear(), this.fireHeld = this.lockHeld = this.boostHeld = false, this.pointer.active = false, this.resetClouds();
       let B = this.player;
-      B.x = B.tx = 0, B.y = B.ty = 0, B.vx = B.vy = 0, B.grace = 1.2, B.rolling = false, B.rollCd = 0, B.rollCh = this.rollMax(), B.rollRef = false, B.boostE = 100, B.boosting = false, B.surge = 0, B.locks = [], B.lockT = 0, B.lockCd = 0, B.lockCdMax = 1, B.dead = false, B.deadT = 0, B.deflects = 0, this.shipInst.visible = true, this.scriptI = 0, this.bossDownT = 0, this.chainT = 0, this.chainN = 0, this.wing = null, this.gun = { cd: 0.6, scan: 0, tgt: null, yaw: 0, pit: 0, dcd: 0, flash: 0, act: 0, shotT: -9, defT: -9, lvT: -9, side: 1, kills: 0, intercepts: 0 }, this.mid = null;
+      B.x = B.tx = 0, B.y = B.ty = 0, B.vx = B.vy = 0, B.grace = 1.2, B.rolling = false, B.rollCd = 0, B.rollCh = this.rollMax(), B.rollRef = false, B.boostE = 100, B.boosting = false, B.boostLock = false, B.boostCool = 0, B.surge = 0, B.locks = [], B.lockT = 0, B.lockCd = 0, B.lockCdMax = 1, B.dead = false, B.deadT = 0, B.deflects = 0, this.shipInst.visible = true, this.scriptI = 0, this.bossDownT = 0, this.chainT = 0, this.chainN = 0, this.wing = null, this.gun = { cd: 0.6, scan: 0, tgt: null, yaw: 0, pit: 0, dcd: 0, overT: 1.5, autoMslT: 2.0, flash: 0, act: 0, shotT: -9, defT: -9, lvT: -9, side: 1, kills: 0, intercepts: 0, paintPts: [] }, this.mid = null;
     }
     retryBoss() {
       this.state !== "over" && !this.player.dead || (this.retries++, this.bossBonus = Math.max(1e3, Math.floor(this.bossBonus / 2)), this.state = "play", this.resetField(), this.player.hull = this.player.max, this.combo = 0, this.endT = 0, this.resultCache = null, this.queue.length > 0 && (this.mode !== "sector" || this.stage === "boss") ? this.beginBoss() : (this.stage = "waves", this.waveT = 0, this.buildScript()), this.onState("play"));
@@ -2908,16 +3001,21 @@ var hA = class {
       this.toastText = B, this.toastT = A;
     }
     shake(B) {
-      this.shakeA = Math.max(this.shakeA, B);
+      this.reducedMotion() || (this.shakeA = Math.max(this.shakeA, B));
     }
     flashScreen(B, A, v, f) {
-      this.flashRGBA = { r: B, g: A, b: v, a: f };
+      let al = this.reducedMotion() ? Math.min(0.14, f * 0.35) : f;
+      this.flashRGBA = { r: B, g: A, b: v, a: al };
     }
     burst(B, A, v, f, P) {
-      for (let w = 0; w < v; w++) {
-        this.parts.length > 520 && this.parts.shift();
-        let C = Math.random() * Math.PI * 2, Q = Math.random() * 2 - 1, D = f * (0.3 + Math.random() * 0.9);
-        this.parts.push({ x: B[0], y: B[1], z: B[2], vx: Math.cos(C) * Math.sqrt(1 - Q * Q) * D, vy: Math.sin(C) * Math.sqrt(1 - Q * Q) * D, vz: Q * D, life: 0.35 + Math.random() * 0.5, max: 0.85, col: A, size: P * (0.5 + Math.random()) });
+      let pool = this._ppool || (this._ppool = []), rm = this.reducedMotion();
+      let cnt = rm ? Math.max(1, Math.ceil(v * 0.45)) : v;
+      for (let w = 0; w < cnt; w++) {
+        if (this.parts.length >= 280) pool.push(this.parts.pop());
+        let C = Math.random() * Math.PI * 2, Q = Math.random() * 2 - 1, sq = Math.sqrt(1 - Q * Q), D = f * (0.3 + Math.random() * 0.9);
+        let p = pool.length ? pool.pop() : {};
+        p.x = B[0], p.y = B[1], p.z = B[2], p.vx = Math.cos(C) * sq * D, p.vy = Math.sin(C) * sq * D, p.vz = Q * D, p.life = 0.35 + Math.random() * 0.5, p.max = 0.85, p.col = A, p.size = P * (0.5 + Math.random());
+        this.parts.push(p);
       }
     }
     popup(B, A, v = "#ffe1a8", f = 18) {
@@ -2972,7 +3070,12 @@ var hA = class {
     }
     hudLeft(A, P, D, e, r) {
       let w = this.player, T = this.time;
-      this.touchUI || (A.fillStyle = "rgba(236,230,216,0.15)", A.fillRect(D, D + r + 36 * P, e * 0.5, 4 * P), A.fillRect(D, D + r + 43 * P, e * 0.5, 4 * P), A.fillStyle = w.boosting ? "#ffd9a0" : "#ff9a4a", A.fillRect(D, D + r + 36 * P, e * 0.5 * (w.boostE / 100), 4 * P), A.fillStyle = w.lockCd > 0 ? "#ff9a4a" : "#c6f542", A.fillRect(D, D + r + 43 * P, e * 0.5 * (w.lockCd > 0 ? 1 - w.lockCd / w.lockCdMax : 1), 4 * P), this.drawRollPips(A, P, D, D + r + 50 * P, e * 0.5));
+      if (!this.touchUI) {
+        A.fillStyle = "rgba(236,230,216,0.15)", A.fillRect(D, D + r + 36 * P, e * 0.5, 4 * P), A.fillRect(D, D + r + 43 * P, e * 0.5, 4 * P);
+        A.fillStyle = w.boostLock ? (Math.sin(T * 14) > 0 ? "#ff5a4a" : "#ff9a4a") : w.boosting ? "#ffd9a0" : "#ff9a4a";
+        A.fillRect(D, D + r + 36 * P, e * 0.5 * (w.boostE / 100), 4 * P);
+        A.fillStyle = w.lockCd > 0 ? "#ff9a4a" : "#c6f542", A.fillRect(D, D + r + 43 * P, e * 0.5 * (w.lockCd > 0 ? 1 - w.lockCd / w.lockCdMax : 1), 4 * P), this.drawRollPips(A, P, D, D + r + 50 * P, e * 0.5);
+      }
       let gy = D + r + (this.touchUI ? 40 : 54) * P, gp = this.cfg.view !== "first" && this.gun && !this.homeLike, cy = gy + (gp ? (this.touchUI ? 34 : 40) * P : 0), cs = 27 * P, n = 0;
       gp && (A.fillStyle = "rgba(11,8,32,0.55)", A.fillRect(D - 4, gy + (this.touchUI ? -2 : 4) * P, 112 * P, 31 * P), this.gunnerTag(A, D, gy + (this.touchUI ? 10 : 16) * P, 10 * P, "left"));
       if (!this.homeLike) for (let [id, lv] of Object.entries(this.ups || {})) {
@@ -3433,29 +3536,32 @@ var hA = class {
       return lv;
     }
     gunTarget(A) {
-      let cands = [];
+      let cands = this._gCands || (this._gCands = []);
+      cands.length = 0;
+      let hasGd = this.up("gundmg") > 0;
       for (let e of this.ents) {
-        if (!e.alive || e.kind === "rock" || e.kind === "ring" || e.kind === "crate" || e.kind === "rocket" || e.z < 4 || e.z > 58) continue;
-        if (e.shield && e.state === "hold" && !(e.shDown > 0) && !this.up("gundmg")) continue;
-        let d = hyp(e.x - A.x, e.y - A.y, e.z) - (e.kind === "seeker" || e.state === "dash" ? 8 : 0) - (e.ace || e.cruiser ? 10 : 0);
+        if (!e.alive || e.kind === "rock" || e.kind === "ring" || e.kind === "crate" || e.z < 1.5 || e.z > 70) continue;
+        if (e.kind === "rocket" && e.state !== "fly") continue;
+        let sh = e.shield && e.state === "hold" && !(e.shDown > 0) && !hasGd;
+        let d = hyp(e.x - A.x, e.y - A.y, e.z) - (e.kind === "seeker" || e.state === "dash" ? 8 : 0) - (e.ace || e.cruiser ? 10 : 0) + (e.kind === "mine" ? 22 : e.kind === "rocket" ? 16 : sh ? 28 : 0);
         cands.push({ d, ent: e, p: [e.x, e.y, e.z], v: [e.vx || 0, e.vy || 0, e.vz || 0] });
       }
       for (let q of this.bossSpheres()) {
         if (q.part.kind === "armor" || !q.part.exposed && q.part.exposed !== undefined) continue;
         let c = q.s.c;
-        if (c[2] < 4 || c[2] > 70) continue;
+        if (c[2] < 1.5 || c[2] > 74) continue;
         let d = hyp(c[0] - A.x, c[1] - A.y, c[2]) - 14;
-        cands.push({ d, part: q.part, p: [c[0], c[1], c[2]], v: [0, 0, 0] });
+        cands.push({ d, part: q.part, boss: q.boss, p: [c[0], c[1], c[2]], v: [0, 0, 0] });
       }
       cands.sort((p, q) => p.d - q.d);
       if (this.gun) {
         let maxP = (this.up("gunpaint") > 0 || this.up("ai_4a") > 0) ? (this.up("ai_4a") ? 2 : 1) : 0;
-        let pts = [];
+        let pts = this.gun.paintPts || (this.gun.paintPts = []);
+        pts.length = 0;
         for (let i = 0; i < maxP && i < cands.length; i++) {
           let c = cands[i];
           c.ent && (c.ent.painted = this.time + 1.8), c.part && (c.part.painted = this.time + 1.8), pts.push(c.p);
         }
-        this.gun.paintPts = pts;
       }
       return cands[0] || null;
     }
@@ -3465,11 +3571,26 @@ var hA = class {
       let g = this.gun || (this.gun = { cd: 0.6, scan: 0, tgt: null, yaw: 0, pit: 0, dcd: 0, overT: 1.5, autoMslT: 2.0, flash: 0, act: 0, shotT: -9, defT: -9, lvT: -9, side: 1, kills: 0, intercepts: 0, paintPts: [] });
       if (!this.cfg.gnr) this.cfg.gnr = 1, this.saveCfg(), this.toast("Your Ship AI locks targets automatically and upgrades with Ship AI cards.", 3.2);
       let lv = this.syncGunLv(false), lvB = lv - 1;
-      g.cd -= B, g.dcd -= B, g.scan -= B, g.overT = (g.overT ?? 1.5) - B, g.autoMslT = (g.autoMslT ?? 2.0) - B, g.flash = Math.max(0, g.flash - B);
+      g.cd = Math.max(-0.05, g.cd - B), g.dcd = Math.max(-0.05, g.dcd - B), g.scan -= B, g.overT = Math.max(-0.05, (g.overT ?? 1.5) - B), g.autoMslT = Math.max(-0.05, (g.autoMslT ?? 2.0) - B), g.flash = Math.max(0, g.flash - B);
+      if (g.tgt) {
+        if (g.tgt.ent) {
+          let e = g.tgt.ent;
+          if (!e.alive || e.z < 1.5 || e.z > 70) g.tgt = null, g.scan = 0;
+          else g.tgt.p[0] = e.x, g.tgt.p[1] = e.y, g.tgt.p[2] = e.z, g.tgt.v[0] = e.vx || 0, g.tgt.v[1] = e.vy || 0, g.tgt.v[2] = e.vz || 0;
+        } else if (g.tgt.part) {
+          let prt = g.tgt.part, bs = g.tgt.boss || this.boss;
+          if (!bs || bs.dead || bs.dying > 0 || !prt.alive || prt.exposed === false) g.tgt = null, g.scan = 0;
+          else {
+            let s0 = bs.worldSpheres(prt)[0];
+            if (s0 && s0.c[2] >= 1.5 && s0.c[2] <= 74) g.tgt.p[0] = s0.c[0], g.tgt.p[1] = s0.c[1], g.tgt.p[2] = s0.c[2];
+            else g.tgt = null, g.scan = 0;
+          }
+        }
+      }
       let mx = A.x, my = A.y - 0.36, mz = 2.15;
-      if (g.scan <= 0 && (g.scan = 0.16, g.tgt = this.gunTarget(A)), g.tgt) {
+      if (g.scan <= 0 && (g.scan = 0.14, g.tgt = this.gunTarget(A)), g.tgt) {
         let t = g.tgt, dx = t.p[0] - mx, dy = t.p[1] - my, dz = Math.max(1, t.p[2] - mz);
-        g.yaw += (Math.atan2(dx, dz) - g.yaw) * (1 - Math.exp(-15 * B)), g.pit += (Math.atan2(dy, Math.hypot(dx, dz)) - g.pit) * (1 - Math.exp(-15 * B));
+        g.yaw += (Math.atan2(dx, dz) - g.yaw) * (1 - Math.exp(-16 * B)), g.pit += (Math.atan2(dy, Math.hypot(dx, dz)) - g.pit) * (1 - Math.exp(-16 * B));
       } else g.yaw += (0 - g.yaw) * (1 - Math.exp(-5 * B)), g.pit += (0 - g.pit) * (1 - Math.exp(-5 * B));
       let gd = this.up("gundef"), ag = this.up("ai_4b"), defTier = gd > 0 ? gd + (lv >= 3 ? 1 : 0) + (ag ? 2 : 0) : (lv >= 2 || ag) ? (ag ? 2.5 : 0.5) : 0;
       if (defTier > 0 && g.dcd <= 0) {
@@ -3549,7 +3670,7 @@ var hA = class {
       if (!g || this.player.dead) return;
       let lv = this.gunLv || 1, lvUp = T - (g.lvT ?? -9) < 1.3;
       let br = this.up("ai_5a") ? "OVERMIND" : this.up("ai_5b") ? "SANCTUARY" : this.up("ai_4a") ? "STRIKER" : this.up("ai_4b") ? "AEGIS" : this.up("gundef") > 0 ? "AEGIS" : this.up("gunpaint") > 0 ? "PAINT" : this.up("gunsplit") > 0 ? "ARRAY" : (this.up("gunrate") > 0 || this.up("gundmg") > 0) ? "STRIKE" : lv >= 2 ? "AUTO" : "";
-      let st = lvUp ? ["LEVEL UP!", "#fff1d6"] : T - g.defT < 0.4 ? ["INTERCEPT", "#bff0ff"] : g.tgt && T - g.shotT < 0.3 ? ["FIRING", "#6ad7ff"] : g.tgt ? ["TRACKING", "#9fdcf0"] : ["SCANNING", "rgba(160,205,225,0.6)"], tw = fs * 8.6;
+      let st = lvUp ? ["LEVEL UP!", "#fff1d6"] : T - g.defT < 0.4 ? ["INTERCEPT", "#bff0ff"] : g.tgt && T - g.shotT < 0.3 ? ["FIRING", "#6ad7ff"] : g.tgt ? ["TRACKING", "#9fdcf0"] : ["SCANNING", "rgba(190,225,245,0.82)"], tw = fs * 8.6;
       A.save(), A.textAlign = align, A.textBaseline = "alphabetic";
       let x0 = align === "right" ? x - tw : x;
       A.fillStyle = lvUp ? "#ffe1a8" : st[1], A.font = `700 ${fs}px ${gB}`, A.fillText(`◈ SHIP AI${br ? " · " + br : ""}`, x, y), A.font = `800 ${fs * 1.05}px ${gB}`, A.fillText(st[0], x, y + fs * 1.25);
@@ -3620,7 +3741,8 @@ var hA = class {
         for (let b of this.bolts) if (!b.friendly && hyp(b.x - w.x, b.y - w.y, b.z) < 8) b.life = 0;
         this.burst([w.x, w.y, 0.5], "#fff1d6", 34, 8, 1.1), this.flashScreen(180, 230, 255, 0.45), this.popup("BASTION SURGE!", [w.x, w.y + 1, 1], "#6ad7ff", 22), this.sfx.play("levelup", 0.85, 0.95);
       }
-      return this.hits++, this.dmgLog.push({ t: this.runT, src: A, tell: v, dist: f, rad: P, amount: B }), this.shake(7), this.hitstop = 0.055, this.hurtVig = 1, this.flashScreen(255, 70, 60, this.cfg.view === "first" ? 0 : 0.35), this.sfx.play("hurt", 1, 1), this.combo = 0, this.burst([w.x, w.y, 0], "#ff9a6a", 14, 5, 0.7), w.hull <= 0 && (w.hull = 0, w.dead = true, w.deadT = 0, this.burst([w.x, w.y, 0], "#ffd9a0", 40, 9, 1.1), this.burst([w.x, w.y, 0], "#ff7a3d", 30, 6, 1.4), this.sfx.play("boombig", 1, 1), this.shipInst.visible = false, this.shake(12), this.finish(false)), true;
+      let rm = this.reducedMotion();
+      return this.hits++, this.dmgLog.push({ t: this.runT, src: A, tell: v, dist: f, rad: P, amount: B }), this.shake(7), this.hitstop = rm ? 0 : 0.055, this.hurtVig = rm ? 0.35 : 1, this.flashScreen(255, 70, 60, this.cfg.view === "first" ? 0 : 0.35), this.sfx.play("hurt", 1, 1), this.combo = 0, this.burst([w.x, w.y, 0], "#ff9a6a", 14, 5, 0.7), w.hull <= 0 && (w.hull = 0, w.dead = true, w.deadT = 0, this.burst([w.x, w.y, 0], "#ffd9a0", 40, 9, 1.1), this.burst([w.x, w.y, 0], "#ff7a3d", 30, 6, 1.4), this.sfx.play("boombig", 1, 1), this.shipInst.visible = false, this.shake(12), this.finish(false)), true;
     }
     candidates() {
       let B = [];
@@ -3646,7 +3768,17 @@ var hA = class {
         return;
       }
       let lockOk = this.liftLock();
-      A.boosting = this.boostHeld && A.boostE > 4, A.boostE = u(A.boostE + (A.boosting ? (lockOk ? 0 : -38) : 16) * B, 0, 100), A.surge += ((A.boosting && !lockOk ? 1 : 0) - A.surge) * (1 - Math.exp(-14 * B)), !!A.boosting !== !!this.bPrev && (A.boosting ? (this.state === "play" && (this.bOff ?? 9) > 0.5 && this.sfx.play("boost", 0.9, 1, 0.3), this.bOn = 0) : (this.bOn || 0) > 0.35 && this.sfx.play("boostend", 0.8, 1, 0.3), this.bOff = 0, this.bPrev = !!A.boosting), A.boosting ? this.bOn = (this.bOn || 0) + B : this.bOff = (this.bOff ?? 9) + B;
+      A.boostCool = Math.max(0, (A.boostCool || 0) - B);
+      A.boostLock && A.boostCool <= 0 && (A.boostE >= 22 || !this.boostHeld && A.boostE >= 16) && (A.boostLock = false);
+      if (lockOk) {
+        A.boosting = !!(this.boostHeld && A.boostE > 4);
+      } else if (this.boostHeld && !A.boostLock && (A.boosting ? A.boostE > 0 : A.boostE >= 8)) {
+        A.boosting = true, A.boostE = Math.max(0, A.boostE - 38 * B);
+        A.boostE <= 0.5 && (A.boostE = 0, A.boosting = false, A.boostLock = true, A.boostCool = 0.85, this.sfx.play("tell", 0.32, 0.55, 0.25));
+      } else {
+        A.boosting = false, A.boostE = Math.min(100, A.boostE + 16 * B);
+      }
+      A.surge += ((A.boosting && !lockOk ? 1 : 0) - A.surge) * (1 - Math.exp(-14 * B)), !!A.boosting !== !!this.bPrev && (A.boosting ? (this.state === "play" && (this.bOff ?? 9) > 0.5 && this.sfx.play("boost", 0.9, 1, 0.3), this.bOn = 0) : (this.bOn || 0) > 0.35 && this.sfx.play("boostend", 0.8, 1, 0.3), this.bOff = 0, this.bPrev = !!A.boosting), A.boosting ? this.bOn = (this.bOn || 0) + B : this.bOff = (this.bOff ?? 9) + B;
       let f = 14 * v.speed * (A.boosting ? 1.6 : 1), P = 0, w = 0;
       (this.keys.has("arrowleft") || this.keys.has("a")) && (P -= 1), (this.keys.has("arrowright") || this.keys.has("d")) && (P += 1), (this.keys.has("arrowup") || this.keys.has("w")) && (w += 1), (this.keys.has("arrowdown") || this.keys.has("s")) && (w -= 1), (P || w) && (A.tx = u(A.tx + P * f * B, -J, J), A.ty = u(A.ty + w * f * B, -p, p));
       let SK = this.stick;
@@ -3670,7 +3802,7 @@ var hA = class {
       reg > 0 && this.time - this.lastHitT >= 4 && A.hull < A.max && (A.hull = Math.min(A.max, A.hull + reg * B));
       let I = 0.115 / (v.fire * (1 + 0.2 * this.up("rapid")) * (this.up("guns_4a") ? 1.35 : 1));
       this.liftLock() && (A.ty = -3.6);
-      if (this.fireHeld && A.fireCd <= 0 && !A.rolling && !this.liftLock()) {
+      if ((this.fireHeld || this.cfg.autofire && !this.bot) && A.fireCd <= 0 && !A.rolling && !this.liftLock()) {
         A.fireCd = I, this.shotSeq = (this.shotSeq || 0) + 1;
         let H = this.shipModels.get(v.id).muzzles, fpv = this.cfg.view === "first", g4a = this.up("guns_4a"), g5a = this.up("guns_5a"), g4b = this.up("guns_4b"), g5b = this.up("guns_5b");
         let baseDmg = 1 * (g5a ? 1.35 : 1) * (g4b ? 1.75 : 1), pn = this.up("pierce") + (g4b ? 2 : 0) + (g5a ? 1 : 0), br = g5b ? 0.26 : 0.13;
@@ -3806,7 +3938,7 @@ var hA = class {
       let A = B, e2 = this.env = this.homeLike ? envAt(0, 0) : envAt(this.chapter | 0, Math.min(1, (this.envT || 0) / ENV_LEN[this.chapter | 0]));
       this.sTint = { r: e2.scn[0], g: e2.scn[1], b: e2.scn[2] }, this.sTintA = e2.scA, this.plPhi += B * 0.0022, this.plCloud += B * 4e-4, this.climbA += ((this.homeLike || this.chapter ? 0 : (this.airfield ? sstep(3.8, 5.6, this.launchT) * (this.cfg.view === "first" ? 1.3 : 1) : 1) * 0.32 * (1 - sstep(0.12, 0.72, Math.min(1, (this.envT || 0) / ENV_LEN[0])))) - this.climbA) * (1 - Math.exp(-1.5 * B));
       if (this.time += A, this.hitstop > 0 && (this.hitstop -= A, A *= 0.05), this.shakeA *= Math.exp(-9 * B), this.flashRGBA.a = Math.max(0, this.flashRGBA.a - B * 2.2), this.zoneFxA = Math.max(0, (this.zoneFxA || 0) - B * 0.85), this.hurtVig = Math.max(0, this.hurtVig - B * 1.6), this.toastT = Math.max(0, this.toastT - B), this.homeLike) {
-        this.homeT += B, this.carX += (this.view - this.carX) * (1 - Math.exp(-9 * B)), this.stepScenery(B, 10);
+        this.homeT += B, this.carX += (this.view - this.carX) * (1 - Math.exp(-9 * B)), this.stepScenery(B, 10), this.pl && this.pl.mode === "wait" && this.pl.work(2.2) && this.pl.upload();
         return;
       }
       if (!this.paused) {
@@ -3872,6 +4004,7 @@ var hA = class {
       v.manT = (v.manT ?? 1.8) - B;
       v.evT = Math.max(0, (v.evT ?? 0) - B);
       v.rollEvT = Math.max(0, (v.rollEvT ?? 0) - B);
+      v.orbT = (v.orbT ?? (v.id * 0.83)) + B * (v.ace ? 1.15 : P ? 0.82 : 1.0);
       if (v.tx === void 0) v.tx = v.bx, v.ty = v.by, v.tz = v.tz ?? v.hold, v.vx = v.vx || 0, v.vy = v.vy || 0, v.vz = v.vz || 0, v.bank = 0;
       let idealZ = v.sniper ? 27 : P ? 24 : v.ace ? 20.5 : 21;
       let mate = null, md = 99;
@@ -3901,6 +4034,7 @@ var hA = class {
         1 - u((v.fireCd || 0) / 2.0, 0, 1)
       ]);
       v.nnCommit = nn[4];
+      let mvx = v.sniper ? 10.5 : P ? 8.8 : 13.5, laneOff = v.sqId ? ((v.sqSlot % 3) - 1) * 3.2 : 0, ph = v.phase || 0;
       if (v.sniper && v.state === "tell") {
         v.tx = v.x, v.ty = v.y, v.tz = 26.5;
       } else if (v.dodgeCd <= 0 && nearUrg > 0.16 && (nn[3] > -0.15 || nearUrg > 0.45)) {
@@ -3908,31 +4042,43 @@ var hA = class {
         if (v.x > 8.2 && sx > 0 || v.x < -8.2 && sx < 0) sx = -sx;
         let sy = Math.abs(nearDy) > 0.2 ? Math.sign(nearDy) : (v.y > 0.4 ? -1 : 1);
         if (v.y > 2.0 && sy > 0 || v.y < -2.0 && sy < 0) sy = -sy;
-        v.evDir = sx, v.evY = sy, v.evT = P ? 0.55 : 0.65, v.manT = Math.max(v.manT, 1.1);
+        v.evDir = sx, v.evY = sy, v.evT = P ? 0.52 : 0.6, v.manT = Math.max(v.manT, 1.1);
         v.tx = u(v.x + sx * (P ? 4.2 : 5.4), -10.8, 10.8), v.ty = u(v.y + sy * 1.35, -2.4, 2.4), v.tz = u(idealZ + 2.2, 16, 30);
         if (!P || v.ace) v.rollEvT = 0.44, v.rollDir = -sx;
         v.dodgeCd = P ? 1.25 : 0.9;
-      } else if (v.manT <= 0 && v.evT <= 0) {
-        let mvx = v.sniper ? 10.5 : P ? 8.5 : 13.5, laneOff = v.sqId ? ((v.sqSlot % 3) - 1) * 3.4 : 0;
+      } else if (v.evT <= 0) {
         let cov = null, bestZ = 99;
         for (let o of this.ents) if (o.alive && o.kind === "rock" && o.z > 12 && o.z < 34 && o.z < bestZ && Math.abs(o.x - v.x) < 6.5) cov = o, bestZ = o.z;
         if (v.sniper) {
-          v.man = "perch", v.manT = 2.0 + Math.random() * 0.9;
-          let sd = v.x >= 0 ? 1 : -1;
-          if (nn[0] * sd < -0.25 || Math.random() < 0.35) sd = -sd;
-          v.tx = u(sd * (5.2 + Math.random() * 4.8), -10.5, 10.5), v.ty = u((nn[1] >= 0 ? 1 : -1) * (1.0 + Math.random() * 1.1), -2.3, 2.3), v.tz = 27;
-        } else if (cov && Math.random() < 0.38) {
+          if (v.manT <= 0) {
+            v.man = "perch", v.manT = 2.1 + Math.random() * 0.9;
+            let sd = v.x >= 0 ? 1 : -1;
+            if (nn[0] * sd < -0.25 || Math.random() < 0.35) sd = -sd;
+            v.gx = u(sd * (5.2 + Math.random() * 4.8), -10.2, 10.2), v.gy = u((nn[1] >= 0 ? 1 : -1) * (0.95 + Math.random() * 1.05), -2.2, 2.2);
+          }
+          let sm = 1 - Math.exp(-2.8 * B);
+          v.tx += ((v.gx ?? v.bx) + Math.sin(v.orbT * 0.8 + ph) * 0.6 - v.tx) * sm;
+          v.ty += ((v.gy ?? v.by) + Math.cos(v.orbT * 1.1 + ph) * 0.35 - v.ty) * sm;
+          v.tz += (27 - v.tz) * sm;
+        } else if (cov && Math.random() < 0.04 && v.manT <= 0) {
           v.man = "cover", v.manT = 1.8;
           let sd = cov.x > A.x ? 1 : -1;
-          v.tx = u(cov.x + sd * ((cov.r || 1) + 2.0), -10.5, 10.5), v.ty = u(cov.y + (cov.y > 0 ? -0.9 : 0.9), -2.3, 2.3), v.tz = u(cov.z + 3.0, 17, 29);
+          v.gx = u(cov.x + sd * ((cov.r || 1) + 2.0), -10.4, 10.4), v.gy = u(cov.y + (cov.y > 0 ? -0.9 : 0.9), -2.2, 2.2), v.gz = u(cov.z + 3.0, 17, 29);
+        } else if (v.man === "cover" && v.manT > 0) {
+          let sm = 1 - Math.exp(-3.4 * B);
+          v.tx += ((v.gx ?? v.x) - v.tx) * sm, v.ty += ((v.gy ?? v.y) - v.ty) * sm, v.tz += ((v.gz ?? idealZ) - v.tz) * sm;
         } else {
-          v.manT = 1.65 + Math.random() * 0.85;
-          let pincerSide = mate ? (v.x === mate.x ? (v.id < mate.id ? -1 : 1) : (v.x < mate.x ? -1 : 1)) : (v.arcDir || (v.x >= 0 ? -1 : 1));
-          v.arcDir = pincerSide;
-          let aimLeadX = A.x + (A.vx || 0) * 0.25 + nn[0] * (mvx * 0.35) + pincerSide * (P ? 4.2 : 4.4) + laneOff * 0.45;
-          v.tx = u(aimLeadX, -10.6, 10.6);
-          v.ty = u(A.y * 0.45 + nn[1] * 2.0 + (mate ? (v.id < mate.id ? -0.55 : 0.55) : 0), -2.35, 2.35);
-          v.tz = u(idealZ - nn[2] * 5.2 + (v.sqSlot % 3) * 1.4 + (v.id % 2) * 1.8, 15.5, 30);
+          v.man = "weave";
+          let pincerSide = v.arcDir || (v.x >= 0 ? -1 : 1);
+          if (mate && v.manT <= 0) pincerSide = v.x === mate.x ? (v.id < mate.id ? -1 : 1) : (v.x < mate.x ? -1 : 1), v.arcDir = pincerSide, v.manT = 2.0 + Math.random() * 0.8;
+          let orbX = Math.sin(v.orbT * 1.05 + ph) * (P ? 3.2 : 3.9) + Math.cos(v.orbT * 0.48 + ph) * 1.4;
+          let orbY = Math.sin(v.orbT * 1.38 + ph * 1.7) * 0.92;
+          let orbZ = Math.cos(v.orbT * 0.82 + ph) * 2.5;
+          let gx = u(A.x * 0.65 + (A.vx || 0) * 0.22 + nn[0] * (mvx * 0.28) + orbX + pincerSide * (P ? 3.0 : 3.2) + laneOff * 0.42, -10.5, 10.5);
+          let gy = u(A.y * 0.42 + nn[1] * 1.4 + orbY + (mate ? (v.id < mate.id ? -0.45 : 0.45) : 0), -2.3, 2.3);
+          let gz = u(idealZ - nn[2] * 3.8 + orbZ + (v.sqSlot % 3) * 1.3 + (v.id % 2) * 1.5, 15.5, 30);
+          let sm = 1 - Math.exp(-3.5 * B);
+          v.tx += (gx - v.tx) * sm, v.ty += (gy - v.ty) * sm, v.tz += (gz - v.tz) * sm;
         }
       }
       let ax = 0, ay = 0;
@@ -3958,16 +4104,16 @@ var hA = class {
           }
         }
       }
-      let mvx = v.sniper ? 10.5 : P ? 9.2 : 13.5, macc = v.sniper ? 14 : P ? (Math.hypot(ax, ay) > 8 ? 16 : 11.5) : 18;
+      let macc = v.sniper ? 13 : P ? (Math.hypot(ax, ay) > 8 ? 16 : 11) : 16.5;
       if (v.evT > 0 && mate && Math.abs(mate.z - v.z) < 6 && (mate.x - v.x) * (v.evDir || 1) > 0 && Math.abs(mate.x - v.x) < 5.6 && Math.abs(mate.y - v.y) < 2.2) {
         v.evDir = -(v.evDir || 1);
       }
       if (v.evT > 0 && (v.x > 10.2 && (v.evDir || 1) > 0 || v.x < -10.2 && (v.evDir || 1) < 0)) v.evDir = -(v.evDir || 1);
-      let baseVx = v.evT > 0 ? (v.evDir || 1) * mvx * 0.85 : (v.tx - v.x) * (P ? 2.4 : 3.0);
-      let baseVy = v.evT > 0 ? (v.evY || 1) * mvx * 0.42 : (v.ty - v.y) * 2.8;
+      let baseVx = v.evT > 0 ? (v.evDir || 1) * mvx * 0.85 : (v.tx - v.x) * (P ? 2.2 : 2.7);
+      let baseVy = v.evT > 0 ? (v.evY || 1) * mvx * 0.42 : (v.ty - v.y) * 2.5;
       let colPrio = Math.hypot(ax, ay) > 14 ? 0.1 : 1.0;
       let desVx = u(baseVx * colPrio + ax, -mvx, mvx), desVy = u(baseVy * colPrio + ay, -mvx * 0.48, mvx * 0.48);
-      let accX = u((desVx - v.vx) * 3.6, -macc, macc), accY = u((desVy - v.vy) * 3.6, -macc * 0.6, macc * 0.6);
+      let accX = u((desVx - v.vx) * 3.2, -macc, macc), accY = u((desVy - v.vy) * 3.2, -macc * 0.6, macc * 0.6);
       v.vx = u(v.vx + accX * B, -mvx, mvx), v.vy = u(v.vy + accY * B, -mvx * 0.45, mvx * 0.45);
       v.x = u(v.x + v.vx * B, -11.6, 11.6), v.y = u(v.y + v.vy * B, -2.75, 2.75);
       let f = v.inst, targetBank = u(-v.vx * 0.068 - accX * 0.012, -0.78, 0.78);
@@ -3976,7 +4122,7 @@ var hA = class {
         let rp = 1 - v.rollEvT / 0.44, rs = rp * rp * (3 - 2 * rp);
         f.roll = v.bank + rs * 6.2832 * (v.rollDir || 1);
       } else f.roll = v.bank;
-      f.yaw = Math.PI + u(v.vx * 0.03, -0.3, 0.3);
+      f.yaw = Math.PI + u(v.vx * 0.036, -0.34, 0.34);
       f.pitch = u(-v.vy * 0.045 - (v.vz || 0) * 0.01, -0.3, 0.3);
     }
     updateEnts(B) {
@@ -4005,23 +4151,28 @@ var hA = class {
                   let dx = v.x - o.x, d = Math.abs(dx);
                   if (d < 2.6 && d > 0.01) v.x = u(v.x + Math.sign(dx) * (2.6 - d) * 3.5 * B, -11.4, 11.4), v.bx = v.x;
                 }
+                let sw = Math.sin(v.t * 2.5 + (v.phase || 0)) * (v.ace ? 2.6 : 1.6);
+                v.vx = (v.vx || 0) + (sw - (v.vx || 0)) * (1 - Math.exp(-3 * B));
+                v.x = u(v.x + v.vx * B, -11.4, 11.4);
+                v.bank = (v.bank || 0) + (u(-v.vx * 0.07, -0.65, 0.65) - (v.bank || 0)) * (1 - Math.exp(-4 * B));
+                f.roll = v.bank, f.yaw = Math.PI + u(v.vx * 0.032, -0.3, 0.3);
               }
-              v.z -= ((P ? 38 : 30) + (midHold ? 0 : surgeZ)) * B;
-              v.z <= v.hold && (!midHold && A.surge > 0.25 ? (v.state = "hold", v.st = 0) : (v.z = v.hold, v.state = "hold", v.st = 0));
+              let appFrac = u((v.z - v.hold) / 22, 0.28, 1);
+              v.vz = -((P ? 38 : 30) * appFrac + (midHold ? 0 : surgeZ)), v.z += v.vz * B;
+              v.z <= v.hold && (!midHold && A.surge > 0.25 ? (v.state = "hold", v.st = 0) : (v.z = v.hold, v.state = "hold", v.st = 0, v.tx = v.x, v.ty = v.y, v.tz = v.hold));
             } else if (v.state === "hold" || v.state === "tell") {
               if (v.cruiser) {
-                v.helmT = (v.helmT ?? 0) - B;
-                if (v.helmX === void 0 || v.helmT <= 0) {
-                  v.helmT = 2.6 + Math.random() * 1.2;
-                  v.helmX = u((v.drift ? v.bx : A.x * 0.35) + (v.x >= 0 ? -1 : 1) * (2.2 + Math.random() * 2.4), -9.6, 9.6);
-                  v.helmY = u((v.y >= 0 ? -0.45 : 0.45) + (Math.random() - 0.5) * 0.4, -1.5, 1.5);
-                }
-                if (v.drift) v.bx = u(v.bx + v.drift * B, -10.5, 10.5), v.helmX = u(v.helmX + v.drift * B, -10.5, 10.5);
-                let desVx = u((v.helmX - v.x) * 1.6, -4.2, 4.2), desVy = u((v.helmY - v.y) * 1.8, -1.8, 1.8);
-                v.vx = (v.vx || 0) + (desVx - (v.vx || 0)) * (1 - Math.exp(-3.2 * B));
-                v.vy = (v.vy || 0) + (desVy - (v.vy || 0)) * (1 - Math.exp(-3.2 * B));
+                v.helmT = (v.helmT ?? (v.id * 0.7)) + B;
+                if (v.drift) v.bx = u(v.bx + v.drift * B, -10.5, 10.5);
+                let ph = v.phase || 0, ht = v.helmT;
+                let tx = u((v.drift ? v.bx : A.x * 0.32) + Math.sin(ht * 0.44 + ph) * 5.6, -9.8, 9.8);
+                let ty = u(Math.sin(ht * 0.72 + ph) * 1.15, -1.7, 1.7);
+                let desVx = u((tx - v.x) * 1.35, -4.4, 4.4), desVy = u((ty - v.y) * 1.5, -1.8, 1.8);
+                v.vx = (v.vx || 0) + (desVx - (v.vx || 0)) * (1 - Math.exp(-2.8 * B));
+                v.vy = (v.vy || 0) + (desVy - (v.vy || 0)) * (1 - Math.exp(-2.8 * B));
                 v.x = u(v.x + v.vx * B, -10.8, 10.8), v.y = u(v.y + v.vy * B, -2.0, 2.0);
-                f.roll += (u(-v.vx * 0.055, -0.26, 0.26) - f.roll) * (1 - Math.exp(-4 * B));
+                f.roll += (u(-v.vx * 0.06, -0.28, 0.28) - f.roll) * (1 - Math.exp(-3.6 * B));
+                f.yaw = Math.PI + u(v.vx * 0.025, -0.22, 0.22);
               } else {
                 if (v.drift && (v.bx += v.drift * B, v.tx = (v.tx ?? v.bx) + v.drift * B)) ;
                 this.stepEnemyAI(v, B);
@@ -4029,10 +4180,12 @@ var hA = class {
               if (midHold) v.z = Math.max(v.hold - 3.5, v.z - surgeZ * 0.12 * B), A.boosting || (v.z += (v.hold - v.z) * (1 - Math.exp(-4 * B)));
               else {
                 if (surgeZ > 1.5) v.vz = -surgeZ, v.z -= surgeZ * B;
-                else if (v.cruiser) v.vz = 0, v.z < v.hold - 0.05 && (v.z = Math.min(v.hold, v.z + 10 * B));
-                else {
+                else if (v.cruiser) {
+                  let tzC = v.hold + Math.sin((v.helmT || 0) * 0.52 + (v.phase || 0)) * 2.6;
+                  v.vz = u((tzC - v.z) * 1.6, -4, 4), v.z += v.vz * B;
+                } else {
                   let dz = (v.tz ?? v.hold) - v.z;
-                  v.vz = u(dz * 3.4, -12, 12), v.z += v.vz * B;
+                  v.vz = u(dz * 2.6, -10, 10), v.z += v.vz * B;
                 }
                 if (v.z <= 4.2 && A.surge > 0.28 || v.z <= 1.8) {
                   if (!v.snapShot && v.z > 2 && !A.dead) {
@@ -4086,13 +4239,14 @@ var hA = class {
               }
               let nn = nnStep("seeker", [u((A.x - v.x) / 12, -1.5, 1.5), u((A.y - v.y) / 3.5, -1.5, 1.5), u((v.z - 18) / 14, -1.5, 1.5), u((A.vx || 0) / 20, -1.5, 1.5), A.surge > 0.2 ? 1 : -0.3, A.lockT > 0 ? 1 : -0.5, nearDx, nearUrg, 0, 0.5]);
               if (v.dodgeCd <= 0 && nearUrg > 0.14) v.evDir = Math.abs(nearDx) > 0.1 ? Math.sign(nearDx) : (v.x >= 0 ? -1 : 1), v.evT = 0.48, v.dodgeCd = 0.65;
-              let ad = v.arcDir || 1, frac = u((v.z - v.hold) / 48, 0, 1), leadX = A.x + ad * frac * 4.4 + nn[0] * 3.5, leadY = A.y + (v.by > 0 ? 1 : -1) * frac * 1.1 + nn[1] * 1.2;
+              let ad = v.arcDir || 1, frac = u((v.z - v.hold) / 48, 0, 1), leadX = A.x + ad * frac * 4.4 + Math.sin(v.t * 3.1 + (v.phase || 0)) * 2.1 * frac + nn[0] * 3.5, leadY = A.y + (v.by > 0 ? 1 : -1) * frac * 1.1 + nn[1] * 1.2;
               let svx = v.evT > 0 ? (v.evDir || 1) * 11.8 : u((leadX - v.x) * 2.5, -11.5, 11.5), svy = u((leadY - v.y) * 2.2, -5.2, 5.2);
               v.vx += u((svx - v.vx) * 3.6, -15, 15) * B, v.vy += u((svy - v.vy) * 3.6, -9, 9) * B;
               v.x = u(v.x + v.vx * B, -11.4, 11.4), v.y = u(v.y + v.vy * B, -2.7, 2.7);
               v.bank += (u(-v.vx * 0.068, -0.76, 0.76) - v.bank) * (1 - Math.exp(-3.8 * B));
-              f.roll = v.bank, f.yaw = Math.PI + u(v.vx * 0.04, -0.35, 0.35), v.z -= (38 + surgeZ) * B, v.z <= v.hold && (v.state = "tell", v.st = 0, this.sfx.play("tell", 0.5, 1.5, 0.15));
+              f.roll = v.bank, f.yaw = Math.PI + u(v.vx * 0.04, -0.35, 0.35), v.vz = -((38 * u((v.z - v.hold) / 14, 0.32, 1)) + surgeZ), v.z += v.vz * B, v.z <= v.hold && (v.state = "tell", v.st = 0, this.sfx.play("tell", 0.5, 1.5, 0.15));
             } else if (v.state === "tell") {
+              v.vx = (v.vx || 0) * Math.exp(-3.5 * B), v.x = u(v.x + v.vx * B, -11.4, 11.4);
               v.bank += ((v.x > A.x ? 0.35 : -0.35) - v.bank) * (1 - Math.exp(-4.2 * B));
               f.roll = v.bank;
               v.z -= surgeZ * B;
@@ -4162,7 +4316,7 @@ var hA = class {
         }
         v.shDown > 0 && (v.shDown -= B), v.shield && v.state === "hold" && !(v.shDown > 0) && (f.lights = [{ p: [0, 0, -0.2], r: 1.5, col: "#6ad7ff", a: 0.5 }]), f.x = v.x, f.y = v.y, f.z = v.z, f.flash = Math.max(0, f.flash - B * 5);
       }
-      this.ents = this.ents.filter((v) => v.alive);
+      { let j = 0, es = this.ents; for (let i = 0; i < es.length; i++) if (es[i].alive) es[j++] = es[i]; es.length = j; }
     }
     updateBolts(B) {
       let RK = null;
@@ -4198,7 +4352,7 @@ var hA = class {
         let f = hyp(A.vx, A.vy, A.vz) || 1;
         v.yaw = Math.atan2(A.vx, A.vz), v.pitch = -Math.asin(A.vy / f), A.friendly || (v.roll += B * 6);
       }
-      this.bolts = this.bolts.filter((A) => A.life > 0 && A.z > -9 && A.z < 120 && Math.abs(A.x) < 60 && Math.abs(A.y) < 40);
+      { let j = 0, bs = this.bolts; for (let i = 0; i < bs.length; i++) { let A = bs[i]; if (A.life > 0 && A.z > -9 && A.z < 120 && Math.abs(A.x) < 60 && Math.abs(A.y) < 40) bs[j++] = A; } bs.length = j; }
     }
     bossSpheres() {
       let B = this.boss, A = [];
@@ -4277,7 +4431,7 @@ var hA = class {
         if (w.smokeT <= 0) w.smokeT = 0.055, this.burst([w.x, w.y, w.z], Math.random() < 0.55 ? "#ff8c42" : "#ff4a38", 2, 3.6, 0.72 * w.size);
         if (w.y < -15 || w.life <= 0 || w.z < MB - 2) w.life = 0, this.burst([w.x, w.y, w.z], "#ffb066", 14, 6.5, 0.9 * w.size), this.burst([w.x, w.y, w.z], "#fff1d6", 6, 8, 0.55 * w.size);
       }
-      this.wrecks = this.wrecks.filter((w) => w.life > 0);
+      { let j = 0, ws = this.wrecks; for (let i = 0; i < ws.length; i++) if (ws[i].life > 0) ws[j++] = ws[i]; ws.length = j; }
     }
     destroyEnt(B, A = false, C2 = false) {
       if (B.alive = false, B.kind === "crate") {
@@ -4320,8 +4474,12 @@ var hA = class {
       let paintBonus = (obj) => obj && obj.painted > this.time ? 1 + 0.2 * this.up("gunpaint") + (this.up("ai_5a") ? 0.3 : 0) : 1;
       for (let f of this.bolts) if (f.dec) continue; else if (f.friendly) {
         let P = false;
+        let fzMin = Math.min(f.pz, f.z) - f.r, fzMax = Math.max(f.pz, f.z) + f.r;
+        let fxMin = Math.min(f.px, f.x) - f.r, fxMax = Math.max(f.px, f.x) + f.r;
         for (let w of this.ents) {
           if (!w.alive || w.kind === "ring" || f.last === w) continue;
+          let pad = w.cruiser ? (w.inst?.sx || 2.5) * 1.6 : (w.r || 1.4) + 1.4;
+          if (w.z + pad < fzMin || w.z - pad > fzMax || w.x + pad < fxMin || w.x - pad > fxMax) continue;
           let hit = false;
           for (let es of this.entSpheres(w)) if (FB(f.px, f.py, f.pz, f.x, f.y, f.z, es.x, es.y, es.z) < es.r + f.r) { hit = true; break; }
           if (hit) {
@@ -4366,7 +4524,7 @@ var hA = class {
         }
         P && (f.pierceN > 0 ? f.pierceN-- : f.life = 0);
       } else {
-        if (A.dead) continue;
+        if (A.dead || Math.max(f.pz, f.z) < -1.8 - f.r || Math.min(f.pz, f.z) > 2.8 + f.r || Math.abs(f.x - A.x) > 4.2 + f.r && Math.abs(f.px - A.x) > 4.2 + f.r) continue;
         let P = hyp(f.x - A.x, f.y - A.y, f.z);
         if (A.rolling && P < 2.2) {
           let ph = this.up("roll_5a");
@@ -4390,6 +4548,7 @@ var hA = class {
         let smashExt = A.rolling ? (this.up("roll_4b") ? 0.55 : 0) + (this.up("roll_5b") && A.boosting ? 0.45 : 0) : 0;
         for (let P of this.ents) {
           if (!P.alive || P.kind === "ring" || P.kind === "crate" || P.kind === "rocket" && P.state === "tell" || P.surpassed && P.z < -0.5 || (P.kind === "gunner" || P.kind === "drone") && P.state !== "leave" && P.z > 6) continue;
+          if (Math.abs(P.z) > (P.cruiser ? 9 : P.kind === "rocket" ? 6.5 : (P.r || 1.5) + 3.5)) continue;
           if (P.kind === "rocket") {
             let hitR = false, minD = 99, req = 0.9;
             let px0 = P.px ?? P.x, py0 = P.py ?? P.y, pz0 = (P.pz ?? P.z) - 0.35, pz1 = P.z + 0.45;
@@ -4542,17 +4701,28 @@ var hA = class {
           }
         }
       }
-      this.ents = this.ents.filter((e) => e.alive);
+      { let j = 0, es = this.ents; for (let i = 0; i < es.length; i++) if (es[i].alive) es[j++] = es[i]; es.length = j; }
     }
     partDown(B, A) {
       let v = B.worldSpheres(A)[0], f = v ? v.c : [B.pos[0], B.pos[1], B.pos[2]];
-      A.kind === "gun" && (this.burst(f, "#ffb066", 40, 9, 1.2), this.burst(f, y, 24, 6, 1), this.sfx.play("cannondown", 1, 1), this.shake(8), this.hitstop = 0.07, this.flashScreen(255, 230, 190, 0.25), this.score += 400, this.popup(A.id.startsWith("vent") ? "Vent down +400" : A.id.startsWith("pod") ? "Satellite down +400" : A.id.startsWith("lamp") ? "Lamp down +400" : "Cannon down +400", [f[0], f[1], f[2] - 1], "#ffe1a8", 19));
+      A.kind === "gun" && (this.burst(f, "#ffb066", 40, 9, 1.2), this.burst(f, y, 24, 6, 1), this.sfx.play("cannondown", 1, 1), this.shake(8), this.hitstop = this.reducedMotion() ? 0 : 0.07, this.flashScreen(255, 230, 190, 0.25), this.score += 400, this.popup(A.id.startsWith("vent") ? "Vent down +400" : A.id.startsWith("pod") ? "Satellite down +400" : A.id.startsWith("lamp") ? "Lamp down +400" : "Cannon down +400", [f[0], f[1], f[2] - 1], "#ffe1a8", 19));
     }
     stepParticles(B) {
-      for (let A of this.parts) A.x += A.vx * B, A.y += A.vy * B, A.z += A.vz * B, A.vx *= Math.exp(-2.2 * B), A.vy *= Math.exp(-2.2 * B), A.vz *= Math.exp(-2.2 * B), A.life -= B;
-      this.parts = this.parts.filter((A) => A.life > 0);
-      for (let A of this.pops) A.life -= B, A.y += B * 1.1;
-      this.pops = this.pops.filter((A) => A.life > 0);
+      let dmp = Math.exp(-2.2 * B), ps = this.parts, pool = this._ppool || (this._ppool = []), j = 0;
+      for (let i = 0; i < ps.length; i++) {
+        let A = ps[i];
+        A.x += A.vx * B, A.y += A.vy * B, A.z += A.vz * B, A.vx *= dmp, A.vy *= dmp, A.vz *= dmp, A.life -= B;
+        if (A.life > 0) ps[j++] = A;
+        else pool.length < 320 && pool.push(A);
+      }
+      ps.length = j;
+      let pp = this.pops, k = 0;
+      for (let i = 0; i < pp.length; i++) {
+        let A = pp[i];
+        A.life -= B, A.y += B * 1.1;
+        if (A.life > 0) pp[k++] = A;
+      }
+      pp.length = k;
     }
     camSet() {
       let B = this.r, A = this.player;
@@ -4682,7 +4852,7 @@ var hA = class {
         this.takeoffT = 0, this.spdK = 1, this.launchPitch = 0, this.launchBoost = 0;
         return;
       }
-      let bst = !!(this.boostHeld && this.player.boostE > 4);
+      let bst = !!(this.boostHeld && !this.player.boostLock && this.player.boostE > 4);
       this.launchBoost += ((bst ? 1 : 0) - (this.launchBoost || 0)) * (1 - Math.exp(-8 * dt));
       let rate = 1 + 0.22 * this.launchBoost, t = this.launchT += dt * rate, LIFT = 4.2;
       if (this.waveT < 0 && rate > 1.01) this.waveT = Math.min(0, this.waveT + dt * (rate - 1));
@@ -4758,7 +4928,13 @@ var hA = class {
         }
         A.restore();
       }
-      let objs = this.afObjs.map((o) => ({ o, z0: o.z - dist })).filter((q) => q.z0 + q.o.d > zN + 1 && q.z0 > zN + 0.5).sort((p, q) => q.z0 - p.z0);
+      let objs = this._afSort || (this._afSort = []);
+      objs.length = 0;
+      for (let i = 0; i < this.afObjs.length; i++) {
+        let o = this.afObjs[i], z0 = o.z - dist;
+        z0 + o.d > zN + 1 && z0 > zN + 0.5 && objs.push({ o, z0 });
+      }
+      objs.sort((p, q) => q.z0 - p.z0);
       for (let { o, z0 } of objs) {
         let z1 = z0 + o.d, x0 = o.x - o.w / 2, x1 = o.x + o.w / 2, ya = Yg, yb = Yg + o.h, k = u(1.15 - z0 / 330, 0.25, 1), front = o.c === 1 ? "rgb(112,82,140)" : o.c === 2 ? "rgb(92,70,126)" : "rgb(84,60,114)", side = "rgb(54,38,86)", roof = "rgb(112,82,140)";
         A.globalAlpha = fade * k, poly([pr(x0, ya, z0), pr(x1, ya, z0), pr(x1, yb, z0), pr(x0, yb, z0)], front), o.x > 0 ? poly([pr(x0, ya, z0), pr(x0, ya, z1), pr(x0, yb, z1), pr(x0, yb, z0)], side) : poly([pr(x1, ya, z0), pr(x1, ya, z1), pr(x1, yb, z1), pr(x1, yb, z0)], side), yb < (B.cam.y || 0) && poly([pr(x0, yb, z0), pr(x1, yb, z0), pr(x1, yb, z1), pr(x0, yb, z1)], roof);
@@ -4837,7 +5013,7 @@ var hA = class {
       if (!pl || pl.mode === "off") return false;
       if (pl.mode === "static") return pl.snap ? (A.drawImage(pl.snap, 0, 0, W, Hh), true) : false;
       if (pl.mode === "wait") {
-        if (!pl.work(6)) return false;
+        if (!pl.work(2.5)) return false;
         pl.upload();
       }
       let B = this.r, ch = this.chapter | 0, pp = this.homeLike ? plnAt(0, 0.9) : plnAt(ch, Math.min(1, (this.envT || 0) / ENV_LEN[ch])), fp = B.f * 0.7, dip = Math.acos(1 / (1 + pp.H));
@@ -4953,7 +5129,7 @@ var hA = class {
       const layer=window.__larkCockpit3D.render(this,W,H);
       if(layer) A.drawImage(layer,0,0,W,H); else A.drawImage(this.cockTex(W,H),0,0);
       // No duplicate targeting reticle: the game's own projected reticle remains on top.
-      const font=Math.max(8,H*.022), value=Math.max(11,H*.035), swayX=u(-(P.vx||0)*0.35,-8,8), swayY=u((P.vy||0)*0.35,-6,6), y=H*.37+swayY;
+      const font=Math.max(8,H*.022), value=Math.max(11,H*.035), rm=this.reducedMotion(), swayX=rm?0:u(-(P.vx||0)*0.35,-8,8), swayY=rm?0:u((P.vy||0)*0.35,-6,6), y=H*.37+swayY;
       A.save();A.textAlign='left';A.textBaseline='alphabetic';
       const hologram=(px,name,f,color)=>{
         const x=W*px+swayX;A.fillStyle=color;A.font=`600 ${font}px ${gB}`;A.fillText(name,x,y);
@@ -4962,7 +5138,7 @@ var hA = class {
         A.fillStyle=color;A.fillRect(x,y+H*.054,W*.065*f,Math.max(1,H*.004));
       };
       hologram(.35-Math.max(0,H/W-.46)*.17,'HULL',hf,hf<.3?'#ff6957':'#ffd3a4');
-      hologram(.59+Math.max(0,H/W-.46)*.17,'BOOST',bf,bf<.25?'#ff6957':P.boosting?'#ffedca':'#ffd3a4');
+      hologram(.59+Math.max(0,H/W-.46)*.17,P.boostLock?'RECH': 'BOOST',bf,P.boostLock?'#ff6957':bf<.25?'#ff9a7c':P.boosting?'#ffedca':'#ffd3a4');
       // Combo status lives in the left canopy, as a compact multiplier, with no bar.
       if(this.combo>=2){const mult=Math.min(8,1+Math.floor(this.combo/3));A.font=`700 ${Math.max(11,H*.028)}px ${gB}`;A.fillStyle='rgba(255,212,164,.9)';A.fillText('×'+mult,W*(.35-Math.max(0,H/W-.46)*.17)+swayX,H*.50+swayY)}
       // Missile warning: ground rockets and seekers, from acquisition until they pass.
@@ -4993,7 +5169,7 @@ var hA = class {
       this.gunnerTag(A,W*(.59+Math.max(0,H/W-.46)*.17),H*.19,Math.max(8,H*.02),'left');
       if(this.gun&&(t-this.gun.shotT<0.11||t-this.gun.defT<0.16)){let gf=t-this.gun.defT<0.16?0.22:0.12,side=this.gun.side>0?1:-1,gx=W*(0.5+side*0.26),gy=H*0.86,gg=A.createRadialGradient(gx,gy,0,gx,gy,W*0.09);gg.addColorStop(0,`rgba(106,215,255,${gf})`);gg.addColorStop(1,'rgba(106,215,255,0)');A.fillStyle=gg;A.fillRect(gx-W*0.1,gy-W*0.1,W*0.2,W*0.2)}
       if(P.boosting){A.fillStyle='#ffc083';A.fillRect(W*.49,H*.906,W*.02,Math.max(2,H*.008));
-        A.strokeStyle='rgba(255,203,157,.42)';A.lineWidth=Math.max(1,H*.002);for(let i=0;i<6;i++){let p=(t*1.5+i*.17)%1,side=i%2?-1:1;let xx=W*(.5+side*(.30+p*.12)),yy=H*(.16+p*.5);A.beginPath();A.moveTo(xx,yy);A.lineTo(xx+side*W*.008,yy-H*.012);A.stroke()}}
+        if(!rm){A.strokeStyle='rgba(255,203,157,.42)';A.lineWidth=Math.max(1,H*.002);for(let i=0;i<6;i++){let p=(t*1.5+i*.17)%1,side=i%2?-1:1;let xx=W*(.5+side*(.30+p*.12)),yy=H*(.16+p*.5);A.beginPath();A.moveTo(xx,yy);A.lineTo(xx+side*W*.008,yy-H*.012);A.stroke()}}}
       // Low-hull fractures stay peripheral; the brief fresh-hit fracture fades with hurtVig.
       const crack=(cx,cy,sc,alpha)=>{A.save();A.translate(cx*W,cy*H);A.scale(sc*H,sc*H);A.strokeStyle=`rgba(240,221,207,${alpha})`;A.lineWidth=.006;A.lineJoin='round';A.beginPath();
         for(const path of [[[0,0],[-.04,-.035],[-.075,-.03],[-.11,-.08],[-.16,-.1]],[[0,0],[.04,-.04],[.045,-.08],[.09,-.12]],[[0,0],[.035,.04],[.03,.08],[.07,.12],[.09,.16]],[[0,0],[-.05,.03],[-.07,.07],[-.12,.11]],[[.04,-.04],[.1,-.045],[.14,-.02]],[[.035,.04],[.09,.06],[.12,.09]]]){path.forEach((p,i)=>i?A.lineTo(p[0],p[1]):A.moveTo(p[0],p[1]))}A.stroke();A.restore()};
@@ -5039,11 +5215,20 @@ var hA = class {
         let nx = v * 0.22 - B.cam.x * 6, ny = f * 0.3, n = A.createRadialGradient(nx, ny, 0, nx, ny, v * 0.55);
         n.addColorStop(0, rgbs(e.nebc, 0.45 * e.neb)), n.addColorStop(1, rgbs(e.nebc, 0)), A.fillStyle = n, A.fillRect(0, 0, v, f);
       }
-      let Q = -B.cam.x * 1.5;
-      A.fillStyle = "#f3e9ff";
+      let Q = -B.cam.x * 1.5, bk = this._stB || (this._stB = [[], [], [], []]);
+      for (let i = 0; i < 4; i++) bk[i].length = 0;
       for (let o of this.stars) {
         let s2 = ((o.x * v + Q * o.s) % v + v) % v, n = o.y * f * 0.92;
-        A.globalAlpha = (0.25 + 0.5 * Math.abs(Math.sin(this.time * 0.6 + o.x * 40)) * (o.s / 1.8)) * e.stars, A.fillRect(s2, n, o.s, o.s);
+        let al = (0.25 + 0.5 * Math.abs(Math.sin(this.time * 0.6 + o.x * 40)) * (o.s / 1.8)) * e.stars;
+        let bi = Math.min(3, Math.max(0, Math.floor(al * 5)));
+        bk[bi].push(s2, n, o.s);
+      }
+      A.fillStyle = "#f3e9ff";
+      for (let i = 0; i < 4; i++) {
+        let arr = bk[i];
+        if (!arr.length) continue;
+        A.globalAlpha = Math.min(1, (i + 0.6) * 0.2 * e.stars);
+        for (let k = 0; k < arr.length; k += 3) A.fillRect(arr[k], arr[k + 1], arr[k + 2], arr[k + 2]);
       }
       if (A.globalAlpha = 1, e.aur > 0.01) {
         let t = this.time, n = 26;
@@ -5100,7 +5285,7 @@ var hA = class {
         let hz = A.createLinearGradient(0, f * 0.42, 0, f);
         hz.addColorStop(0, rgbs(e.low, 0)), hz.addColorStop(0.55, rgbs(e.low, 0.16 * e.cl)), hz.addColorStop(1, rgbs(e.mid, 0.22 * e.cl)), A.fillStyle = hz, A.fillRect(0, f * 0.42, v, f * 0.58);
       }
-      let sg = this.player ? this.player.surge || 0 : 0, stkPow = Math.max(e.stk || 0, sg * 0.72);
+      let sg = this.player ? this.player.surge || 0 : 0, stkPow = this.reducedMotion() ? 0 : Math.max(e.stk || 0, sg * 0.72);
       if (stkPow > 0.02) {
         let t = this.time * (1 + sg * 1.2), diag = Math.hypot(v, f) * 0.56;
         A.save(), A.globalCompositeOperation = "lighter", A.lineCap = "round";
@@ -5192,7 +5377,15 @@ var hA = class {
         }
       }
       {
-        let rk = this.ents.filter((e) => e.alive && e.kind === "rocket" && (e.state === "tell" || e.state === "fly" && e.z < 1.5)).sort((p, q) => (q.state === "fly" ? 2 + q.z * 0.04 : q.st / q.tellDur) - (p.state === "fly" ? 2 + p.z * 0.04 : p.st / p.tellDur)), sk = this.ents.filter((e) => e.alive && e.kind === "seeker" && e.state === "tell"), crowd = rk.length + sk.length > 3 ? 0.75 : 1, pp = B.project(w.x, w.y, 16), p0 = B.project(w.x, w.y, 0);
+        let rk = this._hudRk || (this._hudRk = []), sk = this._hudSk || (this._hudSk = []);
+        rk.length = 0, sk.length = 0;
+        for (let e of this.ents) {
+          if (!e.alive) continue;
+          if (e.kind === "rocket" && (e.state === "tell" || e.state === "fly" && e.z < 1.5)) rk.push(e);
+          else if (e.kind === "seeker" && e.state === "tell") sk.push(e);
+        }
+        rk.length > 1 && rk.sort((p, q) => (q.state === "fly" ? 2 + q.z * 0.04 : q.st / q.tellDur) - (p.state === "fly" ? 2 + p.z * 0.04 : p.st / p.tellDur));
+        let crowd = rk.length + sk.length > 3 ? 0.75 : 1, pp = B.project(w.x, w.y, 16), p0 = B.project(w.x, w.y, 0);
         if (rk.length && !w.dead) {
           let lead = rk[0], hot = lead.state === "fly", wv = hot ? u(1 - -lead.z / 24, 0.25, 1) : Math.min(1, lead.st / lead.tellDur), pul = 0.55 + 0.45 * Math.sin(this.time * (hot ? 26 : 16));
           let rgb = hot ? "255,74,56" : "255,204,92", bear = lead.x - w.x;
@@ -5408,11 +5601,13 @@ var hA = class {
     BA.hangar.classList.toggle("tech", hgTab === "tech");
     M("hgTabShip").classList.toggle("on", hgTab === "ship");
     M("hgTabTech").classList.toggle("on", hgTab === "tech");
+    M("hgTabShip").setAttribute("aria-selected", hgTab === "ship" ? "true" : "false");
+    M("hgTabTech").setAttribute("aria-selected", hgTab === "tech" ? "true" : "false");
     M("hgSub").textContent = hgTab === "tech" ? "Permanent Hangar Tech applies from takeoff in every Campaign chapter." : "Matched ships take 15% less damage and score 10% more in their best chapters.";
     hgTab === "tech" && renderTech();
   }
   var selTechId = "t_def1";
-  function renderTech() {
+  function renderTech(refocus = false) {
     let coins = L.getCoins(), byId = new Map(TECH_TREE.map((n) => [n.id, n]));
     M("hgCoins").innerHTML = coinsHTML(coins);
     M("hgTabTech").classList.toggle("hint", L.canBuyAnyTech());
@@ -5429,16 +5624,38 @@ var hA = class {
     let nodes = TECH_TREE.map((n) => {
       let done = L.techUnlocked(n.id), avail = !done && L.techAvail(n.id), cls = "tnode " + (done ? "done" : avail ? "avail" : "lock") + (n.apex ? " apex" : "") + (n.free ? " root" : "") + (n.id === selTechId ? " sel" : "");
       let tag = n.free ? "ROOT" : done ? "✓ ACTIVE" : `${n.cost}c`;
-      return `<button class="${cls}" data-node="${n.id}" style="left:${n.x}%;top:${n.y}%;--c:${CATC[n.cat]}"><div class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICONS[n.icon] || ICONS.hull}</svg></div><strong>${n.name}</strong><span>${tag}</span></button>`;
+      let statusTxt = n.free ? "Origin node, active" : done ? "Researched, active" : avail ? `Available, ${n.cost} coins` : `Locked, requires prerequisites`;
+      return `<button class="${cls}" data-node="${n.id}" aria-pressed="${n.id === selTechId ? "true" : "false"}" aria-label="${n.name}, ${n.cat}, ${statusTxt}" style="left:${n.x}%;top:${n.y}%;--c:${CATC[n.cat]}"><div class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICONS[n.icon] || ICONS.hull}</svg></div><strong>${n.name}</strong><span>${tag}</span></button>`;
     }).join("");
     M("hgTechGrid").innerHTML = `<div class="hg-tier-cols"><span style="left:8%">Origin</span><span style="left:28%">Tier 1</span><span style="left:49%">Tier 2</span><span style="left:70%">Tier 3</span><span style="left:90%">Apex</span></div><svg class="hg-tree-svg" id="hgTechSvg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${edges.join("")}</svg>${nodes}`;
-    M("hgTechGrid").querySelectorAll("button[data-node]").forEach((b) => b.addEventListener("click", () => {
-      let nid = b.dataset.node;
-      if (nid === selTechId && L.techAvail(nid) && L.getCoins() >= byId.get(nid).cost) {
-        L.buyTech(nid) && hs();
-      } else selTechId = nid;
-      renderTech();
-    }));
+    M("hgTechGrid").querySelectorAll("button[data-node]").forEach((b) => {
+      b.addEventListener("click", () => {
+        let nid = b.dataset.node;
+        if (nid === selTechId && L.techAvail(nid) && L.getCoins() >= byId.get(nid).cost) {
+          L.buyTech(nid) && (hs(), L.announce(`Unlocked ${byId.get(nid).name}`));
+        } else selTechId = nid;
+        renderTech(true);
+      });
+      b.addEventListener("keydown", (ev) => {
+        let dir = ev.key === "ArrowRight" ? [1, 0] : ev.key === "ArrowLeft" ? [-1, 0] : ev.key === "ArrowDown" ? [0, 1] : ev.key === "ArrowUp" ? [0, -1] : null;
+        if (!dir) return;
+        ev.preventDefault();
+        let cur = byId.get(b.dataset.node), best = null, bestSc = 1e9;
+        for (let cand of TECH_TREE) {
+          if (cand.id === cur.id) continue;
+          let dx = cand.x - cur.x, dy = cand.y - cur.y;
+          if (dx * dir[0] + dy * dir[1] <= 1) continue;
+          let ortho = Math.abs(dir[0] ? dy : dx), prim = Math.abs(dir[0] ? dx : dy);
+          let sc = prim + ortho * 2.4;
+          sc < bestSc && (bestSc = sc, best = cand);
+        }
+        if (best) selTechId = best.id, renderTech(true);
+      });
+    });
+    if (refocus) {
+      let curBtn = M("hgTechGrid").querySelector(`button[data-node="${selTechId}"]`);
+      curBtn && curBtn.focus && curBtn.focus({ preventScroll: true });
+    }
     let s = byId.get(selTechId), done = L.techUnlocked(s.id), avail = !done && L.techAvail(s.id);
     let reqNames = s.req.length ? s.req.map((r) => `${byId.get(r).name} ${L.techUnlocked(r) ? "✓" : "○"}`).join(" + ") : "Base airframe (always active)";
     let actBtn = s.free ? `<button disabled>Stock Origin (0 Buffs)</button>` : done ? `<button disabled>Researched ✓</button>` : !avail ? `<button disabled>Requires ${s.req.map((r) => byId.get(r).name).join(" + ")}</button>` : `<button data-tid="${s.id}" ${coins < s.cost ? "disabled" : ""}>${coins >= s.cost ? `Unlock · ${s.cost}c` : `Need ${s.cost}c (${s.cost - coins} more)`}</button>`;
@@ -5448,7 +5665,7 @@ var hA = class {
     infoEl.style.setProperty("--c", CATC[s.cat]);
     infoEl.innerHTML = `<em>${s.cat} · ${s.free ? "ORIGIN" : s.apex ? "APEX NODE" : "TIER " + s.tier}</em><h3>${s.name}</h3><p>${s.desc}</p><div class="treqs">Prerequisites: ${reqNames}</div>${buffTags.length ? `<div class="tbuffs">${buffTags.join("")}</div>` : ""}<div class="tsum">Researched: ${L.techTotal()}/${TECH_TREE.length - 1} nodes</div>${actBtn}`;
     infoEl.querySelectorAll("button[data-tid]").forEach((b) => b.addEventListener("click", () => {
-      L.buyTech(b.dataset.tid) && (renderTech(), hs());
+      L.buyTech(b.dataset.tid) && (L.announce(`Unlocked ${s.name}`), renderTech(), hs());
     }));
   }
   function hg() {
@@ -5465,14 +5682,46 @@ var hA = class {
   M("hNext").addEventListener("click", () => {
     L.carousel(1), hg();
   });
+  var DIALOGS = ["chcard", "map", "prac", "pause", "pick", "over"], prevDlg = null, dlgFocusBack = null;
+  function topDialog() {
+    for (let id of DIALOGS) if (BA[id].classList.contains("on")) return BA[id];
+    return null;
+  }
+  function syncDialogFocus() {
+    let cur = topDialog();
+    if (cur === prevDlg) return;
+    if (cur && !prevDlg) dlgFocusBack = document.activeElement;
+    prevDlg = cur;
+    if (cur) {
+      requestAnimationFrame(() => {
+        if (topDialog() !== cur) return;
+        let f = cur.querySelector("button:not(:disabled),input:not(:disabled),summary,[tabindex]:not([tabindex='-1'])");
+        f && f.focus && f.focus({ preventScroll: true });
+      });
+    } else if (dlgFocusBack && dlgFocusBack.isConnected && dlgFocusBack.offsetParent !== null) {
+      let bk = dlgFocusBack;
+      dlgFocusBack = null, requestAnimationFrame(() => bk.focus && bk.focus({ preventScroll: true }));
+    }
+  }
   window.addEventListener("keydown", (g) => {
     let k = g.key.toLowerCase();
     L.state === "hangar" && hgTab !== "tech" && ["arrowleft", "arrowright", "a", "d"].includes(k) && hg();
+    if (g.key === "Tab") {
+      let d = topDialog();
+      if (d) {
+        let els = [...d.querySelectorAll("button:not(:disabled),input:not(:disabled),summary,[tabindex]:not([tabindex='-1'])")].filter((el) => el.offsetParent !== null);
+        if (els.length) {
+          let first = els[0], last = els[els.length - 1];
+          if (g.shiftKey && document.activeElement === first) { g.preventDefault(); last.focus(); }
+          else if (!g.shiftKey && document.activeElement === last) { g.preventDefault(); first.focus(); }
+        }
+      }
+    }
     if (g.key === "Escape") {
       if (BA.chcard.classList.contains("on")) hideCard();
-      else if (BA.map.classList.contains("on")) vA(BA.map, false);
-      else if (BA.prac.classList.contains("on")) vA(BA.prac, false);
-      else if (L.settingsOpen && BA.pause.classList.contains("on")) L.settingsOpen = false, vA(BA.pause, false);
+      else if (BA.map.classList.contains("on")) vA(BA.map, false), syncDialogFocus();
+      else if (BA.prac.classList.contains("on")) vA(BA.prac, false), syncDialogFocus();
+      else if (L.settingsOpen && BA.pause.classList.contains("on")) L.settingsOpen = false, vA(BA.pause, false), syncDialogFocus();
       else if (L.state === "hangar") L.closeHangar();
     }
   });
@@ -5481,12 +5730,12 @@ var hA = class {
   });
   M("hgAct").addEventListener("click", () => {
     let i = L.view, st = L.shipState(i);
-    st === "buy" ? L.buyShip(i) : st === "own" && L.chooseShip(i), hg();
+    st === "buy" ? L.buyShip(i) : st === "own" && L.chooseShip(i), hg(), L.announce(`${a[L.sel].name} selected`);
   });
   M("hgDone").addEventListener("click", () => L.closeHangar());
   M("homeHangar").addEventListener("click", () => L.openHangar("home"));
-  M("homePrac").addEventListener("click", () => vA(BA.prac, true));
-  M("pracBack").addEventListener("click", () => vA(BA.prac, false));
+  M("homePrac").addEventListener("click", () => (vA(BA.prac, true), syncDialogFocus(), L.announce("Boss practice")));
+  M("pracBack").addEventListener("click", () => (vA(BA.prac, false), syncDialogFocus()));
   M("play").addEventListener("click", () => {
     let t = homeTarget();
     t.mode === "done" ? openMap() : t.mode === "cont" ? L.startRun("sector", true) : !L.cfg.seen && t.k === 0 ? openCard(0, "brief") : L.startRun("sector", false, t.k);
@@ -5497,14 +5746,14 @@ var hA = class {
   M("pDre").addEventListener("click", RA("dredger"));
   var cardK = 0, cardMode = "brief";
   function hideCard() {
-    vA(BA.chcard, false);
+    vA(BA.chcard, false), syncDialogFocus();
   }
   function openMap() {
     let c = L.loadCamp();
     M("chList").innerHTML = CHAPTERS.map((d, k) => {
       let open = k <= c.cleared;
       return `<button class="chn ${open ? "" : "lock"}" data-k="${k}" ${open ? "" : "disabled"}><em>Chapter ${k + 1}</em><b>${d.name}</b><span class="bn">${d.bossName}</span><div class="st">${starStr(popc(c.sb[k]))}</div><i>${c.best[k] ? "Best " + c.best[k].toLocaleString() : open ? "Not cleared" : "Clear chapter " + k}</i></button>`;
-    }).join(""), M("chList").querySelectorAll("button:not(.lock)").forEach((b) => b.addEventListener("click", () => openCard(+b.dataset.k, "brief"))), vA(BA.map, true);
+    }).join(""), M("chList").querySelectorAll("button:not(.lock)").forEach((b) => b.addEventListener("click", () => openCard(+b.dataset.k, "brief"))), vA(BA.map, true), syncDialogFocus(), L.announce("Campaign chapters");
   }
   function openCard(k, mode) {
     cardK = k, cardMode = mode;
@@ -5518,7 +5767,7 @@ var hA = class {
     M("nxtShip").innerHTML = `Best ship: <b>${rec.name}</b>. ${d.cond} ` + (cur ? "<u>Matched: 15% less damage, 10% more score.</u>" : st === "own" ? `<button class="lnk" id="nxtSwap">Fly ${rec.name}</button>` : st === "buy" ? "Available in the Hangar." : "Not unlocked yet."), M("nxtSwap") && M("nxtSwap").addEventListener("click", () => {
       L.chooseShip(ri), openCard(k, mode);
     });
-    M("nxtNum").textContent = `${clr ? "Next: " : ""}Chapter ${k + 1} of ${CHAPTERS.length}`, M("nxtName").textContent = d.name, M("nxtBrief").textContent = d.brief, M("nxtTip").textContent = d.tip, M("chGo").textContent = clr || k > 0 ? `Launch chapter ${k + 1}` : "Launch", cardOpenT = performance.now(), vA(BA.chcard, true), vA(BA.map, false);
+    M("nxtNum").textContent = `${clr ? "Next: " : ""}Chapter ${k + 1} of ${CHAPTERS.length}`, M("nxtName").textContent = d.name, M("nxtBrief").textContent = d.brief, M("nxtTip").textContent = d.tip, M("chGo").textContent = clr || k > 0 ? `Launch chapter ${k + 1}` : "Launch", cardOpenT = performance.now(), vA(BA.chcard, true), vA(BA.map, false), syncDialogFocus(), L.announce(clr ? `Chapter ${info ? info.k + 1 : k} cleared. Next: Chapter ${k + 1}, ${d.name}` : `Chapter ${k + 1}, ${d.name}`);
   }
   var cardOpenT = 0, pickOpenT = 0;
   M("chGo").addEventListener("click", () => {
@@ -5534,22 +5783,25 @@ var hA = class {
     hideCard(), L.openHangar(cardMode === "clear" ? "clear" : "home");
   });
   M("homeMap").addEventListener("click", openMap);
-  M("mapBack").addEventListener("click", () => vA(BA.map, false));
+  M("mapBack").addEventListener("click", () => (vA(BA.map, false), syncDialogFocus()));
   window.addEventListener("keydown", (g) => {
-    BA.chcard.classList.contains("on") && !g.repeat && performance.now() - cardOpenT >= 240 && (g.key === "Enter" || g.key === " ") && (g.preventDefault(), M("chGo").click());
+    BA.chcard.classList.contains("on") && !g.repeat && performance.now() - cardOpenT >= 240 && (g.key === "Enter" || g.key === " ") && document.activeElement?.id !== "nxtSwap" && document.activeElement?.tagName !== "BUTTON" && (g.preventDefault(), M("chGo").click());
   });
   M("pHal").addEventListener("click", RA("halyard"));
   M("pCor").addEventListener("click", RA("cormorant"));
-  M("resume").addEventListener("click", () => L.settingsOpen ? (L.settingsOpen = false, vA(BA.pause, false)) : L.setPaused(false));
+  M("resume").addEventListener("click", () => L.settingsOpen ? (L.settingsOpen = false, vA(BA.pause, false), syncDialogFocus()) : L.setPaused(false));
   M("pauseHome").addEventListener("click", () => L.toHome());
   M("pauseRetry").addEventListener("click", () => L.retryChapter());
   M("pauseBtn").addEventListener("click", () => L.setPaused(true));
   function setSeg(id, val) {
-    M(id).querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.v === String(val)));
+    M(id).querySelectorAll("button").forEach((b) => {
+      let on = b.dataset.v === String(val);
+      b.classList.toggle("on", on), b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
   }
   function applyCfgUI() {
     let c = L.cfg, t = M("touch");
-    t.classList.toggle("lefty", c.lefty), t.classList.toggle("noroll", !c.rbtn), (document.querySelector(".keys.tc").textContent = c.rbtn ? "Left thumb steers. Right thumb: Fire, hold Lock to target and release to launch, Boost for speed, Roll to dodge." : "Left thumb steers; flick the stick sideways to roll. Right thumb: Fire, hold Lock to target and release to launch, Boost for speed."), t.style.setProperty("--s", String(c.size)), M("sSens").value = String(c.sens), M("oSens").textContent = c.sens.toFixed(1) + "\xD7", M("sSize").value = String(c.size), M("oSize").textContent = Math.round(c.size * 100) + "%", setSeg("sLeft", c.lefty ? 1 : 0), setSeg("sStick", c.stick), setSeg("sInt", c.inten), setSeg("sRollBtn", c.rbtn ? 1 : 0), setSeg("sView", c.view), setSeg("sQual", c.qual), setSeg("sDbg", L.debug ? 1 : 0);
+    t.classList.toggle("lefty", c.lefty), t.classList.toggle("noroll", !c.rbtn), (document.querySelector(".keys.tc").textContent = c.rbtn ? "Left thumb steers. Right thumb: Fire, hold Lock to target and release to launch, Boost for speed, Roll to dodge." : "Left thumb steers; flick the stick sideways to roll. Right thumb: Fire, hold Lock to target and release to launch, Boost for speed."), t.style.setProperty("--s", String(c.size)), M("sSens").value = String(c.sens), M("oSens").textContent = c.sens.toFixed(1) + "\xD7", M("sSize").value = String(c.size), M("oSize").textContent = Math.round(c.size * 100) + "%", setSeg("sAutoFire", c.autofire ? 1 : 0), setSeg("sMotion", c.motion ? 1 : 0), setSeg("sLeft", c.lefty ? 1 : 0), setSeg("sStick", c.stick), setSeg("sInt", c.inten), setSeg("sRollBtn", c.rbtn ? 1 : 0), setSeg("sView", c.view), setSeg("sQual", c.qual), setSeg("sDbg", L.debug ? 1 : 0);
   }
   function segBind(id, fn) {
     M(id).addEventListener("click", (e) => {
@@ -5557,7 +5809,7 @@ var hA = class {
       b && (fn(b.dataset.v), L.saveCfg(), applyCfgUI());
     });
   }
-  segBind("sLeft", (v) => L.cfg.lefty = v === "1"), segBind("sStick", (v) => L.cfg.stick = v), segBind("sInt", (v) => L.cfg.inten = +v), segBind("sRollBtn", (v) => L.cfg.rbtn = +v), segBind("sView", (v) => L.cfg.view = v), segBind("sQual", (v) => (L.cfg.qual = v, v === "sharp" && L.rs !== 1 && (L.rs = 1, EB()))), segBind("sDbg", (v) => L.debug = v === "1");
+  segBind("sAutoFire", (v) => L.cfg.autofire = v === "1" ? 1 : 0), segBind("sMotion", (v) => (L.cfg.motion = v === "1" ? 1 : 0, L.syncMotion())), segBind("sLeft", (v) => L.cfg.lefty = v === "1"), segBind("sStick", (v) => L.cfg.stick = v), segBind("sInt", (v) => L.cfg.inten = +v), segBind("sRollBtn", (v) => L.cfg.rbtn = +v), segBind("sView", (v) => L.cfg.view = v), segBind("sQual", (v) => (L.cfg.qual = v, v === "sharp" && L.rs !== 1 && (L.rs = 1, EB()))), segBind("sDbg", (v) => L.debug = v === "1");
   M("sSens").addEventListener("input", () => {
     L.cfg.sens = +M("sSens").value, L.saveCfg(), applyCfgUI();
   });
@@ -5569,14 +5821,15 @@ var hA = class {
     M("pTitle").textContent = h ? "Settings" : "Paused", M("resume").textContent = h ? "Done" : "Resume", M("pauseHome").style.display = h ? "none" : "", M("pauseRetry").style.display = !h && L.mode === "sector" && L.canRetryChapter ? "" : "none", applyCfgUI();
   }
   M("homeSet").addEventListener("click", () => {
-    L.settingsOpen = true, updPauseUI(), vA(BA.pause, true);
+    L.settingsOpen = true, updPauseUI(), vA(BA.pause, true), syncDialogFocus(), L.announce("Settings");
   });
-  var rB = M("bBoost"), rLk = M("bLock"), rRoll = M("bRoll"), rv = { b: -1, l: -1, k: false, r: -1, rc: false }, rTouch = M("touch");
+  var rB = M("bBoost"), rLk = M("bLock"), rRoll = M("bRoll"), rv = { b: -1, l: -1, k: false, r: -1, rc: false, bl: false }, rTouch = M("touch");
   L.updRings = () => {
     let lk = !!L.liftLock();
     lk !== rv.k && (rv.k = lk, rTouch.classList.toggle("lift", lk));
-    let p = L.player, b = Math.round(p.boostE / 2) / 50, mx = 4 + 2 * L.up("locks") + (L.up("lock_4a") ? 4 : 0), cd = p.lockCd > 0, l = Math.round((cd ? 1 - p.lockCd / p.lockCdMax : Math.min(1, p.locks.length / mx)) * 50) / 50 + (cd ? 2 : 0);
-    b !== rv.b && (rv.b = b, rB.style.setProperty("--p", String(b)), rB.style.setProperty("--rc", p.boostE < 25 ? "#ff5a4a" : "#ffd9a0")), l !== rv.l && (rv.l = l, rLk.style.setProperty("--p", String(l % 2 === l ? l : l - 2)), rLk.style.setProperty("--rc", cd ? "#ff9a4a" : "#c6f542"), rLk.classList.toggle("cool", cd));
+    let p = L.player, b = Math.round(p.boostE / 2) / 50, bl = !!p.boostLock, mx = 4 + 2 * L.up("locks") + (L.up("lock_4a") ? 4 : 0), cd = p.lockCd > 0, l = Math.round((cd ? 1 - p.lockCd / p.lockCdMax : Math.min(1, p.locks.length / mx)) * 50) / 50 + (cd ? 2 : 0);
+    (b !== rv.b || bl !== rv.bl) && (rv.b = b, rv.bl = bl, rB.style.setProperty("--p", String(b)), rB.style.setProperty("--rc", bl || p.boostE < 25 ? "#ff5a4a" : "#ffd9a0"), rB.classList.toggle("cool", bl));
+    l !== rv.l && (rv.l = l, rLk.style.setProperty("--p", String(l % 2 === l ? l : l - 2)), rLk.style.setProperty("--rc", cd ? "#ff9a4a" : "#c6f542"), rLk.classList.toggle("cool", cd));
     let rl = p.rolling ? 0 : p.rollCh > 0 ? 1 : Math.max(0, Math.min(1, 1 - p.rollCd / Math.pow(0.8, L.up("rollcd")))), rr = Math.round(rl * 50) / 50, rcd = p.rollCh <= 0;
     rr !== rv.r && (rv.r = rr, rRoll.style.setProperty("--p", String(rr))), rcd !== rv.rc && (rv.rc = rcd, rRoll.classList.toggle("cool", rcd)), p.rollCh !== rv.n && (rv.n = p.rollCh, rRoll.textContent = L.rollMax() > 1 ? "Roll " + p.rollCh : "Roll");
   };
@@ -5590,7 +5843,7 @@ var hA = class {
       let cls = "ucard" + (q.tier === "rare" ? " rare" : q.tier === "cap" ? " cap" : "");
       let badge = q.tier === "rare" ? `<div class="tier">★ SUPER RARE · BRANCH ${q.br}</div>` : q.tier === "cap" ? `<div class="tier">◈ CAPSTONE · LV 5</div>` : "";
       let lvTxt = q.tier === "rare" ? "Lv 3 → Lv 4 Path" : q.tier === "cap" ? "Lv 4 → Lv 5 Max" : `Lv ${q.lv} → ${q.lv + 1}`;
-      return `<button class="${cls}" data-id="${q.id}" style="--c:${CATC[q.cat]}">${badge}<div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[q.id]}</svg></div><em>${q.cat}</em><b>${q.name}</b><span>${q.desc}</span><i>${lvTxt}</i></button>`;
+      return `<button class="${cls}" data-id="${q.id}" aria-pressed="false" aria-label="${q.name}, ${q.cat}, ${q.desc}, ${lvTxt}" style="--c:${CATC[q.cat]}">${badge}<div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[q.id]}</svg></div><em>${q.cat}</em><b>${q.name}</b><span>${q.desc}</span><i>${lvTxt}</i></button>`;
     }).join(""), M("cards").querySelectorAll("button").forEach((q) => q.addEventListener("click", () => selCard(q.dataset.id)));
   };
   var selId = null, CATC = { Guns: "#ff9a4a", "Lock-on": "#c6f542", Defence: "#6ad7ff", Roll: "#b48cff", "Ship AI": "#ff7ab0" }, ICONS = {
@@ -5636,14 +5889,24 @@ var hA = class {
     roll_5a: '<path d="M12 3a9 9 0 1 1-6.5 2.8"/><path d="M12 3l-3 3 3 3"/><circle cx="12" cy="12" r="3"/>',
     roll_5b: '<path d="M13 2L4 14h7l-1 8 10-12h-7z"/>'
   };
-  function selCard(id) {
-    selId = id, M("pickOk").disabled = false, M("cards").querySelectorAll("button").forEach((q) => q.classList.toggle("sel", q.dataset.id === id));
+  function selCard(id, focusBtn = false) {
+    selId = id, M("pickOk").disabled = false, M("cards").querySelectorAll("button").forEach((q) => {
+      let on = q.dataset.id === id;
+      q.classList.toggle("sel", on), q.setAttribute("aria-pressed", on ? "true" : "false");
+      on && focusBtn && q.focus && q.focus({ preventScroll: true });
+    });
   }
   M("pickOk").addEventListener("click", () => selId && L.choose(selId));
   window.addEventListener("keydown", (g) => {
     if (L.state !== "pick" || g.repeat) return;
     let o = L.pickOpts, i = o.indexOf(selId);
-    ["1", "2", "3"].includes(g.key) && o[+g.key - 1] ? selCard(o[+g.key - 1]) : g.key === "ArrowRight" ? selCard(o[(i + 1) % o.length]) : g.key === "ArrowLeft" ? selCard(o[(i - 1 + o.length) % o.length]) : (g.key === "Enter" || g.key === " ") && selId && performance.now() - pickOpenT >= 240 && (g.preventDefault(), L.choose(selId));
+    if (["1", "2", "3"].includes(g.key) && o[+g.key - 1]) selCard(o[+g.key - 1], true);
+    else if (g.key === "ArrowRight") selCard(o[(i + 1) % o.length], true);
+    else if (g.key === "ArrowLeft") selCard(o[(i - 1 + o.length) % o.length], true);
+    else if ((g.key === "Enter" || g.key === " ") && selId && performance.now() - pickOpenT >= 240) {
+      let ae = document.activeElement;
+      if (!ae || ae.tagName !== "BUTTON" || ae.dataset?.id === selId) g.preventDefault(), L.choose(selId);
+    }
   });
   M("retry").addEventListener("click", () => {
     L.mode === "sector" && !L.won ? L.retryChapter() : L.canRetryBoss ? L.retryBoss() : L.startRun(L.mode);
@@ -5664,11 +5927,12 @@ var hA = class {
     M("retry").style.display = sector && g.victory ? "none" : "", M("retry").textContent = sector ? `Retry chapter ${n}` : g.victory ? "Fight again" : "Retry boss", M("again").style.display = sector ? "" : "none", M("again").textContent = g.victory ? "Chapters" : L.canBuyAnyTech() ? "Hangar · Tech!" : "Hangar & Tech", M("over").classList.toggle("win", g.victory);
   }
   L.onState = (g) => {
-    (g !== "play" || L.paused) && (L.keys.clear(), L.fireHeld = false, L.lockHeld = false, L.boostHeld = false, L.pointer.active = false, L.stick.on = false, L.stick.dx = L.stick.dy = L.stick.mag = 0), g === "play" && !L.paused && document.activeElement && document.activeElement.blur && document.activeElement.blur(), vA(BA.pick, g === "pick"), g === "pick" && vA(BA.intro, false), g !== "home" && (vA(BA.map, false), vA(BA.prac, false)), g === "clear" ? (vA(BA.intro, false), openCard(L.chapter + 1, "clear")) : g !== "home" && hideCard(), g === "home" && (hideCard(), hs()), vA(BA.home, g === "home"), vA(BA.hangar, g === "hangar"), g === "hangar" && (setHgTab(L.hangarFrom === "over" && L.canBuyAnyTech() ? "tech" : hgTab), hg()), vA(BA.over, g === "over"), vA(BA.pause, g === "play" && L.paused || L.settingsOpen), g === "play" && L.paused && updPauseUI(), vA(BA.touch, g === "play" && L.touchUI), M("pauseBtn").style.display = g === "play" ? "block" : "none", g === "over" && TB();
+    (g !== "play" || L.paused) && (L.keys.clear(), L.fireHeld = false, L.lockHeld = false, L.boostHeld = false, L.pointer.active = false, L.stick.on = false, L.stick.dx = L.stick.dy = L.stick.mag = 0), g === "play" && !L.paused && document.activeElement && document.activeElement.blur && document.activeElement.blur(), vA(BA.pick, g === "pick"), g === "pick" && vA(BA.intro, false), g !== "home" && (vA(BA.map, false), vA(BA.prac, false)), g === "clear" ? (vA(BA.intro, false), openCard(L.chapter + 1, "clear")) : g !== "home" && hideCard(), g === "home" && (hideCard(), hs()), vA(BA.home, g === "home"), vA(BA.hangar, g === "hangar"), g === "hangar" && (setHgTab(L.hangarFrom === "over" && L.canBuyAnyTech() ? "tech" : hgTab), hg()), vA(BA.over, g === "over"), vA(BA.pause, g === "play" && L.paused || L.settingsOpen), g === "play" && L.paused && updPauseUI(), vA(BA.touch, g === "play" && L.touchUI), M("pauseBtn").style.display = g === "play" ? "block" : "none", g === "over" && TB(), syncDialogFocus();
+    g === "pick" ? L.announce("Choose an upgrade") : g === "over" && L.result ? L.announce(M("overTitle").textContent) : g === "play" && L.paused ? L.announce("Game paused") : g === "hangar" ? L.announce("Hangar") : g === "home" && L.announce("Main menu");
   };
   var DB = 0;
   L.onBossIntro = (g, B) => {
-    M("introName").textContent = g, M("introSub").textContent = B, vA(BA.intro, true), window.clearTimeout(DB), DB = window.setTimeout(() => vA(BA.intro, false), 2800);
+    M("introName").textContent = g, M("introSub").textContent = B, vA(BA.intro, true), window.clearTimeout(DB), DB = window.setTimeout(() => vA(BA.intro, false), 2800), L.announce(`${g}. ${B}`);
   };
   function sA(g, B, A) {
     let v = M(g);
@@ -5687,6 +5951,7 @@ var hA = class {
   });
   L.initShip(), hs(), applyCfgUI();
   L.onState("home");
+  setTimeout(() => window.__larkCockpit3D && window.__larkCockpit3D.warmup && window.__larkCockpit3D.warmup(), 150);
   requestAnimationFrame(L.frame);
 })();
 </script>

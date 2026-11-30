@@ -878,6 +878,51 @@ box(cockpit,0,.52,1.55,3.15,.12,.24,bone);box(cockpit,0,.59,1.55,3.00,.035,.16,d
     let body = F([{ z: -0.82, w: 0.2, h: 0.18 }, { z: -0.15, w: 0.34, h: 0.28 }, { z: 0.5, w: 0.26, h: 0.22 }, { z: 1.04, w: 0.04, h: 0.04 }], 6, (A, v) => A === 0 ? i.hull3 : i.hull, { capStart: true, capColStart: "#ff9a4a", capEmStart: 0.95 }), eye = F([{ z: 0.18, w: 0.12, h: 0.1, y: 0.2 }, { z: 0.52, w: 0.16, h: 0.12, y: 0.18 }, { z: 0.78, w: 0.05, h: 0.05, y: 0.14 }], 6, "#ff6844", { em: 0.95 }), wing = N(O([[0.18, 0.36], [1.24, -0.52], [1.14, -0.84], [0.22, -0.44]], -0.06, 0.06, { top: i.hull3, side: "#4e5880", bottom: i.belly }), { rz: -0.28 }), tip = N(O([[0.86, -0.2], [1.24, -0.52], [1.14, -0.84], [0.82, -0.5]], 0.06, 0.1, { top: "#ff8c4a", side: "#ff8c4a", bottom: "#ff8c4a", em: 0.85, sideEm: 0.85 }), { rz: -0.28 }), fin = O([[0.18, -0.12], [0.68, -0.62], [0.68, -0.85], [0.2, -0.78]], -0.04, 0.04, { top: i.hull3, side: "#ff8c4a", bottom: i.belly }, "yz");
     return j(body, eye, d(wing), d(tip), fin);
   }
+  function TK(hot = false) {
+    let bone = "#e2dcd0", slate = "#3d4366", slateHi = "#525b88", dark = "#232844", em = hot ? "#ff8428" : "#48ccff", emCore = hot ? "#ffe2a0" : "#a8ecff";
+    // Central swept diamond hull (pointed nose +z faces player when yaw = PI)
+    let body = F([
+      { z: -0.94, w: 0.12, h: 0.1 },
+      { z: -0.35, w: 0.42, h: 0.24 },
+      { z: 0.28, w: 0.46, h: 0.26 },
+      { z: 0.78, w: 0.2, h: 0.14 },
+      { z: 1.08, w: 0.03, h: 0.03 }
+    ], 6, (c, q, b, top) => top ? (c === 1 || c === 2 ? bone : slateHi) : dark, { capStart: true, capColStart: dark, capEnd: true, capColEnd: slate });
+    // Dorsal glowing central ridge slit + nose front core slit
+    let spine = F([
+      { z: -0.56, w: 0.04, h: 0.05, y: 0.23 },
+      { z: 0.02, w: 0.075, h: 0.07, y: 0.28 },
+      { z: 0.58, w: 0.045, h: 0.05, y: 0.18 }
+    ], 4, em, { em: 0.98, capStart: true, capColStart: emCore, capEmStart: 1, capEnd: true, capColEnd: emCore, capEmEnd: 1 });
+    let noseCore = F([
+      { z: 0.56, w: 0.11, h: 0.1, y: 0.03 },
+      { z: 0.86, w: 0.085, h: 0.08, y: 0.04 },
+      { z: 0.99, w: 0.035, h: 0.035, y: 0.02 }
+    ], 4, emCore, { em: 1, capEnd: true, capColEnd: em, capEmEnd: 1 });
+    // Ventral suspended winch pod + glowing belly core slit + lower keel fin
+    let pod = F([
+      { z: -0.44, w: 0.16, h: 0.14, y: -0.26 },
+      { z: 0.05, w: 0.24, h: 0.2, y: -0.3 },
+      { z: 0.48, w: 0.1, h: 0.11, y: -0.22 }
+    ], 6, (c, q, b, top) => top ? slate : dark, { capStart: true, capEnd: true });
+    let bellySlit = F([
+      { z: -0.24, w: 0.05, h: 0.04, y: -0.46 },
+      { z: 0.06, w: 0.08, h: 0.05, y: -0.48 },
+      { z: 0.34, w: 0.045, h: 0.035, y: -0.42 }
+    ], 4, emCore, { em: 1, capStart: true, capEnd: true });
+    let keel = O([[-0.22, -0.02], [-0.58, -0.24], [-0.54, -0.42], [-0.24, -0.34]], -0.03, 0.03, { top: slate, side: dark, bottom: dark }, "yz");
+    // Swept anhedral gull-delta wings with bone upper shoulder armor plates
+    let wing = N(O([[0.2, 0.5], [1.44, -0.24], [1.42, -0.66], [0.22, -0.62]], -0.05, 0.05, { top: slateHi, side: slate, bottom: dark }), { rz: -0.11 });
+    let armor = N(O([[0.22, 0.44], [0.96, 0.02], [0.84, -0.36], [0.24, -0.46]], 0.045, 0.09, { top: bone, side: "#c4beaf", bottom: slate }), { rz: -0.11 });
+    // Wingtip tether pylon blocks, outer stabilizer fins, and forward/aft cyan or orange emitters
+    let pylon = N(O([[1.34, 0.08], [1.56, 0.04], [1.56, -0.62], [1.34, -0.58]], -0.1, 0.1, { top: slateHi, side: slate, bottom: dark }), { rz: -0.11, t: [0, -0.02, 0] });
+    let pFin = N(O([[0.06, 0.04], [0.34, -0.38], [0.34, -0.64], [0.06, -0.58]], -0.03, 0.03, { top: bone, side: slate, bottom: dark }, "yz"), { rz: -0.12, t: [1.55, -0.17, 0] });
+    let pEm = N(F([
+      { z: -0.66, w: 0.095, h: 0.085, x: 1.45, y: -0.02 },
+      { z: 0.12, w: 0.095, h: 0.085, x: 1.45, y: -0.02 }
+    ], 4, em, { em: 1, capStart: true, capColStart: emCore, capEmStart: 1, capEnd: true, capColEnd: emCore, capEmEnd: 1 }), { rz: -0.11 });
+    return j(body, spine, noseCore, pod, bellySlit, keel, d(wing), d(armor), d(pylon), d(pFin), d(pEm));
+  }
   function RK() {
     let body = F([{ z: -0.85, w: 0.24, h: 0.24 }, { z: 0.55, w: 0.26, h: 0.26 }, { z: 0.95, w: 0.2, h: 0.2 }, { z: 1.32, w: 0.03, h: 0.03 }], 6, (A) => A === 2 ? "#ff5a4a" : A === 1 ? "#d4d9ec" : "#8b94b8", { em: (A) => A === 2 ? 0.95 : 0, capStart: true, capColStart: "#ff9a4a", capEmStart: 1 }), fin = O([[0.2, -0.28], [0.64, -0.78], [0.64, -0.94], [0.2, -0.88]], -0.04, 0.04, { top: "#ff6a3d", side: "#8b94b8", bottom: "#4d5678" });
     return j(body, N(fin, { rz: 0 }), N(fin, { rz: Math.PI / 2 }), N(fin, { rz: Math.PI }), N(fin, { rz: -Math.PI / 2 }));
@@ -2705,7 +2750,7 @@ var hA = class {
       })(), cruiser: (() => {
         let f = CR();
         return { ...f, mesh: _(f.mesh) };
-      })(), sniper: _(SN()), rocket: _(RK()), mine: _(MN()), seeker: _(WA()), drone: _(ZA()), ring: $A(), bolt: oA("player"), ebolt: oA("enemy"), missile: oA("missile"), rocks: A, clouds: [CL_M(101), CL_M(202), CL_M(303), CL_M(404), CL_M(505), CL_M(606)] }, this.shipInst = V(this.shipModels.get("lark").mesh);
+      })(), sniper: _(SN()), rocket: _(RK()), mine: _(MN()), seeker: _(WA()), drone: _(ZA()), kite: _(TK(false)), kiteHot: _(TK(true)), ring: $A(), bolt: oA("player"), ebolt: oA("enemy"), missile: oA("missile"), rocks: A, clouds: [CL_M(101), CL_M(202), CL_M(303), CL_M(404), CL_M(505), CL_M(606)] }, this.shipInst = V(this.shipModels.get("lark").mesh);
       let v = CB(77);
       for (let f = 0; f < 170; f++) this.stars.push({ x: v(), y: v(), s: 0.4 + v() * 1.4 });
       for (let f = 0; f < 110; f++) this.dust.push({ x: (v() - 0.5) * 60, y: (v() - 0.5) * 40, z: v() * 120 - 6 });
@@ -3546,6 +3591,9 @@ var hA = class {
         case "drone":
           w = this.meshes.drone, C = chill ? 3 : 4 + Math.floor((chB + 1) / 2), Q = 0.58;
           break;
+        case "kite":
+          B = "drone", w = this.meshes.kite, C = chill ? 3 : 4, Q = 0.62;
+          break;
         case "rock":
           w = this.meshes.rocks[Math.floor(Math.random() * this.meshes.rocks.length)], C = 2, Q = 0.62 * P;
           break;
@@ -3564,9 +3612,9 @@ var hA = class {
       let e = V(w);
       (B === "gunner" || B === "drone") && (e.yaw = Math.PI, e.sx = e.sy = e.sz = 1.18), B === "rock" && (e.sx = e.sy = e.sz = P), B === "seeker" && (e.yaw = Math.PI, e.sx = e.sy = e.sz = 1.18), B === "rocket" && (f = Math.min(f, -24), e.yaw = 0, e.pitch = 0, e.sx = e.sy = e.sz = 1.65);
       let hd = B === "gunner" ? 23.5 : B === "drone" ? 22.5 : 26.5;
-      let r = { id: this.nextId++, kind: B, x: A, y: v, z: f, z0: f, vx: 0, vy: 0, vz: 0, hp: C, maxhp: C, r: Q, inst: e, alive: true, t: 0, state: "in", st: 0, bx: A, by: v, phase: Math.random() * 6, hold: hd, tz: hd, lx: 0, ly: 0, fireCd: 0.55 + Math.random() * 0.52, size: P, spin: (Math.random() - 0.5) * 2, tellDur: B === "rocket" ? (chill ? 1.06 : 0.9) : B === "seeker" ? (chill ? 0.85 : 0.65) : 0.68, leave: B === "gunner" ? 10 : 9, passed: false, surpassed: false, boostDodged: false, muzzles: D, man: "flank", manT: 0.7 + Math.random() * 0.9, arcDir: A === 0 ? (this.nextId % 2 ? 1 : -1) : Math.sign(A), rollEvT: 0, rollLen: 0.44, rollDir: 1, evLen: 0.5, sqId: 0, sqSlot: 0 };
+      let r = { id: this.nextId++, kind: B, x: A, y: v, z: f, z0: f, vx: 0, vy: 0, vz: 0, hp: C, maxhp: C, r: Q, inst: e, alive: true, t: 0, state: "in", st: 0, bx: A, by: v, phase: Math.random() * 6, hold: hd, tz: hd, lx: 0, ly: 0, fireCd: 0.55 + Math.random() * 0.52, size: P, spin: (Math.random() - 0.5) * 2, tellDur: B === "rocket" ? (chill ? 1.06 : 0.9) : B === "seeker" ? (chill ? 0.85 : 0.65) : 0.68, leave: B === "gunner" ? 10 : 9, passed: false, surpassed: false, boostDodged: false, muzzles: D, man: "flank", manT: 0.7 + Math.random() * 0.9, arcDir: A === 0 ? (this.nextId % 2 ? 1 : -1) : Math.sign(A), rollEvT: 0, rollLen: 0.44, rollDir: 1, evLen: 0.5, sqId: 0, sqSlot: 0, kite: w === this.meshes.kite, kiteState: "idle", kiteT: 0, tetherMate: null, tetherSide: 0 };
       r.targetPlayer = B === "rocket";
-      return B === "ring" && (e.lights = [{ p: [0, 0, 0], r: 2.2, col: "#ff9a4a", a: 0.3 }]), B === "mine" && (e.lights = [{ p: [0, 0, 0], r: 1.2, col: y, a: 0.5 }]), B === "rocket" && (e.lights = [{ p: [0, 0, -0.9], r: 1.6, col: "#ff9a4a", a: 0.75 }]), B === "crate" && (e.tint = T("#ffd58a"), e.tintA = 0.5, e.sx = e.sy = e.sz = 0.8, e.lights = [{ p: [0, 0, 0], r: 2, col: "#ffd58a", a: 0.5 }]), this.ents.push(r), r;
+      return r.kite && (e.lights = [{ p: [-1.45, -0.18, -0.1], r: 0.75, col: "#48ccff", a: 0.48 }, { p: [1.45, -0.18, -0.1], r: 0.75, col: "#48ccff", a: 0.48 }]), B === "ring" && (e.lights = [{ p: [0, 0, 0], r: 2.2, col: "#ff9a4a", a: 0.3 }]), B === "mine" && (e.lights = [{ p: [0, 0, 0], r: 1.2, col: y, a: 0.5 }]), B === "rocket" && (e.lights = [{ p: [0, 0, -0.9], r: 1.6, col: "#ff9a4a", a: 0.75 }]), B === "crate" && (e.tint = T("#ffd58a"), e.tintA = 0.5, e.sx = e.sy = e.sz = 0.8, e.lights = [{ p: [0, 0, 0], r: 2, col: "#ffd58a", a: 0.5 }]), this.ents.push(r), r;
     }
     spawnRocketOne(i, spread = 4.5) {
       let c = 0;
@@ -3611,9 +3659,49 @@ var hA = class {
           S("rock", sd * (16 + Math.random() * 28), (Math.random() - 0.5) * 20, 78 + Math.random() * 14, 1.8 + Math.random() * 1.6);
         });
       };
-      K2.v = (t, kind, n = 5, gap = 2.1, fx) => { let h = (n - 1) / 2, sq = this.nextSqId++; for (let i = 0; i < n; i++) A(t + Math.abs(i - h) * 0.3, () => { let e = S(kind, (i - h) * gap, 1.5 - Math.abs(i - h) * 0.55); e.phase = 0, e.sqId = sq, e.sqSlot = i, e.arcDir = i < h ? -1 : 1, e.fireCd = 0.7 + (i % 3) * 0.36, e.manT = 0.6 + (i % 2) * 0.45, fx && fx(e); }); };
-      K2.line = (t, kind, n = 6) => { let sq = this.nextSqId++; for (let i = 0; i < n; i++) A(t + i * 0.08, () => { let e = S(kind, -4.4 + i * (8.8 / (n - 1)), 0.7); e.phase = 0, e.sqId = sq, e.sqSlot = i, e.arcDir = i < n / 2 ? -1 : 1, e.fireCd = 0.65 + (i % 3) * 0.38, e.manT = 0.5 + (i % 3) * 0.35; }); };
-      K2.pincer = (t) => { let sq = this.nextSqId++; for (let i = 0; i < 3; i++) A(t + i * 0.35, () => { let e = S("drone", -5.2, 1.4 - i * 0.9); e.phase = 0; e.drift = 1.15; e.leave = 9; e.sqId = sq; e.sqSlot = i * 2; e.arcDir = 1; e.man = "strafe"; e.fireCd = 0.65 + i * 0.35; let g = S("drone", 5.2, 1.4 - i * 0.9); g.phase = 0; g.drift = -1.15; g.leave = 9; g.sqId = sq; g.sqSlot = i * 2 + 1; g.arcDir = -1; g.man = "strafe"; g.fireCd = 0.8 + i * 0.35; }); };
+      K2.v = (t, kind, n = 5, gap = 2.1, fx) => {
+        let kd = kind === "drone" && this.chapter === 0 && this.mode === "sector" ? "kite" : kind;
+        let h = (n - 1) / 2, sq = this.nextSqId++, list = [];
+        for (let i = 0; i < n; i++) A(t + Math.abs(i - h) * 0.3, () => {
+          let e = S(kd, (i - h) * gap, 1.5 - Math.abs(i - h) * 0.55);
+          e.phase = 0, e.sqId = sq, e.sqSlot = i, e.arcDir = i < h ? -1 : 1, e.fireCd = 0.7 + (i % 3) * 0.36, e.manT = 0.6 + (i % 2) * 0.45, fx && fx(e);
+          if (kd === "kite" && !e.shield && !e.sniper && e.alive && (i === 0 || i === n - 1)) {
+            list[i] = e;
+            let j = n - 1 - i;
+            if (j !== i && list[j] && list[j].alive && !list[j].tetherMate) {
+              let a2 = i < j ? e : list[j], b2 = i < j ? list[j] : e;
+              a2.tetherMate = b2, b2.tetherMate = a2, a2.tetherSide = -1, b2.tetherSide = 1;
+              a2.tetherSpan = b2.tetherSpan = Math.max(6.8, Math.min(8.8, (n - 1) * gap));
+            }
+          }
+        });
+      };
+      K2.line = (t, kind, n = 6) => {
+        let kd = kind === "drone" && this.chapter === 0 && this.mode === "sector" ? "kite" : kind;
+        let sq = this.nextSqId++;
+        for (let i = 0; i < n; i++) A(t + i * 0.08, () => {
+          let e = S(kd, -4.4 + i * (8.8 / (n - 1)), 0.7);
+          e.phase = 0, e.sqId = sq, e.sqSlot = i, e.arcDir = i < n / 2 ? -1 : 1, e.fireCd = 0.65 + (i % 3) * 0.38, e.manT = 0.5 + (i % 3) * 0.35;
+        });
+      };
+      K2.pincer = (t) => {
+        let kd = this.chapter === 0 && this.mode === "sector" ? "kite" : "drone", sq = this.nextSqId++;
+        for (let i = 0; i < 3; i++) A(t + i * 0.35, () => {
+          let e = S(kd, -5.2, 1.4 - i * 0.9);
+          e.phase = 0; e.drift = 1.15; e.leave = 9; e.sqId = sq; e.sqSlot = i * 2; e.arcDir = 1; e.man = "strafe"; e.fireCd = 0.65 + i * 0.35;
+          let g = S(kd, 5.2, 1.4 - i * 0.9);
+          g.phase = 0; g.drift = -1.15; g.leave = 9; g.sqId = sq; g.sqSlot = i * 2 + 1; g.arcDir = -1; g.man = "strafe"; g.fireCd = 0.8 + i * 0.35;
+          if (kd === "kite" && i === 0 && e.alive && g.alive) e.tetherMate = g, g.tetherMate = e, e.tetherSide = -1, g.tetherSide = 1, e.tetherSpan = g.tetherSpan = 7.4;
+        });
+      };
+      K2.kitePair = (t, y0 = 0.5, span = 7.2, rise = true) => A(t, () => {
+        let sq = this.nextSqId++, half = span * 0.5;
+        let a2 = S("kite", -half, rise ? -7.5 : y0, 76), b2 = S("kite", half, rise ? -7.5 : y0, 76);
+        for (let [k, sd] of [[a2, -1], [b2, 1]]) {
+          k.by = y0, k.rise = rise, k.phase = 0, k.sqId = sq, k.sqSlot = sd < 0 ? 0 : 1, k.arcDir = sd, k.tetherSide = sd, k.tetherSpan = span, k.fireCd = 0.9;
+        }
+        a2.alive && b2.alive && (a2.tetherMate = b2, b2.tetherMate = a2);
+      });
       K2.seekers = (t, n = 4) => { for (let i = 0; i < n; i++) A(t + i * 0.5, () => { let e = S("seeker", -7.5 + i * (15 / Math.max(1, n - 1)), 1.4 - (i % 2) * 2.2); e.arcDir = i % 2 ? 1 : -1; }); };
       K2.slalom = (t, gaps) => gaps.forEach((gc, r) => A(t + r * 0.85, () => {
         for (let c = 0; c < 8; c++) { if (c === gc) continue; for (let yy of [-2.2, 0, 2.2]) S("rock", -10.5 + c * 3.0, yy, 78, 2.2); }
@@ -3626,7 +3714,7 @@ var hA = class {
         if (o.mid) { this.mid = e; this.onBossIntro(o.title, o.sub); this.sfx.play("warn", 0.9, 1); }
         else this.toast(o.title, 1.6);
       });
-      K2.escort = (t, e0, every, n, kd = "drone") => { for (let i = 1; i <= n; i++) A(t + i * every, () => { if (!this.mid || !this.mid.alive) return; let l = S(kd, -3.2, 1.2), r = S(kd, 3.2, 1.2); l.phase = 0, r.phase = 0.3; }); };
+      K2.escort = (t, e0, every, n, kd = "drone") => { let kUse = kd === "drone" && this.chapter === 0 && this.mode === "sector" ? "kite" : kd; for (let i = 1; i <= n; i++) A(t + i * every, () => { if (!this.mid || !this.mid.alive) return; let l = S(kUse, -3.5, 1.2), r = S(kUse, 3.5, 1.2); l.phase = 0, r.phase = 0.3, kUse === "kite" && l.alive && r.alive && (l.tetherMate = r, r.tetherMate = l, l.tetherSide = -1, r.tetherSide = 1, l.tetherSpan = r.tetherSpan = 7.0); }); };
       K2.wing = (t, dur) => A(t, () => { this.wing = { t: dur, x: -3, y: 0.6, vx: 0, cd: 0.4 }; this.toast("Wingman Kestrel: covering fire", 2.2); this.sfx.play("lock", 0.8, 1.3); });
       K2.say = (t, msg) => A(t, () => this.toast(msg, 1.8));
       K2.mines = (t) => { let ph = Math.random() * 6; K2.say(t - 0.5, "Minefield"); for (let i = 0; i < 10; i++) A(t + i * 0.5, () => S("mine", 7.5 * Math.sin(i * 0.9 + ph), 2.1 * Math.cos(i * 1.3 + ph), 78)); };
@@ -3640,7 +3728,23 @@ var hA = class {
           e.dx = -x * 0.1, e.dy = -yy * 0.1;
         });
       };
-      K2.rise = (t, n = 5, gap = 2.1) => { let h = (n - 1) / 2, sq = this.nextSqId++; for (let i = 0; i < n; i++) A(t + Math.abs(i - h) * 0.3, () => { let e = S("drone", (i - h) * gap, -8, 76); e.by = 1.5 - Math.abs(i - h) * 0.55, e.rise = true, e.phase = 0, e.sqId = sq, e.sqSlot = i, e.arcDir = i < h ? -1 : 1, e.fireCd = 0.7 + (i % 3) * 0.35; }); };
+      K2.rise = (t, n = 5, gap = 2.1) => {
+        let kd = this.chapter === 0 && this.mode === "sector" ? "kite" : "drone";
+        let h = (n - 1) / 2, sq = this.nextSqId++, list = [];
+        for (let i = 0; i < n; i++) A(t + Math.abs(i - h) * 0.3, () => {
+          let e = S(kd, (i - h) * gap, -8, 76);
+          e.by = 1.5 - Math.abs(i - h) * 0.55, e.rise = true, e.phase = 0, e.sqId = sq, e.sqSlot = i, e.arcDir = i < h ? -1 : 1, e.fireCd = 0.7 + (i % 3) * 0.35;
+          if (kd === "kite" && e.alive && (i === 0 || i === n - 1)) {
+            list[i] = e;
+            let j = n - 1 - i;
+            if (j !== i && list[j] && list[j].alive && !list[j].tetherMate) {
+              let a2 = i < j ? e : list[j], b2 = i < j ? list[j] : e;
+              a2.tetherMate = b2, b2.tetherMate = a2, a2.tetherSide = -1, b2.tetherSide = 1;
+              a2.tetherSpan = b2.tetherSpan = Math.max(6.8, Math.min(8.8, (n - 1) * gap));
+            }
+          }
+        });
+      };
       K2.rockets = (t, n = 2, spread = 4.5) => { A(t, () => this.queueRocketSalvo(n, spread, 0.85)); };
       K2.crate = (t) => A(t, () => { this.toast("Supply drop: shoot or grab it", 2), S("crate", (Math.random() * 2 - 1) * 4, (Math.random() * 2 - 1) * 1.8, 76); });
       K2.ace = (t) => A(t, () => {
@@ -3662,11 +3766,11 @@ var hA = class {
       let R = Math.random, side = () => R() < 0.5 ? -1 : 1, last = "", n = 0, t0 = t;
       let lite = { rings: [4.5, (t2) => k.rings(t2, 5, -3 + R() * 2, R() - 0.5, 1.4, (R() - 0.5) * 0.7)], rocks: [4, (t2) => k.rocks(t2, [-10.2, -5.8, -1.4, 2.2, 6.4, 10.4].map((x) => x + (R() - 0.5) * 1.6))], v: [5.5, (t2) => k.v(t2, "drone")], line: [5, (t2) => k.line(t2, "drone", 5 + Math.floor(R() * 3))], seekers: [5, (t2) => k.seekers(t2, 3 + Math.floor(R() * 3))], crate: [4.5, (t2) => (k.crate(t2), k.rings(t2 + 1.5, 3, -1, 0, 1.2, 0))], shields: [7, (t2) => k.shields(t2)] };
       let heavy = { pincer: [7, (t2) => k.pincer(t2)], gv: [6.5, (t2) => k.v(t2, "gunner", 3, 3.2)], slalom: [9, (t2) => k.slalom(t2, this.gaps(6 + Math.floor(R() * 3)))], gpair: [5.5, (t2) => (k.at(t2, () => this.spawnEnemy("gunner", -3.4, 0.6, 76)), k.at(t2 + 0.4, () => this.spawnEnemy("gunner", 3.4, -0.4, 76)), k.seekers(t2 + 3, 3))], frig: [11, (t2) => { let sd = side(); k.say(t2 - 1, "Frigate crossing"), k.cruiser(t2, { x: -5.2 * sd, y: 0.4 + R(), s: 2.2, hp: 45, title: "Frigate", leave: 13, drift: 0.8 * sd, bonus: 1500, hold: 28 }); }], mines: [7, (t2) => k.mines(t2)], snipers: [8, (t2) => k.snipers(t2)], storm: [7, (t2) => k.storm(t2)] };
-      let S2 = { ...lite, ...heavy, rise: [5, (t2) => k.rise(t2, 5, 2.1)], rise3: [4.5, (t2) => k.rise(t2, 3, 3)], rockets: [4.5, (t2) => k.rockets(t2, 3, 4.2)], rockets2: [6, (t2) => k.rockets(t2, 4, 4.5)], riseRock: [7, (t2) => (k.rise(t2, 3, 2.8), k.rockets(t2 + 1.6, 3, 4.2))], riseLine: [5, (t2) => k.rise(t2, 7, 1.5)] };
+      let S2 = { ...lite, ...heavy, kitePair: [5, (t2) => k.kitePair(t2, (R() - 0.5) * 1.8, 6.8 + R() * 1.8, true)], rise: [5, (t2) => k.rise(t2, 5, 2.1)], rise3: [4.5, (t2) => k.rise(t2, 3, 3.4)], rockets: [4.5, (t2) => k.rockets(t2, 3, 4.2)], rockets2: [6, (t2) => k.rockets(t2, 4, 4.5)], riseRock: [7, (t2) => (k.rise(t2, 3, 3.4), k.rockets(t2 + 1.6, 3, 4.2))], riseLine: [5, (t2) => k.rise(t2, 7, 1.5)] };
       let Z = [
-        { lite: ["rise", "rise3", "rockets", "rings", "line", "crate"], heavy: ["pincer", "riseRock", "rockets2", "gpair"], over: ["rockets", "rise3", "line"] },
-        { lite: ["v", "rockets", "seekers", "rings", "crate", "rise3"], heavy: ["gv", "gpair", "frig", "snipers", "shields"], over: ["rockets", "seekers", "v"] },
-        { lite: ["seekers", "rocks", "rings", "v", "crate"], heavy: ["slalom", "storm", "mines", "pincer", "gpair"], over: ["seekers", "rocks", "v"] },
+        { lite: ["kitePair", "rise", "rise3", "rockets", "rings", "line", "crate"], heavy: ["pincer", "riseRock", "rockets2", "gpair"], over: ["rockets", "kitePair", "rise3"] },
+        { lite: ["v", "kitePair", "rockets", "seekers", "rings", "crate", "rise3"], heavy: ["gv", "gpair", "frig", "snipers", "shields"], over: ["rockets", "seekers", "kitePair"] },
+        { lite: ["seekers", "kitePair", "rocks", "rings", "v", "crate"], heavy: ["slalom", "storm", "mines", "pincer", "gpair"], over: ["seekers", "rocks", "v"] },
         { lite: ["seekers", "v", "rockets", "rocks", "crate"], heavy: ["mines", "snipers", "storm", "gv", "frig", "slalom"], over: ["seekers", "rocks", "rockets"] },
         { lite: ["seekers", "v", "rise", "rocks", "crate"], heavy: ["mines", "snipers", "storm", "gv", "frig", "slalom", "shields"], over: ["seekers", "rocks", "v", "rockets"] },
         { lite: ["rocks", "seekers", "rings", "rise3", "crate", "rockets"], heavy: ["storm", "slalom", "mines", "pincer", "gpair"], over: ["rocks", "seekers", "rockets"] },
@@ -3678,7 +3782,7 @@ var hA = class {
         { lite: ["rocks", "seekers", "rise", "rockets", "crate", "rings"], heavy: ["storm", "slalom", "mines", "gv", "pincer"], over: ["rocks", "seekers", "rockets"] },
         { lite: ["rocks", "seekers", "v", "rise3", "crate", "rockets"], heavy: ["storm", "slalom", "frig", "gv", "shields", "snipers", "pincer", "mines"], over: ["rocks", "seekers", "rockets", "v"] }
       ];
-      const SHIPS = new Set(["v", "line", "seekers", "shields", "pincer", "gv", "gpair", "frig", "snipers", "rise", "rise3", "riseRock", "riseLine"]);
+      const SHIPS = new Set(["kitePair", "v", "line", "seekers", "shields", "pincer", "gv", "gpair", "frig", "snipers", "rise", "rise3", "riseRock", "riseLine"]);
       for (; t < end; n++) {
         let z = Z[zoneOf ? zoneOf(t) : 0], fr = f0 + (f1 - f0) * Math.min(1, (t - t0) / Math.max(1, end - t0)), names = (n % 2 ? z.heavy : z.lite).filter((q) => q !== last), nm = names[Math.floor(R() * names.length)], sg = S2[nm];
         if (n === 0 && !SHIPS.has(nm)) {
@@ -3721,7 +3825,7 @@ var hA = class {
       };
       let t, z1, z2, a1, a2;
       if (k === 0) {
-        kt.say(0.4, "Takeoff"), kt.rise(1.8, 3, 2.6), kt.rings(4.2, 3, -2.4, 0.2, 2.4, 0.1), kt.rockets(4.6, 1), kt.rise(6.4, 5, 2), kt.rockets(8.6, 2, 3.4), kt.crate(21), kt.wing(26 + R() * 6, 10), kt.ace(35);
+        kt.say(0.4, "Takeoff"), kt.kitePair(1.8, 0.5, 7.2, true), kt.rings(4.2, 3, -2.4, 0.2, 2.4, 0.1), kt.rockets(4.6, 1), kt.rise(6.4, 5, 2), kt.rockets(8.6, 2, 3.4), kt.crate(21), kt.wing(26 + R() * 6, 10), kt.ace(35);
         z1 = z2 = (q) => q < 125 ? 0 : q < 250 ? 1 : 2, t = 11, a1 = 150, a2 = 145;
       } else {
         kt.say(0.4, nm), (k % 2 ? kt.rise(0.6, 4, 2.5) : kt.v(0.6, "drone", 4, 2.5)), kt.rings(1.5, 4, -3, 0.4, 2, 0), kt.wing(22 + R() * 5, 10), kt.ace(34);
@@ -4339,6 +4443,16 @@ var hA = class {
             bdx < lim && (t += (lim - bdx) * 30);
           }
         }
+        for (let s of this.ents) {
+          if (!s.alive || !s.kite || !s.tetherMate || s.id > s.tetherMate.id || (s.kiteState !== "taut" && s.kiteState !== "telegraph") || s.tetherDone) continue;
+          let m = s.tetherMate;
+          if (!m.alive || s.z < -0.6 || s.z > 24) continue;
+          let xL = Math.min(s.x, m.x) - 0.5, xR = Math.max(s.x, m.x) + 0.5;
+          if (I >= xL && I <= xR) {
+            let dy = Math.abs(H - (s.y + m.y) * 0.5);
+            dy < 1.4 && (t += (1.4 - dy) * (s.kiteState === "taut" ? 55 : 24));
+          }
+        }
         C && (t += Math.abs(C[0] - I) * 0.6 + Math.abs(C[1] - H) * 0.4), D && (t += hyp(D.x - I, D.y - H) * 0.5), t += hyp(I - A.x, H - A.y) * 0.15, t < P && (P = t, v = I, f = H);
       }
       if (this.boss instanceof LT && A.rollCh > 0) {
@@ -4358,6 +4472,10 @@ var hA = class {
           break;
         }
         if (!rolled) for (let s of this.ents) if (s.alive && s.kind === "rocket" && s.state === "fly" && s.z > -11 && s.z < 0 && hyp(s.x - A.x, s.y - A.y) < 2.5 && (!hm || Math.random() < (this.botSk.r0 < 0.5 ? 0.3 : 0.15))) {
+          this.doRoll(Math.random() < 0.5 ? -1 : 1), rolled = true;
+          break;
+        }
+        if (!rolled) for (let s of this.ents) if (s.alive && s.kite && s.kiteState === "taut" && !s.tetherDone && s.tetherMate?.alive && s.id < s.tetherMate.id && s.z > -0.6 && s.z < 3.6 && A.x >= Math.min(s.x, s.tetherMate.x) && A.x <= Math.max(s.x, s.tetherMate.x) && Math.abs(A.y - (s.y + s.tetherMate.y) * 0.5) < 0.9 && (!hm || Math.random() < 0.45)) {
           this.doRoll(Math.random() < 0.5 ? -1 : 1);
           break;
         }
@@ -4453,9 +4571,9 @@ var hA = class {
                 let hc = 0;
                 for (let q of this.ents) q.alive && this.HOST[q.kind] && !q.cruiser && hc++;
                 if (hc < this.hostCap) {
-                  let sq = this.nextSqId++, n = Math.min(3, Math.max(1, this.hostCap - hc));
+                  let sq = this.nextSqId++, n = Math.min(3, Math.max(1, this.hostCap - hc)), kd0 = (this.chapter | 0) === 0 ? "kite" : "drone";
                   for (let i = 0; i < n; i++) {
-                    let e = this.spawnEnemy(i === 1 && n === 3 && (this.chapter | 0) >= 1 ? "seeker" : "drone", (i - (n - 1) / 2) * 3.1, (Math.random() - 0.5) * 1.4, 66);
+                    let e = this.spawnEnemy(i === 1 && n === 3 && (this.chapter | 0) >= 1 ? "seeker" : kd0, (i - (n - 1) / 2) * 3.1, (Math.random() - 0.5) * 1.4, 66);
                     e.sqId = sq, e.sqSlot = i;
                   }
                 }
@@ -4644,6 +4762,109 @@ var hA = class {
       f.yaw = (f.yaw ?? Math.PI) + (aimYaw - (f.yaw ?? Math.PI)) * oriSm;
       f.pitch = (f.pitch ?? 0) + (aimPit - (f.pitch ?? 0)) * oriSm;
     }
+    kiteTip(e, towardX) {
+      let ins = e.inst, sc = ins?.sx || 1.18, r = Math.cos(ins?.yaw ?? Math.PI), I = Math.sin(ins?.yaw ?? Math.PI), H = Math.cos(ins?.pitch || 0), t = Math.sin(ins?.pitch || 0), o = Math.cos(ins?.roll || 0), s = Math.sin(ins?.roll || 0);
+      let pt = (lx) => {
+        let U = lx * sc, k = -0.18 * sc, G = 0, l;
+        l = U * o - k * s; k = U * s + k * o; U = l;
+        l = k * H - G * t; G = k * t + G * H; k = l;
+        l = U * r + G * I; G = -U * I + G * r; U = l;
+        return [e.x + U, e.y + k, e.z + G];
+      };
+      let a2 = pt(-1.45), b2 = pt(1.45);
+      return Math.abs(a2[0] - towardX) < Math.abs(b2[0] - towardX) ? a2 : b2;
+    }
+    isPairedKite(v) {
+      let m = v?.tetherMate;
+      return !!(v && v.kite && m && m.alive && m.tetherMate === v && !v.surpassed && !m.surpassed && v.state !== "leave" && m.state !== "leave" && v.kiteState !== "broken" && m.kiteState !== "broken");
+    }
+    snapKiteTether(v) {
+      let m = v?.tetherMate;
+      if (!m) return;
+      if (m.alive && m.tetherMate === v) {
+        if (v.kiteState === "taut" || v.kiteState === "telegraph") {
+          let mx = (v.x + m.x) * 0.5, my = (v.y + m.y) * 0.5, mz = (v.z + m.z) * 0.5;
+          this.burst([mx, my, mz], "#ff942a", 18, 6, 0.7), this.burst([mx, my, mz], "#48ccff", 10, 5, 0.6);
+          this.score += 100, this.popup("Tether snapped +100", [mx, my + 0.8, mz], "#48ccff", 16), this.sfx.play("tink", 0.55, 1.38, 0.05);
+        }
+        m.tetherMate = null, m.kiteState = "idle", m.tetherDone = true;
+        if (m.inst) m.inst.mesh = this.meshes.kite, m.inst.tintA = 0, m.inst.boost = 0, m.inst.lights = [{ p: [-1.45, -0.18, -0.1], r: 0.75, col: "#48ccff", a: 0.48 }, { p: [1.45, -0.18, -0.1], r: 0.75, col: "#48ccff", a: 0.48 }];
+      }
+      v.tetherMate = null;
+    }
+    stepKitePair(v, B, surgeZ, chill) {
+      let m = v.tetherMate, A = this.player, isL = v.id < m.id;
+      if (isL) {
+        if (v.kiteState === "idle") {
+          v.kiteT = (v.kiteT || 0) + B;
+          v.tetherSpan = v.tetherSpan ? Math.max(6.8, Math.min(8.8, v.tetherSpan)) : Math.max(6.8, Math.min(8.8, Math.abs(v.x - m.x) || 7.2));
+          v.tetherCx = v.tetherCx ?? u((v.x + m.x) * 0.5, -5.8, 5.8);
+          v.tetherCy = v.tetherCy ?? u((v.y + m.y) * 0.5, -1.65, 1.65);
+          v.tetherCx += (u(A.x * 0.72, -5.8, 5.8) - v.tetherCx) * (1 - Math.exp(-2.8 * B));
+          v.tetherCy += (u(A.y * 0.75, -1.65, 1.65) - v.tetherCy) * (1 - Math.exp(-3.2 * B));
+          if (v.state === "hold" && m.state === "hold" && v.kiteT >= 0.48) {
+            v.kiteState = m.kiteState = "telegraph", v.kiteT = m.kiteT = 0;
+            v.tetherCx = u((v.x + m.x) * 0.5, -5.8, 5.8), v.tetherCy = u((v.y + m.y) * 0.5, -1.65, 1.65);
+            this.sfx.play("tell", 0.5, 1.15, 0.2);
+          }
+        } else if (v.kiteState === "telegraph") {
+          let telDur = chill ? 1.35 : 1.15;
+          v.kiteT = (v.kiteT || 0) + B, m.kiteT = v.kiteT;
+          if (v.kiteT < telDur * 0.55) {
+            v.tetherCx += (u(A.x * 0.78, -5.8, 5.8) - v.tetherCx) * (1 - Math.exp(-2.4 * B));
+            v.tetherCy += (u(A.y * 0.8, -1.65, 1.65) - v.tetherCy) * (1 - Math.exp(-2.6 * B));
+          }
+          if (v.kiteT >= telDur) {
+            v.kiteState = m.kiteState = "taut", v.kiteT = m.kiteT = 0;
+            v.tetherDone = m.tetherDone = false;
+            v.sweepVx = m.sweepVx = (v.tetherCx >= 0 ? -1 : 1) * (chill ? 1.35 : 2.0);
+            this.sfx.play("lock", 0.55, 1.28, 0.14);
+          }
+        } else if (v.kiteState === "taut") {
+          v.kiteT = (v.kiteT || 0) + B, m.kiteT = v.kiteT;
+          v.tetherCx = u((v.tetherCx ?? 0) + (v.sweepVx || 0) * B, -6.2, 6.2);
+          if (Math.abs(v.tetherCx) > 6.0) v.sweepVx = -(v.sweepVx || 0);
+        }
+        m.tetherCx = v.tetherCx, m.tetherCy = v.tetherCy, m.tetherSpan = v.tetherSpan;
+      }
+      let span = v.tetherSpan || 7.2, side = v.tetherSide || (v.x < m.x ? -1 : 1);
+      let gx = u((v.tetherCx ?? 0) + side * span * 0.5, -10.8, 10.8), gy = u(v.tetherCy ?? v.by, -2.2, 2.2);
+      let sm = 1 - Math.exp(-4.6 * B), f = v.inst;
+      v.vx = (gx - v.x) / Math.max(B, 1e-4) * Math.min(1, 5.2 * B);
+      v.vx = u(v.vx, -12, 12);
+      v.vy = u((gy - v.y) * 4.5, -7, 7);
+      v.x += (gx - v.x) * sm, v.y += (gy - v.y) * sm;
+      if (v.kiteState === "taut") {
+        let zAvg = (v.z + m.z) * 0.5, dzSync = (zAvg - v.z) * 4;
+        v.vz = -(22 + surgeZ * 0.65) + dzSync;
+        v.z += v.vz * B;
+      } else {
+        let tz = v.hold;
+        v.vz = u((tz - v.z) * 3.0, -9, 9), v.z += v.vz * B;
+      }
+      let bankTgt = v.kiteState === "taut" ? u(-(v.sweepVx || 0) * 0.14 - v.vx * 0.04, -0.52, 0.52) : u(-v.vx * 0.055, -0.42, 0.42);
+      v.bank = (v.bank || 0) + (bankTgt - (v.bank || 0)) * (1 - Math.exp(-5.0 * B));
+      f.roll = v.bank, f.yaw = Math.PI + u(v.vx * 0.025, -0.26, 0.26), f.pitch += (u(-v.vy * 0.035, -0.22, 0.22) - (f.pitch || 0)) * (1 - Math.exp(-5 * B));
+      if (v.kiteState === "idle") {
+        f.mesh = this.meshes.kite, f.tintA = 0, f.boost = 0, f.lights = [{ p: [-1.45, -0.18, -0.1], r: 0.78, col: "#48ccff", a: 0.5 }, { p: [1.45, -0.18, -0.1], r: 0.78, col: "#48ccff", a: 0.5 }];
+      } else if (v.kiteState === "telegraph") {
+        let telDur = chill ? 1.35 : 1.15, w = Math.min(1, (v.kiteT || 0) / telDur), fl = Math.sin((v.kiteT || 0) * 20) > 0;
+        f.mesh = fl ? this.meshes.kiteHot : this.meshes.kite, f.tint = T("#ff942a"), f.tintA = (0.08 + 0.16 * w) * (fl ? 1 : 0.35), f.boost = 0.8 + 1.4 * w;
+        f.lights = [{ p: [-1.45, -0.18, -0.1], r: 0.9 + 0.65 * w, col: "#ff942a", a: 0.55 + 0.4 * w }, { p: [1.45, -0.18, -0.1], r: 0.9 + 0.65 * w, col: "#ff942a", a: 0.55 + 0.4 * w }];
+      } else {
+        f.mesh = this.meshes.kiteHot, f.tint = T("#ff5a2a"), f.tintA = 0.18, f.boost = 1.6;
+        f.lights = [{ p: [-1.45, -0.18, -0.1], r: 1.4, col: "#ff722a", a: 0.92 }, { p: [1.45, -0.18, -0.1], r: 1.4, col: "#ff722a", a: 0.92 }];
+      }
+      if (v.kiteState === "taut" && v.z <= -2.0) {
+        v.state = "leave", v.st = 0, v.kiteState = "idle", f.mesh = this.meshes.kite, f.tintA = 0, f.boost = 0, f.lights = [];
+        v.peelDir = v.tetherSide || (v.x >= 0 ? 1 : -1), v.peelVy = 2.0;
+        if (m.alive) {
+          m.state = "leave", m.st = 0, m.kiteState = "idle";
+          m.inst.mesh = this.meshes.kite, m.inst.tintA = 0, m.inst.boost = 0, m.inst.lights = [];
+          m.peelDir = m.tetherSide || -v.peelDir, m.peelVy = 2.0;
+        }
+      }
+    }
     updateEnts(B) {
       let A = this.player, surgeZ = this.liftLock() ? 0 : 42 * (A.surge || 0), chill = this.cfg.inten === 0 && !this.bot;
       for (let v of this.ents) {
@@ -4656,7 +4877,7 @@ var hA = class {
           case "drone": {
             let P = v.kind === "gunner", midHold = v.cruiser && this.mid === v;
             if (v.surpassed) {
-              f.tintA = 0, f.boost = 0, f.lights = [], v.z -= (30 + surgeZ) * B;
+              f.tintA = 0, f.boost = 0, f.lights = [], v.kite && (f.mesh = this.meshes.kite), v.z -= (30 + surgeZ) * B;
               if (!v.flybyDone && v.z <= -0.5) {
                 v.flybyDone = true;
                 !A.dead && hyp(v.x - A.x, v.y - A.y) < 3.6 && (this.comboT = Math.max(this.comboT, 3), this.score += 35, this.popup("Flyby", [v.x, v.y + 0.7, 1], "#bfeaff", 14), this.sfx.play("evade", 0.34, 1.15, 0.25, v.x / 14));
@@ -4670,7 +4891,14 @@ var hA = class {
                 v.vy = (v.vy || 0) + (u(vyD, -8, 8) - (v.vy || 0)) * (1 - Math.exp(-4 * B));
                 v.y += v.vy * B;
               }
-              if (!v.cruiser) {
+              if (this.isPairedKite(v)) {
+                let gx = u((v.tetherCx ?? v.bx) + (v.tetherSide || 0) * ((v.tetherSpan || 5.4) * 0.5), -10.8, 10.8);
+                v.vx = (v.vx || 0) + (u((gx - v.x) * 3.0, -9, 9) - (v.vx || 0)) * (1 - Math.exp(-4.2 * B));
+                v.x = u(v.x + v.vx * B, -11.0, 11.0);
+                v.bank = (v.bank || 0) + (u(-v.vx * 0.055, -0.45, 0.45) - (v.bank || 0)) * (1 - Math.exp(-4.5 * B));
+                f.mesh = this.meshes.kite, f.roll = v.bank, f.yaw = Math.PI + u(v.vx * 0.025, -0.24, 0.24);
+                f.pitch += (u(-(v.vy || 0) * 0.035, -0.22, 0.22) - f.pitch) * (1 - Math.exp(-5 * B));
+              } else if (!v.cruiser) {
                 let nearIn = v.z < v.hold + 12 && !(v.rise && v.y < -2.2);
                 if (nearIn && !v.tutPassive && !v.tutTrainer) {
                   this.stepEnemyAI(v, B);
@@ -4694,6 +4922,10 @@ var hA = class {
                 v.z = v.hold, v.state = "hold", v.st = 0, v.tx = v.x, v.ty = v.y, v.tz = v.hold;
               }
             } else if (v.state === "hold" || v.state === "tell") {
+              if (this.isPairedKite(v)) {
+                this.stepKitePair(v, B, surgeZ, chill);
+                break;
+              }
               if (v.tutPassive || v.tutTrainer) {
                 let ht = v.t, ph = v.phase || 0;
                 let tx = u(v.bx + Math.sin(ht * 1.1 + ph) * (v.tutPassive ? 1.1 : 0.7), -9.6, 9.6);
@@ -4749,8 +4981,8 @@ var hA = class {
                 }
               } else {
                 let w = Math.min(1, v.st / v.tellDur);
-                if (f.tint = T(y), f.tintA = (0.12 + 0.28 * Math.abs(Math.sin(v.st * 15))) * w, f.boost = 1 + 2 * w, f.lights = P ? v.muzzles.map((C) => ({ p: C, r: 0.4 + 1 * w, col: y, a: 0.3 + 0.7 * w })) : [{ p: [0, 0, 0.3], r: 0.5 + 1.2 * w, col: y, a: 0.3 + 0.7 * w }], v.st >= v.tellDur) {
-                  f.tintA = 0, f.boost = 0, f.lights = [];
+                if (v.kite && (f.mesh = this.meshes.kiteHot), f.tint = T(y), f.tintA = (0.12 + 0.28 * Math.abs(Math.sin(v.st * 15))) * w, f.boost = 1 + 2 * w, f.lights = P ? v.muzzles.map((C) => ({ p: C, r: 0.4 + 1 * w, col: y, a: 0.3 + 0.7 * w })) : v.kite ? [{ p: [-1.45, -0.18, -0.1], r: 0.6 + 1.1 * w, col: "#ff942a", a: 0.35 + 0.65 * w }, { p: [1.45, -0.18, -0.1], r: 0.6 + 1.1 * w, col: "#ff942a", a: 0.35 + 0.65 * w }] : [{ p: [0, 0, 0.3], r: 0.5 + 1.2 * w, col: y, a: 0.3 + 0.7 * w }], v.st >= v.tellDur) {
+                  v.kite && (f.mesh = this.meshes.kite), f.tintA = 0, f.boost = 0, f.lights = [];
                   let C = P ? v.muzzles.map((Q) => [-Q[0] + v.x, Q[1] + v.y, -Q[2] + v.z]) : [[v.x, v.y, v.z - 0.4]];
                   let spB = v.tutTrainer ? 15 : v.sniper ? 46 : chill ? (P ? 21 : 19.5) : (P ? 28.5 : 26) + (this.cfg.inten === 2 ? 3 : 0);
                   let dmgB = v.tutTrainer ? 6 : v.sniper ? 19 : P ? 14 : 12;
@@ -4956,6 +5188,7 @@ var hA = class {
       if (e.kind === "mine") return set(1, [e.x, e.y, e.z, 0.72]);
       if (e.kind === "rocket") return set(3, [e.x, e.y, e.z - 0.65, e.r], [e.x, e.y, e.z, e.r], [e.x, e.y, e.z + 0.75, e.r]);
       if (e.kind === "seeker") return set(3, [e.x, e.y, e.z, 0.64], [e.x - 0.56, e.y, e.z, 0.4], [e.x + 0.56, e.y, e.z, 0.4]);
+      if (e.kite) return set(3, [e.x, e.y, e.z, 0.64], [e.x - 1.15 * cr, e.y - 1.15 * sr, e.z, 0.44], [e.x + 1.15 * cr, e.y + 1.15 * sr, e.z, 0.44]);
       if (e.kind === "drone") return set(3, [e.x, e.y, e.z, 0.58], [e.x - 0.92 * cr, e.y - 0.92 * sr, e.z, 0.38], [e.x + 0.92 * cr, e.y + 0.92 * sr, e.z, 0.38]);
       if (e.cruiser) {
         let sc = e.inst?.sx || 2.5;
@@ -4975,6 +5208,7 @@ var hA = class {
     crashEnt(e, ix = 0, iy = 0, iz = 0, label = "", sc = 0) {
       if (!e || !e.alive) return;
       e.alive = false;
+      e.kite && this.snapKiteTether(e);
       if (e.cruiser || e.ace) {
         this.score += e.bonus, this.popup(`${e.title} down +${e.bonus}`, [e.x, e.y, e.z - 3], "#ffe1a8", 24), this.burst([e.x, e.y, e.z], "#ffb066", 60, 11, 1.4), this.burst([e.x, e.y, e.z], y, 30, 8, 1.2), this.shake(10), this.sfx.play("boombig", 0.9, 1), this.flashScreen(255, 220, 160, 0.35), e.heal && (this.player.hull = Math.min(this.player.max, this.player.hull + e.heal)), e.coins && this.mode === "sector" && this.awardCoins(e.coins), e.pick && (this.pickT = 1.6), this.mid === e && (this.mid = null);
       }
@@ -5003,7 +5237,7 @@ var hA = class {
       { let j = 0, ws = this.wrecks; for (let i = 0; i < ws.length; i++) if (ws[i].life > 0) ws[j++] = ws[i]; ws.length = j; }
     }
     destroyEnt(B, A = false, C2 = false) {
-      if (B.alive = false, B.kind === "crate") {
+      if (B.alive = false, B.kite && this.snapKiteTether(B), B.kind === "crate") {
         this.crateTaken(B);
         return;
       }
@@ -5122,6 +5356,29 @@ var hA = class {
         hitP && (A.grace > 0 || this.damage(f.dmg, `bolt:${f.src}`, f.tell, minP, f.r + 0.5), f.life = 0);
       }
       if (!A.dead) {
+        for (let kt of this.ents) {
+          if (!kt.alive || !kt.kite || kt.kiteState !== "taut" || kt.tetherDone) continue;
+          let mt = kt.tetherMate;
+          if (!mt || !mt.alive || kt.id > mt.id) continue;
+          let zMin = Math.min(kt.z, mt.z, kt.pz ?? kt.z, mt.pz ?? mt.z), zMax = Math.max(kt.z, mt.z, kt.pz ?? kt.z, mt.pz ?? mt.z);
+          if (zMin > 1.2 || zMax < -1.1) continue;
+          let p0 = this.kiteTip(kt, mt.x), p1 = this.kiteTip(mt, kt.x);
+          let d = FB(p0[0], p0[1], 0, p1[0], p1[1], 0, A.x, A.y, 0);
+          let hitW = d < (A.rolling ? 0.92 : 0.72) && (Math.min(kt.z, mt.z) <= 0.85 && Math.max(kt.z, mt.z) >= -0.85 || (kt.pz ?? kt.z) > 0.2 && kt.z <= 0.2);
+          if (hitW) {
+            kt.tetherDone = mt.tetherDone = true;
+            if (A.rolling) {
+              kt.kiteState = mt.kiteState = "broken";
+              kt.inst.mesh = this.meshes.kite, kt.inst.tintA = 0, kt.inst.boost = 0, kt.inst.lights = [];
+              mt.inst.mesh = this.meshes.kite, mt.inst.tintA = 0, mt.inst.boost = 0, mt.inst.lights = [];
+              this.score += 180, this.combo++, this.maxCombo = Math.max(this.maxCombo || 0, this.combo), this.comboT = 3.6;
+              this.rollRefund(), this.shockwave([A.x, A.y, 0.5], "#ff942a", 3.4, 0.28), this.burst([A.x, A.y, 0.5], "#ff942a", 24, 7, 0.9), this.burst([A.x, A.y, 0.5], "#48ccff", 14, 5, 0.7);
+              this.popup("Wire Cut +180", [A.x, A.y + 0.9, 1], "#ffe1a8", 19), this.sfx.play("ring", 0.78, 1.32, 0.05), this.shake(4);
+            } else {
+              this.damage(14, "tether:kite", 1.15, d, 0.72) && (this.burst([A.x, A.y, 0.4], "#ff5a2a", 16, 6, 0.8), this.sfx.play("hit", 0.65, 0.78, 0.04));
+            }
+          }
+        }
         for (let P of this.ents) P.alive && P.kind === "crate" && hyp(P.x - A.x, P.y - A.y, P.z) < P.r + 0.9 && (P.alive = false, this.crateTaken(P));
         let smashExt = A.rolling ? (this.up("roll_4b") ? 0.55 : 0) + (this.up("roll_5b") && A.boosting ? 0.45 : 0) : 0;
         for (let P of this.ents) {
@@ -5332,6 +5589,62 @@ var hA = class {
       let sm = fp ? 0.7 : 0.25;
       f.x += (w - f.x) * sm, f.y += (C - f.y) * sm, f.z = fp ? 0.8 : MB, f.fov += (v - f.fov) * 0.12, f.roll += ((fp ? A.bank * 0.12 + Math.sin(A.spin || 0) * 0.07 : A.bank * 0.2) - f.roll) * (fp ? 0.3 : 0.12), f.x += (Math.random() - 0.5) * P * 0.06, f.y += (Math.random() - 0.5) * P * 0.06;
     }
+    drawTethers(A, B) {
+      if (this.homeLike) return;
+      let t = this.time, rm = this.reducedMotion();
+      for (let e of this.ents) {
+        if (!e.alive || !e.kite || e.surpassed || e.state === "leave" || e.kiteState === "broken") continue;
+        let m = e.tetherMate;
+        if (!m || !m.alive || m.tetherMate !== e || m.surpassed || m.state === "leave" || m.kiteState === "broken" || e.id > m.id) continue;
+        let p0 = this.kiteTip(e, m.x), p1 = this.kiteTip(m, e.x);
+        let zn = B.cam.z + 0.35;
+        if (p0[2] < zn && p1[2] < zn) continue;
+        if (p0[2] < zn) { let k = (zn - p0[2]) / Math.max(1e-4, p1[2] - p0[2]); p0 = [p0[0] + (p1[0] - p0[0]) * k, p0[1] + (p1[1] - p0[1]) * k, zn]; }
+        else if (p1[2] < zn) { let k = (zn - p1[2]) / Math.max(1e-4, p0[2] - p1[2]); p1 = [p1[0] + (p0[0] - p1[0]) * k, p1[1] + (p0[1] - p1[1]) * k, zn]; }
+        let q0 = B.project(p0[0], p0[1], p0[2]), q1 = B.project(p1[0], p1[1], p1[2]);
+        if (!q0.ok || !q1.ok) continue;
+        let sAvg = (q0.s + q1.s) * 0.5, st = e.kiteState || "idle";
+        A.save();
+        if (st === "idle") {
+          A.globalCompositeOperation = "lighter";
+          A.strokeStyle = "rgba(72,204,255,0.44)", A.lineWidth = Math.max(1.2, 0.045 * sAvg);
+          A.setLineDash([Math.max(4, 0.18 * sAvg), Math.max(4, 0.18 * sAvg)]), A.lineDashOffset = rm ? 0 : -t * 28;
+          A.beginPath(), A.moveTo(q0.sx, q0.sy), A.lineTo(q1.sx, q1.sy), A.stroke();
+          A.setLineDash([]);
+          B.glow(q0.sx, q0.sy, Math.max(4, 0.22 * q0.s), "#48ccff", 0.55);
+          B.glow(q1.sx, q1.sy, Math.max(4, 0.22 * q1.s), "#48ccff", 0.55);
+        } else if (st === "telegraph") {
+          let pul = rm ? 0.7 : 0.45 + 0.55 * Math.abs(Math.sin(t * 18));
+          A.globalCompositeOperation = "lighter";
+          A.strokeStyle = `rgba(255,148,42,${0.24 + 0.22 * pul})`, A.lineWidth = Math.max(3, 0.16 * sAvg);
+          A.beginPath(), A.moveTo(q0.sx, q0.sy), A.lineTo(q1.sx, q1.sy), A.stroke();
+          A.strokeStyle = `rgba(255,210,125,${0.55 + 0.4 * pul})`, A.lineWidth = Math.max(1.6, 0.065 * sAvg);
+          A.setLineDash([Math.max(6, 0.28 * sAvg), Math.max(5, 0.2 * sAvg)]), A.lineDashOffset = rm ? 0 : -t * 64;
+          A.beginPath(), A.moveTo(q0.sx, q0.sy), A.lineTo(q1.sx, q1.sy), A.stroke();
+          A.setLineDash([]);
+          B.glow(q0.sx, q0.sy, Math.max(6, 0.36 * q0.s), "#ff942a", 0.55 + 0.35 * pul);
+          B.glow(q1.sx, q1.sy, Math.max(6, 0.36 * q1.s), "#ff942a", 0.55 + 0.35 * pul);
+        } else {
+          let pul = rm ? 0.85 : 0.72 + 0.28 * Math.sin(t * 24);
+          A.globalCompositeOperation = "lighter", A.lineCap = "round";
+          A.strokeStyle = `rgba(255,74,42,${0.34 * pul})`, A.lineWidth = Math.max(6, 0.34 * sAvg);
+          A.beginPath(), A.moveTo(q0.sx, q0.sy), A.lineTo(q1.sx, q1.sy), A.stroke();
+          A.strokeStyle = `rgba(255,132,48,${0.82 + 0.16 * pul})`, A.lineWidth = Math.max(3, 0.15 * sAvg);
+          A.beginPath(), A.moveTo(q0.sx, q0.sy), A.lineTo(q1.sx, q1.sy), A.stroke();
+          A.strokeStyle = "#ffe6a8", A.lineWidth = Math.max(1.4, 0.055 * sAvg);
+          A.beginPath(), A.moveTo(q0.sx, q0.sy), A.lineTo(q1.sx, q1.sy), A.stroke();
+          B.glow(q0.sx, q0.sy, Math.max(9, 0.48 * q0.s), "#ff722a", 0.9);
+          B.glow(q1.sx, q1.sy, Math.max(9, 0.48 * q1.s), "#ff722a", 0.9);
+          if (e.z > 1.2 && e.z < 18 && !this.player.dead) {
+            let mx = (q0.sx + q1.sx) * 0.5, my = (q0.sy + q1.sy) * 0.5 - Math.max(11, 0.42 * sAvg);
+            A.globalCompositeOperation = "source-over";
+            A.textAlign = "center", A.font = `800 ${Math.max(9, Math.min(13, B.h * 0.019))}px ${AA}`;
+            A.fillStyle = "rgba(255,225,168,0.92)", A.fillText("ROLL TO CUT", mx, my);
+          }
+        }
+        A.restore();
+      }
+    }
     render() {
       let B = this.r, A = B.ctx;
       this.camSet();
@@ -5389,7 +5702,7 @@ var hA = class {
         }
         A.globalAlpha = 1;
       }
-      if (A.restore(), !this.homeLike && (this.cfg.view === "first" && this.drawCockpit(A, B), this.drawBossFx(A, B), this.drawHud()), this.flashRGBA.a > 0.01) {
+      if (A.restore(), this.drawTethers(A, B), !this.homeLike && (this.cfg.view === "first" && this.drawCockpit(A, B), this.drawBossFx(A, B), this.drawHud()), this.flashRGBA.a > 0.01) {
         let P = this.flashRGBA;
         A.fillStyle = `rgba(${P.r},${P.g},${P.b},${P.a})`, A.fillRect(0, 0, B.w, B.h);
       }
@@ -5810,7 +6123,18 @@ var hA = class {
         A.fillText((mBear<-.8?'◄ ':'')+(mHot?'▲ MISSILE INBOUND':'▲ MISSILE LOCK')+(mN>1?' ×'+mN:'')+(mBear>.8?' ►':''),mx0,H*.19);
         A.fillStyle='rgba(255,120,94,.25)';A.fillRect(mx0,H*.202,bw-W*.016,Math.max(2.5,H*.007));
         A.fillStyle=mHot?'#ff4a38':'#ffd58a';A.fillRect(mx0,H*.202,(bw-W*.016)*mProg,Math.max(2.5,H*.007));
-      }else{A.font=`700 ${Math.max(8,H*.02)}px ${gB}`;A.fillStyle='rgba(255,210,170,.60)';A.fillText('◇ MISSILE / CLEAR',mx0,H*.19)}
+      }else{
+        let kTaut=false,kTel=false;
+        if(!P.dead)for(const e of this.ents)if(e.alive&&e.kite&&e.tetherMate?.alive&&e.id<e.tetherMate.id&&e.z>0){if(e.kiteState==='taut'){kTaut=true;break}if(e.kiteState==='telegraph')kTel=true}
+        if(kTaut||kTel){
+          const bw=W*.185,bh=H*.052,bx=mx0-W*.008,by=H*.162;
+          A.fillStyle=kTaut?(blink?'rgba(74,24,12,.88)':'rgba(38,14,10,.80)'):'rgba(24,18,46,.80)';
+          A.fillRect(bx,by,bw,bh);
+          A.strokeStyle=kTaut?'#ff5a2a':'#ff942a';A.lineWidth=Math.max(1.5,H*.003);A.strokeRect(bx,by,bw,bh);
+          A.fillStyle=kTaut?(blink?'#ffe6a8':'#ff942a'):'#ffd58a';
+          A.fillText(kTaut?'⚡ TETHER SWEEP · ROLL':'⚡ TETHER CHARGING',mx0,H*.19);
+        }else{A.font=`700 ${Math.max(8,H*.02)}px ${gB}`;A.fillStyle='rgba(255,210,170,.60)';A.fillText('◇ MISSILE / CLEAR',mx0,H*.19)}
+      }
       // AI gunner status on the right canopy, mirroring the missile warning.
       this.gunnerTag(A,W*(.59+Math.max(0,H/W-.46)*.17),H*.19,Math.max(8,H*.02),'left');
       if(this.gun&&(t-this.gun.shotT<0.11||t-this.gun.defT<0.16)){let gf=t-this.gun.defT<0.16?0.22:0.12,side=this.gun.side>0?1:-1,gx=W*(0.5+side*0.26),gy=H*0.86,gg=A.createRadialGradient(gx,gy,0,gx,gy,W*0.09);gg.addColorStop(0,`rgba(106,215,255,${gf})`);gg.addColorStop(1,'rgba(106,215,255,0)');A.fillStyle=gg;A.fillRect(gx-W*0.1,gy-W*0.1,W*0.2,W*0.2)}

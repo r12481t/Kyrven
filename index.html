@@ -287,29 +287,31 @@ details.adv summary::before{content:"\25B8\00a0\00a0"}details.adv[open] summary:
 
 /* ---- tutorial */
 #tutHud{z-index:4}
-.tutbox{position:absolute;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);width:min(480px,calc(100vw - 400px));padding:10px 14px;background:rgba(16,12,38,.86);border:1.5px solid rgba(255,122,61,.48);border-radius:8px 18px 8px 18px;backdrop-filter:blur(5px);box-shadow:0 8px 24px rgba(10,8,28,.45);pointer-events:auto;transition:border-color .18s}
+.tutbox{position:absolute;left:50%;top:max(6px,env(safe-area-inset-top));transform:translateX(-50%);width:min(560px,calc(100vw - 136px));padding:5px 10px 7px;background:rgba(14,10,34,.58);border:1.5px solid rgba(255,122,61,.5);border-radius:8px 14px 8px 14px;backdrop-filter:blur(2px);box-shadow:0 4px 16px rgba(10,8,28,.35);pointer-events:auto;overflow:hidden;transition:border-color .18s}
+#tutHud.chase .tutbox{width:min(540px,calc(100vw - 520px))}
 .tutbox.done{border-color:var(--lime)}
-.tut-top{display:flex;align-items:center;gap:8px;margin-bottom:4px}
-.tut-top em{font:800 9.5px var(--d);font-style:normal;letter-spacing:.12em;color:var(--horizon);text-transform:uppercase;white-space:nowrap}
+.tut-top{display:flex;align-items:center;gap:6px;margin-bottom:2px}
+.tut-top em{font:800 10px/1 var(--d);font-style:normal;letter-spacing:.06em;color:var(--horizon);text-transform:uppercase;white-space:nowrap}
 .tutbox.done .tut-top em{color:var(--lime)}
-.tut-pips{display:flex;gap:3px;flex:1;min-width:0}
-.tut-pips i{flex:1;height:4px;border-radius:99px;background:rgba(236,230,216,.18);transition:background .15s}
+.tut-pips{display:flex;gap:3px;flex:1;min-width:28px;max-width:92px}
+.tut-pips i{flex:1;height:3px;border-radius:99px;background:rgba(236,230,216,.18);transition:background .15s}
 .tut-pips i.done{background:var(--lime)}
 .tut-pips i.cur{background:var(--horizon)}
-.tut-skip{padding:3px 9px;border-radius:999px;border:1px solid rgba(236,230,216,.34);font:700 11px var(--b);opacity:.86;white-space:nowrap;transition:background .12s,opacity .12s}
-.tut-skip:hover{background:rgba(236,230,216,.14);opacity:1}
-.tutbox b{display:block;font:900 clamp(13px,1.8vw,16px)/1.15 var(--d);margin:0 0 3px}
-.tutbox p{margin:0 0 7px;font:500 12.5px/1.35 var(--b);opacity:.94}
-.tut-foot{display:flex;align-items:center;gap:10px}
-.tut-bar{flex:1;height:6px;border-radius:99px;background:rgba(236,230,216,.16);overflow:hidden}
-.tut-bar i{display:block;height:100%;width:calc(var(--v,0)*100%);background:var(--horizon);border-radius:99px;transition:width .18s,background .18s}
+.tut-prog{font:700 11px/1 var(--b);color:var(--lime);white-space:nowrap;font-variant-numeric:tabular-nums;margin-left:auto}
+.tut-skip{padding:2px 8px;border-radius:999px;border:1px solid rgba(236,230,216,.34);font:700 10.5px/1.2 var(--b);opacity:.88;white-space:nowrap;transition:background .12s,opacity .12s,border-color .12s}
+.tut-skip:hover{background:rgba(236,230,216,.16);border-color:var(--bone);opacity:1}
+.tut-skip.all{border-color:rgba(255,122,61,.58);color:#ffd5b8}
+.tut-skip.all:hover{background:rgba(255,122,61,.2);border-color:var(--horizon);color:#fff1d6}
+.tut-row{display:flex;align-items:center;gap:8px;min-height:16px}
+.tutbox p{margin:0;flex:1;min-width:0;font:500 11.5px/1.25 var(--b);opacity:.94}
+.tut-bar{position:absolute;left:0;right:0;bottom:0;height:2.5px;background:rgba(236,230,216,.14);pointer-events:none}
+.tut-bar i{display:block;height:100%;width:calc(var(--v,0)*100%);background:var(--horizon);transition:width .18s,background .18s}
 .tutbox.done .tut-bar i{background:var(--lime)}
-.tut-prog{font:700 12px var(--b);color:var(--lime);white-space:nowrap;font-variant-numeric:tabular-nums}
-.tut-vbtn{padding:4px 10px;border-radius:999px;background:rgba(198,245,66,.16);border:1.5px solid var(--lime);color:var(--lime);font:700 11.5px var(--b);white-space:nowrap;display:none}
+.tut-vbtn{padding:2px 9px;border-radius:999px;background:rgba(198,245,66,.16);border:1.5px solid var(--lime);color:var(--lime);font:700 10.5px/1.2 var(--b);white-space:nowrap;display:none}
 .tut-vbtn.show{display:inline-block}
 .tut-vbtn:hover{background:rgba(198,245,66,.28)}
-@media (max-width:740px){.tutbox{width:min(420px,calc(100vw - 130px));top:max(54px,calc(env(safe-area-inset-top) + 46px));padding:8px 11px}}
-@media (max-height:460px){.tutbox{padding:7px 11px}.tutbox p{font-size:11.5px;margin-bottom:5px}}
+@media (max-width:980px){#tutHud.chase .tutbox{left:auto;right:max(64px,calc(env(safe-area-inset-right) + 58px));transform:none;width:min(500px,calc(100vw - 236px))}}
+@media (max-width:620px){.tutbox{width:calc(100vw - 84px);left:max(10px,env(safe-area-inset-left));transform:none;padding:4px 8px 6px}#tutHud.chase .tutbox{left:auto;right:max(60px,calc(env(safe-area-inset-right) + 54px));width:calc(100vw - 216px)}.tut-pips{display:none}}
 .tut-pills{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 4px}
 .tut-pills span{padding:4px 9px;border-radius:999px;background:rgba(236,230,216,.08);border:1px solid rgba(236,230,216,.24);font:600 12px var(--b)}
 .tut-sum{list-style:none;margin:2px 0 4px;padding:0;display:flex;flex-direction:column;gap:7px;font:500 13px/1.4 var(--b)}
@@ -451,10 +453,9 @@ details.adv summary::before{content:"\25B8\00a0\00a0"}details.adv[open] summary:
 </div></div></div>
 
 <div id="tutHud" class="layer" aria-live="polite"><div class="tutbox" id="tutBox">
-  <div class="tut-top"><em id="tutStep">TRAINING · 1 / 7</em><div class="tut-pips" id="tutPips"></div><button class="tut-skip" id="tutSkipStep">Skip step</button></div>
-  <b id="tutTitle">Afterburner takeoff</b>
-  <p id="tutDesc"></p>
-  <div class="tut-foot"><div class="tut-bar"><i id="tutBarFill"></i></div><span class="tut-prog" id="tutProg"></span><button class="tut-vbtn" id="tutViewBtn">Switch view (V)</button></div>
+  <div class="tut-top"><em id="tutStep">1/7 · Afterburner Takeoff</em><div class="tut-pips" id="tutPips"></div><span class="tut-prog" id="tutProg"></span><button class="tut-skip" id="tutSkipStep">Skip step</button><button class="tut-skip all" id="tutSkipAll">Skip tutorial</button></div>
+  <div class="tut-row"><p id="tutDesc"></p><button class="tut-vbtn" id="tutViewBtn">Switch view (V)</button></div>
+  <div class="tut-bar"><i id="tutBarFill"></i></div>
 </div></div>
 
 <div id="tutPrompt" class="layer" role="dialog" aria-modal="true" aria-labelledby="tutPrTitle"><div class="scrim"><div class="card">
@@ -2801,7 +2802,7 @@ var hA = class {
       this.cfg.view = this.cfg.view === "first" ? "chase" : "first";
       this.saveCfg();
       this.onCfgUI && this.onCfgUI();
-      this.toast(`View: ${this.cfg.view === "first" ? "Cockpit" : "Chase"}`, 1.4);
+      this.mode !== "tutorial" && this.toast(`View: ${this.cfg.view === "first" ? "Cockpit" : "Chase"}`, 1.4);
       if (this.mode === "tutorial" && this.tutStats) {
         this.tutStats.viewToggled = true;
         this.onTutUpdate(this.tutHudInfo());
@@ -3056,8 +3057,8 @@ var hA = class {
       let A = a[this.sel];
       this.player.max = this.maxHull(), this.player.hull = this.player.max, this.shipInst.mesh = this.shipModels.get(A.id).mesh, this.airfield = camp && !sv && k === 0, this.airfield && this.toast(this.touchUI ? "Hold BOOST for afterburner takeoff" : "Hold Shift (Boost) for afterburner takeoff", 3.2), this.launchT = this.launchAlt = this.launchDist = this.launchPitch = this.launchBoost = 0, this.spdK = this.airfield ? 0 : 1, this.liftShake = false, this.afObjs = this.airfield ? this.makeAirfield() : [], this.airfield && (this.player.y = this.player.ty = -3.6, this.sfx.play("launch", 0.9, 0.8)), camp ? this.beginChapter(k, true) : this.beginBoss(), this.onState("play");
     }
-    startTutorial() {
-      this.bot || (this.dm = DMS[1]), this.dmE = 0.85, this.stick.on = false, this.sfx.unlock(), this.mode = "tutorial", this.state = "play", this.paused = false, this.score = 0, this.combo = 0, this.maxCombo = 0, this.hits = 0, this.kills = 0, this.picksSinceRare = 0, this.lastHitT = -99, this.bastionUsed = false, this.shotSeq = 0, this.retries = 0, this.runT = 0, this.bossBonus = 0, this.dmgLog = [], this.won = false, this.endT = 0, this.resultCache = null, this.ups = {}, this.gunLv = 1, this.takeoffT = 0, this.climbA = 0, this.contRun = false, this.zoneDone = {}, this.pickT = 0, this.chCleared = 0, this.starCoins = 0, this.lastCoins = 0, this.chSnap = null, this.clearInfo = null, this.mid = null, this._ch1H = null, this.view = this.sel;
+    startTutorial(from = "home") {
+      this.bot || (this.dm = DMS[1]), this.dmE = 0.85, this.stick.on = false, this.sfx.unlock(), this.mode = "tutorial", this.tutFrom = from, this.state = "play", this.paused = false, this.score = 0, this.combo = 0, this.maxCombo = 0, this.hits = 0, this.kills = 0, this.picksSinceRare = 0, this.lastHitT = -99, this.bastionUsed = false, this.shotSeq = 0, this.retries = 0, this.runT = 0, this.bossBonus = 0, this.dmgLog = [], this.won = false, this.endT = 0, this.resultCache = null, this.ups = {}, this.gunLv = 1, this.takeoffT = 0, this.climbA = 0, this.contRun = false, this.zoneDone = {}, this.pickT = 0, this.chCleared = 0, this.starCoins = 0, this.lastCoins = 0, this.chSnap = null, this.clearInfo = null, this.mid = null, this._ch1H = null, this.view = this.sel;
       this.chapter = 0, this.envT = 0, this.queue = [], this.resetField();
       this.ups = {}, this.syncGunLv(false);
       let A = a[this.sel];
@@ -3065,51 +3066,51 @@ var hA = class {
       this.airfield = true, this.launchT = this.launchAlt = this.launchDist = this.launchPitch = this.launchBoost = 0, this.spdK = 0, this.liftShake = false, this.afObjs = this.makeAirfield(), this.player.y = this.player.ty = -3.6, this.sfx.play("launch", 0.9, 0.8);
       this.stage = "tutorial", this.tutStep = 0, this.tutDoneT = 0;
       this.tutStats = { boostHold: 0, boosted: false, rings: 0, gunKills: 0, lockSalvos: 0, lockKills: 0, deflects: 0, rollDodges: 0, aiActs: 0, viewToggled: false, spawnCd: 0.4, stepT: 0, stepDoneT: 0, picked: false };
-      this.r && this.camSet(), this.onState("play"), this.onTutUpdate(this.tutHudInfo()), this.onBossIntro("Training Ground", "Harbor Delta flight drills");
+      this.r && this.camSet(), this.onState("play"), this.onTutUpdate(this.tutHudInfo());
     }
     tutHudInfo() {
       let s = this.tutStep | 0, ts = this.tutStats || {}, t = this.touchUI;
       let steps = [
         {
           id: "takeoff", title: "Afterburner Takeoff",
-          desc: t ? "Hold the Boost button on the runway to ignite afterburners and climb out." : "Hold Shift (Boost) on the runway to ignite afterburners and climb out.",
-          prog: ts.boosted ? (this.liftLock() ? "Climbing..." : "Airborne ✓") : `${Math.round(Math.min(1, (ts.boostHold || 0) / 0.65) * 100)}% boost`,
+          desc: t ? "Hold Boost on the runway to ignite afterburners and climb." : "Hold Shift on the runway to ignite afterburners and climb.",
+          prog: ts.boosted ? (this.liftLock() ? "Climbing..." : "Airborne ✓") : `${Math.round(Math.min(1, (ts.boostHold || 0) / 0.65) * 100)}%`,
           frac: ts.boosted ? (this.liftLock() ? 0.82 : 1) : Math.min(0.75, (ts.boostHold || 0) / 0.65 * 0.75)
         },
         {
           id: "fly", title: "Steering & Sky Rings",
-          desc: t ? "Steer with the left stick through 3 sky rings. Hold Boost for extra speed." : "Steer with WASD, Arrows, or Mouse through 3 sky rings. Hold Shift to boost.",
-          prog: `${Math.min(3, ts.rings || 0)} / 3 rings`,
+          desc: t ? "Steer with the left stick through 3 sky rings." : "Steer with WASD, Arrows, or Mouse through 3 rings.",
+          prog: `${Math.min(3, ts.rings || 0)}/3 rings`,
           frac: Math.min(1, (ts.rings || 0) / 3)
         },
         {
           id: "guns", title: "Primary Guns",
-          desc: t ? "Hold Fire (or enable Auto-fire in Settings) to destroy 3 target drones." : "Hold Space or Left-Click (or Auto-fire in Settings) to shoot down 3 target drones.",
-          prog: `${Math.min(3, ts.gunKills || 0)} / 3 drones`,
+          desc: t ? "Hold Fire to destroy 3 target drones." : "Hold Space or Left-Click to destroy 3 target drones.",
+          prog: `${Math.min(3, ts.gunKills || 0)}/3`,
           frac: Math.min(1, (ts.gunKills || 0) / 3)
         },
         {
           id: "lock", title: "Lock-On Missiles",
-          desc: t ? "Hold Lock to paint targets with orange brackets, then release to fire homing missiles." : "Hold F or Right-Click to paint targets with orange brackets, then release to fire homing missiles.",
-          prog: `${Math.min(2, ts.lockSalvos || 0)} / 2 volleys`,
+          desc: t ? "Hold Lock to paint targets, then release to fire missiles." : "Hold F or Right-Click to lock targets, then release.",
+          prog: `${Math.min(2, ts.lockSalvos || 0)}/2 volleys`,
           frac: Math.min(1, Math.max((ts.lockSalvos || 0) / 2, (ts.lockKills || 0) / 3))
         },
         {
           id: "roll", title: "Barrel Roll & Deflect",
-          desc: t ? "Tap Roll (or flick the stick sideways) right as an orange bolt arrives to dodge and deflect it!" : "Press Q / E or double-tap Left/Right just as an orange bolt arrives to dodge and deflect it!",
-          prog: (ts.deflects || 0) >= 1 ? "Bolt deflected! ✓" : `${Math.min(2, ts.rollDodges || 0)} / 2 dodges`,
+          desc: t ? "Tap Roll as an orange shot arrives to deflect it." : "Press Q / E or double-tap Left/Right to deflect a shot.",
+          prog: (ts.deflects || 0) >= 1 ? "Deflected ✓" : `${Math.min(2, ts.rollDodges || 0)}/2`,
           frac: (ts.deflects || 0) >= 1 ? 1 : Math.min(1, (ts.rollDodges || 0) / 2)
         },
         {
-          id: "systems", title: "Ship AI & Cockpit View",
-          desc: t ? "Your Ship AI turret shoots enemies and intercepts bolts. Tap Switch View below to test Cockpit mode!" : "Your Ship AI turret now engages targets and intercepts bolts. Press V (or Switch View) to toggle Cockpit / Chase!",
+          id: "systems", title: "Ship AI & View",
+          desc: t ? "Ship AI fires automatically. Tap Switch View to toggle view." : "Ship AI engages targets automatically. Press V to toggle view.",
           prog: `${ts.viewToggled ? "View ✓" : "Press V"} · AI ${Math.min(2, ts.aiActs || 0)}/2`,
           frac: ((ts.viewToggled ? 1 : 0) + Math.min(2, ts.aiActs || 0)) / 3
         },
         {
           id: "pick", title: "Field Upgrades",
-          desc: "After clearing waves, choose 1 of 3 upgrade cards to evolve your ship and Ship AI.",
-          prog: ts.picked ? "Installed ✓" : "Pick an upgrade",
+          desc: "Choose 1 of 3 upgrade cards to finish training.",
+          prog: ts.picked ? "Installed ✓" : "Pick 1 card",
           frac: ts.picked ? 1 : 0.4
         }
       ];
@@ -3148,6 +3149,14 @@ var hA = class {
         this.finishTutorial();
       }
     }
+    skipTutorial() {
+      if (this.mode !== "tutorial") return;
+      this.cfg.tut = 1, this.saveCfg();
+      this.pickCb = null, this.paused = false, this.keys.clear(), this.fireHeld = this.lockHeld = this.boostHeld = false;
+      this.sfx.play("ui", 0.72, 1.08);
+      if (this.tutFrom === "home" && this.cfg.seen) this.toHome();
+      else this.startRun("sector", false, 0);
+    }
     finishTutorial() {
       if (this.mode !== "tutorial") return;
       this.cfg.tut = 1, this.saveCfg();
@@ -3170,7 +3179,7 @@ var hA = class {
       }
       let complete = false;
       if (s === 0) {
-        this.boostHeld && !ts.boosted && (ts.boostHold += B, ts.boostHold >= 0.65 && (ts.boosted = true, this.launchBoost = 1, this.sfx.play("boost", 0.75, 1.15), this.toast("Afterburners lit — climbing!", 1.8)));
+        this.boostHeld && !ts.boosted && (ts.boostHold += B, ts.boostHold >= 0.65 && (ts.boosted = true, this.launchBoost = 1, this.sfx.play("boost", 0.75, 1.15)));
         if (ts.boosted && !this.liftLock()) complete = true;
       } else if (s === 1) {
         let rings = this.ents.filter((e) => e.alive && e.kind === "ring" && e.z > 3);
@@ -6295,7 +6304,8 @@ var hA = class {
       return `<button class="pip ${open ? "" : "lock"} ${!done && k === t.k ? "cur" : ""}" data-k="${k}" ${open ? "" : "disabled"} aria-label="Chapter ${k + 1}, ${q.name}"><b>${k + 1}</b><span>${starStr(popc(c.sb[k]))}</span></button>`;
     }).join(""), M("hmStrip").querySelectorAll("button:not(.lock)").forEach((b) => b.addEventListener("click", () => (uiTap(1.04), openCard(+b.dataset.k, "brief"))));
     let intTag = L.cfg.inten === 0 ? " · Chill" : L.cfg.inten === 2 ? " · Intense" : "";
-    M("play").innerHTML = done ? `<b>Replay</b><small>Pick a chapter${intTag}</small>` : `<b>${t.mode === "cont" ? "Continue" : "Launch"}</b><small>Chapter ${t.k + 1}: ${d.name}${intTag}</small>`, M("hmShip").textContent = s.name, M("hmCh").textContent = `${Math.min(c.cleared, n)}/${n} cleared · ★${totStars}/${n * 3}`, M("homeHangar").classList.toggle("hint", L.canBuyAnyTech() || !done && !match && L.shipState(recI) === "own"), M("homeTut").classList.toggle("hint", !L.cfg.tut && c.cleared === 0), M("homeCoins").innerHTML = coinsHTML(L.getCoins()), document.documentElement.style.setProperty("--accent", s.accent);
+    let firstTut = !L.cfg.tut && !L.cfg.seen && c.cleared === 0 && !done && t.mode !== "cont";
+    M("play").innerHTML = done ? `<b>Replay</b><small>Pick a chapter${intTag}</small>` : firstTut ? `<b>Launch</b><small>First flight · Flight training${intTag}</small>` : `<b>${t.mode === "cont" ? "Continue" : "Launch"}</b><small>Chapter ${t.k + 1}: ${d.name}${intTag}</small>`, M("hmShip").textContent = s.name, M("hmCh").textContent = `${Math.min(c.cleared, n)}/${n} cleared · ★${totStars}/${n * 3}`, M("homeHangar").classList.toggle("hint", L.canBuyAnyTech() || !done && !match && L.shipState(recI) === "own"), M("homeTut").classList.toggle("hint", false), M("homeCoins").innerHTML = coinsHTML(L.getCoins()), document.documentElement.style.setProperty("--accent", s.accent);
   }
   var hgTab = "ship", techZoomMode = "fit", techZoomScale = 1, lastTechFit = 1;
   function techScaleNow() {
@@ -6585,7 +6595,7 @@ var hA = class {
   });
   M("hgDone").addEventListener("click", () => (uiTap(0.94), L.closeHangar()));
   M("homeHangar").addEventListener("click", () => (uiTap(1.04), L.openHangar("home")));
-  M("homeTut").addEventListener("click", () => (uiTap(1.06), L.startTutorial()));
+  M("homeTut").addEventListener("click", () => (uiTap(1.06), L.startTutorial("home")));
   M("homePrac").addEventListener("click", () => (uiTap(1.04), vA(BA.prac, true), syncDialogFocus(), L.announce("Boss practice")));
   M("pracBack").addEventListener("click", () => (uiTap(0.94), vA(BA.prac, false), syncDialogFocus()));
   M("play").addEventListener("click", () => {
@@ -6593,23 +6603,24 @@ var hA = class {
     let t = homeTarget();
     if (t.mode === "done") openMap();
     else if (t.mode === "cont") L.startRun("sector", true);
-    else if (!L.cfg.tut && !L.cfg.seen && L.loadCamp().cleared === 0 && t.k === 0) {
-      vA(BA.tutprompt, true), syncDialogFocus(), L.announce("Flight tutorial available");
-    } else !L.cfg.seen && t.k === 0 ? openCard(0, "brief") : L.startRun("sector", false, t.k);
+    else if (!L.cfg.tut && !L.cfg.seen && L.loadCamp().cleared === 0 && t.k === 0) L.startTutorial("play");
+    else !L.cfg.seen && t.k === 0 ? openCard(0, "brief") : L.startRun("sector", false, t.k);
   });
-  M("tutPrGo").addEventListener("click", () => (uiTap(1.1), vA(BA.tutprompt, false), syncDialogFocus(), L.startTutorial()));
+  M("tutPrGo").addEventListener("click", () => (uiTap(1.1), vA(BA.tutprompt, false), syncDialogFocus(), L.startTutorial("play")));
   M("tutPrSkip").addEventListener("click", () => (uiTap(1.04), vA(BA.tutprompt, false), syncDialogFocus(), L.cfg.tut = 1, L.saveCfg(), openCard(0, "brief")));
   M("tutPrBack").addEventListener("click", () => (uiTap(0.92), vA(BA.tutprompt, false), syncDialogFocus()));
   BA.tutprompt.querySelector(".scrim").addEventListener("click", (ev) => { ev.target === ev.currentTarget && (uiTap(0.92), vA(BA.tutprompt, false), syncDialogFocus()); });
   M("tutDoneGo").addEventListener("click", () => (uiTap(1.12), vA(BA.tutdone, false), L.startRun("sector", false, 0)));
   M("tutDoneHang").addEventListener("click", () => (uiTap(1.04), L.openHangar("tutdone")));
-  M("tutDoneRep").addEventListener("click", () => (uiTap(1.06), vA(BA.tutdone, false), L.startTutorial()));
+  M("tutDoneRep").addEventListener("click", () => (uiTap(1.06), vA(BA.tutdone, false), L.startTutorial("home")));
   M("tutDoneHome").addEventListener("click", () => (uiTap(0.94), L.toHome()));
   M("tutViewBtn").addEventListener("pointerdown", (ev) => ev.stopPropagation());
   M("tutSkipStep").addEventListener("pointerdown", (ev) => ev.stopPropagation());
+  M("tutSkipAll").addEventListener("pointerdown", (ev) => ev.stopPropagation());
   M("tutViewBtn").addEventListener("click", () => (uiTap(1.06), L.toggleView(), L.onTutUpdate(L.tutHudInfo())));
   M("tutSkipStep").addEventListener("click", () => (uiTap(1.04), L.skipTutStep()));
-  M("pauseSkipTut").addEventListener("click", () => (uiTap(1.08), L.cfg.tut = 1, L.saveCfg(), L.startRun("sector", false, 0)));
+  M("tutSkipAll").addEventListener("click", () => L.skipTutorial());
+  M("pauseSkipTut").addEventListener("click", () => (uiTap(1.08), L.skipTutorial()));
   M("pBul").addEventListener("click", RA("bulwark"));
   M("pMae").addEventListener("click", RA("maelstrom"));
   M("pLan").addEventListener("click", RA("lantern"));
@@ -6675,7 +6686,7 @@ var hA = class {
   }
   function applyCfgUI() {
     let c = L.cfg, t = M("touch");
-    t.classList.toggle("lefty", c.lefty), t.classList.toggle("noroll", !c.rbtn), (document.querySelector(".keys.tc").textContent = c.rbtn ? "Left thumb steers. Right thumb: Fire, hold Lock to target and release to launch, Boost for speed, Roll to dodge." : "Left thumb steers; flick the stick sideways to roll. Right thumb: Fire, hold Lock to target and release to launch, Boost for speed."), t.style.setProperty("--s", String(c.size)), M("sSens").value = String(c.sens), M("oSens").textContent = c.sens.toFixed(1) + "\xD7", M("sSize").value = String(c.size), M("oSize").textContent = Math.round(c.size * 100) + "%", M("mute").textContent = L.sfx.muted ? "Sound: off" : "Sound: on", M("tutViewBtn").textContent = c.view === "first" ? "Switch to Chase (V)" : "Switch to Cockpit (V)", setSeg("sAutoFire", c.autofire ? 1 : 0), setSeg("sMotion", c.motion ? 1 : 0), setSeg("sLeft", c.lefty ? 1 : 0), setSeg("sStick", c.stick), setSeg("sInt", c.inten), setSeg("sRollBtn", c.rbtn ? 1 : 0), setSeg("sView", c.view), setSeg("sQual", c.qual);
+    t.classList.toggle("lefty", c.lefty), t.classList.toggle("noroll", !c.rbtn), BA.tuthud.classList.toggle("chase", c.view !== "first"), (document.querySelector(".keys.tc").textContent = c.rbtn ? "Left thumb steers. Right thumb: Fire, hold Lock to target and release to launch, Boost for speed, Roll to dodge." : "Left thumb steers; flick the stick sideways to roll. Right thumb: Fire, hold Lock to target and release to launch, Boost for speed."), t.style.setProperty("--s", String(c.size)), M("sSens").value = String(c.sens), M("oSens").textContent = c.sens.toFixed(1) + "\xD7", M("sSize").value = String(c.size), M("oSize").textContent = Math.round(c.size * 100) + "%", M("mute").textContent = L.sfx.muted ? "Sound: off" : "Sound: on", M("tutViewBtn").textContent = c.view === "first" ? "Switch to Chase (V)" : "Switch to Cockpit (V)", setSeg("sAutoFire", c.autofire ? 1 : 0), setSeg("sMotion", c.motion ? 1 : 0), setSeg("sLeft", c.lefty ? 1 : 0), setSeg("sStick", c.stick), setSeg("sInt", c.inten), setSeg("sRollBtn", c.rbtn ? 1 : 0), setSeg("sView", c.view), setSeg("sQual", c.qual);
     L.state === "home" && hs();
   }
   function segBind(id, fn) {
@@ -6807,20 +6818,21 @@ var hA = class {
   }
   L.onTutUpdate = (info) => {
     if (!info) return;
-    M("tutStep").textContent = `TRAINING \xB7 ${info.step + 1} / ${info.total}`;
+    BA.tuthud.classList.toggle("chase", L.cfg.view !== "first");
+    M("tutStep").textContent = `${info.step + 1}/${info.total} \xB7 ${info.title}`;
     M("tutPips").innerHTML = Array.from({ length: info.total }, (_, i) => `<i class="${i < info.step ? "done" : i === info.step ? "cur" : ""}"></i>`).join("");
-    M("tutTitle").textContent = info.title;
     M("tutDesc").textContent = info.desc;
     M("tutBarFill").style.width = `${Math.round((info.done ? 1 : info.frac) * 100)}%`;
-    M("tutProg").textContent = info.done ? "\u2713 Complete" : info.prog;
+    M("tutProg").textContent = info.done ? "\u2713 Done" : info.prog;
     M("tutViewBtn").style.display = "";
     M("tutViewBtn").classList.toggle("show", info.step === 5);
     M("tutViewBtn").textContent = L.cfg.view === "first" ? "Switch to Chase (V)" : "Switch to Cockpit (V)";
     M("tutSkipStep").textContent = info.step >= info.total - 1 ? "Finish" : "Skip step";
+    M("tutSkipAll").textContent = L.tutFrom === "home" && L.cfg.seen ? "Exit" : "Skip tutorial";
     M("tutBox").classList.toggle("done", !!info.done);
   };
   L.onState = (g) => {
-    (g !== "play" || L.paused) && (L.keys.clear(), L.fireHeld = false, L.lockHeld = false, L.boostHeld = false, L.pointer.active = false, L.stick.on = false, L.stick.dx = L.stick.dy = L.stick.mag = 0), g === "play" && !L.paused && document.activeElement && document.activeElement.blur && document.activeElement.blur(), vA(BA.pick, g === "pick"), g === "pick" && vA(BA.intro, false), g !== "home" && (vA(BA.map, false), vA(BA.prac, false), vA(BA.tutprompt, false)), g === "clear" ? (vA(BA.intro, false), openCard(L.chapter + 1, "clear")) : g !== "home" && hideCard(), g === "home" && (hideCard(), hs()), vA(BA.home, g === "home"), vA(BA.hangar, g === "hangar"), g === "hangar" && setHgTab(L.hangarFrom === "over" && L.canBuyAnyTech() ? "tech" : hgTab), vA(BA.over, g === "over"), vA(BA.tutdone, g === "tutdone"), vA(BA.tuthud, L.mode === "tutorial" && g === "play" && !L.paused && !L.settingsOpen), vA(BA.pause, g === "play" && L.paused || L.settingsOpen), g === "play" && L.paused && updPauseUI(), vA(BA.touch, g === "play" && L.touchUI), M("pauseBtn").style.display = g === "play" ? "block" : "none", g === "over" && TB(), syncDialogFocus();
+    (g !== "play" || L.paused) && (L.keys.clear(), L.fireHeld = false, L.lockHeld = false, L.boostHeld = false, L.pointer.active = false, L.stick.on = false, L.stick.dx = L.stick.dy = L.stick.mag = 0), g === "play" && !L.paused && document.activeElement && document.activeElement.blur && document.activeElement.blur(), vA(BA.pick, g === "pick"), g === "pick" && vA(BA.intro, false), g !== "home" && (vA(BA.map, false), vA(BA.prac, false), vA(BA.tutprompt, false)), g === "clear" ? (vA(BA.intro, false), openCard(L.chapter + 1, "clear")) : g !== "home" && hideCard(), g === "home" && (hideCard(), hs()), vA(BA.home, g === "home"), vA(BA.hangar, g === "hangar"), g === "hangar" && setHgTab(L.hangarFrom === "over" && L.canBuyAnyTech() ? "tech" : hgTab), vA(BA.over, g === "over"), vA(BA.tutdone, g === "tutdone"), BA.tuthud.classList.toggle("chase", L.cfg.view !== "first"), vA(BA.tuthud, L.mode === "tutorial" && g === "play" && !L.paused && !L.settingsOpen), vA(BA.pause, g === "play" && L.paused || L.settingsOpen), g === "play" && L.paused && updPauseUI(), vA(BA.touch, g === "play" && L.touchUI), M("pauseBtn").style.display = g === "play" ? "block" : "none", g === "over" && TB(), syncDialogFocus();
     g === "pick" ? L.announce("Choose an upgrade") : g === "over" && L.result ? L.announce(M("overTitle").textContent) : g === "tutdone" ? L.announce("Training complete") : g === "play" && L.paused ? L.announce("Game paused") : g === "hangar" ? L.announce("Hangar") : g === "home" && L.announce("Main menu");
   };
   var DB = 0;

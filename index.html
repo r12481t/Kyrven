@@ -616,6 +616,12 @@ box(cockpit,0,.52,1.55,3.15,.12,.24,bone);box(cockpit,0,.59,1.55,3.00,.035,.16,d
     cockpit.rotation.z=Math.max(-.055,Math.min(.055,-(p.bank||0)*.075));
     stick.rotation.z=Math.max(-.13,Math.min(.13,(p.bank||0)*.16));
     stick.rotation.x=Math.max(-.14,Math.min(.14,(p.pitch||0)*.18));
+    // The cockpit uses the same sky palette as the world, with neutral fill for legibility.
+    if(g.env && g.env.rim && g.env.mid){
+      const r=g.env.rim, m=g.env.mid;
+      key.color.setRGB(.55+.45*r[0]/255,.55+.45*r[1]/255,.55+.45*r[2]/255);
+      fill.color.setRGB(.52+.48*m[0]/255,.52+.48*m[1]/255,.52+.48*m[2]/255);
+    }
     let thr=p.boosting?1:(g.airfield&&g.launchBoost?g.launchBoost:(p.surge||0));
     throttle.rotation.x=-.02-Math.max(0,Math.min(1,thr))*.26;
     boostLamp.intensity=p.boosting?1.4:(g.airfield&&g.launchT>.35?.4+((g.launchBoost||0)*.9):0);
@@ -1229,6 +1235,7 @@ box(cockpit,0,.52,1.55,3.15,.12,.24,bone);box(cockpit,0,.59,1.55,3.00,.035,.16,d
     }
     draw(B) {
       let A = this.ctx, v = this.cam, f = this.f * v.fov, P = 0;
+      const fog = this.sceneFog || UA, rim = this.sceneRim || jA;
       for (let Q of B) {
         if (!Q.visible) continue;
         let D = Q.mesh, e = D.v.length;
@@ -1264,15 +1271,15 @@ box(cockpit,0,.52,1.55,3.15,.12,.24,bone);box(cockpit,0,.59,1.55,3.00,.035,.16,d
               let b = 1 + Q.boost * 0.5;
               R = c.col.r * b, X = c.col.g * b, Y = c.col.b * b;
             } else {
-              let b = Math.max(0, gA * kA[0] + CA * kA[1] + DA * kA[2]), TA = Math.max(0, gA * OA[0] + CA * OA[1] + DA * OA[2]), b1 = 1 - Math.abs(KA), bA = b1 * b1 * b1 * b1, tB = 0.4 + b * 0.82 + TA * 0.3, rB = 0.4 + b * 0.8 + TA * 0.14, eB = 0.52 + b * 0.84 + TA * 0.05;
-              if (R = c.col.r * tB + jA.r * bA * 0.4, X = c.col.g * rB + jA.g * bA * 0.22, Y = c.col.b * eB + jA.b * bA * 0.1, S > 0) {
+              let b = Math.max(0, gA * kA[0] + CA * kA[1] + DA * kA[2]), TA = Math.max(0, gA * OA[0] + CA * OA[1] + DA * OA[2]), b1 = 1 - Math.abs(KA), bA = b1 * b1 * b1 * b1, tB = 0.43 + b * 0.64 + TA * 0.18, rB = 0.44 + b * 0.64 + TA * 0.12, eB = 0.48 + b * 0.65 + TA * 0.07;
+              if (R = c.col.r * tB + rim.r * bA * 0.22, X = c.col.g * rB + rim.g * bA * 0.16, Y = c.col.b * eB + rim.b * bA * 0.12, S > 0) {
                 let uA = 1 + Q.boost * 0.5;
                 R = R * (1 - S) + c.col.r * S * uA, X = X * (1 - S) + c.col.g * S * uA, Y = Y * (1 - S) + c.col.b * S * uA;
               }
             }
             if (S < 0.999) {
               let b = Math.min(0.78, Math.max(0, (JA - 34) / 130));
-              R += (UA.r - R) * b, X += (UA.g - X) * b, Y += (UA.b - Y) * b;
+              R += (fog.r - R) * b, X += (fog.g - X) * b, Y += (fog.b - Y) * b;
             }
           }
           if (z) {
@@ -3031,7 +3038,7 @@ var hA = class {
       } else if (!camp && k > 0) this.ups = this.loadout(Math.min(3, k));
       this.syncGunLv(false);
       let A = a[this.sel];
-      this.player.max = this.maxHull(), this.player.hull = this.player.max, this.shipInst.mesh = this.shipModels.get(A.id).mesh, this.airfield = camp && !sv && k === 0, this.airfield && this.toast(this.touchUI ? "Hold BOOST for afterburner takeoff" : "Hold Shift (Boost) for afterburner takeoff", 3.2), this.launchT = this.launchAlt = this.launchDist = this.launchPitch = this.launchBoost = 0, this.spdK = this.airfield ? 0 : 1, this.liftShake = false, this.afObjs = this.airfield ? this.makeAirfield() : [], this.airfield && (this.player.y = this.player.ty = -3.6, this.sfx.play("launch", 0.9, 0.8)), camp ? this.beginChapter(k, true) : this.beginBoss(), this.onState("play");
+      this.player.max = this.maxHull(), this.player.hull = this.player.max, this.shipInst.mesh = this.shipModels.get(A.id).mesh, this.airfield = camp && !sv && k === 0, this.airfield && this.toast(this.touchUI ? "Hold BOOST to take off" : "Hold Shift to boost and take off", 3.2), this.launchT = this.launchAlt = this.launchDist = this.launchPitch = this.launchBoost = 0, this.spdK = this.airfield ? 0 : 1, this.liftShake = false, this.afObjs = this.airfield ? this.makeAirfield() : [], this.airfield && (this.player.y = this.player.ty = -3.6, this.sfx.play("launch", 0.9, 0.8)), camp ? this.beginChapter(k, true) : this.beginBoss(), this.onState("play");
     }
     startTutorial(from = "home") {
       this.bot || (this.dm = DMS[1]), this.dmE = 0.85, this.stick.on = false, this.sfx.unlock(), this.mode = "tutorial", this.tutFrom = from, this.state = "play", this.paused = false, this.score = 0, this.combo = 0, this.maxCombo = 0, this.hits = 0, this.kills = 0, this.picksSinceRare = 0, this.lastHitT = -99, this.bastionUsed = false, this.shotSeq = 0, this.retries = 0, this.runT = 0, this.bossBonus = 0, this.dmgLog = [], this.won = false, this.endT = 0, this.resultCache = null, this.ups = {}, this.gunLv = 1, this.takeoffT = 0, this.climbA = 0, this.contRun = false, this.zoneDone = {}, this.pickT = 0, this.chCleared = 0, this.starCoins = 0, this.lastCoins = 0, this.chSnap = null, this.clearInfo = null, this.mid = null, this._ch1H = null, this.view = this.sel;
@@ -3049,43 +3056,43 @@ var hA = class {
       let steps = [
         {
           id: "takeoff", title: "Afterburner Takeoff",
-          desc: t ? "Hold Boost on the runway to ignite afterburners and climb." : "Hold Shift on the runway to ignite afterburners and climb.",
+          desc: t ? "Hold Boost to take off." : "Hold Shift to take off.",
           prog: ts.boosted ? (this.liftLock() ? "Climbing..." : "Airborne ✓") : `${Math.round(Math.min(1, (ts.boostHold || 0) / 0.65) * 100)}%`,
           frac: ts.boosted ? (this.liftLock() ? 0.82 : 1) : Math.min(0.75, (ts.boostHold || 0) / 0.65 * 0.75)
         },
         {
           id: "fly", title: "Steering & Sky Rings",
-          desc: t ? "Steer with the left stick through 3 sky rings." : "Steer with WASD, Arrows, or Mouse through 3 rings.",
+          desc: t ? "Steer through 3 rings." : "Steer with WASD, arrows or mouse through 3 rings.",
           prog: `${Math.min(3, ts.rings || 0)}/3 rings`,
           frac: Math.min(1, (ts.rings || 0) / 3)
         },
         {
           id: "guns", title: "Primary Guns",
-          desc: t ? "Hold Fire to destroy 3 target drones." : "Hold Space or Left-Click to destroy 3 target drones.",
+          desc: t ? "Hold Fire to destroy 3 drones." : "Hold Space or left-click to destroy 3 drones.",
           prog: `${Math.min(3, ts.gunKills || 0)}/3`,
           frac: Math.min(1, (ts.gunKills || 0) / 3)
         },
         {
           id: "lock", title: "Lock-On Missiles",
-          desc: t ? "Hold Lock to paint targets, then release to fire missiles." : "Hold F or Right-Click to lock targets, then release.",
+          desc: t ? "Hold Lock, then release to fire." : "Hold F or right-click, then release to fire.",
           prog: `${Math.min(2, ts.lockSalvos || 0)}/2 volleys`,
           frac: Math.min(1, Math.max((ts.lockSalvos || 0) / 2, (ts.lockKills || 0) / 3))
         },
         {
           id: "roll", title: "Barrel Roll & Deflect",
-          desc: t ? "Tap Roll as an orange shot arrives to deflect it." : "Press Q / E or double-tap Left/Right to deflect a shot.",
+          desc: t ? "Tap Roll to deflect a shot." : "Press Q / E or double-tap left/right to deflect a shot.",
           prog: (ts.deflects || 0) >= 1 ? "Deflected ✓" : `${Math.min(2, ts.rollDodges || 0)}/2`,
           frac: (ts.deflects || 0) >= 1 ? 1 : Math.min(1, (ts.rollDodges || 0) / 2)
         },
         {
           id: "systems", title: "Ship AI & View",
-          desc: t ? "Ship AI fires automatically. Tap Switch View to toggle view." : "Ship AI engages targets automatically. Press V to toggle view.",
+          desc: t ? "Ship AI fires automatically. Tap Switch View." : "Ship AI fires automatically. Press V to switch view.",
           prog: `${ts.viewToggled ? "View ✓" : "Press V"} · AI ${Math.min(2, ts.aiActs || 0)}/2`,
           frac: ((ts.viewToggled ? 1 : 0) + Math.min(2, ts.aiActs || 0)) / 3
         },
         {
           id: "pick", title: "Field Upgrades",
-          desc: "Choose 1 of 3 upgrade cards to finish training.",
+          desc: "Choose an upgrade to finish training.",
           prog: ts.picked ? "Installed ✓" : "Pick 1 card",
           frac: ts.picked ? 1 : 0.4
         }
@@ -3327,8 +3334,34 @@ var hA = class {
     get canRetryBoss() {
       return this.mode !== "sector" && this.stage === "boss" && !this.won;
     }
-    toast(B, A = 1.6) {
-      this.toastText = B, this.toastT = A;
+    toast(B, A = 1.6, priority = 0) {
+      if (this.toastT > 0 && (this.toastPriority || 0) > priority) return;
+      this.toastText = B, this.toastT = A, this.toastPriority = priority;
+      if (priority > 0) this.announce(B);
+    }
+    drawToast(A, scale) {
+      if (this.toastT <= 0 || !this.toastText) return;
+      const W = this.r.w, H = this.r.h, sf = this.safe || {t:0};
+      const maxWidth = Math.max(80, Math.min(W * 0.72, 420 * scale));
+      const fontSize = Math.max(11, 14 * scale), lineHeight = fontSize * 1.3;
+      A.save(); A.font = `600 ${fontSize}px ${gB}`;
+      const lines = []; let line = "";
+      for (const word of this.toastText.split(/\s+/)) {
+        const next = line ? line + " " + word : word;
+        if (line && A.measureText(next).width > maxWidth - 24 * scale) { lines.push(line); line = word; }
+        else line = next;
+      }
+      if (line) lines.push(line);
+      if (!lines.length) { A.restore(); return; }
+      const width = Math.min(maxWidth, Math.max(...lines.map(s => A.measureText(s).width)) + 24 * scale);
+      const height = lines.length * lineHeight + 12 * scale;
+      const top = Math.max(sf.t + 66 * scale, (this.boss || this.mid && this.mid.alive ? 88 : 66) * scale);
+      A.globalAlpha = u(this.toastT * 2, 0, 1);
+      A.fillStyle = "rgba(20,29,43,0.86)"; A.fillRect((W-width)/2, top, width, height);
+      A.fillStyle = this.toastPriority > 0 ? "#ffd299" : "#f1e9df";
+      A.textAlign = "center"; A.textBaseline = "middle";
+      for (let i = 0; i < lines.length; i++) A.fillText(lines[i], W/2, top + 6*scale + (i+0.5)*lineHeight, maxWidth - 24*scale);
+      A.restore();
     }
     shake(B) {
       this.reducedMotion() || (this.shakeA = Math.max(this.shakeA, B));
@@ -3407,7 +3440,7 @@ var hA = class {
     }
     hudLeft(A, P, D, e, r) {
       let w = this.player, T = this.time, fp = this.cfg.view === "first";
-      if (!this.touchUI) {
+      if (!this.touchUI && !fp) {
         let by = fp ? D : D + r + 36 * P, wd = e * (fp ? 0.52 : 0.5);
         A.fillStyle = "rgba(236,230,216,0.15)", A.fillRect(D, by, wd, 4 * P), A.fillRect(D, by + 7 * P, wd, 4 * P);
         A.fillStyle = w.boostLock ? (Math.sin(T * 14) > 0 ? "#ff5a4a" : "#ff9a4a") : w.boosting ? "#ffd9a0" : "#ff9a4a";
@@ -3423,8 +3456,11 @@ var hA = class {
       }
       let gy = fp ? D + (this.touchUI ? 0 : 28 * P) : D + r + (this.touchUI ? 40 : 54) * P, gp = !fp && this.gun && !this.homeLike && !(this.mode === "tutorial" && this.tutStep < 5), cy = gy + (gp ? (this.touchUI ? 34 : 40) * P : 0), cs = 27 * P, n = 0;
       gp && (A.fillStyle = "rgba(11,8,32,0.55)", A.fillRect(D - 4, gy + (this.touchUI ? -2 : 4) * P, 112 * P, 31 * P), this.gunnerTag(A, D, gy + (this.touchUI ? 10 : 16) * P, 10 * P, "left"));
+      let extraUpgrades = 0;
       if (!this.homeLike) for (let [id, lv] of Object.entries(this.ups || {})) {
         if (!(lv > 0)) continue;
+        // Keep the upgrade strip from growing across the aiming lane.
+        if (n >= 5) { extraUpgrades++; continue; }
         let q = UPS.find((z) => z.id === id), col = q ? CATC[q.cat] : "#ece6d8", bcol = q?.tier === "cap" ? "#7ee6ff" : q?.tier === "rare" ? "#ffe18a" : col, x = D + n * (cs + 6 * P);
         A.fillStyle = q?.tier ? "rgba(24,18,52,0.82)" : "rgba(11,8,32,0.62)", A.fillRect(x, cy, cs, cs), A.strokeStyle = bcol, A.lineWidth = q?.tier ? 2 : 1.5, A.strokeRect(x + 0.5, cy + 0.5, cs - 1, cs - 1);
         let im = iconImg(id, col);
@@ -3435,6 +3471,10 @@ var hA = class {
           for (let k = 0; k < lv; k++) A.fillStyle = col, A.fillRect(x + 4 * P + k * 6.5 * P, cy + cs - 4.5 * P, 5 * P, 2.5 * P);
         }
         n++;
+      }
+      if (extraUpgrades) {
+        A.textAlign = "left"; A.font = `700 ${10 * P}px ${gB}`; A.fillStyle = "#ece6d8";
+        A.fillText(`+${extraUpgrades}`, D + n * (cs + 6 * P), cy + cs * 0.7);
       }
     }
     hudRight(A, P) {
@@ -4016,7 +4056,7 @@ var hA = class {
       let A = this.player;
       if (A.dead || this.state !== "play" || this.paused || this.airfield && this.launchT < 4.2 || this.mode === "tutorial" && this.tutStep < 5) return;
       let g = this.gun || (this.gun = { cd: 0.6, scan: 0, tgt: null, yaw: 0, pit: 0, dcd: 0, overT: 1.5, autoMslT: 2.0, flash: 0, act: 0, shotT: -9, defT: -9, lvT: -9, side: 1, kills: 0, intercepts: 0, paintPts: [] });
-      if (!this.cfg.gnr) this.cfg.gnr = 1, this.saveCfg(), this.mode !== "tutorial" && this.toast("Your Ship AI locks targets automatically and upgrades with Ship AI cards.", 3.2);
+      if (!this.cfg.gnr) this.cfg.gnr = 1, this.saveCfg(), this.mode !== "tutorial" && this.toast("Ship AI engages automatically.", 3.2);
       let lv = this.syncGunLv(false), lvB = lv - 1;
       g.cd = Math.max(-0.05, g.cd - B), g.dcd = Math.max(-0.05, g.dcd - B), g.scan -= B, g.overT = Math.max(-0.05, (g.overT ?? 1.5) - B), g.autoMslT = Math.max(-0.05, (g.autoMslT ?? 2.0) - B), g.flash = Math.max(0, g.flash - B);
       if (g.tgt) {
@@ -4465,9 +4505,9 @@ var hA = class {
         this.runT += A, this.hitCd = Math.max(0, (this.hitCd ?? 0) - B), this.nmFx = Math.max(0, (this.nmFx ?? 0) - B), this.rushA += ((this.rushOn() ? 1 : 0) - this.rushA) * (1 - Math.exp(-6 * B)), this.rushOn() && (this.rushT -= B) <= 0 && (this.rushT = 1.75, this.sfx.play("warn", 0.14, 0.72, 0.25)), this.tickLaunch(A), this.envT = (this.envT || 0) + A * (1 + 0.55 * (this.player.surge || 0)), this.mode !== "tutorial" && this.zoneCheck(), this.updatePlayer(A), this.updateGunner(A), this.mode === "tutorial" ? this.updateTutorial(A) : this.updateStage(A), this.stepRocketSalvo(A), this.updateEnts(A), this.updateBolts(A), this.updateBoss(A), this.collide(A), this.stepWrecks(A), this.stepParticles(A), this.stepScenery(A, (this.player.boosting ? 50 : 28) * this.spdK), this.comboT -= A, this.comboT <= 0 && (this.combo = 0), this.endT > 0 && (this.endT -= B, this.endT <= 0 && (this.state = "over", this.resultCache = this.makeResult(), this.onState("over")));
         if (this.mode === "sector" && this.chapter === 0 && !this.bot && this.state === "play" && this._ch1H && this.toastT <= 0) {
           let h = this._ch1H;
-          if (!h.guns && this.waveT >= 5.2 && !this.liftLock() && this.ents.some((e) => e.alive && (e.kind === "drone" || e.kind === "gunner") && e.z < 52)) h.guns = true, this.toast(this.touchUI ? "Hold FIRE to shoot incoming drones" : "Hold Space or Click to shoot incoming drones", 2.8);
-          else if (!h.lock && this.waveT >= 11 && this.ents.some((e) => e.alive && (e.kind === "drone" || e.kind === "gunner") && e.z < 52)) h.lock = true, this.toast(this.touchUI ? "Hold & release LOCK to fire homing missiles" : "Hold F or Right-Click to lock & release missiles", 2.8);
-          else if (!h.roll && this.waveT >= 19 && (this.bolts.some((b) => !b.friendly && b.z < 18) || this.hits > this.chHits0)) h.roll = true, this.toast(this.touchUI ? "Tap ROLL to dodge & deflect incoming bolts" : "Press Q / E to Barrel Roll & deflect incoming fire", 2.8);
+          if (!h.guns && this.waveT >= 5.2 && !this.liftLock() && this.ents.some((e) => e.alive && (e.kind === "drone" || e.kind === "gunner") && e.z < 52)) h.guns = true, this.toast(this.touchUI ? "Hold FIRE to shoot" : "Hold Space or click to fire", 2.8);
+          else if (!h.lock && this.waveT >= 11 && this.ents.some((e) => e.alive && (e.kind === "drone" || e.kind === "gunner") && e.z < 52)) h.lock = true, this.toast(this.touchUI ? "Hold LOCK, then release to fire" : "Hold F or right-click, then release to fire", 2.8);
+          else if (!h.roll && this.waveT >= 19 && (this.bolts.some((b) => !b.friendly && b.z < 18) || this.hits > this.chHits0)) h.roll = true, this.toast(this.touchUI ? "Tap ROLL to deflect shots" : "Press Q / E to roll and deflect", 2.8);
         }
       }
     }
@@ -4835,7 +4875,7 @@ var hA = class {
                 v.state = "tell", v.st = 0;
                 v.flakX = A.x; v.flakY = A.y;
                 this.sfx.play("warn", 0.5, 0.9, 0.1);
-                this.toast("FLAK INBOUND · DODGE", 1.5);
+                this.toast("FLAK INBOUND · DODGE", 1.5, 1);
               }
             } else if (v.state === "tell") {
               f.tint = T("#ff942a"), f.tintA = 0.1 + 0.2 * Math.abs(Math.sin(v.st * 12)), f.boost = 1;
@@ -5669,6 +5709,10 @@ var hA = class {
     render() {
       let B = this.r, A = B.ctx;
       this.camSet();
+      // The same environment palette lights and hazes every non-emissive mesh.
+      const env = this.env || envAt(0, 0), fog = B.sceneFog || (B.sceneFog = {}), rim = B.sceneRim || (B.sceneRim = {});
+      fog.r = env.mid[0] * 0.55 + env.low[0] * 0.25; fog.g = env.mid[1] * 0.55 + env.low[1] * 0.25; fog.b = env.mid[2] * 0.55 + env.low[2] * 0.25;
+      rim.r = env.rim[0]; rim.g = env.rim[1]; rim.b = env.rim[2];
       let v = B.cam;
       this.drawSky();
       let f = this._rf || (this._rf = []);
@@ -5758,8 +5802,8 @@ var hA = class {
     playerInst(B) {
       let A = this.player, v = this.shipInst, f = a[this.sel], P = this.shipModels.get(f.id);
       v.mesh = P.mesh, v.x = A.x, v.y = A.y, v.z = 0, v.yaw = 0, v.pitch = -A.pitch - Math.max(this.climbA * 0.85, this.launchPitch || 0), v.roll = -A.bank + A.spin, v.flash = A.grace > 0 ? Math.max(0, A.grace - 0.4) * 0.6 : 0, v.visible = !A.dead && (A.grace <= 0 || Math.floor(this.time * 14) % 2 === 0);
-      let w = (A.boosting ? 1.5 : 1) * (1 + Math.max(0, this.takeoffT || 0) * 0.7);
-      v.lights = P.engines.map((C) => ({ p: C, r: 0.8 * w, col: A.boosting ? "#ffd9a0" : "#ff9a4a", a: 0.75 })), A.dead || this.cfg.view === "first" || B.push(v);
+      let w = (A.boosting ? 1.35 : 1) * (1 + Math.min(0.4, Math.max(0, this.takeoffT || 0) * 0.18));
+      v.lights = P.engines.map((C) => ({ p: C, r: 0.62 * w, col: A.boosting ? "#ffd9a0" : "#ff9a4a", a: A.boosting ? 0.6 : 0.42 })), A.dead || this.cfg.view === "first" || B.push(v);
     }
     drawSky() {
       this.paintSky(this.r.ctx);
@@ -5816,9 +5860,9 @@ var hA = class {
       for (let i = -1; i < 24; i++) i & 1 && quad(-400, 18, i * 24 - dist % 48, i * 24 + 24 - dist % 48, "rgba(0,0,0,0.16)");
       for (let tz of [24, 58, 96, 134]) {
         let za = tz - dist;
-        za + 12 > zN && za < zE && (quad(-34, -7.2, za, za + 8, "rgb(42,34,74)"), quad(7.2, 34, za + 2, za + 10, "rgb(42,34,74)"));
+        za + 12 > zN && za < zE && (quad(-34, -7.2, za, za + 8, "rgb(42,50,68)"), quad(7.2, 34, za + 2, za + 10, "rgb(42,50,68)"));
       }
-      quad(-15, 15, zE, zE + 95, "rgb(38,29,68)"), quad(-8.6, -7.2, zN, zE, "rgb(66,52,96)"), quad(7.2, 8.6, zN, zE, "rgb(66,52,96)"), quad(-7.2, 7.2, zN, zE, "rgb(44,35,78)"), quad(-6.3, -5.9, zN, zE, "rgba(236,230,216,0.88)"), quad(5.9, 6.3, zN, zE, "rgba(236,230,216,0.88)"), quad(-7.2, -6.95, zN, zE, "rgba(255,175,96,0.45)"), quad(6.95, 7.2, zN, zE, "rgba(255,175,96,0.45)");
+      quad(-15, 15, zE, zE + 95, "rgb(36,45,63)"), quad(-8.6, -7.2, zN, zE, "rgb(67,77,96)"), quad(7.2, 8.6, zN, zE, "rgb(67,77,96)"), quad(-7.2, 7.2, zN, zE, "rgb(45,55,74)"), quad(-6.3, -5.9, zN, zE, "rgba(236,230,216,0.88)"), quad(5.9, 6.3, zN, zE, "rgba(236,230,216,0.88)"), quad(-7.2, -6.95, zN, zE, "rgba(255,175,96,0.45)"), quad(6.95, 7.2, zN, zE, "rgba(255,175,96,0.45)");
       for (let i = 0; i < 8; i++) quad(-5.6 + i * 1.5, -5.6 + i * 1.5 + 0.8, zE - 11, zE - 2, "rgba(236,230,216,0.92)");
       quad(-7.2, 7.2, zE - 0.85, zE, "rgba(255,112,78,0.92)");
       for (let i = -1; i < 44; i++) {
@@ -5855,7 +5899,7 @@ var hA = class {
       }
       objs.sort((p, q) => q.z0 - p.z0);
       for (let { o, z0 } of objs) {
-        let z1 = z0 + o.d, x0 = o.x - o.w / 2, x1 = o.x + o.w / 2, ya = Yg, yb = Yg + o.h, k = u(1.15 - z0 / 330, 0.25, 1), front = o.c === 1 ? "rgb(112,82,140)" : o.c === 2 ? "rgb(92,70,126)" : "rgb(84,60,114)", side = "rgb(54,38,86)", roof = "rgb(112,82,140)";
+        let z1 = z0 + o.d, x0 = o.x - o.w / 2, x1 = o.x + o.w / 2, ya = Yg, yb = Yg + o.h, k = u(1.15 - z0 / 330, 0.25, 1), front = o.c === 1 ? "rgb(112,120,140)" : o.c === 2 ? "rgb(91,103,124)" : "rgb(80,92,113)", side = "rgb(48,58,78)", roof = "rgb(112,120,140)";
         A.globalAlpha = fade * k, poly([pr(x0, ya, z0), pr(x1, ya, z0), pr(x1, yb, z0), pr(x0, yb, z0)], front), o.x > 0 ? poly([pr(x0, ya, z0), pr(x0, ya, z1), pr(x0, yb, z1), pr(x0, yb, z0)], side) : poly([pr(x1, ya, z0), pr(x1, ya, z1), pr(x1, yb, z1), pr(x1, yb, z0)], side), yb < (B.cam.y || 0) && poly([pr(x0, yb, z0), pr(x1, yb, z0), pr(x1, yb, z1), pr(x0, yb, z1)], roof);
         if (o.c === 0) {
           poly([pr(o.x - o.w * 0.3, ya, z0), pr(o.x + o.w * 0.3, ya, z0), pr(o.x + o.w * 0.3, ya + o.h * 0.62, z0), pr(o.x - o.w * 0.3, ya + o.h * 0.62, z0)], "rgba(255,186,110,0.64)");
@@ -6135,7 +6179,7 @@ var hA = class {
           A.strokeStyle=kTaut?'#ff5a2a':'#ff942a';A.lineWidth=Math.max(1.5,H*.003);A.strokeRect(bx,by,bw,bh);
           A.fillStyle=kTaut?(blink?'#ffe6a8':'#ff942a'):'#ffd58a';
           A.fillText(kTaut?'⚡ TETHER SWEEP · ROLL':'⚡ TETHER CHARGING',mx0,H*.19);
-        }else{A.font=`700 ${Math.max(8,H*.02)}px ${gB}`;A.fillStyle='rgba(255,210,170,.60)';A.fillText('◇ MISSILE / CLEAR',mx0,H*.19)}
+        }
       }
       // AI gunner status on the right canopy, mirroring the missile warning.
       this.gunnerTag(A,W*(.59+Math.max(0,H/W-.46)*.17),H*.19,Math.max(8,H*.02),'left');
@@ -6598,7 +6642,7 @@ var hA = class {
       A.save(), A.translate(Math.max(0, sf.l - 8), Math.max(0, sf.t - 8));
       A.fillStyle = "rgba(11,8,32,0.62)";
       if (this.cfg.view !== "first") A.fillRect(D - 4, D - 4, e + 8, r + 8 + (this.touchUI ? 38 : 45) * P);
-      else if (!this.touchUI) A.fillRect(D - 4, D - 4, e * 0.52 + 8, 28 * P);
+
       let H = 14;
       for (let t = 0; this.cfg.view !== "first" && t < H; t++) {
         let o = (t + 0.5) / H <= I;
@@ -6621,7 +6665,8 @@ var hA = class {
         let t = Math.min(v * 0.6, 520 * P), o = v / 2 - t / 2, s2 = 22 * P;
         A.fillStyle = "rgba(11,8,32,0.66)", A.fillRect(o - 8, s2 - 6, t + 16, 40 * P), A.textAlign = "left", A.fillStyle = y, A.font = `700 ${15 * P}px ${AA}`, A.fillText(this.mid.title, o, s2 + 12 * P), A.fillStyle = "rgba(198,245,66,0.16)", A.fillRect(o, s2 + 22 * P, t, 8 * P), A.fillStyle = y, A.fillRect(o, s2 + 22 * P, t * u(this.mid.hp / this.mid.maxhp, 0, 1), 8 * P);
       }
-      this.toastT > 0 && (A.globalAlpha = u(this.toastT * 2, 0, 1), A.textAlign = "center", A.fillStyle = "#ece6d8", A.font = `700 ${26 * P}px ${AA}`, A.fillText(this.toastText, v / 2, f * 0.3), A.globalAlpha = 1), this.debug && (A.textAlign = "left", A.fillStyle = "#ece6d8", A.font = `600 ${12 * P}px ${gB}`, A.fillText(`${this.fps.toFixed(0)} fps \xB7 ${this.r.count} tris \xB7 hurtboxes on (H)`, D, f - D)), A.restore();
+      this.drawToast(A, P);
+      this.debug && (A.textAlign = "left", A.fillStyle = "#ece6d8", A.font = `600 ${12 * P}px ${gB}`, A.fillText(`${this.fps.toFixed(0)} fps \xB7 ${this.r.count} tris \xB7 hurtboxes on (H)`, D, f - D)), A.restore();
     }
     drawDebug() {
       let B = this.r, A = B.ctx;

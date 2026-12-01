@@ -23,5 +23,28 @@ for(const view of ['first','chase']) {
   assert(Number.isFinite(g.player.x) && Number.isFinite(g.r.sceneFog.r));
  }
 }
+// Flak uses its own mesh in the 2D path and its own beam in WebGL; reflection changes it back.
+g.bolts.length=0;g.flakShrapnel(1,0,9,1.5);assert.equal(g.bolts.length,7);
+assert(g.bolts.every(b=>b.inst.mesh===g.meshes.flakBolt));
+for(const gl of [false,true]) { g.r.gl=gl;g.pushBolts([],g.r);assert(g.r.beamList.every(b=>b.kind==='flak')); }
+g.bolts[0].friendly=true;g.bolts[0].beam='pd';g.pushBolts([],g.r);assert.equal(g.r.beamList[0].kind,'pd');g.r.gl=null;
+// No automatic filler in authored approach windows; normal filler resumes afterward.
+g.ents.length=0;g.script=[];g.scriptI=0;g.mode='sector';g.chapter=0;g.state='play';g.airfield=false;g.stage='waves';g.cruWindows=[];g.waveEnd=400;g.pickT=0;g._emptySkyT=0;g.waveT=43;g.updateStage(1);assert.equal(g.ents.length,0);
+g.waveT=57;g.updateStage(1);assert(g.ents.length>0);
 const rel=load('index.html');assert.equal(rel.s.__rw,undefined);rel.els.get('play').click();assert(rel.els.get('tutHud').classList.contains('on'));rel.els.get('tutSkipAll').click();assert(!rel.els.get('tutHud').classList.contains('on'));
 console.log('Dev render and release tutorial smoke checks passed (2D fallback)');
+if (process.env.CAMPAIGN) {
+  g.bot=true; g.botMode='pro'; g.botSk={r0:.1,r1:.05,ns:16,nx:0,ny:0}; g.cfg.inten=1;
+  g.startRun('sector',false,0); g.stepScenery=()=>{};
+  let spawned=0, originalSpawn=g.spawnEnemy;g.spawnEnemy=function(kind,...args){if(kind==='flak')spawned++;return originalSpawn.call(this,kind,...args)};
+  let nan=0;
+  for(let i=0;i<30*1100;i++) {
+    if(g.state==='pick' && g.pickOpts?.length)g.choose(g.pickOpts[0]);
+    if(g.state==='clear')g.nextChapter();
+    if(g.state==='over')break;
+    g.step(1/30);
+    for(const e of g.ents)if(!Number.isFinite(e.x)||!Number.isFinite(e.y)||!Number.isFinite(e.z))nan++;
+  }
+  assert(g.won,`campaign did not clear: ${g.state}`);assert.equal(g.chapter,1);assert.equal(nan,0);assert.equal(spawned,2);
+  console.log(`Two-chapter pro simulation passed: ${g.runT.toFixed(1)}s, ${g.hits} hits, 2 sentries, no NaNs`);
+}

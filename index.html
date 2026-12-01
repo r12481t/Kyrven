@@ -409,7 +409,7 @@ details.adv summary::before{content:"\25B8\00a0\00a0"}details.adv[open] summary:
   </div>
   <div class="pcol set">
     <div class="setrow"><span>Steering</span><input type="range" id="sSens" min="0.6" max="1.6" step="0.1" aria-label="Steering sensitivity"><output id="oSens"></output></div>
-    <div class="setrow"><span>Auto-fire</span><div class="seg" id="sAutoFire" role="group" aria-label="Auto-fire primary guns"><button data-v="0">Off</button><button data-v="1">On</button></div></div>
+    <div class="setrow"><span>Auto-fire (enemy in reticle)</span><div class="seg" id="sAutoFire" role="group" aria-label="Auto-fire primary guns"><button data-v="0">Off</button><button data-v="1">On</button></div></div>
     <div class="setrow"><span>Motion</span><div class="seg" id="sMotion" role="group" aria-label="Screen effects and motion"><button data-v="0">Normal</button><button data-v="1">Reduced</button></div></div>
     <div class="setrow"><span>View</span><div class="seg" id="sView" role="group" aria-label="Camera view"><button data-v="chase">Chase</button><button data-v="first">First person</button></div></div>
     <div class="setrow"><span>Resolution</span><div class="seg" id="sQual" role="group" aria-label="Resolution scaling"><button data-v="auto">Auto</button><button data-v="sharp">Sharp</button></div></div>
@@ -4270,6 +4270,29 @@ var hA = class {
       }
       return B;
     }
+    // Auto-fire uses the same projected circle drawn by drawHud, not missile lock range.
+    autoFireTarget() {
+      const r = this.r, p = this.player, aim = r.project(p.x, p.y, 16);
+      if (!aim.ok) return false;
+      const radius = 15 * u(Math.min(r.w, r.h) / 720, 0.72, 1.35);
+      const overlaps = (x, y, z, size) => {
+        if (z <= 0 || z > 72) return false;
+        const q = r.project(x, y, z);
+        return q.ok && Math.hypot(q.sx - aim.sx, q.sy - aim.sy) <= radius + size * q.s;
+      };
+      for (const e of this.ents) {
+        if (!e.alive || e.kind === "rock" || e.kind === "ring" || e.kind === "crate") continue;
+        for (const s of this.entSpheres(e)) if (overlaps(s.x, s.y, s.z, s.r)) return true;
+      }
+      const boss = this.boss;
+      if (boss && boss.intro <= 0 && boss.dying <= 0) {
+        for (const part of boss.parts) {
+          if (!part.alive || !part.exposed || part.kind === "armor") continue;
+          for (const s of boss.worldSpheres(part)) if (overlaps(s.c[0], s.c[1], s.c[2], s.r)) return true;
+        }
+      }
+      return false;
+    }
     targetPos(B) {
       if ("ent" in B) return B.ent.alive ? [B.ent.x, B.ent.y, B.ent.z] : null;
       if (!B.part.alive || !B.part.exposed) return null;
@@ -4329,7 +4352,7 @@ var hA = class {
       reg > 0 && this.time - this.lastHitT >= 4 && A.hull < A.max && (A.hull = Math.min(A.max, A.hull + reg * B));
       let I = 0.115 / (v.fire * (1 + 0.2 * this.up("rapid")) * (this.up("guns_4a") ? 1.35 : 1));
       this.liftLock() && (A.ty = -3.6);
-      if ((this.fireHeld || this.cfg.autofire && !this.bot) && A.fireCd <= 0 && !A.rolling && !this.liftLock()) {
+      if ((this.fireHeld || this.cfg.autofire && !this.bot && this.autoFireTarget()) && A.fireCd <= 0 && !A.rolling && !this.liftLock()) {
         A.fireCd = I, this.shotSeq = (this.shotSeq || 0) + 1;
         if (this._ch1H) this._ch1H.guns = true;
         let H = this.shipModels.get(v.id).muzzles, fpv = this.cfg.view === "first", g4a = this.up("guns_4a"), g5a = this.up("guns_5a"), g4b = this.up("guns_4b"), g5b = this.up("guns_5b"), beam = v.id === "wren" ? "pw" : v.id === "kite" ? "pk" : "p", bCol = v.id === "wren" ? "#ffd97a" : v.id === "kite" ? "#ff5f86" : "#ff9a4a";

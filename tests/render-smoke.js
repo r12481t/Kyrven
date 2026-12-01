@@ -15,6 +15,10 @@ function load(file) {
 }
 const {s}=load('dev.html'), g=s.__rw; assert(g);
 g.sfx.play=()=>{};g.startRun('sector',false,0);g.bot=false;
+assert.equal(g.clouds.length,54);assert.equal(g.meshes.clouds.length,6);
+// Atmospheric flight populates real cloud instances and advances their world positions.
+g.airfield=false;g.envT=35;g.step(1/60);const z0=g.clouds[5].z;g.stepScenery(1/30,28);assert(g.clouds[5].z<z0);
+g.render();assert(g._rf.some(item=>item.isCloud), 'clouds enter the world renderer');
 for(const view of ['first','chase']) {
  g.cfg.view=view;
  for(const t of [0,35,140,270,330]) {

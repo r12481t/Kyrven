@@ -958,49 +958,6 @@ box(cockpit,0,.52,1.55,3.15,.12,.24,bone);box(cockpit,0,.59,1.55,3.00,.035,.16,d
     for (let Q of C.v) Q[0] += (A() - 0.5) * 0.16 * B, Q[1] += (A() - 0.5) * 0.16 * B;
     return HA(C);
   }
-  function CL_M(seed) {
-    let R = zB(seed), parts = [], nl = 5 + (seed % 3);
-    let mkLobe = (cx, cy, cz, rx, ry, rz, baseFlat) => {
-      let rings = [-0.55, 0.08, 0.68], segs = 7, radAt = [0.76, 1.0, 0.72], m = { v: [], f: [] }, ph = R() * 6.2832;
-      for (let r = 0; r < rings.length; r++) {
-        let yy = rings[r], rr = radAt[r];
-        if (baseFlat && yy < 0) yy *= 0.42;
-        for (let s = 0; s < segs; s++) {
-          let ang = (s + (r % 2 ? 0.5 : 0)) / segs * Math.PI * 2;
-          let wob = 0.9 + 0.18 * Math.sin(ang * 2 + r * 1.3 + ph);
-          m.v.push([cx + Math.cos(ang) * rr * rx * wob, cy + yy * ry * (0.94 + 0.08 * Math.cos(ang + ph)), cz + Math.sin(ang) * rr * rz * wob]);
-        }
-      }
-      let bot = m.v.length; m.v.push([cx, cy - (baseFlat ? 0.34 : 0.78) * ry, cz]);
-      let top = m.v.length; m.v.push([cx, cy + 0.98 * ry, cz]);
-      let tone = (yv) => {
-        let h = u((yv - (cy - ry * 0.45)) / Math.max(0.2, ry * 1.45), 0, 1);
-        return h > 0.65 ? "#ffffff" : h > 0.32 ? "#ebebeb" : "#d0d0d0";
-      };
-      for (let r = 0; r < rings.length - 1; r++) for (let s = 0; s < segs; s++) {
-        let s1 = (s + 1) % segs, a = r * segs + s, b = r * segs + s1, c = (r + 1) * segs + s1, d2 = (r + 1) * segs + s;
-        let col = T(tone((m.v[a][1] + m.v[c][1]) * 0.5));
-        m.f.push({ a, b, c, col, em: 0 }, { a, b: c, c: d2, col, em: 0 });
-      }
-      let bc = T("#c0c0c0"), tc = T("#ffffff");
-      for (let s = 0; s < segs; s++) {
-        let s1 = (s + 1) % segs;
-        m.f.push({ a: bot, b: s1, c: s, col: bc, em: 0 });
-        m.f.push({ a: top, b: (rings.length - 1) * segs + s, c: (rings.length - 1) * segs + s1, col: tc, em: 0 });
-      }
-      return HA(m);
-    };
-    parts.push(mkLobe(0, 0.1, 0, 1.45 + R() * 0.4, 0.92 + R() * 0.28, 1.2 + R() * 0.32, true));
-    for (let i = 1; i < nl; i++) {
-      let a = (i / (nl - 1)) * Math.PI * 2 + R() * 0.7, dist = 0.75 + R() * 1.25;
-      let ox = Math.cos(a) * dist * 1.35, oz = Math.sin(a) * dist * 0.95;
-      let crown = i === 1 && R() < 0.75;
-      let oy = crown ? 0.52 + R() * 0.38 : (R() - 0.38) * 0.4;
-      let sc = crown ? 0.72 + R() * 0.32 : 0.65 + R() * 0.5;
-      parts.push(mkLobe(ox, oy, oz, sc * (1.1 + R() * 0.38), sc * (0.76 + R() * 0.3), sc * (0.95 + R() * 0.32), !crown));
-    }
-    return j(...parts);
-  }
   function $A(g = 1.6) {
     let B = [];
     for (let v = 0; v < 12; v++) {
@@ -1050,9 +1007,9 @@ box(cockpit,0,.52,1.55,3.15,.12,.24,bone);box(cockpit,0,.59,1.55,3.00,.035,.16,d
   var H2 = (h) => { let c = T(h); return [c.r, c.g, c.b]; };
   var K1 = (o) => { let r = {}; for (let k in o) r[k] = typeof o[k] === "string" ? H2(o[k]) : o[k]; return r; };
   var ENVS = [[
-    K1({ top: "#34489c", mid: "#9a6aa8", low: "#ffb070", glow: [255, 170, 110], gl: 0.6, pr: 7, pt: 0.62, px: 0.5, pc: "#1c1428", rim: [255, 200, 140], stars: 0, neb: 0, nebc: [120, 90, 220], moon: 0, scn: [235, 140, 110], scA: 0.4, cl: 0.9, deb: 0, city: 0.9 }),
-    K1({ top: "#27388e", mid: "#7a4fa0", low: "#f08a52", glow: [255, 150, 90], gl: 0.5, pr: 3.4, pt: 0.68, px: 0.5, pc: "#160c2c", rim: [255, 180, 120], stars: 0.15, neb: 0, nebc: [120, 90, 220], moon: 0, scn: [235, 140, 110], scA: 0.4, cl: 0.7, deb: 0, city: 0.35 }),
-    K1({ top: "#11186a", mid: "#3a2a82", low: "#a05a9a", glow: [230, 130, 160], gl: 0.42, pr: 1.7, pt: 0.76, px: 0.5, pc: "#0f0a24", rim: [250, 150, 150], stars: 0.6, neb: 0.1, nebc: [120, 90, 220], moon: 0, scn: [190, 130, 160], scA: 0.4, cl: 0.15, deb: 0.3, city: 0 }),
+    K1({ top: "#344c77", mid: "#858a9e", low: "#e2ae93", glow: [255, 170, 110], gl: 0.6, pr: 7, pt: 0.62, px: 0.5, pc: "#1c1428", rim: [255, 200, 140], stars: 0, neb: 0, nebc: [120, 90, 220], moon: 0, scn: [235, 140, 110], scA: 0.4, cl: 0.9, deb: 0, city: 0.9 }),
+    K1({ top: "#273d6a", mid: "#72778f", low: "#ce9684", glow: [255, 150, 90], gl: 0.5, pr: 3.4, pt: 0.68, px: 0.5, pc: "#160c2c", rim: [255, 180, 120], stars: 0.15, neb: 0, nebc: [120, 90, 220], moon: 0, scn: [235, 140, 110], scA: 0.4, cl: 0.7, deb: 0, city: 0.35 }),
+    K1({ top: "#182a50", mid: "#505c7a", low: "#a78a94", glow: [230, 130, 160], gl: 0.42, pr: 1.7, pt: 0.76, px: 0.5, pc: "#0f0a24", rim: [250, 150, 150], stars: 0.6, neb: 0.1, nebc: [120, 90, 220], moon: 0, scn: [190, 130, 160], scA: 0.4, cl: 0.15, deb: 0.3, city: 0 }),
     K1({ top: "#080720", mid: "#18164a", low: "#2f3a8a", glow: [110, 150, 255], gl: 0.38, pr: 0.8, pt: 0.9, px: 0.55, pc: "#0a0818", rim: [140, 180, 255], stars: 1, neb: 0.2, nebc: [90, 120, 255], moon: 0, scn: [150, 160, 210], scA: 0.4, cl: 0, deb: 1, city: 0 })
   ], [
     null,
@@ -2754,7 +2711,7 @@ var hA = class {
         this.last = B2, this.fpsAcc += A2, this.fpsN++, this.fpsAcc > 0.5 && (this.fps = this.fpsN / this.fpsAcc, this.fpsAcc = 0, this.fpsN = 0, this.adaptRes()), this.step(A2), this.render(), this.sfx.loop("boostloop", this.state === "play" && !this.paused && !this.homeLike && !!(this.player && (this.player.boosting || this.airfield && this.launchBoost > 0.15)), this.airfield ? 0.74 : 0.56), this.state === "play" && !this.paused && this.pl.watch(this.fps, A2), this.touchUI && this.state === "play" && this.updRings && this.updRings(), requestAnimationFrame(this.frame);
       });
       E(this, "homeInsts", []);
-      this.r = new cA(B), this.pl = new PlanetGL(), this.pl.init(), this.plPhi = 0, this.plCloud = 0, this.climbA = 0, this.gunLv = 1, this.clouds = [];
+      this.r = new cA(B), this.pl = new PlanetGL(), this.pl.init(), this.plPhi = 0, this.plCloud = 0, this.climbA = 0, this.gunLv = 1;
       for (let f of ALL_SHIPS) this.shipModels.set(f.id, mA(f.id));
       let A = [EA(3, 1), EA(8, 1.3), EA(21, 0.8), EA(34, 1.1)];
       this.meshes = { gunner: (() => {
@@ -2763,16 +2720,10 @@ var hA = class {
       })(), cruiser: (() => {
         let f = CR();
         return { ...f, mesh: _(f.mesh) };
-      })(), sniper: _(SN()), rocket: _(RK()), mine: _(MN()), seeker: _(WA()), drone: _(ZA()), flak: _(FT()), kite: _(TK(false)), kiteHot: _(TK(true)), ring: $A(), bolt: oA("player"), ebolt: oA("enemy"), missile: oA("missile"), rocks: A, clouds: [CL_M(101), CL_M(202), CL_M(303), CL_M(404), CL_M(505), CL_M(606)] }, this.shipInst = V(this.shipModels.get("lark").mesh);
+      })(), sniper: _(SN()), rocket: _(RK()), mine: _(MN()), seeker: _(WA()), drone: _(ZA()), flak: _(FT()), kite: _(TK(false)), kiteHot: _(TK(true)), ring: $A(), bolt: oA("player"), ebolt: oA("enemy"), missile: oA("missile"), rocks: A }, this.shipInst = V(this.shipModels.get("lark").mesh);
       let v = CB(77);
       for (let f = 0; f < 170; f++) this.stars.push({ x: v(), y: v(), s: 0.4 + v() * 1.4 });
       for (let f = 0; f < 110; f++) this.dust.push({ x: (v() - 0.5) * 60, y: (v() - 0.5) * 40, z: v() * 120 - 6 });
-      for (let f = 0; f < 54; f++) {
-        let cm = this.meshes.clouds[f % this.meshes.clouds.length], ins = V(cm);
-        ins.isCloud = true;
-        let cl = { idx: f, x: 0, y: 0, z: 0, sx: 1, sy: 1, sz: 1, yaw: 0, pitch: 0, roll: 0, inst: ins };
-        this.placeCloud(cl, v, true, 0), this.clouds.push(cl);
-      }
       for (let f = 0; f < 42; f++) {
         let P = V(A[f % A.length]);
         this.resetScenery(P, v, true), this.scenery.push({ inst: P, spin: (v() - 0.5) * 0.6 });
@@ -2797,38 +2748,6 @@ var hA = class {
       if (!el) return;
       if (el.textContent === msg) el.textContent = "";
       el.textContent = msg;
-    }
-    placeCloud(c, rnd, init = false, cx = 0) {
-      let layer = c.idx % 10;
-      let sc = 3.2 + rnd() * 5.2;
-      if (layer < 5) {
-        c.x = cx + (rnd() * 2 - 1) * 235;
-        c.y = -12.5 - rnd() * 25.5;
-        c.sx = sc * (1.28 + rnd() * 0.55);
-        c.sy = sc * (0.56 + rnd() * 0.24);
-        c.sz = sc * (1.05 + rnd() * 0.42);
-      } else if (layer < 8) {
-        c.x = cx + (rnd() * 2 - 1) * 235;
-        c.y = 10.5 + rnd() * 23.5;
-        c.sx = sc * (1.15 + rnd() * 0.45);
-        c.sy = sc * (0.72 + rnd() * 0.32);
-        c.sz = sc * (0.95 + rnd() * 0.38);
-      } else {
-        c.x = cx + (rnd() < 0.5 ? -1 : 1) * (20 + rnd() * 210);
-        c.y = -9.5 + rnd() * 21;
-        c.sx = sc * (1.2 + rnd() * 0.45);
-        c.sy = sc * (0.64 + rnd() * 0.3);
-        c.sz = sc * (1.0 + rnd() * 0.38);
-      }
-      c.z = init ? 24 + (c.idx / 54) * 326 + rnd() * 14 : 310 + rnd() * 52;
-      c.yaw = rnd() * 6.2832;
-      c.pitch = (rnd() - 0.5) * 0.12;
-      c.roll = (rnd() - 0.5) * 0.08;
-    }
-    resetClouds() {
-      if (!this.clouds) return;
-      let rnd = CB(77);
-      for (let c of this.clouds) this.placeCloud(c, rnd, true, 0);
     }
     resetScenery(B, A, v = false) {
       let zone = A();
@@ -3368,7 +3287,7 @@ var hA = class {
       this.rkSalvo = null, this.rkSalvoCd = 0, this.boss = B === "halyard" ? new LA(this) : B === "cormorant" ? new $(this) : B === "bulwark" ? new BW(this) : B === "maelstrom" ? new MS(this) : B === "lantern" ? new LT(this) : new DR(this), this.lastBossName = this.boss.name, this.stage = "boss", this.wing = null, this.mid = null, this.pickT = 0, this.bossIntroT = 3, this._bph = void 0, this._dfin = false, this._dfx = 0, this.bossDownT = 0, this.ents = this.ents.filter((A) => A.kind === "rock" || A.kind === "ring"), this.r && this.camSet(), this.sfx.play("warn", 0.9, 1), this.onBossIntro(this.boss.name, BOSS_SUB[B]), this.combo = 0;
     }
     resetField() {
-      this.ents.length = 0, this.wrecks.length = 0, this.rkSalvo = null, this.rkSalvoCd = 0, this.sqFire.clear(), this.bolts.length = 0, this.parts.length = 0, this.rings.length = 0, this.pops.length = 0, this.boss = null, this.pickT = 0, this._emptySkyT = 0, this.cruWindows = null, this.bPrev = this.bOn = this.bOff = this.bPending = false, this.keys.clear(), this.fireHeld = this.lockHeld = this.boostHeld = false, this.pointer.active = false, this.deflectFx = 0, this.killTickT = -9, this.kbSteer = false, this.resetClouds();
+      this.ents.length = 0, this.wrecks.length = 0, this.rkSalvo = null, this.rkSalvoCd = 0, this.sqFire.clear(), this.bolts.length = 0, this.parts.length = 0, this.rings.length = 0, this.pops.length = 0, this.boss = null, this.pickT = 0, this._emptySkyT = 0, this.cruWindows = null, this.bPrev = this.bOn = this.bOff = this.bPending = false, this.keys.clear(), this.fireHeld = this.lockHeld = this.boostHeld = false, this.pointer.active = false, this.deflectFx = 0, this.killTickT = -9, this.kbSteer = false;
       let B = this.player;
       B.x = B.tx = 0, B.y = B.ty = 0, B.vx = B.vy = 0, B.grace = 1.2, B.rolling = false, B.rollCd = 0, B.rollCh = this.rollMax(), B.rollRef = false, B.boostE = 100, B.boosting = false, B.boostLock = false, B.boostCool = 0, B.surge = 0, B.locks = [], B.lockT = 0, B.lockCd = 0, B.lockCdMax = 1, B.dead = false, B.deadT = 0, B.deflects = 0, this.shipInst.visible = true, this.scriptI = 0, this.bossDownT = 0, this.chainT = 0, this.chainN = 0, this.wing = null, this.gun = { cd: 0.6, scan: 0, tgt: null, yaw: 0, pit: 0, dcd: 0, overT: 1.5, autoMslT: 2.0, flash: 0, act: 0, shotT: -9, defT: -9, lvT: -9, side: 1, kills: 0, intercepts: 0, paintPts: [] }, this.mid = null;
     }
@@ -3376,7 +3295,7 @@ var hA = class {
       this.state !== "over" && !this.player.dead || (this.retries++, this.bossBonus = Math.max(1e3, Math.floor(this.bossBonus / 2)), this.state = "play", this.resetField(), this.player.hull = this.player.max, this.combo = 0, this.maxCombo = 0, this.endT = 0, this.resultCache = null, this.queue.length > 0 && (this.mode !== "sector" || this.stage === "boss") ? this.beginBoss() : (this.stage = "waves", this.waveT = 0, this.buildScript()), this.onState("play"));
     }
     toHome() {
-      this.chapter = 0, this.envT = 0, this.airfield = false, this.afObjs = [], this.launchT = this.launchAlt = this.launchDist = this.launchPitch = this.launchBoost = 0, this.spdK = 1, this.climbA = 0, this.view = this.sel, this.state = "home", this.paused = false, this.boss = null, this.ents.length = 0, this.wrecks.length = 0, this.rkSalvo = null, this.rkSalvoCd = 0, this.bolts.length = 0, this.resetClouds(), this.onState("home");
+      this.chapter = 0, this.envT = 0, this.airfield = false, this.afObjs = [], this.launchT = this.launchAlt = this.launchDist = this.launchPitch = this.launchBoost = 0, this.spdK = 1, this.climbA = 0, this.view = this.sel, this.state = "home", this.paused = false, this.boss = null, this.ents.length = 0, this.wrecks.length = 0, this.rkSalvo = null, this.rkSalvoCd = 0, this.bolts.length = 0, this.onState("home");
     }
     finish(B) {
       if (this.endT > 0) return;
@@ -4561,13 +4480,6 @@ var hA = class {
         f.inst.visible = this.env.deb > 0.12 && i < nVis, f.inst.tint = this.sTint, f.inst.tintA = this.sTintA, f.inst.z -= A * B * 1.1, f.inst.yaw += f.spin * B, f.inst.pitch += f.spin * 0.5 * B, f.inst.z < 6 && this.resetScenery(f.inst, v);
       }
       for (let f of this.dust) f.z -= A * B * 1.4, f.y -= Math.tan(this.climbA) * A * B * 1.1, f.z < -6 && (f.z = 110 + Math.random() * 10, f.x = cx + (Math.random() - 0.5) * 64, f.y = (Math.random() - 0.5) * 40);
-      if (this.clouds && (this.env?.cl || 0) > 0.01 && (!this.airfield || this.launchAlt > 40)) {
-        let cs = (A * 1.3 + (this.player?.surge || 0) * 32) * B, cy = Math.tan(this.climbA) * cs * 0.72;
-        for (let c of this.clouds) {
-          c.z -= cs, c.y -= cy;
-          c.z < 6 && this.placeCloud(c, v, false, cx);
-        }
-      }
     }
     updateStage(B) {
       this.chainT > 0 && (this.chainT -= B), this.wing && this.updateWing(B), this.pickT > 0 && (this.pickT -= B, this.pickT <= 0 && this.openPick(null));
@@ -5775,25 +5687,6 @@ var hA = class {
         this.pushBolts(f, B);
         this.playerInst(f), this.gunInst2(f), this.wing && this.wingInst2(f);
       }
-      let env = this.env ?? envAt(0, 0), clGate = this.airfield ? sstep(48, 175, this.launchAlt) : 1, cl = (env.cl || 0) * clGate;
-      if (cl > 0.01 && this.clouds && this.clouds.length) {
-        B.cloudSun = [Math.min(255, env.rim[0] * 0.65 + 130), Math.min(255, env.rim[1] * 0.65 + 115), Math.min(255, env.rim[2] * 0.65 + 108)];
-        B.cloudShd = [env.mid[0] * 0.58 + env.low[0] * 0.28 + 18, env.mid[1] * 0.58 + env.low[1] * 0.28 + 14, env.mid[2] * 0.58 + env.low[2] * 0.28 + 28];
-        B.cloudFog = [env.low[0] * 0.55 + env.mid[0] * 0.45, env.low[1] * 0.55 + env.mid[1] * 0.45, env.low[2] * 0.55 + env.mid[2] * 0.45];
-        let clScale = u(cl / 0.85, 0, 1), yShift = (this.airfield ? (1 - clGate) * 26 : 0) - (1 - u(env.cl / 0.85, 0, 1)) * 12;
-        let hf = B.w / Math.max(1, B.f * B.cam.fov * 2) + 0.35;
-        for (let c of this.clouds) {
-          let dz = c.z - v.z;
-          if (dz < 14 || c.z > 370) continue;
-          let rad = Math.max(c.sx, c.sz) * 2.8;
-          if (Math.abs(c.x - v.x) > dz * hf + rad) continue;
-          let ds = u((370 - c.z) / 55, 0.2, 1) * u((c.z - 10) / 14, 0.25, 1) * clScale;
-          if (ds < 0.05) continue;
-          let ins = c.inst;
-          ins.x = c.x, ins.y = c.y + yShift, ins.z = c.z, ins.yaw = c.yaw, ins.pitch = c.pitch, ins.roll = c.roll;
-          ins.sx = c.sx * ds, ins.sy = c.sy * ds, ins.sz = c.sz * ds, ins.tint = null, ins.tintA = 0, ins.visible = true, f.push(ins);
-        }
-      }
       B.draw(f), this.drawDust(), A.save(), A.globalCompositeOperation = "lighter";
       for (let P of this.parts) {
         let w = B.projectTo(B._pc || (B._pc = { sx: 0, sy: 0, s: 0, ok: false }), P.x, P.y, P.z);
@@ -6307,6 +6200,55 @@ var hA = class {
         }
       }
     }
+    drawCloudBanks(A, env) {
+      // Three designed silhouettes rather than hundreds of intersecting polygon lobes.
+      // The bands drift at different rates and fade with atmospheric density.
+      const r = this.r, w = r.w, h = r.h, density = u(env.cl || 0, 0, 1);
+      if (density < 0.01) return;
+      const profiles = [
+        [0.04,0.02,0.07,0.04,0.10,0.07,0.04,0.09,0.03,0.06,0.04,0.08,0.03],
+        [0.05,0.08,0.03,0.11,0.06,0.04,0.09,0.05,0.12,0.04,0.08,0.04,0.07],
+        [0.03,0.09,0.06,0.04,0.12,0.07,0.04,0.11,0.05,0.03,0.08,0.05,0.04]
+      ];
+      const layers = [
+        {base:0.58, depth:0.16, top:[223,210,203], bottom:[151,149,164], opacity:0.48, parallax:1.4},
+        {base:0.73, depth:0.20, top:[213,200,194], bottom:[113,123,145], opacity:0.66, parallax:2.5},
+        {base:0.92, depth:0.22, top:[201,193,190], bottom:[90,106,130], opacity:0.72, parallax:4.0}
+      ];
+      A.save();
+      // Distant cloud shelves: deliberately asymmetric, sparse, and out of the aiming lane.
+      const shelves = [
+        [-0.06,0.31,0.27,0.074,0], [0.24,0.43,0.16,0.044,1],
+        [0.73,0.27,0.24,0.067,2], [0.93,0.43,0.20,0.046,0],
+        [0.02,0.48,0.18,0.051,1], [0.68,0.49,0.20,0.045,2]
+      ];
+      for (const [x,y0,width,height,variant] of shelves) {
+        const x0=x*w-r.cam.x*(1.1+variant*0.45) + (this.reducedMotion() ? 0 : Math.sin(this.time*0.035+variant)*w*0.006), yy=y0*h, cw=width*w, ch=height*h;
+        const g=A.createLinearGradient(0,yy-ch,0,yy+ch*0.4);
+        g.addColorStop(0,rgbs([232,222,213],0.50*density));
+        g.addColorStop(1,rgbs([151,151,169],0.46*density));
+        A.fillStyle=g; A.beginPath(); A.moveTo(x0,yy);
+        A.bezierCurveTo(x0+cw*0.06,yy-ch*0.15,x0+cw*0.06,yy-ch*0.54,x0+cw*0.22,yy-ch*0.48);
+        A.bezierCurveTo(x0+cw*0.31,yy-ch*(0.92+variant*0.06),x0+cw*0.46,yy-ch*1.03,x0+cw*0.54,yy-ch*0.62);
+        A.bezierCurveTo(x0+cw*0.66,yy-ch*0.82,x0+cw*0.75,yy-ch*0.62,x0+cw*0.80,yy-ch*0.34);
+        A.bezierCurveTo(x0+cw*0.91,yy-ch*0.36,x0+cw*0.97,yy-ch*0.13,x0+cw,yy);
+        A.bezierCurveTo(x0+cw*0.72,yy+ch*0.16,x0+cw*0.25,yy+ch*0.16,x0,yy); A.closePath(); A.fill();
+      }
+      for (let k = 0; k < layers.length; k++) {
+        const layer = layers[k], values = profiles[k], shift = -r.cam.x * layer.parallax + (this.reducedMotion() ? 0 : Math.sin(this.time*0.035+k)*w*0.01);
+        const x0 = -w * 0.2 + shift, span = w * 1.4, step = span / (values.length - 1);
+        const base = h * layer.base, grad = A.createLinearGradient(0,base-h*0.12,0,base+h*layer.depth);
+        grad.addColorStop(0,rgbs(layer.top,layer.opacity*density));
+        grad.addColorStop(1,rgbs(layer.bottom,layer.opacity*density));
+        A.fillStyle = grad; A.beginPath(); A.moveTo(x0,base-h*values[0]);
+        for (let n=1; n<values.length; n++) {
+          const px=x0+(n-1)*step, py=base-h*values[n-1], nx=x0+n*step, ny=base-h*values[n];
+          A.bezierCurveTo(px+step*0.38,py,nx-step*0.38,ny,nx,ny);
+        }
+        A.lineTo(x0+span,h*1.25); A.lineTo(x0,h*1.25); A.closePath(); A.fill();
+      }
+      A.restore();
+    }
     paintSky(A) {
       let B = this.r, { w: v, h: f } = B, e = this.env ?? (this.env = envAt(0, 0)), pulse = 0.88 + 0.12 * Math.sin(this.time * 0.9);
       let g = A.createLinearGradient(0, 0, 0, f);
@@ -6384,7 +6326,8 @@ var hA = class {
         let hz = A.createLinearGradient(0, f * 0.42, 0, f);
         hz.addColorStop(0, rgbs(e.low, 0)), hz.addColorStop(0.55, rgbs(e.low, 0.16 * e.cl)), hz.addColorStop(1, rgbs(e.mid, 0.22 * e.cl)), A.fillStyle = hz, A.fillRect(0, f * 0.42, v, f * 0.58);
       }
-      let sg = this.player ? this.player.surge || 0 : 0, stkPow = this.reducedMotion() ? 0 : Math.max(e.stk || 0, sg * 0.72);
+      this.drawCloudBanks(A, e);
+      let sg = this.player ? this.player.surge || 0 : 0, stkPow = this.reducedMotion() ? 0 : Math.max((e.stk || 0) * 0.35, sg * 0.65);
       if (stkPow > 0.02) {
         let t = this.time * (1 + sg * 1.2), diag = Math.hypot(v, f) * 0.56;
         A.save(), A.globalCompositeOperation = "lighter", A.lineCap = "round";
@@ -6408,7 +6351,7 @@ var hA = class {
       }
       A.save(), A.globalCompositeOperation = "lighter", A.lineWidth = 1;
       for (let b = 0; b < NB; b++) {
-        A.strokeStyle = `rgba(255,214,190,${((b + 0.5) / NB * 0.35).toFixed(3)})`, A.beginPath();
+        A.strokeStyle = `rgba(255,214,190,${((b + 0.5) / NB * (this.player.boosting ? 0.22 : 0.08)).toFixed(3)})`, A.beginPath();
         for (let i = 0; i < cnt; i++) bk[i] === b && (A.moveTo(buf[i * 4], buf[i * 4 + 1]), A.lineTo(buf[i * 4 + 2], buf[i * 4 + 3]));
         A.stroke();
       }

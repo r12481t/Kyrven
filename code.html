@@ -287,29 +287,31 @@ details.adv summary::before{content:"\25B8\00a0\00a0"}details.adv[open] summary:
 
 /* ---- tutorial */
 #tutHud{z-index:4}
-.tutbox{position:absolute;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);width:min(480px,calc(100vw - 400px));padding:10px 14px;background:rgba(16,12,38,.86);border:1.5px solid rgba(255,122,61,.48);border-radius:8px 18px 8px 18px;backdrop-filter:blur(5px);box-shadow:0 8px 24px rgba(10,8,28,.45);pointer-events:auto;transition:border-color .18s}
+.tutbox{position:absolute;left:50%;top:max(6px,env(safe-area-inset-top));transform:translateX(-50%);width:min(560px,calc(100vw - 136px));padding:5px 10px 7px;background:rgba(14,10,34,.58);border:1.5px solid rgba(255,122,61,.5);border-radius:8px 14px 8px 14px;backdrop-filter:blur(2px);box-shadow:0 4px 16px rgba(10,8,28,.35);pointer-events:auto;overflow:hidden;transition:border-color .18s}
+#tutHud.chase .tutbox{width:min(540px,calc(100vw - 520px))}
 .tutbox.done{border-color:var(--lime)}
-.tut-top{display:flex;align-items:center;gap:8px;margin-bottom:4px}
-.tut-top em{font:800 9.5px var(--d);font-style:normal;letter-spacing:.12em;color:var(--horizon);text-transform:uppercase;white-space:nowrap}
+.tut-top{display:flex;align-items:center;gap:6px;margin-bottom:2px}
+.tut-top em{font:800 10px/1 var(--d);font-style:normal;letter-spacing:.06em;color:var(--horizon);text-transform:uppercase;white-space:nowrap}
 .tutbox.done .tut-top em{color:var(--lime)}
-.tut-pips{display:flex;gap:3px;flex:1;min-width:0}
-.tut-pips i{flex:1;height:4px;border-radius:99px;background:rgba(236,230,216,.18);transition:background .15s}
+.tut-pips{display:flex;gap:3px;flex:1;min-width:28px;max-width:92px}
+.tut-pips i{flex:1;height:3px;border-radius:99px;background:rgba(236,230,216,.18);transition:background .15s}
 .tut-pips i.done{background:var(--lime)}
 .tut-pips i.cur{background:var(--horizon)}
-.tut-skip{padding:3px 9px;border-radius:999px;border:1px solid rgba(236,230,216,.34);font:700 11px var(--b);opacity:.86;white-space:nowrap;transition:background .12s,opacity .12s}
-.tut-skip:hover{background:rgba(236,230,216,.14);opacity:1}
-.tutbox b{display:block;font:900 clamp(13px,1.8vw,16px)/1.15 var(--d);margin:0 0 3px}
-.tutbox p{margin:0 0 7px;font:500 12.5px/1.35 var(--b);opacity:.94}
-.tut-foot{display:flex;align-items:center;gap:10px}
-.tut-bar{flex:1;height:6px;border-radius:99px;background:rgba(236,230,216,.16);overflow:hidden}
-.tut-bar i{display:block;height:100%;width:calc(var(--v,0)*100%);background:var(--horizon);border-radius:99px;transition:width .18s,background .18s}
+.tut-prog{font:700 11px/1 var(--b);color:var(--lime);white-space:nowrap;font-variant-numeric:tabular-nums;margin-left:auto}
+.tut-skip{padding:2px 8px;border-radius:999px;border:1px solid rgba(236,230,216,.34);font:700 10.5px/1.2 var(--b);opacity:.88;white-space:nowrap;transition:background .12s,opacity .12s,border-color .12s}
+.tut-skip:hover{background:rgba(236,230,216,.16);border-color:var(--bone);opacity:1}
+.tut-skip.all{border-color:rgba(255,122,61,.58);color:#ffd5b8}
+.tut-skip.all:hover{background:rgba(255,122,61,.2);border-color:var(--horizon);color:#fff1d6}
+.tut-row{display:flex;align-items:center;gap:8px;min-height:16px}
+.tutbox p{margin:0;flex:1;min-width:0;font:500 11.5px/1.25 var(--b);opacity:.94}
+.tut-bar{position:absolute;left:0;right:0;bottom:0;height:2.5px;background:rgba(236,230,216,.14);pointer-events:none}
+.tut-bar i{display:block;height:100%;width:calc(var(--v,0)*100%);background:var(--horizon);transition:width .18s,background .18s}
 .tutbox.done .tut-bar i{background:var(--lime)}
-.tut-prog{font:700 12px var(--b);color:var(--lime);white-space:nowrap;font-variant-numeric:tabular-nums}
-.tut-vbtn{padding:4px 10px;border-radius:999px;background:rgba(198,245,66,.16);border:1.5px solid var(--lime);color:var(--lime);font:700 11.5px var(--b);white-space:nowrap;display:none}
+.tut-vbtn{padding:2px 9px;border-radius:999px;background:rgba(198,245,66,.16);border:1.5px solid var(--lime);color:var(--lime);font:700 10.5px/1.2 var(--b);white-space:nowrap;display:none}
 .tut-vbtn.show{display:inline-block}
 .tut-vbtn:hover{background:rgba(198,245,66,.28)}
-@media (max-width:740px){.tutbox{width:min(420px,calc(100vw - 130px));top:max(54px,calc(env(safe-area-inset-top) + 46px));padding:8px 11px}}
-@media (max-height:460px){.tutbox{padding:7px 11px}.tutbox p{font-size:11.5px;margin-bottom:5px}}
+@media (max-width:980px){#tutHud.chase .tutbox{left:auto;right:max(64px,calc(env(safe-area-inset-right) + 58px));transform:none;width:min(500px,calc(100vw - 236px))}}
+@media (max-width:620px){.tutbox{width:calc(100vw - 84px);left:max(10px,env(safe-area-inset-left));transform:none;padding:4px 8px 6px}#tutHud.chase .tutbox{left:auto;right:max(60px,calc(env(safe-area-inset-right) + 54px));width:calc(100vw - 216px)}.tut-pips{display:none}}
 .tut-pills{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 4px}
 .tut-pills span{padding:4px 9px;border-radius:999px;background:rgba(236,230,216,.08);border:1px solid rgba(236,230,216,.24);font:600 12px var(--b)}
 .tut-sum{list-style:none;margin:2px 0 4px;padding:0;display:flex;flex-direction:column;gap:7px;font:500 13px/1.4 var(--b)}
@@ -407,7 +409,7 @@ details.adv summary::before{content:"\25B8\00a0\00a0"}details.adv[open] summary:
   </div>
   <div class="pcol set">
     <div class="setrow"><span>Steering</span><input type="range" id="sSens" min="0.6" max="1.6" step="0.1" aria-label="Steering sensitivity"><output id="oSens"></output></div>
-    <div class="setrow"><span>Auto-fire</span><div class="seg" id="sAutoFire" role="group" aria-label="Auto-fire primary guns"><button data-v="0">Off</button><button data-v="1">On</button></div></div>
+    <div class="setrow"><span>Auto-fire (enemy in reticle)</span><div class="seg" id="sAutoFire" role="group" aria-label="Auto-fire primary guns"><button data-v="0">Off</button><button data-v="1">On</button></div></div>
     <div class="setrow"><span>Motion</span><div class="seg" id="sMotion" role="group" aria-label="Screen effects and motion"><button data-v="0">Normal</button><button data-v="1">Reduced</button></div></div>
     <div class="setrow"><span>View</span><div class="seg" id="sView" role="group" aria-label="Camera view"><button data-v="chase">Chase</button><button data-v="first">First person</button></div></div>
     <div class="setrow"><span>Resolution</span><div class="seg" id="sQual" role="group" aria-label="Resolution scaling"><button data-v="auto">Auto</button><button data-v="sharp">Sharp</button></div></div>
@@ -452,10 +454,9 @@ details.adv summary::before{content:"\25B8\00a0\00a0"}details.adv[open] summary:
 </div></div></div>
 
 <div id="tutHud" class="layer" aria-live="polite"><div class="tutbox" id="tutBox">
-  <div class="tut-top"><em id="tutStep">TRAINING · 1 / 7</em><div class="tut-pips" id="tutPips"></div><button class="tut-skip" id="tutSkipStep">Skip step</button></div>
-  <b id="tutTitle">Afterburner takeoff</b>
-  <p id="tutDesc"></p>
-  <div class="tut-foot"><div class="tut-bar"><i id="tutBarFill"></i></div><span class="tut-prog" id="tutProg"></span><button class="tut-vbtn" id="tutViewBtn">Switch view (V)</button></div>
+  <div class="tut-top"><em id="tutStep">1/7 · Afterburner Takeoff</em><div class="tut-pips" id="tutPips"></div><span class="tut-prog" id="tutProg"></span><button class="tut-skip" id="tutSkipStep">Skip step</button><button class="tut-skip all" id="tutSkipAll">Skip tutorial</button></div>
+  <div class="tut-row"><p id="tutDesc"></p><button class="tut-vbtn" id="tutViewBtn">Switch view (V)</button></div>
+  <div class="tut-bar"><i id="tutBarFill"></i></div>
 </div></div>
 
 <div id="tutPrompt" class="layer" role="dialog" aria-modal="true" aria-labelledby="tutPrTitle"><div class="scrim"><div class="card">
@@ -616,6 +617,12 @@ box(cockpit,0,.52,1.55,3.15,.12,.24,bone);box(cockpit,0,.59,1.55,3.00,.035,.16,d
     cockpit.rotation.z=Math.max(-.055,Math.min(.055,-(p.bank||0)*.075));
     stick.rotation.z=Math.max(-.13,Math.min(.13,(p.bank||0)*.16));
     stick.rotation.x=Math.max(-.14,Math.min(.14,(p.pitch||0)*.18));
+    // The cockpit uses the same sky palette as the world, with neutral fill for legibility.
+    if(g.env && g.env.rim && g.env.mid){
+      const r=g.env.rim, m=g.env.mid;
+      key.color.setRGB(.55+.45*r[0]/255,.55+.45*r[1]/255,.55+.45*r[2]/255);
+      fill.color.setRGB(.52+.48*m[0]/255,.52+.48*m[1]/255,.52+.48*m[2]/255);
+    }
     let thr=p.boosting?1:(g.airfield&&g.launchBoost?g.launchBoost:(p.surge||0));
     throttle.rotation.x=-.02-Math.max(0,Math.min(1,thr))*.26;
     boostLamp.intensity=p.boosting?1.4:(g.airfield&&g.launchT>.35?.4+((g.launchBoost||0)*.9):0);
@@ -878,6 +885,63 @@ box(cockpit,0,.52,1.55,3.15,.12,.24,bone);box(cockpit,0,.59,1.55,3.00,.035,.16,d
     let body = F([{ z: -0.82, w: 0.2, h: 0.18 }, { z: -0.15, w: 0.34, h: 0.28 }, { z: 0.5, w: 0.26, h: 0.22 }, { z: 1.04, w: 0.04, h: 0.04 }], 6, (A, v) => A === 0 ? i.hull3 : i.hull, { capStart: true, capColStart: "#ff9a4a", capEmStart: 0.95 }), eye = F([{ z: 0.18, w: 0.12, h: 0.1, y: 0.2 }, { z: 0.52, w: 0.16, h: 0.12, y: 0.18 }, { z: 0.78, w: 0.05, h: 0.05, y: 0.14 }], 6, "#ff6844", { em: 0.95 }), wing = N(O([[0.18, 0.36], [1.24, -0.52], [1.14, -0.84], [0.22, -0.44]], -0.06, 0.06, { top: i.hull3, side: "#4e5880", bottom: i.belly }), { rz: -0.28 }), tip = N(O([[0.86, -0.2], [1.24, -0.52], [1.14, -0.84], [0.82, -0.5]], 0.06, 0.1, { top: "#ff8c4a", side: "#ff8c4a", bottom: "#ff8c4a", em: 0.85, sideEm: 0.85 }), { rz: -0.28 }), fin = O([[0.18, -0.12], [0.68, -0.62], [0.68, -0.85], [0.2, -0.78]], -0.04, 0.04, { top: i.hull3, side: "#ff8c4a", bottom: i.belly }, "yz");
     return j(body, eye, d(wing), d(tip), fin);
   }
+  // Quarantine sentry: shallow dorsal saucer, exposed front drum and three struts.
+  function FT() {
+    const dark = "#222b49", slate = "#485479", bone = "#dedbd6", cyan = "#48ccff";
+    let body = F([{z:-0.58,w:0.48,h:0.40},{z:0.3,w:0.62,h:0.48},{z:0.62,w:0.45,h:0.38}], 8, slate, {capStart:true,capEnd:true});
+    let drum = F([{z:0.60,w:0.40,h:0.40},{z:0.69,w:0.34,h:0.34},{z:0.73,w:0.25,h:0.25}], 8, dark, {capEnd:true,capColEnd:"#ff8a24",capEmEnd:1});
+    let dome = F([{z:-0.72,w:0.18,h:0.08,y:0.85},{z:-0.18,w:1.34,h:0.12,y:0.85},{z:0.45,w:1.18,h:0.10,y:0.85},{z:0.72,w:0.15,h:0.04,y:0.85}], 6, (c,q,b,top)=>top ? bone : dark, {capStart:true,capEnd:true});
+    let band = F([{z:-0.42,w:0.68,h:0.045,y:0.68},{z:0.42,w:0.68,h:0.045,y:0.68}], 6, cyan, {em:0.95});
+    let leg = N(O([[0.42,0.20],[1.45,0.10],[1.83,-0.55],[1.58,-0.72],[1.03,-0.20],[0.43,-0.22]],-0.15,0.15,{top:bone,side:slate,bottom:dark}),{rz:-0.22});
+    let glow = F([{z:-0.10,w:0.16,h:0.12,x:1.65,y:-0.66},{z:0.20,w:0.16,h:0.12,x:1.65,y:-0.66}],4,cyan,{em:1,capEnd:true,capColEnd:cyan,capEmEnd:1});
+    let tail = O([[-0.15,-0.25],[-0.35,-0.95],[-0.12,-1.10],[0.18,-0.35]],-0.12,0.12,{top:slate,side:dark,bottom:dark},"yz");
+    return j(body,drum,dome,band,d(leg),d(glow),tail);
+  }
+  function TK(hot = false) {
+    let bone = "#e2dcd0", slate = "#3d4366", slateHi = "#525b88", dark = "#232844", em = hot ? "#ff8428" : "#48ccff", emCore = hot ? "#ffe2a0" : "#a8ecff";
+    // Central swept diamond hull (pointed nose +z faces player when yaw = PI)
+    let body = F([
+      { z: -0.94, w: 0.12, h: 0.1 },
+      { z: -0.35, w: 0.42, h: 0.24 },
+      { z: 0.28, w: 0.46, h: 0.26 },
+      { z: 0.78, w: 0.2, h: 0.14 },
+      { z: 1.08, w: 0.03, h: 0.03 }
+    ], 6, (c, q, b, top) => top ? (c === 1 || c === 2 ? bone : slateHi) : dark, { capStart: true, capColStart: dark, capEnd: true, capColEnd: slate });
+    // Dorsal glowing central ridge slit + nose front core slit
+    let spine = F([
+      { z: -0.56, w: 0.04, h: 0.05, y: 0.23 },
+      { z: 0.02, w: 0.075, h: 0.07, y: 0.28 },
+      { z: 0.58, w: 0.045, h: 0.05, y: 0.18 }
+    ], 4, em, { em: 0.98, capStart: true, capColStart: emCore, capEmStart: 1, capEnd: true, capColEnd: emCore, capEmEnd: 1 });
+    let noseCore = F([
+      { z: 0.56, w: 0.11, h: 0.1, y: 0.03 },
+      { z: 0.86, w: 0.085, h: 0.08, y: 0.04 },
+      { z: 0.99, w: 0.035, h: 0.035, y: 0.02 }
+    ], 4, emCore, { em: 1, capEnd: true, capColEnd: em, capEmEnd: 1 });
+    // Ventral suspended winch pod + glowing belly core slit + lower keel fin
+    let pod = F([
+      { z: -0.44, w: 0.16, h: 0.14, y: -0.26 },
+      { z: 0.05, w: 0.24, h: 0.2, y: -0.3 },
+      { z: 0.48, w: 0.1, h: 0.11, y: -0.22 }
+    ], 6, (c, q, b, top) => top ? slate : dark, { capStart: true, capEnd: true });
+    let bellySlit = F([
+      { z: -0.24, w: 0.05, h: 0.04, y: -0.46 },
+      { z: 0.06, w: 0.08, h: 0.05, y: -0.48 },
+      { z: 0.34, w: 0.045, h: 0.035, y: -0.42 }
+    ], 4, emCore, { em: 1, capStart: true, capEnd: true });
+    let keel = O([[-0.22, -0.02], [-0.58, -0.24], [-0.54, -0.42], [-0.24, -0.34]], -0.03, 0.03, { top: slate, side: dark, bottom: dark }, "yz");
+    // Swept anhedral gull-delta wings with bone upper shoulder armor plates
+    let wing = N(O([[0.2, 0.5], [1.44, -0.24], [1.42, -0.66], [0.22, -0.62]], -0.05, 0.05, { top: slateHi, side: slate, bottom: dark }), { rz: -0.11 });
+    let armor = N(O([[0.22, 0.44], [0.96, 0.02], [0.84, -0.36], [0.24, -0.46]], 0.045, 0.09, { top: bone, side: "#c4beaf", bottom: slate }), { rz: -0.11 });
+    // Wingtip tether pylon blocks, outer stabilizer fins, and forward/aft cyan or orange emitters
+    let pylon = N(O([[1.34, 0.08], [1.56, 0.04], [1.56, -0.62], [1.34, -0.58]], -0.1, 0.1, { top: slateHi, side: slate, bottom: dark }), { rz: -0.11, t: [0, -0.02, 0] });
+    let pFin = N(O([[0.06, 0.04], [0.34, -0.38], [0.34, -0.64], [0.06, -0.58]], -0.03, 0.03, { top: bone, side: slate, bottom: dark }, "yz"), { rz: -0.12, t: [1.55, -0.17, 0] });
+    let pEm = N(F([
+      { z: -0.66, w: 0.095, h: 0.085, x: 1.45, y: -0.02 },
+      { z: 0.12, w: 0.095, h: 0.085, x: 1.45, y: -0.02 }
+    ], 4, em, { em: 1, capStart: true, capColStart: emCore, capEmStart: 1, capEnd: true, capColEnd: emCore, capEmEnd: 1 }), { rz: -0.11 });
+    return j(body, spine, noseCore, pod, bellySlit, keel, d(wing), d(armor), d(pylon), d(pFin), d(pEm));
+  }
   function RK() {
     let body = F([{ z: -0.85, w: 0.24, h: 0.24 }, { z: 0.55, w: 0.26, h: 0.26 }, { z: 0.95, w: 0.2, h: 0.2 }, { z: 1.32, w: 0.03, h: 0.03 }], 6, (A) => A === 2 ? "#ff5a4a" : A === 1 ? "#d4d9ec" : "#8b94b8", { em: (A) => A === 2 ? 0.95 : 0, capStart: true, capColStart: "#ff9a4a", capEmStart: 1 }), fin = O([[0.2, -0.28], [0.64, -0.78], [0.64, -0.94], [0.2, -0.88]], -0.04, 0.04, { top: "#ff6a3d", side: "#8b94b8", bottom: "#4d5678" });
     return j(body, N(fin, { rz: 0 }), N(fin, { rz: Math.PI / 2 }), N(fin, { rz: Math.PI }), N(fin, { rz: -Math.PI / 2 }));
@@ -1026,7 +1090,7 @@ box(cockpit,0,.52,1.55,3.15,.12,.24,bone);box(cockpit,0,.59,1.55,3.00,.035,.16,d
   var ZFX = [[255, 246, 236], [140, 255, 215], [190, 215, 255]];
   var ZONES = [[[0.04, "Troposphere"], [0.3, "Stratosphere"], [0.6, "Upper atmosphere"], [0.93, "Space"]], [[0.3, "Orbital debris"], [0.68, "The rift opens"]], [[0.04, "Ember Reach"], [0.3, "The wreck belt"], [0.62, "Star-forge shadow"]], [[0.04, "Hollow Gate"], [0.34, "Picket line"], [0.66, "The rift's heart"]], [[0.04, "Lantern Deep"], [0.34, "The drift lights"], [0.66, "The signal"]], [[0.04, "Dredge Fields"], [0.33, "The slag line"], [0.66, "The Dredger's lane"]]];
   var CHAPTERS_ALL = [
-    { name: "Takeoff", boss: "halyard", bossName: "Halyard", mid: "Warden", par: { hits: 7, score: 340000 }, rec: "lark", cond: "Ground rockets and gunners on the climb. The Lark is the steady pick.", unlock: "wren", story: "A thin, fast ship answers your signal on the climb out. Its pilot, Wren, hands you the keys.", brief: "The rift tore open over Harbor Delta. Every ship that tried to climb out was shot down on the way up. You are the last one on the runway. Get airborne and get out.", tip: "Roll through rocket lanes. Hold Lock, then release to launch missiles." },
+    { name: "Takeoff", boss: "halyard", bossName: "Halyard", mid: "Warden", par: { hits: 7, score: 340000 }, rec: "lark", cond: "Ground rockets and gunners on the climb. The Lark is the steady pick.", unlock: "wren", story: "A thin, fast ship answers your signal on the climb out. Its pilot, Wren, hands you the keys.", brief: "The rift opened over Harbor Delta. Quarantine sentries now guard the climb. Harbor Control has one ship left on the runway: yours. Break through and reach orbit.", tip: "Roll through rocket lanes. Hold Lock, then release to launch missiles." },
     { name: "Wreck Orbit", boss: "cormorant", bossName: "Cormorant", mid: "Picket", par: { hits: 10, score: 400000 }, rec: "wren", cond: "Drifting debris and diving hunters. Speed beats armor.", unlock: "kite", story: "A salvage crew pulls a battered Kite out of the wreck belt. Heavy plating, and they want to see it fly again.", brief: "Above the atmosphere the first fleet drifts in pieces, lit by the rift. Something that hunts by diving is feeding on the wreckage.", tip: "Roll through the Cormorant's dive to stun it, then hit its heart." },
     { name: "Ember Reach", boss: "bulwark", bossName: "Bulwark", mid: "Reaver", par: { hits: 12, score: 520000 }, rec: "kite", cond: "Raider volleys and the Bulwark's wall. Soak what you cannot dodge.", unlock: "sparrow", story: "The Sparrow's long guns survived the star-forge. Its combat AI core still holds every firing solution.", brief: "Past the wreck belt the rift feeds a dying star. Raiders hold the pass, and the gun-proof hull of the Bulwark guards the road.", tip: "Bulwark shrugs off bolts. Lock its vents and fire missiles. Missiles recharge, so make each volley count." },
     { name: "Hollow Gate", boss: "maelstrom", bossName: "Maelstrom", mid: "Aegis", par: { hits: 10, score: 580000 }, rec: "sparrow", cond: "Satellites to snipe and a beam to outrun. Long guns help.", unlock: "kestrel", story: "The gate's keeper is gone. The Kestrel's owner stops hiding. It is fast, tough and expensive, and it knows.", brief: "The rift's heart is a gate, and the gate has a keeper. Break its satellites, split its shell, and stay ahead of the beam.", tip: "Beam sweeps: stay ahead of the band or roll through it." },
@@ -1176,6 +1240,7 @@ box(cockpit,0,.52,1.55,3.15,.12,.24,bone);box(cockpit,0,.59,1.55,3.00,.035,.16,d
     pm: { v0: 0, v1: 1, l: [{ c: "#b48cff", w: 1.05, a: 0.65, m: 2.1 }, { c: "#efe4ff", w: 0.28, a: 1, m: 1.35 }] },
     pd: { v0: 0, v1: 1, l: [{ c: "#52e0ff", w: 1.05, a: 0.68, m: 2.1 }, { c: "#ffffff", w: 0.28, a: 1, m: 1.35 }] },
     m: { v0: 0, v1: 1, l: [{ c: "#ff6a2a", w: 1.2, a: 0.6, m: 2.4 }, { c: "#ffe6b8", w: 0.32, a: 1, m: 1.4 }] },
+    flak: { v0: 0, v1: 1, l: [{ c: "#ff7929", w: 0.50, a: 0.75, m: 1.8 }, { c: "#ffe2a0", w: 0.16, a: 1, m: 0.9 }] },
     e: { v0: 0, v1: 1, l: [{ c: "#a8e52e", w: 0.65, a: 0.42, m: 1.7 }, { c: "#f1ffd0", w: 0.20, a: 0.95, m: 1.0 }] },
     g: { v0: 0, v1: 1, l: [{ c: "#6ad7ff", w: 0.7, a: 0.5, m: 1.6 }, { c: "#eaffff", w: 0.2, a: 1, m: 1.1 }] },
     s: { v0: 0.72, v1: 0.8, l: [{ c: "#c6f542", w: 0.16, a: 0.4 }, { c: "#ffffff", w: 0.05, a: 0.6, m: 0.6 }] }
@@ -1215,6 +1280,7 @@ box(cockpit,0,.52,1.55,3.15,.12,.24,bone);box(cockpit,0,.59,1.55,3.00,.035,.16,d
     }
     draw(B) {
       let A = this.ctx, v = this.cam, f = this.f * v.fov, P = 0;
+      const fog = this.sceneFog || UA, rim = this.sceneRim || jA;
       for (let Q of B) {
         if (!Q.visible) continue;
         let D = Q.mesh, e = D.v.length;
@@ -1250,15 +1316,15 @@ box(cockpit,0,.52,1.55,3.15,.12,.24,bone);box(cockpit,0,.59,1.55,3.00,.035,.16,d
               let b = 1 + Q.boost * 0.5;
               R = c.col.r * b, X = c.col.g * b, Y = c.col.b * b;
             } else {
-              let b = Math.max(0, gA * kA[0] + CA * kA[1] + DA * kA[2]), TA = Math.max(0, gA * OA[0] + CA * OA[1] + DA * OA[2]), b1 = 1 - Math.abs(KA), bA = b1 * b1 * b1 * b1, tB = 0.4 + b * 0.82 + TA * 0.3, rB = 0.4 + b * 0.8 + TA * 0.14, eB = 0.52 + b * 0.84 + TA * 0.05;
-              if (R = c.col.r * tB + jA.r * bA * 0.4, X = c.col.g * rB + jA.g * bA * 0.22, Y = c.col.b * eB + jA.b * bA * 0.1, S > 0) {
+              let b = Math.max(0, gA * kA[0] + CA * kA[1] + DA * kA[2]), TA = Math.max(0, gA * OA[0] + CA * OA[1] + DA * OA[2]), b1 = 1 - Math.abs(KA), bA = b1 * b1 * b1 * b1, tB = 0.43 + b * 0.64 + TA * 0.18, rB = 0.44 + b * 0.64 + TA * 0.12, eB = 0.48 + b * 0.65 + TA * 0.07;
+              if (R = c.col.r * tB + rim.r * bA * 0.22, X = c.col.g * rB + rim.g * bA * 0.16, Y = c.col.b * eB + rim.b * bA * 0.12, S > 0) {
                 let uA = 1 + Q.boost * 0.5;
                 R = R * (1 - S) + c.col.r * S * uA, X = X * (1 - S) + c.col.g * S * uA, Y = Y * (1 - S) + c.col.b * S * uA;
               }
             }
             if (S < 0.999) {
               let b = Math.min(0.78, Math.max(0, (JA - 34) / 130));
-              R += (UA.r - R) * b, X += (UA.g - X) * b, Y += (UA.b - Y) * b;
+              R += (fog.r - R) * b, X += (fog.g - X) * b, Y += (fog.b - Y) * b;
             }
           }
           if (z) {
@@ -2705,7 +2771,7 @@ var hA = class {
       })(), cruiser: (() => {
         let f = CR();
         return { ...f, mesh: _(f.mesh) };
-      })(), sniper: _(SN()), rocket: _(RK()), mine: _(MN()), seeker: _(WA()), drone: _(ZA()), ring: $A(), bolt: oA("player"), ebolt: oA("enemy"), missile: oA("missile"), rocks: A, clouds: [CL_M(101), CL_M(202), CL_M(303), CL_M(404), CL_M(505), CL_M(606)] }, this.shipInst = V(this.shipModels.get("lark").mesh);
+      })(), sniper: _(SN()), rocket: _(RK()), mine: _(MN()), seeker: _(WA()), drone: _(ZA()), flak: _(FT()), kite: _(TK(false)), kiteHot: _(TK(true)), ring: $A(), bolt: oA("player"), ebolt: oA("enemy"), flakBolt: F([{z:-0.38,w:0.03,h:0.03},{z:-0.06,w:0.15,h:0.15},{z:0.30,w:0.02,h:0.02}], 4, "#ff8a2a", {em:1}), missile: oA("missile"), rocks: A, clouds: [CL_M(101), CL_M(202), CL_M(303), CL_M(404), CL_M(505), CL_M(606)] }, this.shipInst = V(this.shipModels.get("lark").mesh);
       let v = CB(77);
       for (let f = 0; f < 170; f++) this.stars.push({ x: v(), y: v(), s: 0.4 + v() * 1.4 });
       for (let f = 0; f < 110; f++) this.dust.push({ x: (v() - 0.5) * 60, y: (v() - 0.5) * 40, z: v() * 120 - 6 });
@@ -2802,7 +2868,7 @@ var hA = class {
       this.cfg.view = this.cfg.view === "first" ? "chase" : "first";
       this.saveCfg();
       this.onCfgUI && this.onCfgUI();
-      this.toast(`View: ${this.cfg.view === "first" ? "Cockpit" : "Chase"}`, 1.4);
+      this.mode !== "tutorial" && this.toast(`View: ${this.cfg.view === "first" ? "Cockpit" : "Chase"}`, 1.4);
       if (this.mode === "tutorial" && this.tutStats) {
         this.tutStats.viewToggled = true;
         this.onTutUpdate(this.tutHudInfo());
@@ -3055,10 +3121,10 @@ var hA = class {
       } else if (!camp && k > 0) this.ups = this.loadout(Math.min(3, k));
       this.syncGunLv(false);
       let A = a[this.sel];
-      this.player.max = this.maxHull(), this.player.hull = this.player.max, this.shipInst.mesh = this.shipModels.get(A.id).mesh, this.airfield = camp && !sv && k === 0, this.airfield && this.toast(this.touchUI ? "Hold BOOST for afterburner takeoff" : "Hold Shift (Boost) for afterburner takeoff", 3.2), this.launchT = this.launchAlt = this.launchDist = this.launchPitch = this.launchBoost = 0, this.spdK = this.airfield ? 0 : 1, this.liftShake = false, this.afObjs = this.airfield ? this.makeAirfield() : [], this.airfield && (this.player.y = this.player.ty = -3.6, this.sfx.play("launch", 0.9, 0.8)), camp ? this.beginChapter(k, true) : this.beginBoss(), this.onState("play");
+      this.player.max = this.maxHull(), this.player.hull = this.player.max, this.shipInst.mesh = this.shipModels.get(A.id).mesh, this.airfield = camp && !sv && k === 0, this.airfield && this.toast(this.touchUI ? "Hold BOOST to take off" : "Hold Shift to boost and take off", 3.2), this.launchT = this.launchAlt = this.launchDist = this.launchPitch = this.launchBoost = 0, this.spdK = this.airfield ? 0 : 1, this.liftShake = false, this.afObjs = this.airfield ? this.makeAirfield() : [], this.airfield && (this.player.y = this.player.ty = -3.6, this.sfx.play("launch", 0.9, 0.8)), camp ? this.beginChapter(k, true) : this.beginBoss(), this.onState("play");
     }
-    startTutorial() {
-      this.bot || (this.dm = DMS[1]), this.dmE = 0.85, this.stick.on = false, this.sfx.unlock(), this.mode = "tutorial", this.state = "play", this.paused = false, this.score = 0, this.combo = 0, this.maxCombo = 0, this.hits = 0, this.kills = 0, this.picksSinceRare = 0, this.lastHitT = -99, this.bastionUsed = false, this.shotSeq = 0, this.retries = 0, this.runT = 0, this.bossBonus = 0, this.dmgLog = [], this.won = false, this.endT = 0, this.resultCache = null, this.ups = {}, this.gunLv = 1, this.takeoffT = 0, this.climbA = 0, this.contRun = false, this.zoneDone = {}, this.pickT = 0, this.chCleared = 0, this.starCoins = 0, this.lastCoins = 0, this.chSnap = null, this.clearInfo = null, this.mid = null, this._ch1H = null, this.view = this.sel;
+    startTutorial(from = "home") {
+      this.bot || (this.dm = DMS[1]), this.dmE = 0.85, this.stick.on = false, this.sfx.unlock(), this.mode = "tutorial", this.tutFrom = from, this.state = "play", this.paused = false, this.score = 0, this.combo = 0, this.maxCombo = 0, this.hits = 0, this.kills = 0, this.picksSinceRare = 0, this.lastHitT = -99, this.bastionUsed = false, this.shotSeq = 0, this.retries = 0, this.runT = 0, this.bossBonus = 0, this.dmgLog = [], this.won = false, this.endT = 0, this.resultCache = null, this.ups = {}, this.gunLv = 1, this.takeoffT = 0, this.climbA = 0, this.contRun = false, this.zoneDone = {}, this.pickT = 0, this.chCleared = 0, this.starCoins = 0, this.lastCoins = 0, this.chSnap = null, this.clearInfo = null, this.mid = null, this._ch1H = null, this.view = this.sel;
       this.chapter = 0, this.envT = 0, this.queue = [], this.resetField();
       this.ups = {}, this.syncGunLv(false);
       let A = a[this.sel];
@@ -3066,51 +3132,51 @@ var hA = class {
       this.airfield = true, this.launchT = this.launchAlt = this.launchDist = this.launchPitch = this.launchBoost = 0, this.spdK = 0, this.liftShake = false, this.afObjs = this.makeAirfield(), this.player.y = this.player.ty = -3.6, this.sfx.play("launch", 0.9, 0.8);
       this.stage = "tutorial", this.tutStep = 0, this.tutDoneT = 0;
       this.tutStats = { boostHold: 0, boosted: false, rings: 0, gunKills: 0, lockSalvos: 0, lockKills: 0, deflects: 0, rollDodges: 0, aiActs: 0, viewToggled: false, spawnCd: 0.4, stepT: 0, stepDoneT: 0, picked: false };
-      this.r && this.camSet(), this.onState("play"), this.onTutUpdate(this.tutHudInfo()), this.onBossIntro("Training Ground", "Harbor Delta flight drills");
+      this.r && this.camSet(), this.onState("play"), this.onTutUpdate(this.tutHudInfo());
     }
     tutHudInfo() {
       let s = this.tutStep | 0, ts = this.tutStats || {}, t = this.touchUI;
       let steps = [
         {
           id: "takeoff", title: "Afterburner Takeoff",
-          desc: t ? "Hold the Boost button on the runway to ignite afterburners and climb out." : "Hold Shift (Boost) on the runway to ignite afterburners and climb out.",
-          prog: ts.boosted ? (this.liftLock() ? "Climbing..." : "Airborne ✓") : `${Math.round(Math.min(1, (ts.boostHold || 0) / 0.65) * 100)}% boost`,
+          desc: t ? "Hold Boost to take off." : "Hold Shift to take off.",
+          prog: ts.boosted ? (this.liftLock() ? "Climbing..." : "Airborne ✓") : `${Math.round(Math.min(1, (ts.boostHold || 0) / 0.65) * 100)}%`,
           frac: ts.boosted ? (this.liftLock() ? 0.82 : 1) : Math.min(0.75, (ts.boostHold || 0) / 0.65 * 0.75)
         },
         {
           id: "fly", title: "Steering & Sky Rings",
-          desc: t ? "Steer with the left stick through 3 sky rings. Hold Boost for extra speed." : "Steer with WASD, Arrows, or Mouse through 3 sky rings. Hold Shift to boost.",
-          prog: `${Math.min(3, ts.rings || 0)} / 3 rings`,
+          desc: t ? "Steer through 3 rings." : "Steer with WASD, arrows or mouse through 3 rings.",
+          prog: `${Math.min(3, ts.rings || 0)}/3 rings`,
           frac: Math.min(1, (ts.rings || 0) / 3)
         },
         {
           id: "guns", title: "Primary Guns",
-          desc: t ? "Hold Fire (or enable Auto-fire in Settings) to destroy 3 target drones." : "Hold Space or Left-Click (or Auto-fire in Settings) to shoot down 3 target drones.",
-          prog: `${Math.min(3, ts.gunKills || 0)} / 3 drones`,
+          desc: t ? "Hold Fire to destroy 3 drones." : "Hold Space or left-click to destroy 3 drones.",
+          prog: `${Math.min(3, ts.gunKills || 0)}/3`,
           frac: Math.min(1, (ts.gunKills || 0) / 3)
         },
         {
           id: "lock", title: "Lock-On Missiles",
-          desc: t ? "Hold Lock to paint targets with orange brackets, then release to fire homing missiles." : "Hold F or Right-Click to paint targets with orange brackets, then release to fire homing missiles.",
-          prog: `${Math.min(2, ts.lockSalvos || 0)} / 2 volleys`,
+          desc: t ? "Hold Lock, then release to fire." : "Hold F or right-click, then release to fire.",
+          prog: `${Math.min(2, ts.lockSalvos || 0)}/2 volleys`,
           frac: Math.min(1, Math.max((ts.lockSalvos || 0) / 2, (ts.lockKills || 0) / 3))
         },
         {
           id: "roll", title: "Barrel Roll & Deflect",
-          desc: t ? "Tap Roll (or flick the stick sideways) right as an orange bolt arrives to dodge and deflect it!" : "Press Q / E or double-tap Left/Right just as an orange bolt arrives to dodge and deflect it!",
-          prog: (ts.deflects || 0) >= 1 ? "Bolt deflected! ✓" : `${Math.min(2, ts.rollDodges || 0)} / 2 dodges`,
+          desc: t ? "Tap Roll to deflect a shot." : "Press Q / E or double-tap left/right to deflect a shot.",
+          prog: (ts.deflects || 0) >= 1 ? "Deflected ✓" : `${Math.min(2, ts.rollDodges || 0)}/2`,
           frac: (ts.deflects || 0) >= 1 ? 1 : Math.min(1, (ts.rollDodges || 0) / 2)
         },
         {
-          id: "systems", title: "Ship AI & Cockpit View",
-          desc: t ? "Your Ship AI turret shoots enemies and intercepts bolts. Tap Switch View below to test Cockpit mode!" : "Your Ship AI turret now engages targets and intercepts bolts. Press V (or Switch View) to toggle Cockpit / Chase!",
+          id: "systems", title: "Ship AI & View",
+          desc: t ? "Ship AI fires automatically. Tap Switch View." : "Ship AI fires automatically. Press V to switch view.",
           prog: `${ts.viewToggled ? "View ✓" : "Press V"} · AI ${Math.min(2, ts.aiActs || 0)}/2`,
           frac: ((ts.viewToggled ? 1 : 0) + Math.min(2, ts.aiActs || 0)) / 3
         },
         {
           id: "pick", title: "Field Upgrades",
-          desc: "After clearing waves, choose 1 of 3 upgrade cards to evolve your ship and Ship AI.",
-          prog: ts.picked ? "Installed ✓" : "Pick an upgrade",
+          desc: "Choose an upgrade to finish training.",
+          prog: ts.picked ? "Installed ✓" : "Pick 1 card",
           frac: ts.picked ? 1 : 0.4
         }
       ];
@@ -3149,6 +3215,14 @@ var hA = class {
         this.finishTutorial();
       }
     }
+    skipTutorial() {
+      if (this.mode !== "tutorial") return;
+      this.cfg.tut = 1, this.saveCfg();
+      this.pickCb = null, this.paused = false, this.keys.clear(), this.fireHeld = this.lockHeld = this.boostHeld = false;
+      this.sfx.play("ui", 0.72, 1.08);
+      if (this.tutFrom === "home" && this.cfg.seen) this.toHome();
+      else this.startRun("sector", false, 0);
+    }
     finishTutorial() {
       if (this.mode !== "tutorial") return;
       this.cfg.tut = 1, this.saveCfg();
@@ -3171,7 +3245,7 @@ var hA = class {
       }
       let complete = false;
       if (s === 0) {
-        this.boostHeld && !ts.boosted && (ts.boostHold += B, ts.boostHold >= 0.65 && (ts.boosted = true, this.launchBoost = 1, this.sfx.play("boost", 0.75, 1.15), this.toast("Afterburners lit — climbing!", 1.8)));
+        this.boostHeld && !ts.boosted && (ts.boostHold += B, ts.boostHold >= 0.65 && (ts.boosted = true, this.launchBoost = 1, this.sfx.play("boost", 0.75, 1.15)));
         if (ts.boosted && !this.liftLock()) complete = true;
       } else if (s === 1) {
         let rings = this.ents.filter((e) => e.alive && e.kind === "ring" && e.z > 3);
@@ -3343,8 +3417,34 @@ var hA = class {
     get canRetryBoss() {
       return this.mode !== "sector" && this.stage === "boss" && !this.won;
     }
-    toast(B, A = 1.6) {
-      this.toastText = B, this.toastT = A;
+    toast(B, A = 1.6, priority = 0) {
+      if (this.toastT > 0 && (this.toastPriority || 0) > priority) return;
+      this.toastText = B, this.toastT = A, this.toastPriority = priority;
+      if (priority > 0) this.announce(B);
+    }
+    drawToast(A, scale) {
+      if (this.toastT <= 0 || !this.toastText) return;
+      const W = this.r.w, H = this.r.h, sf = this.safe || {t:0};
+      const maxWidth = Math.max(80, Math.min(W * 0.72, 420 * scale));
+      const fontSize = Math.max(11, 14 * scale), lineHeight = fontSize * 1.3;
+      A.save(); A.font = `600 ${fontSize}px ${gB}`;
+      const lines = []; let line = "";
+      for (const word of this.toastText.split(/\s+/)) {
+        const next = line ? line + " " + word : word;
+        if (line && A.measureText(next).width > maxWidth - 24 * scale) { lines.push(line); line = word; }
+        else line = next;
+      }
+      if (line) lines.push(line);
+      if (!lines.length) { A.restore(); return; }
+      const width = Math.min(maxWidth, Math.max(...lines.map(s => A.measureText(s).width)) + 24 * scale);
+      const height = lines.length * lineHeight + 12 * scale;
+      const top = Math.max(sf.t + 66 * scale, (this.boss || this.mid && this.mid.alive ? 88 : 66) * scale);
+      A.globalAlpha = u(this.toastT * 2, 0, 1);
+      A.fillStyle = "rgba(20,29,43,0.86)"; A.fillRect((W-width)/2, top, width, height);
+      A.fillStyle = this.toastPriority > 0 ? "#ffd299" : "#f1e9df";
+      A.textAlign = "center"; A.textBaseline = "middle";
+      for (let i = 0; i < lines.length; i++) A.fillText(lines[i], W/2, top + 6*scale + (i+0.5)*lineHeight, maxWidth - 24*scale);
+      A.restore();
     }
     shake(B) {
       this.reducedMotion() || (this.shakeA = Math.max(this.shakeA, B));
@@ -3423,7 +3523,7 @@ var hA = class {
     }
     hudLeft(A, P, D, e, r) {
       let w = this.player, T = this.time, fp = this.cfg.view === "first";
-      if (!this.touchUI) {
+      if (!this.touchUI && !fp) {
         let by = fp ? D : D + r + 36 * P, wd = e * (fp ? 0.52 : 0.5);
         A.fillStyle = "rgba(236,230,216,0.15)", A.fillRect(D, by, wd, 4 * P), A.fillRect(D, by + 7 * P, wd, 4 * P);
         A.fillStyle = w.boostLock ? (Math.sin(T * 14) > 0 ? "#ff5a4a" : "#ff9a4a") : w.boosting ? "#ffd9a0" : "#ff9a4a";
@@ -3439,8 +3539,11 @@ var hA = class {
       }
       let gy = fp ? D + (this.touchUI ? 0 : 28 * P) : D + r + (this.touchUI ? 40 : 54) * P, gp = !fp && this.gun && !this.homeLike && !(this.mode === "tutorial" && this.tutStep < 5), cy = gy + (gp ? (this.touchUI ? 34 : 40) * P : 0), cs = 27 * P, n = 0;
       gp && (A.fillStyle = "rgba(11,8,32,0.55)", A.fillRect(D - 4, gy + (this.touchUI ? -2 : 4) * P, 112 * P, 31 * P), this.gunnerTag(A, D, gy + (this.touchUI ? 10 : 16) * P, 10 * P, "left"));
+      let extraUpgrades = 0;
       if (!this.homeLike) for (let [id, lv] of Object.entries(this.ups || {})) {
         if (!(lv > 0)) continue;
+        // Keep the upgrade strip from growing across the aiming lane.
+        if (n >= 5) { extraUpgrades++; continue; }
         let q = UPS.find((z) => z.id === id), col = q ? CATC[q.cat] : "#ece6d8", bcol = q?.tier === "cap" ? "#7ee6ff" : q?.tier === "rare" ? "#ffe18a" : col, x = D + n * (cs + 6 * P);
         A.fillStyle = q?.tier ? "rgba(24,18,52,0.82)" : "rgba(11,8,32,0.62)", A.fillRect(x, cy, cs, cs), A.strokeStyle = bcol, A.lineWidth = q?.tier ? 2 : 1.5, A.strokeRect(x + 0.5, cy + 0.5, cs - 1, cs - 1);
         let im = iconImg(id, col);
@@ -3451,6 +3554,10 @@ var hA = class {
           for (let k = 0; k < lv; k++) A.fillStyle = col, A.fillRect(x + 4 * P + k * 6.5 * P, cy + cs - 4.5 * P, 5 * P, 2.5 * P);
         }
         n++;
+      }
+      if (extraUpgrades) {
+        A.textAlign = "left"; A.font = `700 ${10 * P}px ${gB}`; A.fillStyle = "#ece6d8";
+        A.fillText(`+${extraUpgrades}`, D + n * (cs + 6 * P), cy + cs * 0.7);
       }
     }
     hudRight(A, P) {
@@ -3538,6 +3645,12 @@ var hA = class {
         case "drone":
           w = this.meshes.drone, C = chill ? 3 : 4 + Math.floor((chB + 1) / 2), Q = 0.58;
           break;
+        case "flak":
+          w = this.meshes.flak, C = chill ? 8 : 12, Q = 0.75;
+          break;
+        case "kite":
+          B = "drone", w = this.meshes.kite, C = chill ? 3 : 4, Q = 0.62;
+          break;
         case "rock":
           w = this.meshes.rocks[Math.floor(Math.random() * this.meshes.rocks.length)], C = 2, Q = 0.62 * P;
           break;
@@ -3554,11 +3667,12 @@ var hA = class {
           w = this.meshes.ring, C = 99, Q = 1.6;
       }
       let e = V(w);
-      (B === "gunner" || B === "drone") && (e.yaw = Math.PI, e.sx = e.sy = e.sz = 1.18), B === "rock" && (e.sx = e.sy = e.sz = P), B === "seeker" && (e.yaw = Math.PI, e.sx = e.sy = e.sz = 1.18), B === "rocket" && (f = Math.min(f, -24), e.yaw = 0, e.pitch = 0, e.sx = e.sy = e.sz = 1.65);
+      (B === "gunner" || B === "drone" || B === "flak") && (e.yaw = Math.PI, e.sx = e.sy = e.sz = 1.18), B === "rock" && (e.sx = e.sy = e.sz = P), B === "seeker" && (e.yaw = Math.PI, e.sx = e.sy = e.sz = 1.18), B === "rocket" && (f = Math.min(f, -24), e.yaw = 0, e.pitch = 0, e.sx = e.sy = e.sz = 1.65);
       let hd = B === "gunner" ? 23.5 : B === "drone" ? 22.5 : 26.5;
-      let r = { id: this.nextId++, kind: B, x: A, y: v, z: f, z0: f, vx: 0, vy: 0, vz: 0, hp: C, maxhp: C, r: Q, inst: e, alive: true, t: 0, state: "in", st: 0, bx: A, by: v, phase: Math.random() * 6, hold: hd, tz: hd, lx: 0, ly: 0, fireCd: 0.55 + Math.random() * 0.52, size: P, spin: (Math.random() - 0.5) * 2, tellDur: B === "rocket" ? (chill ? 1.06 : 0.9) : B === "seeker" ? (chill ? 0.85 : 0.65) : 0.68, leave: B === "gunner" ? 10 : 9, passed: false, surpassed: false, boostDodged: false, muzzles: D, man: "flank", manT: 0.7 + Math.random() * 0.9, arcDir: A === 0 ? (this.nextId % 2 ? 1 : -1) : Math.sign(A), rollEvT: 0, rollLen: 0.44, rollDir: 1, evLen: 0.5, sqId: 0, sqSlot: 0 };
+      let r = { id: this.nextId++, kind: B, x: A, y: v, z: f, z0: f, vx: 0, vy: 0, vz: 0, hp: C, maxhp: C, r: Q, inst: e, alive: true, t: 0, state: "in", st: 0, bx: A, by: v, phase: Math.random() * 6, hold: hd, tz: hd, lx: 0, ly: 0, fireCd: 0.55 + Math.random() * 0.52, size: P, spin: (Math.random() - 0.5) * 2, tellDur: B === "rocket" ? (chill ? 1.06 : 0.9) : B === "seeker" ? (chill ? 0.85 : 0.65) : 0.68, leave: B === "gunner" ? 10 : 9, passed: false, surpassed: false, boostDodged: false, muzzles: D, man: "flank", manT: 0.7 + Math.random() * 0.9, arcDir: A === 0 ? (this.nextId % 2 ? 1 : -1) : Math.sign(A), rollEvT: 0, rollLen: 0.44, rollDir: 1, evLen: 0.5, sqId: 0, sqSlot: 0, kite: w === this.meshes.kite, kiteState: "idle", kiteT: 0, tetherMate: null, tetherSide: 0 };
       r.targetPlayer = B === "rocket";
-      return B === "ring" && (e.lights = [{ p: [0, 0, 0], r: 2.2, col: "#ff9a4a", a: 0.3 }]), B === "mine" && (e.lights = [{ p: [0, 0, 0], r: 1.2, col: y, a: 0.5 }]), B === "rocket" && (e.lights = [{ p: [0, 0, -0.9], r: 1.6, col: "#ff9a4a", a: 0.75 }]), B === "crate" && (e.tint = T("#ffd58a"), e.tintA = 0.5, e.sx = e.sy = e.sz = 0.8, e.lights = [{ p: [0, 0, 0], r: 2, col: "#ffd58a", a: 0.5 }]), this.ents.push(r), r;
+      if (B === "flak") r.tellDur = chill ? 1.8 : 1.5, r.flakX = A, r.flakY = v;
+      return r.kite && (e.lights = [{ p: [-1.45, -0.18, -0.1], r: 0.75, col: "#48ccff", a: 0.48 }, { p: [1.45, -0.18, -0.1], r: 0.75, col: "#48ccff", a: 0.48 }]), B === "ring" && (e.lights = [{ p: [0, 0, 0], r: 2.2, col: "#ff9a4a", a: 0.3 }]), B === "mine" && (e.lights = [{ p: [0, 0, 0], r: 1.2, col: y, a: 0.5 }]), B === "rocket" && (e.lights = [{ p: [0, 0, -0.9], r: 1.6, col: "#ff9a4a", a: 0.75 }]), B === "crate" && (e.tint = T("#ffd58a"), e.tintA = 0.5, e.sx = e.sy = e.sz = 0.8, e.lights = [{ p: [0, 0, 0], r: 2, col: "#ffd58a", a: 0.5 }]), this.ents.push(r), r;
     }
     spawnRocketOne(i, spread = 4.5) {
       let c = 0;
@@ -3603,9 +3717,49 @@ var hA = class {
           S("rock", sd * (16 + Math.random() * 28), (Math.random() - 0.5) * 20, 78 + Math.random() * 14, 1.8 + Math.random() * 1.6);
         });
       };
-      K2.v = (t, kind, n = 5, gap = 2.1, fx) => { let h = (n - 1) / 2, sq = this.nextSqId++; for (let i = 0; i < n; i++) A(t + Math.abs(i - h) * 0.3, () => { let e = S(kind, (i - h) * gap, 1.5 - Math.abs(i - h) * 0.55); e.phase = 0, e.sqId = sq, e.sqSlot = i, e.arcDir = i < h ? -1 : 1, e.fireCd = 0.7 + (i % 3) * 0.36, e.manT = 0.6 + (i % 2) * 0.45, fx && fx(e); }); };
-      K2.line = (t, kind, n = 6) => { let sq = this.nextSqId++; for (let i = 0; i < n; i++) A(t + i * 0.08, () => { let e = S(kind, -4.4 + i * (8.8 / (n - 1)), 0.7); e.phase = 0, e.sqId = sq, e.sqSlot = i, e.arcDir = i < n / 2 ? -1 : 1, e.fireCd = 0.65 + (i % 3) * 0.38, e.manT = 0.5 + (i % 3) * 0.35; }); };
-      K2.pincer = (t) => { let sq = this.nextSqId++; for (let i = 0; i < 3; i++) A(t + i * 0.35, () => { let e = S("drone", -5.2, 1.4 - i * 0.9); e.phase = 0; e.drift = 1.15; e.leave = 9; e.sqId = sq; e.sqSlot = i * 2; e.arcDir = 1; e.man = "strafe"; e.fireCd = 0.65 + i * 0.35; let g = S("drone", 5.2, 1.4 - i * 0.9); g.phase = 0; g.drift = -1.15; g.leave = 9; g.sqId = sq; g.sqSlot = i * 2 + 1; g.arcDir = -1; g.man = "strafe"; g.fireCd = 0.8 + i * 0.35; }); };
+      K2.v = (t, kind, n = 5, gap = 2.1, fx) => {
+        let kd = kind === "drone" && this.chapter === 0 && this.mode === "sector" ? "kite" : kind;
+        let h = (n - 1) / 2, sq = this.nextSqId++, list = [];
+        for (let i = 0; i < n; i++) A(t + Math.abs(i - h) * 0.3, () => {
+          let e = S(kd, (i - h) * gap, 1.5 - Math.abs(i - h) * 0.55);
+          e.phase = 0, e.sqId = sq, e.sqSlot = i, e.arcDir = i < h ? -1 : 1, e.fireCd = 0.7 + (i % 3) * 0.36, e.manT = 0.6 + (i % 2) * 0.45, fx && fx(e);
+          if (kd === "kite" && !e.shield && !e.sniper && e.alive && (i === 0 || i === n - 1)) {
+            list[i] = e;
+            let j = n - 1 - i;
+            if (j !== i && list[j] && list[j].alive && !list[j].tetherMate) {
+              let a2 = i < j ? e : list[j], b2 = i < j ? list[j] : e;
+              a2.tetherMate = b2, b2.tetherMate = a2, a2.tetherSide = -1, b2.tetherSide = 1;
+              a2.tetherSpan = b2.tetherSpan = Math.max(6.8, Math.min(8.8, (n - 1) * gap));
+            }
+          }
+        });
+      };
+      K2.line = (t, kind, n = 6) => {
+        let kd = kind === "drone" && this.chapter === 0 && this.mode === "sector" ? "kite" : kind;
+        let sq = this.nextSqId++;
+        for (let i = 0; i < n; i++) A(t + i * 0.08, () => {
+          let e = S(kd, -4.4 + i * (8.8 / (n - 1)), 0.7);
+          e.phase = 0, e.sqId = sq, e.sqSlot = i, e.arcDir = i < n / 2 ? -1 : 1, e.fireCd = 0.65 + (i % 3) * 0.38, e.manT = 0.5 + (i % 3) * 0.35;
+        });
+      };
+      K2.pincer = (t) => {
+        let kd = this.chapter === 0 && this.mode === "sector" ? "kite" : "drone", sq = this.nextSqId++;
+        for (let i = 0; i < 3; i++) A(t + i * 0.35, () => {
+          let e = S(kd, -5.2, 1.4 - i * 0.9);
+          e.phase = 0; e.drift = 1.15; e.leave = 9; e.sqId = sq; e.sqSlot = i * 2; e.arcDir = 1; e.man = "strafe"; e.fireCd = 0.65 + i * 0.35;
+          let g = S(kd, 5.2, 1.4 - i * 0.9);
+          g.phase = 0; g.drift = -1.15; g.leave = 9; g.sqId = sq; g.sqSlot = i * 2 + 1; g.arcDir = -1; g.man = "strafe"; g.fireCd = 0.8 + i * 0.35;
+          if (kd === "kite" && i === 0 && e.alive && g.alive) e.tetherMate = g, g.tetherMate = e, e.tetherSide = -1, g.tetherSide = 1, e.tetherSpan = g.tetherSpan = 7.4;
+        });
+      };
+      K2.kitePair = (t, y0 = 0.5, span = 7.2, rise = true) => A(t, () => {
+        let sq = this.nextSqId++, half = span * 0.5;
+        let a2 = S("kite", -half, rise ? -7.5 : y0, 76), b2 = S("kite", half, rise ? -7.5 : y0, 76);
+        for (let [k, sd] of [[a2, -1], [b2, 1]]) {
+          k.by = y0, k.rise = rise, k.phase = 0, k.sqId = sq, k.sqSlot = sd < 0 ? 0 : 1, k.arcDir = sd, k.tetherSide = sd, k.tetherSpan = span, k.fireCd = 0.9;
+        }
+        a2.alive && b2.alive && (a2.tetherMate = b2, b2.tetherMate = a2);
+      });
       K2.seekers = (t, n = 4) => { for (let i = 0; i < n; i++) A(t + i * 0.5, () => { let e = S("seeker", -7.5 + i * (15 / Math.max(1, n - 1)), 1.4 - (i % 2) * 2.2); e.arcDir = i % 2 ? 1 : -1; }); };
       K2.slalom = (t, gaps) => gaps.forEach((gc, r) => A(t + r * 0.85, () => {
         for (let c = 0; c < 8; c++) { if (c === gc) continue; for (let yy of [-2.2, 0, 2.2]) S("rock", -10.5 + c * 3.0, yy, 78, 2.2); }
@@ -3618,8 +3772,8 @@ var hA = class {
         if (o.mid) { this.mid = e; this.onBossIntro(o.title, o.sub); this.sfx.play("warn", 0.9, 1); }
         else this.toast(o.title, 1.6);
       });
-      K2.escort = (t, e0, every, n, kd = "drone") => { for (let i = 1; i <= n; i++) A(t + i * every, () => { if (!this.mid || !this.mid.alive) return; let l = S(kd, -3.2, 1.2), r = S(kd, 3.2, 1.2); l.phase = 0, r.phase = 0.3; }); };
-      K2.wing = (t, dur) => A(t, () => { this.wing = { t: dur, x: -3, y: 0.6, vx: 0, cd: 0.4 }; this.toast("Wingman Kestrel: covering fire", 2.2); this.sfx.play("lock", 0.8, 1.3); });
+      K2.escort = (t, e0, every, n, kd = "drone") => { let kUse = kd === "drone" && this.chapter === 0 && this.mode === "sector" ? "kite" : kd; for (let i = 1; i <= n; i++) A(t + i * every, () => { if (!this.mid || !this.mid.alive) return; let l = S(kUse, -3.5, 1.2), r = S(kUse, 3.5, 1.2); l.phase = 0, r.phase = 0.3, kUse === "kite" && l.alive && r.alive && (l.tetherMate = r, r.tetherMate = l, l.tetherSide = -1, r.tetherSide = 1, l.tetherSpan = r.tetherSpan = 7.0); }); };
+      K2.wing = (t, dur) => A(t, () => { this.wing = { t: dur, x: -3, y: 0.6, vx: 0, cd: 0.4 }; this.toast("Kestrel: I have your wing.", 2.2); this.sfx.play("lock", 0.8, 1.3); });
       K2.say = (t, msg) => A(t, () => this.toast(msg, 1.8));
       K2.mines = (t) => { let ph = Math.random() * 6; K2.say(t - 0.5, "Minefield"); for (let i = 0; i < 10; i++) A(t + i * 0.5, () => S("mine", 7.5 * Math.sin(i * 0.9 + ph), 2.1 * Math.cos(i * 1.3 + ph), 78)); };
       K2.snipers = (t) => { K2.say(t - 0.5, "Snipers: watch the lines"); for (let i = 0; i < 2; i++) A(t + i * 0.9, () => { let chill = this.cfg.inten === 0 && !this.bot; let e = S("drone", i ? 4.4 : -4.4, 1.1, 76); e.sniper = true, e.inst.mesh = this.meshes.sniper, e.tellDur = chill ? 1.32 : 1.15, e.hp = e.maxhp = chill ? 4 : 5, e.leave = 12, e.fireCd = 0.85 + i * 0.55; }); };
@@ -3632,7 +3786,23 @@ var hA = class {
           e.dx = -x * 0.1, e.dy = -yy * 0.1;
         });
       };
-      K2.rise = (t, n = 5, gap = 2.1) => { let h = (n - 1) / 2, sq = this.nextSqId++; for (let i = 0; i < n; i++) A(t + Math.abs(i - h) * 0.3, () => { let e = S("drone", (i - h) * gap, -8, 76); e.by = 1.5 - Math.abs(i - h) * 0.55, e.rise = true, e.phase = 0, e.sqId = sq, e.sqSlot = i, e.arcDir = i < h ? -1 : 1, e.fireCd = 0.7 + (i % 3) * 0.35; }); };
+      K2.rise = (t, n = 5, gap = 2.1) => {
+        let kd = this.chapter === 0 && this.mode === "sector" ? "kite" : "drone";
+        let h = (n - 1) / 2, sq = this.nextSqId++, list = [];
+        for (let i = 0; i < n; i++) A(t + Math.abs(i - h) * 0.3, () => {
+          let e = S(kd, (i - h) * gap, -8, 76);
+          e.by = 1.5 - Math.abs(i - h) * 0.55, e.rise = true, e.phase = 0, e.sqId = sq, e.sqSlot = i, e.arcDir = i < h ? -1 : 1, e.fireCd = 0.7 + (i % 3) * 0.35;
+          if (kd === "kite" && e.alive && (i === 0 || i === n - 1)) {
+            list[i] = e;
+            let j = n - 1 - i;
+            if (j !== i && list[j] && list[j].alive && !list[j].tetherMate) {
+              let a2 = i < j ? e : list[j], b2 = i < j ? list[j] : e;
+              a2.tetherMate = b2, b2.tetherMate = a2, a2.tetherSide = -1, b2.tetherSide = 1;
+              a2.tetherSpan = b2.tetherSpan = Math.max(6.8, Math.min(8.8, (n - 1) * gap));
+            }
+          }
+        });
+      };
       K2.rockets = (t, n = 2, spread = 4.5) => { A(t, () => this.queueRocketSalvo(n, spread, 0.85)); };
       K2.crate = (t) => A(t, () => { this.toast("Supply drop: shoot or grab it", 2), S("crate", (Math.random() * 2 - 1) * 4, (Math.random() * 2 - 1) * 1.8, 76); });
       K2.ace = (t) => A(t, () => {
@@ -3654,11 +3824,11 @@ var hA = class {
       let R = Math.random, side = () => R() < 0.5 ? -1 : 1, last = "", n = 0, t0 = t;
       let lite = { rings: [4.5, (t2) => k.rings(t2, 5, -3 + R() * 2, R() - 0.5, 1.4, (R() - 0.5) * 0.7)], rocks: [4, (t2) => k.rocks(t2, [-10.2, -5.8, -1.4, 2.2, 6.4, 10.4].map((x) => x + (R() - 0.5) * 1.6))], v: [5.5, (t2) => k.v(t2, "drone")], line: [5, (t2) => k.line(t2, "drone", 5 + Math.floor(R() * 3))], seekers: [5, (t2) => k.seekers(t2, 3 + Math.floor(R() * 3))], crate: [4.5, (t2) => (k.crate(t2), k.rings(t2 + 1.5, 3, -1, 0, 1.2, 0))], shields: [7, (t2) => k.shields(t2)] };
       let heavy = { pincer: [7, (t2) => k.pincer(t2)], gv: [6.5, (t2) => k.v(t2, "gunner", 3, 3.2)], slalom: [9, (t2) => k.slalom(t2, this.gaps(6 + Math.floor(R() * 3)))], gpair: [5.5, (t2) => (k.at(t2, () => this.spawnEnemy("gunner", -3.4, 0.6, 76)), k.at(t2 + 0.4, () => this.spawnEnemy("gunner", 3.4, -0.4, 76)), k.seekers(t2 + 3, 3))], frig: [11, (t2) => { let sd = side(); k.say(t2 - 1, "Frigate crossing"), k.cruiser(t2, { x: -5.2 * sd, y: 0.4 + R(), s: 2.2, hp: 45, title: "Frigate", leave: 13, drift: 0.8 * sd, bonus: 1500, hold: 28 }); }], mines: [7, (t2) => k.mines(t2)], snipers: [8, (t2) => k.snipers(t2)], storm: [7, (t2) => k.storm(t2)] };
-      let S2 = { ...lite, ...heavy, rise: [5, (t2) => k.rise(t2, 5, 2.1)], rise3: [4.5, (t2) => k.rise(t2, 3, 3)], rockets: [4.5, (t2) => k.rockets(t2, 3, 4.2)], rockets2: [6, (t2) => k.rockets(t2, 4, 4.5)], riseRock: [7, (t2) => (k.rise(t2, 3, 2.8), k.rockets(t2 + 1.6, 3, 4.2))], riseLine: [5, (t2) => k.rise(t2, 7, 1.5)] };
+      let S2 = { ...lite, ...heavy, kitePair: [5, (t2) => k.kitePair(t2, (R() - 0.5) * 1.8, 6.8 + R() * 1.8, true)], rise: [5, (t2) => k.rise(t2, 5, 2.1)], rise3: [4.5, (t2) => k.rise(t2, 3, 3.4)], rockets: [4.5, (t2) => k.rockets(t2, 3, 4.2)], rockets2: [6, (t2) => k.rockets(t2, 4, 4.5)], riseRock: [7, (t2) => (k.rise(t2, 3, 3.4), k.rockets(t2 + 1.6, 3, 4.2))], riseLine: [5, (t2) => k.rise(t2, 7, 1.5)] };
       let Z = [
-        { lite: ["rise", "rise3", "rockets", "rings", "line", "crate"], heavy: ["pincer", "riseRock", "rockets2", "gpair"], over: ["rockets", "rise3", "line"] },
-        { lite: ["v", "rockets", "seekers", "rings", "crate", "rise3"], heavy: ["gv", "gpair", "frig", "snipers", "shields"], over: ["rockets", "seekers", "v"] },
-        { lite: ["seekers", "rocks", "rings", "v", "crate"], heavy: ["slalom", "storm", "mines", "pincer", "gpair"], over: ["seekers", "rocks", "v"] },
+        { lite: ["kitePair", "rise", "rise3", "rockets", "rings", "line", "crate"], heavy: ["pincer", "riseRock", "rockets2", "gpair"], over: ["rockets", "kitePair", "rise3"] },
+        { lite: ["v", "kitePair", "rockets", "seekers", "rings", "crate", "rise3"], heavy: ["gv", "gpair", "frig", "snipers", "shields"], over: ["rockets", "seekers", "kitePair"] },
+        { lite: ["seekers", "kitePair", "rocks", "rings", "v", "crate"], heavy: ["slalom", "storm", "mines", "pincer", "gpair"], over: ["seekers", "rocks", "v"] },
         { lite: ["seekers", "v", "rockets", "rocks", "crate"], heavy: ["mines", "snipers", "storm", "gv", "frig", "slalom"], over: ["seekers", "rocks", "rockets"] },
         { lite: ["seekers", "v", "rise", "rocks", "crate"], heavy: ["mines", "snipers", "storm", "gv", "frig", "slalom", "shields"], over: ["seekers", "rocks", "v", "rockets"] },
         { lite: ["rocks", "seekers", "rings", "rise3", "crate", "rockets"], heavy: ["storm", "slalom", "mines", "pincer", "gpair"], over: ["rocks", "seekers", "rockets"] },
@@ -3670,8 +3840,12 @@ var hA = class {
         { lite: ["rocks", "seekers", "rise", "rockets", "crate", "rings"], heavy: ["storm", "slalom", "mines", "gv", "pincer"], over: ["rocks", "seekers", "rockets"] },
         { lite: ["rocks", "seekers", "v", "rise3", "crate", "rockets"], heavy: ["storm", "slalom", "frig", "gv", "shields", "snipers", "pincer", "mines"], over: ["rocks", "seekers", "rockets", "v"] }
       ];
-      const SHIPS = new Set(["v", "line", "seekers", "shields", "pincer", "gv", "gpair", "frig", "snipers", "rise", "rise3", "riseRock", "riseLine"]);
+      const SHIPS = new Set(["kitePair", "v", "line", "seekers", "shields", "pincer", "gv", "gpair", "frig", "snipers", "rise", "rise3", "riseRock", "riseLine"]);
       for (; t < end; n++) {
+        if (this.mode === "sector" && this.chapter === 0) {
+          const window = [[42,57], [99,114]].find(([a,b]) => t >= a && t < b);
+          if (window) { t = window[1]; if (t >= end) break; }
+        }
         let z = Z[zoneOf ? zoneOf(t) : 0], fr = f0 + (f1 - f0) * Math.min(1, (t - t0) / Math.max(1, end - t0)), names = (n % 2 ? z.heavy : z.lite).filter((q) => q !== last), nm = names[Math.floor(R() * names.length)], sg = S2[nm];
         if (n === 0 && !SHIPS.has(nm)) {
           let sn = names.filter((q) => SHIPS.has(q));
@@ -3713,7 +3887,10 @@ var hA = class {
       };
       let t, z1, z2, a1, a2;
       if (k === 0) {
-        kt.say(0.4, "Takeoff"), kt.rise(1.8, 3, 2.6), kt.rings(4.2, 3, -2.4, 0.2, 2.4, 0.1), kt.rockets(4.6, 1), kt.rise(6.4, 5, 2), kt.rockets(8.6, 2, 3.4), kt.crate(21), kt.wing(26 + R() * 6, 10), kt.ace(35);
+        kt.say(0.4, "Takeoff"), kt.kitePair(1.8, 0.5, 7.2, true), kt.rings(4.2, 3, -2.4, 0.2, 2.4, 0.1), kt.rockets(4.6, 1), kt.rise(6.4, 5, 2), kt.rockets(8.6, 2, 3.4), kt.crate(21), kt.wing(26 + R() * 6, 10), kt.ace(35);
+        // Two fixed set pieces only; excluded from procedural pools and other modes.
+        kt.say(45, "Harbor Control: quarantine sentry ahead"), kt.at(48, () => this.spawnEnemy("flak", -2.5, 0.7, 70));
+        kt.at(105, () => this.spawnEnemy("flak", 2.5, 0.5, 70));
         z1 = z2 = (q) => q < 125 ? 0 : q < 250 ? 1 : 2, t = 11, a1 = 150, a2 = 145;
       } else {
         kt.say(0.4, nm), (k % 2 ? kt.rise(0.6, 4, 2.5) : kt.v(0.6, "drone", 4, 2.5)), kt.rings(1.5, 4, -3, 0.4, 2, 0), kt.wing(22 + R() * 5, 10), kt.ace(34);
@@ -3966,7 +4143,7 @@ var hA = class {
       let A = this.player;
       if (A.dead || this.state !== "play" || this.paused || this.airfield && this.launchT < 4.2 || this.mode === "tutorial" && this.tutStep < 5) return;
       let g = this.gun || (this.gun = { cd: 0.6, scan: 0, tgt: null, yaw: 0, pit: 0, dcd: 0, overT: 1.5, autoMslT: 2.0, flash: 0, act: 0, shotT: -9, defT: -9, lvT: -9, side: 1, kills: 0, intercepts: 0, paintPts: [] });
-      if (!this.cfg.gnr) this.cfg.gnr = 1, this.saveCfg(), this.mode !== "tutorial" && this.toast("Your Ship AI locks targets automatically and upgrades with Ship AI cards.", 3.2);
+      if (!this.cfg.gnr) this.cfg.gnr = 1, this.saveCfg(), this.mode !== "tutorial" && this.toast("Ship AI engages automatically.", 3.2);
       let lv = this.syncGunLv(false), lvB = lv - 1;
       g.cd = Math.max(-0.05, g.cd - B), g.dcd = Math.max(-0.05, g.dcd - B), g.scan -= B, g.overT = Math.max(-0.05, (g.overT ?? 1.5) - B), g.autoMslT = Math.max(-0.05, (g.autoMslT ?? 2.0) - B), g.flash = Math.max(0, g.flash - B);
       if (g.tgt) {
@@ -4158,6 +4335,29 @@ var hA = class {
       }
       return B;
     }
+    // Auto-fire uses the same projected circle drawn by drawHud, not missile lock range.
+    autoFireTarget() {
+      const r = this.r, p = this.player, aim = r.project(p.x, p.y, 16);
+      if (!aim.ok) return false;
+      const radius = 15 * u(Math.min(r.w, r.h) / 720, 0.72, 1.35);
+      const overlaps = (x, y, z, size) => {
+        if (z <= 0 || z > 72) return false;
+        const q = r.project(x, y, z);
+        return q.ok && Math.hypot(q.sx - aim.sx, q.sy - aim.sy) <= radius + size * q.s;
+      };
+      for (const e of this.ents) {
+        if (!e.alive || e.kind === "rock" || e.kind === "ring" || e.kind === "crate") continue;
+        for (const s of this.entSpheres(e)) if (overlaps(s.x, s.y, s.z, s.r)) return true;
+      }
+      const boss = this.boss;
+      if (boss && boss.intro <= 0 && boss.dying <= 0) {
+        for (const part of boss.parts) {
+          if (!part.alive || !part.exposed || part.kind === "armor") continue;
+          for (const s of boss.worldSpheres(part)) if (overlaps(s.c[0], s.c[1], s.c[2], s.r)) return true;
+        }
+      }
+      return false;
+    }
     targetPos(B) {
       if ("ent" in B) return B.ent.alive ? [B.ent.x, B.ent.y, B.ent.z] : null;
       if (!B.part.alive || !B.part.exposed) return null;
@@ -4217,7 +4417,7 @@ var hA = class {
       reg > 0 && this.time - this.lastHitT >= 4 && A.hull < A.max && (A.hull = Math.min(A.max, A.hull + reg * B));
       let I = 0.115 / (v.fire * (1 + 0.2 * this.up("rapid")) * (this.up("guns_4a") ? 1.35 : 1));
       this.liftLock() && (A.ty = -3.6);
-      if ((this.fireHeld || this.cfg.autofire && !this.bot) && A.fireCd <= 0 && !A.rolling && !this.liftLock()) {
+      if ((this.fireHeld || this.cfg.autofire && !this.bot && this.autoFireTarget()) && A.fireCd <= 0 && !A.rolling && !this.liftLock()) {
         A.fireCd = I, this.shotSeq = (this.shotSeq || 0) + 1;
         if (this._ch1H) this._ch1H.guns = true;
         let H = this.shipModels.get(v.id).muzzles, fpv = this.cfg.view === "first", g4a = this.up("guns_4a"), g5a = this.up("guns_5a"), g4b = this.up("guns_4b"), g5b = this.up("guns_5b"), beam = v.id === "wren" ? "pw" : v.id === "kite" ? "pk" : "p", bCol = v.id === "wren" ? "#ffd97a" : v.id === "kite" ? "#ff5f86" : "#ff9a4a";
@@ -4331,6 +4531,16 @@ var hA = class {
             bdx < lim && (t += (lim - bdx) * 30);
           }
         }
+        for (let s of this.ents) {
+          if (!s.alive || !s.kite || !s.tetherMate || s.id > s.tetherMate.id || (s.kiteState !== "taut" && s.kiteState !== "telegraph") || s.tetherDone) continue;
+          let m = s.tetherMate;
+          if (!m.alive || s.z < -0.6 || s.z > 24) continue;
+          let xL = Math.min(s.x, m.x) - 0.5, xR = Math.max(s.x, m.x) + 0.5;
+          if (I >= xL && I <= xR) {
+            let dy = Math.abs(H - (s.y + m.y) * 0.5);
+            dy < 1.4 && (t += (1.4 - dy) * (s.kiteState === "taut" ? 55 : 24));
+          }
+        }
         C && (t += Math.abs(C[0] - I) * 0.6 + Math.abs(C[1] - H) * 0.4), D && (t += hyp(D.x - I, D.y - H) * 0.5), t += hyp(I - A.x, H - A.y) * 0.15, t < P && (P = t, v = I, f = H);
       }
       if (this.boss instanceof LT && A.rollCh > 0) {
@@ -4350,6 +4560,10 @@ var hA = class {
           break;
         }
         if (!rolled) for (let s of this.ents) if (s.alive && s.kind === "rocket" && s.state === "fly" && s.z > -11 && s.z < 0 && hyp(s.x - A.x, s.y - A.y) < 2.5 && (!hm || Math.random() < (this.botSk.r0 < 0.5 ? 0.3 : 0.15))) {
+          this.doRoll(Math.random() < 0.5 ? -1 : 1), rolled = true;
+          break;
+        }
+        if (!rolled) for (let s of this.ents) if (s.alive && s.kite && s.kiteState === "taut" && !s.tetherDone && s.tetherMate?.alive && s.id < s.tetherMate.id && s.z > -0.6 && s.z < 3.6 && A.x >= Math.min(s.x, s.tetherMate.x) && A.x <= Math.max(s.x, s.tetherMate.x) && Math.abs(A.y - (s.y + s.tetherMate.y) * 0.5) < 0.9 && (!hm || Math.random() < 0.45)) {
           this.doRoll(Math.random() < 0.5 ? -1 : 1);
           break;
         }
@@ -4378,9 +4592,9 @@ var hA = class {
         this.runT += A, this.hitCd = Math.max(0, (this.hitCd ?? 0) - B), this.nmFx = Math.max(0, (this.nmFx ?? 0) - B), this.rushA += ((this.rushOn() ? 1 : 0) - this.rushA) * (1 - Math.exp(-6 * B)), this.rushOn() && (this.rushT -= B) <= 0 && (this.rushT = 1.75, this.sfx.play("warn", 0.14, 0.72, 0.25)), this.tickLaunch(A), this.envT = (this.envT || 0) + A * (1 + 0.55 * (this.player.surge || 0)), this.mode !== "tutorial" && this.zoneCheck(), this.updatePlayer(A), this.updateGunner(A), this.mode === "tutorial" ? this.updateTutorial(A) : this.updateStage(A), this.stepRocketSalvo(A), this.updateEnts(A), this.updateBolts(A), this.updateBoss(A), this.collide(A), this.stepWrecks(A), this.stepParticles(A), this.stepScenery(A, (this.player.boosting ? 50 : 28) * this.spdK), this.comboT -= A, this.comboT <= 0 && (this.combo = 0), this.endT > 0 && (this.endT -= B, this.endT <= 0 && (this.state = "over", this.resultCache = this.makeResult(), this.onState("over")));
         if (this.mode === "sector" && this.chapter === 0 && !this.bot && this.state === "play" && this._ch1H && this.toastT <= 0) {
           let h = this._ch1H;
-          if (!h.guns && this.waveT >= 5.2 && !this.liftLock() && this.ents.some((e) => e.alive && (e.kind === "drone" || e.kind === "gunner") && e.z < 52)) h.guns = true, this.toast(this.touchUI ? "Hold FIRE to shoot incoming drones" : "Hold Space or Click to shoot incoming drones", 2.8);
-          else if (!h.lock && this.waveT >= 11 && this.ents.some((e) => e.alive && (e.kind === "drone" || e.kind === "gunner") && e.z < 52)) h.lock = true, this.toast(this.touchUI ? "Hold & release LOCK to fire homing missiles" : "Hold F or Right-Click to lock & release missiles", 2.8);
-          else if (!h.roll && this.waveT >= 19 && (this.bolts.some((b) => !b.friendly && b.z < 18) || this.hits > this.chHits0)) h.roll = true, this.toast(this.touchUI ? "Tap ROLL to dodge & deflect incoming bolts" : "Press Q / E to Barrel Roll & deflect incoming fire", 2.8);
+          if (!h.guns && this.waveT >= 5.2 && !this.liftLock() && this.ents.some((e) => e.alive && (e.kind === "drone" || e.kind === "gunner") && e.z < 52)) h.guns = true, this.toast(this.touchUI ? "Hold FIRE to shoot" : "Hold Space or click to fire", 2.8);
+          else if (!h.lock && this.waveT >= 11 && this.ents.some((e) => e.alive && (e.kind === "drone" || e.kind === "gunner") && e.z < 52)) h.lock = true, this.toast(this.touchUI ? "Hold LOCK, then release to fire" : "Hold F or right-click, then release to fire", 2.8);
+          else if (!h.roll && this.waveT >= 19 && (this.bolts.some((b) => !b.friendly && b.z < 18) || this.hits > this.chHits0)) h.roll = true, this.toast(this.touchUI ? "Tap ROLL to deflect shots" : "Press Q / E to roll and deflect", 2.8);
         }
       }
     }
@@ -4406,7 +4620,7 @@ var hA = class {
         for (this.waveT += B; this.scriptI < this.script.length && this.script[this.scriptI].t <= this.waveT; ) this.script[this.scriptI].fn(), this.scriptI++;
         if (this.state === "play" && !this.airfield && !(this.mid && this.mid.alive) && this.pickT <= 0) {
           let hasFwd = false;
-          for (let e of this.ents) if (e.alive && (e.kind === "drone" || e.kind === "gunner" || e.kind === "seeker" || e.kind === "mine") && e.state !== "leave" && !e.surpassed) {
+          for (let e of this.ents) if (e.alive && (e.kind === "drone" || e.kind === "gunner" || e.kind === "seeker" || e.kind === "mine" || e.kind === "flak") && e.state !== "leave" && !e.surpassed) {
             hasFwd = true;
             break;
           }
@@ -4438,16 +4652,16 @@ var hA = class {
                 while (this.scriptI < this.script.length && this.script[this.scriptI].t <= targetT) this.script[this.scriptI].fn(), this.scriptI++;
                 this.envT = (this.envT || 0) + Math.max(0, targetT - this.waveT), this.waveT = targetT, this._emptySkyT = 0;
               }
-            } else if (!nearEnd) {
+            } else if (!nearEnd && !(this.mode === "sector" && this.chapter === 0 && (this.waveT >= 42 && this.waveT < 57 || this.waveT >= 99 && this.waveT < 114))) {
               this._emptySkyT = (this._emptySkyT || 0) + B;
               if (this._emptySkyT >= 0.5) {
                 this._emptySkyT = 0;
                 let hc = 0;
                 for (let q of this.ents) q.alive && this.HOST[q.kind] && !q.cruiser && hc++;
                 if (hc < this.hostCap) {
-                  let sq = this.nextSqId++, n = Math.min(3, Math.max(1, this.hostCap - hc));
+                  let sq = this.nextSqId++, n = Math.min(3, Math.max(1, this.hostCap - hc)), kd0 = (this.chapter | 0) === 0 ? "kite" : "drone";
                   for (let i = 0; i < n; i++) {
-                    let e = this.spawnEnemy(i === 1 && n === 3 && (this.chapter | 0) >= 1 ? "seeker" : "drone", (i - (n - 1) / 2) * 3.1, (Math.random() - 0.5) * 1.4, 66);
+                    let e = this.spawnEnemy(i === 1 && n === 3 && (this.chapter | 0) >= 1 ? "seeker" : kd0, (i - (n - 1) / 2) * 3.1, (Math.random() - 0.5) * 1.4, 66);
                     e.sqId = sq, e.sqSlot = i;
                   }
                 }
@@ -4636,6 +4850,109 @@ var hA = class {
       f.yaw = (f.yaw ?? Math.PI) + (aimYaw - (f.yaw ?? Math.PI)) * oriSm;
       f.pitch = (f.pitch ?? 0) + (aimPit - (f.pitch ?? 0)) * oriSm;
     }
+    kiteTip(e, towardX) {
+      let ins = e.inst, sc = ins?.sx || 1.18, r = Math.cos(ins?.yaw ?? Math.PI), I = Math.sin(ins?.yaw ?? Math.PI), H = Math.cos(ins?.pitch || 0), t = Math.sin(ins?.pitch || 0), o = Math.cos(ins?.roll || 0), s = Math.sin(ins?.roll || 0);
+      let pt = (lx) => {
+        let U = lx * sc, k = -0.18 * sc, G = 0, l;
+        l = U * o - k * s; k = U * s + k * o; U = l;
+        l = k * H - G * t; G = k * t + G * H; k = l;
+        l = U * r + G * I; G = -U * I + G * r; U = l;
+        return [e.x + U, e.y + k, e.z + G];
+      };
+      let a2 = pt(-1.45), b2 = pt(1.45);
+      return Math.abs(a2[0] - towardX) < Math.abs(b2[0] - towardX) ? a2 : b2;
+    }
+    isPairedKite(v) {
+      let m = v?.tetherMate;
+      return !!(v && v.kite && m && m.alive && m.tetherMate === v && !v.surpassed && !m.surpassed && v.state !== "leave" && m.state !== "leave" && v.kiteState !== "broken" && m.kiteState !== "broken");
+    }
+    snapKiteTether(v) {
+      let m = v?.tetherMate;
+      if (!m) return;
+      if (m.alive && m.tetherMate === v) {
+        if (v.kiteState === "taut" || v.kiteState === "telegraph") {
+          let mx = (v.x + m.x) * 0.5, my = (v.y + m.y) * 0.5, mz = (v.z + m.z) * 0.5;
+          this.burst([mx, my, mz], "#ff942a", 18, 6, 0.7), this.burst([mx, my, mz], "#48ccff", 10, 5, 0.6);
+          this.score += 100, this.popup("Tether snapped +100", [mx, my + 0.8, mz], "#48ccff", 16), this.sfx.play("tink", 0.55, 1.38, 0.05);
+        }
+        m.tetherMate = null, m.kiteState = "idle", m.tetherDone = true;
+        if (m.inst) m.inst.mesh = this.meshes.kite, m.inst.tintA = 0, m.inst.boost = 0, m.inst.lights = [{ p: [-1.45, -0.18, -0.1], r: 0.75, col: "#48ccff", a: 0.48 }, { p: [1.45, -0.18, -0.1], r: 0.75, col: "#48ccff", a: 0.48 }];
+      }
+      v.tetherMate = null;
+    }
+    stepKitePair(v, B, surgeZ, chill) {
+      let m = v.tetherMate, A = this.player, isL = v.id < m.id;
+      if (isL) {
+        if (v.kiteState === "idle") {
+          v.kiteT = (v.kiteT || 0) + B;
+          v.tetherSpan = v.tetherSpan ? Math.max(6.8, Math.min(8.8, v.tetherSpan)) : Math.max(6.8, Math.min(8.8, Math.abs(v.x - m.x) || 7.2));
+          v.tetherCx = v.tetherCx ?? u((v.x + m.x) * 0.5, -5.8, 5.8);
+          v.tetherCy = v.tetherCy ?? u((v.y + m.y) * 0.5, -1.65, 1.65);
+          v.tetherCx += (u(A.x * 0.72, -5.8, 5.8) - v.tetherCx) * (1 - Math.exp(-2.8 * B));
+          v.tetherCy += (u(A.y * 0.75, -1.65, 1.65) - v.tetherCy) * (1 - Math.exp(-3.2 * B));
+          if (v.state === "hold" && m.state === "hold" && v.kiteT >= 0.48) {
+            v.kiteState = m.kiteState = "telegraph", v.kiteT = m.kiteT = 0;
+            v.tetherCx = u((v.x + m.x) * 0.5, -5.8, 5.8), v.tetherCy = u((v.y + m.y) * 0.5, -1.65, 1.65);
+            this.sfx.play("tell", 0.5, 1.15, 0.2);
+          }
+        } else if (v.kiteState === "telegraph") {
+          let telDur = chill ? 1.35 : 1.15;
+          v.kiteT = (v.kiteT || 0) + B, m.kiteT = v.kiteT;
+          if (v.kiteT < telDur * 0.55) {
+            v.tetherCx += (u(A.x * 0.78, -5.8, 5.8) - v.tetherCx) * (1 - Math.exp(-2.4 * B));
+            v.tetherCy += (u(A.y * 0.8, -1.65, 1.65) - v.tetherCy) * (1 - Math.exp(-2.6 * B));
+          }
+          if (v.kiteT >= telDur) {
+            v.kiteState = m.kiteState = "taut", v.kiteT = m.kiteT = 0;
+            v.tetherDone = m.tetherDone = false;
+            v.sweepVx = m.sweepVx = (v.tetherCx >= 0 ? -1 : 1) * (chill ? 1.35 : 2.0);
+            this.sfx.play("lock", 0.55, 1.28, 0.14);
+          }
+        } else if (v.kiteState === "taut") {
+          v.kiteT = (v.kiteT || 0) + B, m.kiteT = v.kiteT;
+          v.tetherCx = u((v.tetherCx ?? 0) + (v.sweepVx || 0) * B, -6.2, 6.2);
+          if (Math.abs(v.tetherCx) > 6.0) v.sweepVx = -(v.sweepVx || 0);
+        }
+        m.tetherCx = v.tetherCx, m.tetherCy = v.tetherCy, m.tetherSpan = v.tetherSpan;
+      }
+      let span = v.tetherSpan || 7.2, side = v.tetherSide || (v.x < m.x ? -1 : 1);
+      let gx = u((v.tetherCx ?? 0) + side * span * 0.5, -10.8, 10.8), gy = u(v.tetherCy ?? v.by, -2.2, 2.2);
+      let sm = 1 - Math.exp(-4.6 * B), f = v.inst;
+      v.vx = (gx - v.x) / Math.max(B, 1e-4) * Math.min(1, 5.2 * B);
+      v.vx = u(v.vx, -12, 12);
+      v.vy = u((gy - v.y) * 4.5, -7, 7);
+      v.x += (gx - v.x) * sm, v.y += (gy - v.y) * sm;
+      if (v.kiteState === "taut") {
+        let zAvg = (v.z + m.z) * 0.5, dzSync = (zAvg - v.z) * 4;
+        v.vz = -(22 + surgeZ * 0.65) + dzSync;
+        v.z += v.vz * B;
+      } else {
+        let tz = v.hold;
+        v.vz = u((tz - v.z) * 3.0, -9, 9), v.z += v.vz * B;
+      }
+      let bankTgt = v.kiteState === "taut" ? u(-(v.sweepVx || 0) * 0.14 - v.vx * 0.04, -0.52, 0.52) : u(-v.vx * 0.055, -0.42, 0.42);
+      v.bank = (v.bank || 0) + (bankTgt - (v.bank || 0)) * (1 - Math.exp(-5.0 * B));
+      f.roll = v.bank, f.yaw = Math.PI + u(v.vx * 0.025, -0.26, 0.26), f.pitch += (u(-v.vy * 0.035, -0.22, 0.22) - (f.pitch || 0)) * (1 - Math.exp(-5 * B));
+      if (v.kiteState === "idle") {
+        f.mesh = this.meshes.kite, f.tintA = 0, f.boost = 0, f.lights = [{ p: [-1.45, -0.18, -0.1], r: 0.78, col: "#48ccff", a: 0.5 }, { p: [1.45, -0.18, -0.1], r: 0.78, col: "#48ccff", a: 0.5 }];
+      } else if (v.kiteState === "telegraph") {
+        let telDur = chill ? 1.35 : 1.15, w = Math.min(1, (v.kiteT || 0) / telDur), fl = Math.sin((v.kiteT || 0) * 20) > 0;
+        f.mesh = fl ? this.meshes.kiteHot : this.meshes.kite, f.tint = T("#ff942a"), f.tintA = (0.08 + 0.16 * w) * (fl ? 1 : 0.35), f.boost = 0.8 + 1.4 * w;
+        f.lights = [{ p: [-1.45, -0.18, -0.1], r: 0.9 + 0.65 * w, col: "#ff942a", a: 0.55 + 0.4 * w }, { p: [1.45, -0.18, -0.1], r: 0.9 + 0.65 * w, col: "#ff942a", a: 0.55 + 0.4 * w }];
+      } else {
+        f.mesh = this.meshes.kiteHot, f.tint = T("#ff5a2a"), f.tintA = 0.18, f.boost = 1.6;
+        f.lights = [{ p: [-1.45, -0.18, -0.1], r: 1.4, col: "#ff722a", a: 0.92 }, { p: [1.45, -0.18, -0.1], r: 1.4, col: "#ff722a", a: 0.92 }];
+      }
+      if (v.kiteState === "taut" && v.z <= -2.0) {
+        v.state = "leave", v.st = 0, v.kiteState = "idle", f.mesh = this.meshes.kite, f.tintA = 0, f.boost = 0, f.lights = [];
+        v.peelDir = v.tetherSide || (v.x >= 0 ? 1 : -1), v.peelVy = 2.0;
+        if (m.alive) {
+          m.state = "leave", m.st = 0, m.kiteState = "idle";
+          m.inst.mesh = this.meshes.kite, m.inst.tintA = 0, m.inst.boost = 0, m.inst.lights = [];
+          m.peelDir = m.tetherSide || -v.peelDir, m.peelVy = 2.0;
+        }
+      }
+    }
     updateEnts(B) {
       let A = this.player, surgeZ = this.liftLock() ? 0 : 42 * (A.surge || 0), chill = this.cfg.inten === 0 && !this.bot;
       for (let v of this.ents) {
@@ -4644,11 +4961,38 @@ var hA = class {
         v.t += B, v.st += B;
         let f = v.inst;
         switch (v.kind) {
+          case "flak": {
+            f.yaw = Math.PI;
+            if (v.state === "in") {
+              v.z = Math.max(26, v.z - (16 + surgeZ * 0.5) * B);
+              if (v.z <= 26) {
+                v.state = "tell", v.st = 0;
+                v.flakX = A.x; v.flakY = A.y;
+                this.sfx.play("warn", 0.5, 0.9, 0.1);
+                this.toast("FLAK INBOUND · DODGE", 1.5, 1);
+              }
+            } else if (v.state === "tell") {
+              f.tint = T("#ff942a"), f.tintA = 0.1 + 0.2 * Math.abs(Math.sin(v.st * 12)), f.boost = 1;
+              if (v.st >= v.tellDur) {
+                const pos = [v.x, v.y, v.z], dz = 9 - v.z, duration = 0.8;
+                this.addBolt(false, pos, [(v.flakX-v.x)/duration, (v.flakY-v.y)/duration, dz/duration], 0, 0.25, v.tellDur, "flak shell");
+                let shell = this.bolts[this.bolts.length-1];
+                shell.flakShell = true; shell.flakTime = duration;
+                v.state = "leave", v.st = 0; f.tintA = 0; f.boost = 0;
+                this.sfx.play("shoot", 0.55, 0.7, 0.1);
+              }
+            } else {
+              v.z -= (15 + surgeZ * 0.5) * B;
+              if (v.z < -7) v.alive = false;
+            }
+            f.lights = [{p:[-1.6,-0.6,0],r:0.7,col:"#48ccff",a:0.6},{p:[1.6,-0.6,0],r:0.7,col:"#48ccff",a:0.6},{p:[0,0,0.7],r:0.6,col:"#ff942a",a:0.7}];
+            break;
+          }
           case "gunner":
           case "drone": {
             let P = v.kind === "gunner", midHold = v.cruiser && this.mid === v;
             if (v.surpassed) {
-              f.tintA = 0, f.boost = 0, f.lights = [], v.z -= (30 + surgeZ) * B;
+              f.tintA = 0, f.boost = 0, f.lights = [], v.kite && (f.mesh = this.meshes.kite), v.z -= (30 + surgeZ) * B;
               if (!v.flybyDone && v.z <= -0.5) {
                 v.flybyDone = true;
                 !A.dead && hyp(v.x - A.x, v.y - A.y) < 3.6 && (this.comboT = Math.max(this.comboT, 3), this.score += 35, this.popup("Flyby", [v.x, v.y + 0.7, 1], "#bfeaff", 14), this.sfx.play("evade", 0.34, 1.15, 0.25, v.x / 14));
@@ -4662,7 +5006,14 @@ var hA = class {
                 v.vy = (v.vy || 0) + (u(vyD, -8, 8) - (v.vy || 0)) * (1 - Math.exp(-4 * B));
                 v.y += v.vy * B;
               }
-              if (!v.cruiser) {
+              if (this.isPairedKite(v)) {
+                let gx = u((v.tetherCx ?? v.bx) + (v.tetherSide || 0) * ((v.tetherSpan || 5.4) * 0.5), -10.8, 10.8);
+                v.vx = (v.vx || 0) + (u((gx - v.x) * 3.0, -9, 9) - (v.vx || 0)) * (1 - Math.exp(-4.2 * B));
+                v.x = u(v.x + v.vx * B, -11.0, 11.0);
+                v.bank = (v.bank || 0) + (u(-v.vx * 0.055, -0.45, 0.45) - (v.bank || 0)) * (1 - Math.exp(-4.5 * B));
+                f.mesh = this.meshes.kite, f.roll = v.bank, f.yaw = Math.PI + u(v.vx * 0.025, -0.24, 0.24);
+                f.pitch += (u(-(v.vy || 0) * 0.035, -0.22, 0.22) - f.pitch) * (1 - Math.exp(-5 * B));
+              } else if (!v.cruiser) {
                 let nearIn = v.z < v.hold + 12 && !(v.rise && v.y < -2.2);
                 if (nearIn && !v.tutPassive && !v.tutTrainer) {
                   this.stepEnemyAI(v, B);
@@ -4686,6 +5037,10 @@ var hA = class {
                 v.z = v.hold, v.state = "hold", v.st = 0, v.tx = v.x, v.ty = v.y, v.tz = v.hold;
               }
             } else if (v.state === "hold" || v.state === "tell") {
+              if (this.isPairedKite(v)) {
+                this.stepKitePair(v, B, surgeZ, chill);
+                break;
+              }
               if (v.tutPassive || v.tutTrainer) {
                 let ht = v.t, ph = v.phase || 0;
                 let tx = u(v.bx + Math.sin(ht * 1.1 + ph) * (v.tutPassive ? 1.1 : 0.7), -9.6, 9.6);
@@ -4741,8 +5096,8 @@ var hA = class {
                 }
               } else {
                 let w = Math.min(1, v.st / v.tellDur);
-                if (f.tint = T(y), f.tintA = (0.12 + 0.28 * Math.abs(Math.sin(v.st * 15))) * w, f.boost = 1 + 2 * w, f.lights = P ? v.muzzles.map((C) => ({ p: C, r: 0.4 + 1 * w, col: y, a: 0.3 + 0.7 * w })) : [{ p: [0, 0, 0.3], r: 0.5 + 1.2 * w, col: y, a: 0.3 + 0.7 * w }], v.st >= v.tellDur) {
-                  f.tintA = 0, f.boost = 0, f.lights = [];
+                if (v.kite && (f.mesh = this.meshes.kiteHot), f.tint = T(y), f.tintA = (0.12 + 0.28 * Math.abs(Math.sin(v.st * 15))) * w, f.boost = 1 + 2 * w, f.lights = P ? v.muzzles.map((C) => ({ p: C, r: 0.4 + 1 * w, col: y, a: 0.3 + 0.7 * w })) : v.kite ? [{ p: [-1.45, -0.18, -0.1], r: 0.6 + 1.1 * w, col: "#ff942a", a: 0.35 + 0.65 * w }, { p: [1.45, -0.18, -0.1], r: 0.6 + 1.1 * w, col: "#ff942a", a: 0.35 + 0.65 * w }] : [{ p: [0, 0, 0.3], r: 0.5 + 1.2 * w, col: y, a: 0.3 + 0.7 * w }], v.st >= v.tellDur) {
+                  v.kite && (f.mesh = this.meshes.kite), f.tintA = 0, f.boost = 0, f.lights = [];
                   let C = P ? v.muzzles.map((Q) => [-Q[0] + v.x, Q[1] + v.y, -Q[2] + v.z]) : [[v.x, v.y, v.z - 0.4]];
                   let spB = v.tutTrainer ? 15 : v.sniper ? 46 : chill ? (P ? 21 : 19.5) : (P ? 28.5 : 26) + (this.cfg.inten === 2 ? 3 : 0);
                   let dmgB = v.tutTrainer ? 6 : v.sniper ? 19 : P ? 14 : 12;
@@ -4879,6 +5234,35 @@ var hA = class {
       }
       { let j = 0, es = this.ents; for (let i = 0; i < es.length; i++) if (es[i].alive) es[j++] = es[i]; es.length = j; }
     }
+    flakShrapnel(x, y0, z, tell) {
+      this.burst([x,y0,z], "#ff942a", 22, 6, 0.7);
+      this.shockwave([x,y0,z], "#ff942a", 3.2, 0.35);
+      this.sfx.play("flakburst", 0.65, 1, 0.05);
+      // Seven separate, non-homing fragments, with a gap between each trajectory.
+      for (let n = 0; n < 7; n++) {
+        const a = n * Math.PI * 2 / 6;
+        const spread = n === 6 ? 0 : 5;
+        this.addBolt(false, [x,y0,z], [Math.cos(a)*spread, Math.sin(a)*spread, -18], 9, 0.17, tell, "flak shrapnel");
+        const b = this.bolts[this.bolts.length-1];
+        b.inst.mesh = this.meshes.flakBolt;
+        b.inst.lights = [{p:[0,0,0],r:0.6,col:"#ff942a",a:0.8}];
+      }
+    }
+    flakEarlyBlast(e) {
+      if (e.kind !== "flak" || e.state !== "tell" || e.flakDetonated) return;
+      e.flakDetonated = true;
+      this.burst([e.x,e.y,e.z], "#ff942a", 28, 7, 0.8);
+      this.shockwave([e.x,e.y,e.z], "#ff942a", 5, 0.4);
+      this.popup("FLAK CHAIN", [e.x,e.y+1,e.z], "#ffbd65", 18);
+      this.sfx.play("flakburst", 0.8, 0.78, 0.05);
+      // Snapshot prevents recursive chain explosions from mutating the traversal.
+      for (const other of [...this.ents]) {
+        if (!other.alive || other === e || ["rock","ring","crate"].includes(other.kind)) continue;
+        if (hyp(other.x-e.x, other.y-e.y, other.z-e.z) > 5) continue;
+        other.hp -= 8; other.inst.flash = 1;
+        if (other.hp <= 0) this.destroyEnt(other, false, false);
+      }
+    }
     updateBolts(B) {
       let RK = null;
       for (let q of this.ents) q.alive && q.kind === "rock" && q.z > -1 && q.z < 62 && (RK || (RK = [])).push(q);
@@ -4893,6 +5277,14 @@ var hA = class {
           let cd = this.candidates()[0];
           cd && (A.target = cd.t);
         }
+        if (A.flakShell && !A.friendly && A.flakTime <= B + 1e-9 && A.life > 0) {
+          const travel = Math.max(0, A.flakTime);
+          A.x += A.vx * travel; A.y += A.vy * travel; A.z += A.vz * travel;
+          A.life = 0;
+          this.flakShrapnel(A.x, A.y, A.z, A.tell);
+          continue;
+        }
+        if (A.flakShell && !A.friendly) A.flakTime -= B;
         if (A.x += A.vx * B, A.y += A.vy * B, A.z += A.vz * B, A.life -= B, !A.friendly && !A.nmDone && A.pz > 0 && A.z <= 0) {
           A.nmDone = true;
           let tt = A.pz / Math.max(1e-6, A.pz - A.z), xs = A.px + (A.x - A.px) * tt, ys = A.py + (A.y - A.py) * tt, dd = hyp(xs - this.player.x, ys - this.player.y);
@@ -4945,9 +5337,11 @@ var hA = class {
         return sp;
       };
       if (e.kind === "rock" || e.kind === "crate" || e.kind === "ring") return set(1, [e.x, e.y, e.z, e.r]);
+      if (e.kind === "flak") return set(3, [e.x, e.y, e.z, 0.75], [e.x - 1.3, e.y - 0.35, e.z, 0.45], [e.x + 1.3, e.y - 0.35, e.z, 0.45]);
       if (e.kind === "mine") return set(1, [e.x, e.y, e.z, 0.72]);
       if (e.kind === "rocket") return set(3, [e.x, e.y, e.z - 0.65, e.r], [e.x, e.y, e.z, e.r], [e.x, e.y, e.z + 0.75, e.r]);
       if (e.kind === "seeker") return set(3, [e.x, e.y, e.z, 0.64], [e.x - 0.56, e.y, e.z, 0.4], [e.x + 0.56, e.y, e.z, 0.4]);
+      if (e.kite) return set(3, [e.x, e.y, e.z, 0.64], [e.x - 1.15 * cr, e.y - 1.15 * sr, e.z, 0.44], [e.x + 1.15 * cr, e.y + 1.15 * sr, e.z, 0.44]);
       if (e.kind === "drone") return set(3, [e.x, e.y, e.z, 0.58], [e.x - 0.92 * cr, e.y - 0.92 * sr, e.z, 0.38], [e.x + 0.92 * cr, e.y + 0.92 * sr, e.z, 0.38]);
       if (e.cruiser) {
         let sc = e.inst?.sx || 2.5;
@@ -4967,6 +5361,8 @@ var hA = class {
     crashEnt(e, ix = 0, iy = 0, iz = 0, label = "", sc = 0) {
       if (!e || !e.alive) return;
       e.alive = false;
+      this.flakEarlyBlast(e);
+      e.kite && this.snapKiteTether(e);
       if (e.cruiser || e.ace) {
         this.score += e.bonus, this.popup(`${e.title} down +${e.bonus}`, [e.x, e.y, e.z - 3], "#ffe1a8", 24), this.burst([e.x, e.y, e.z], "#ffb066", 60, 11, 1.4), this.burst([e.x, e.y, e.z], y, 30, 8, 1.2), this.shake(10), this.sfx.play("boombig", 0.9, 1), this.flashScreen(255, 220, 160, 0.35), e.heal && (this.player.hull = Math.min(this.player.max, this.player.hull + e.heal)), e.coins && this.mode === "sector" && this.awardCoins(e.coins), e.pick && (this.pickT = 1.6), this.mid === e && (this.mid = null);
       }
@@ -4995,7 +5391,10 @@ var hA = class {
       { let j = 0, ws = this.wrecks; for (let i = 0; i < ws.length; i++) if (ws[i].life > 0) ws[j++] = ws[i]; ws.length = j; }
     }
     destroyEnt(B, A = false, C2 = false) {
-      if (B.alive = false, B.kind === "crate") {
+      if (!B.alive) return;
+      B.alive = false;
+      this.flakEarlyBlast(B);
+      if (B.kite && this.snapKiteTether(B), B.kind === "crate") {
         this.crateTaken(B);
         return;
       }
@@ -5033,7 +5432,16 @@ var hA = class {
       }
       let v = B.kind === "rock" ? "#b8a4ff" : y;
       let big = B.kind === "gunner", hot = Math.min(20, this.combo), pl = this.player;
-      B.kind !== "rock" && (this.killTickT = this.time), this.shockwave([B.x, B.y, B.z], B.kind === "rock" ? "#b8a4ff" : big ? "#ffb066" : "#c6f542", big ? 3.8 : 2.1, big ? 0.32 : 0.22), this.burst([B.x, B.y, B.z], v, big ? 44 : 22, 7, 0.9), this.burst([B.x, B.y, B.z], "#ffb066", big ? 26 : 12, 5, 1), this.burst([B.x, B.y, B.z], "#fff1d6", big ? 10 : 5, 9, 0.5), this.sfx.play(big ? "boom" : "hit", big ? 0.75 : 0.55, 0.85 + hot * 0.035 + Math.random() * 0.1, 0.03), this.shake(big ? 4 : 2), (big || hot >= 5 && B.kind !== "rock") && (this.hitCd ?? 0) <= 0 && (this.hitstop = Math.max(this.hitstop, big ? 0.05 : 0.028), this.hitCd = 0.22), this.rushOn() && B.kind !== "rock" && (pl.hull = Math.min(pl.max, pl.hull + pl.max * 0.025), this.burst([pl.x, pl.y, 0], "#c6f542", 10, 4, 0.6), this.popup("+2%", [pl.x, pl.y + 1.2, 1], "#c6f542", 14)), this.kill(B.kind === "gunner" ? 300 : B.kind === "rock" ? 60 : 120, [B.x, B.y, B.z]);
+      B.kind !== "rock" && (this.killTickT = this.time);
+      const major = big || B.cruiser || B.ace || B.kind === "flak";
+      if (major && !B.cruiser && !B.ace) this.shockwave([B.x,B.y,B.z], "#ffb066", 3.2, 0.28);
+      this.burst([B.x,B.y,B.z], v, major ? 26 : 9, 6, 0.7);
+      this.burst([B.x,B.y,B.z], "#ffb066", major ? 15 : 5, 5, 0.7);
+      this.sfx.play(major ? "boom" : "hit", major ? 0.68 : 0.38, 0.92 + Math.random()*0.12, 0.03);
+      if (major) this.shake(3);
+      if (major && (this.hitCd ?? 0) <= 0) this.hitstop = Math.max(this.hitstop, 0.04), this.hitCd = 0.22;
+      this.rushOn() && B.kind !== "rock" && (pl.hull = Math.min(pl.max, pl.hull + pl.max * 0.025), this.burst([pl.x,pl.y,0], "#c6f542", 10, 4, 0.6), this.popup("+2%", [pl.x,pl.y+1.2,1], "#c6f542", 14));
+      this.kill(B.kind === "gunner" ? 300 : B.kind === "rock" ? 60 : 120, [B.x,B.y,B.z]);
     }
     collide(B) {
       let A = this.player, v = this.bossSpheres(), psp = this.playerSpheres();
@@ -5114,6 +5522,29 @@ var hA = class {
         hitP && (A.grace > 0 || this.damage(f.dmg, `bolt:${f.src}`, f.tell, minP, f.r + 0.5), f.life = 0);
       }
       if (!A.dead) {
+        for (let kt of this.ents) {
+          if (!kt.alive || !kt.kite || kt.kiteState !== "taut" || kt.tetherDone) continue;
+          let mt = kt.tetherMate;
+          if (!mt || !mt.alive || kt.id > mt.id) continue;
+          let zMin = Math.min(kt.z, mt.z, kt.pz ?? kt.z, mt.pz ?? mt.z), zMax = Math.max(kt.z, mt.z, kt.pz ?? kt.z, mt.pz ?? mt.z);
+          if (zMin > 1.2 || zMax < -1.1) continue;
+          let p0 = this.kiteTip(kt, mt.x), p1 = this.kiteTip(mt, kt.x);
+          let d = FB(p0[0], p0[1], 0, p1[0], p1[1], 0, A.x, A.y, 0);
+          let hitW = d < (A.rolling ? 0.92 : 0.72) && (Math.min(kt.z, mt.z) <= 0.85 && Math.max(kt.z, mt.z) >= -0.85 || (kt.pz ?? kt.z) > 0.2 && kt.z <= 0.2);
+          if (hitW) {
+            kt.tetherDone = mt.tetherDone = true;
+            if (A.rolling) {
+              kt.kiteState = mt.kiteState = "broken";
+              kt.inst.mesh = this.meshes.kite, kt.inst.tintA = 0, kt.inst.boost = 0, kt.inst.lights = [];
+              mt.inst.mesh = this.meshes.kite, mt.inst.tintA = 0, mt.inst.boost = 0, mt.inst.lights = [];
+              this.score += 180, this.combo++, this.maxCombo = Math.max(this.maxCombo || 0, this.combo), this.comboT = 3.6;
+              this.rollRefund(), this.shockwave([A.x, A.y, 0.5], "#ff942a", 3.4, 0.28), this.burst([A.x, A.y, 0.5], "#ff942a", 24, 7, 0.9), this.burst([A.x, A.y, 0.5], "#48ccff", 14, 5, 0.7);
+              this.popup("Wire Cut +180", [A.x, A.y + 0.9, 1], "#ffe1a8", 19), this.sfx.play("ring", 0.78, 1.32, 0.05), this.shake(4);
+            } else {
+              this.damage(14, "tether:kite", 1.15, d, 0.72) && (this.burst([A.x, A.y, 0.4], "#ff5a2a", 16, 6, 0.8), this.sfx.play("hit", 0.65, 0.78, 0.04));
+            }
+          }
+        }
         for (let P of this.ents) P.alive && P.kind === "crate" && hyp(P.x - A.x, P.y - A.y, P.z) < P.r + 0.9 && (P.alive = false, this.crateTaken(P));
         let smashExt = A.rolling ? (this.up("roll_4b") ? 0.55 : 0) + (this.up("roll_5b") && A.boosting ? 0.45 : 0) : 0;
         for (let P of this.ents) {
@@ -5324,9 +5755,69 @@ var hA = class {
       let sm = fp ? 0.7 : 0.25;
       f.x += (w - f.x) * sm, f.y += (C - f.y) * sm, f.z = fp ? 0.8 : MB, f.fov += (v - f.fov) * 0.12, f.roll += ((fp ? A.bank * 0.12 + Math.sin(A.spin || 0) * 0.07 : A.bank * 0.2) - f.roll) * (fp ? 0.3 : 0.12), f.x += (Math.random() - 0.5) * P * 0.06, f.y += (Math.random() - 0.5) * P * 0.06;
     }
+    drawTethers(A, B) {
+      if (this.homeLike) return;
+      let t = this.time, rm = this.reducedMotion();
+      for (let e of this.ents) {
+        if (!e.alive || !e.kite || e.surpassed || e.state === "leave" || e.kiteState === "broken") continue;
+        let m = e.tetherMate;
+        if (!m || !m.alive || m.tetherMate !== e || m.surpassed || m.state === "leave" || m.kiteState === "broken" || e.id > m.id) continue;
+        let p0 = this.kiteTip(e, m.x), p1 = this.kiteTip(m, e.x);
+        let zn = B.cam.z + 0.35;
+        if (p0[2] < zn && p1[2] < zn) continue;
+        if (p0[2] < zn) { let k = (zn - p0[2]) / Math.max(1e-4, p1[2] - p0[2]); p0 = [p0[0] + (p1[0] - p0[0]) * k, p0[1] + (p1[1] - p0[1]) * k, zn]; }
+        else if (p1[2] < zn) { let k = (zn - p1[2]) / Math.max(1e-4, p0[2] - p1[2]); p1 = [p1[0] + (p0[0] - p1[0]) * k, p1[1] + (p0[1] - p1[1]) * k, zn]; }
+        let q0 = B.project(p0[0], p0[1], p0[2]), q1 = B.project(p1[0], p1[1], p1[2]);
+        if (!q0.ok || !q1.ok) continue;
+        let sAvg = (q0.s + q1.s) * 0.5, st = e.kiteState || "idle";
+        A.save();
+        if (st === "idle") {
+          A.globalCompositeOperation = "lighter";
+          A.strokeStyle = "rgba(72,204,255,0.44)", A.lineWidth = Math.max(1.2, 0.045 * sAvg);
+          A.setLineDash([Math.max(4, 0.18 * sAvg), Math.max(4, 0.18 * sAvg)]), A.lineDashOffset = rm ? 0 : -t * 28;
+          A.beginPath(), A.moveTo(q0.sx, q0.sy), A.lineTo(q1.sx, q1.sy), A.stroke();
+          A.setLineDash([]);
+          B.glow(q0.sx, q0.sy, Math.max(4, 0.22 * q0.s), "#48ccff", 0.55);
+          B.glow(q1.sx, q1.sy, Math.max(4, 0.22 * q1.s), "#48ccff", 0.55);
+        } else if (st === "telegraph") {
+          let pul = rm ? 0.7 : 0.45 + 0.55 * Math.abs(Math.sin(t * 18));
+          A.globalCompositeOperation = "lighter";
+          A.strokeStyle = `rgba(255,148,42,${0.24 + 0.22 * pul})`, A.lineWidth = Math.max(3, 0.16 * sAvg);
+          A.beginPath(), A.moveTo(q0.sx, q0.sy), A.lineTo(q1.sx, q1.sy), A.stroke();
+          A.strokeStyle = `rgba(255,210,125,${0.55 + 0.4 * pul})`, A.lineWidth = Math.max(1.6, 0.065 * sAvg);
+          A.setLineDash([Math.max(6, 0.28 * sAvg), Math.max(5, 0.2 * sAvg)]), A.lineDashOffset = rm ? 0 : -t * 64;
+          A.beginPath(), A.moveTo(q0.sx, q0.sy), A.lineTo(q1.sx, q1.sy), A.stroke();
+          A.setLineDash([]);
+          B.glow(q0.sx, q0.sy, Math.max(6, 0.36 * q0.s), "#ff942a", 0.55 + 0.35 * pul);
+          B.glow(q1.sx, q1.sy, Math.max(6, 0.36 * q1.s), "#ff942a", 0.55 + 0.35 * pul);
+        } else {
+          let pul = rm ? 0.85 : 0.72 + 0.28 * Math.sin(t * 24);
+          A.globalCompositeOperation = "lighter", A.lineCap = "round";
+          A.strokeStyle = `rgba(255,74,42,${0.34 * pul})`, A.lineWidth = Math.max(6, 0.34 * sAvg);
+          A.beginPath(), A.moveTo(q0.sx, q0.sy), A.lineTo(q1.sx, q1.sy), A.stroke();
+          A.strokeStyle = `rgba(255,132,48,${0.82 + 0.16 * pul})`, A.lineWidth = Math.max(3, 0.15 * sAvg);
+          A.beginPath(), A.moveTo(q0.sx, q0.sy), A.lineTo(q1.sx, q1.sy), A.stroke();
+          A.strokeStyle = "#ffe6a8", A.lineWidth = Math.max(1.4, 0.055 * sAvg);
+          A.beginPath(), A.moveTo(q0.sx, q0.sy), A.lineTo(q1.sx, q1.sy), A.stroke();
+          B.glow(q0.sx, q0.sy, Math.max(9, 0.48 * q0.s), "#ff722a", 0.9);
+          B.glow(q1.sx, q1.sy, Math.max(9, 0.48 * q1.s), "#ff722a", 0.9);
+          if (e.z > 1.2 && e.z < 18 && !this.player.dead) {
+            let mx = (q0.sx + q1.sx) * 0.5, my = (q0.sy + q1.sy) * 0.5 - Math.max(11, 0.42 * sAvg);
+            A.globalCompositeOperation = "source-over";
+            A.textAlign = "center", A.font = `800 ${Math.max(9, Math.min(13, B.h * 0.019))}px ${AA}`;
+            A.fillStyle = "rgba(255,225,168,0.92)", A.fillText("ROLL TO CUT", mx, my);
+          }
+        }
+        A.restore();
+      }
+    }
     render() {
       let B = this.r, A = B.ctx;
       this.camSet();
+      // The same environment palette lights and hazes every non-emissive mesh.
+      const env = this.env || envAt(0, 0), fog = B.sceneFog || (B.sceneFog = {}), rim = B.sceneRim || (B.sceneRim = {});
+      fog.r = env.mid[0] * 0.55 + env.low[0] * 0.25; fog.g = env.mid[1] * 0.55 + env.low[1] * 0.25; fog.b = env.mid[2] * 0.55 + env.low[2] * 0.25;
+      rim.r = env.rim[0]; rim.g = env.rim[1]; rim.b = env.rim[2];
       let v = B.cam;
       this.drawSky();
       let f = this._rf || (this._rf = []);
@@ -5344,7 +5835,7 @@ var hA = class {
         this.pushBolts(f, B);
         this.playerInst(f), this.gunInst2(f), this.wing && this.wingInst2(f);
       }
-      let env = this.env ?? envAt(0, 0), clGate = this.airfield ? sstep(48, 175, this.launchAlt) : 1, cl = (env.cl || 0) * clGate;
+      let clGate = this.airfield ? sstep(48, 175, this.launchAlt) : 1, cl = (env.cl || 0) * clGate;
       if (cl > 0.01 && this.clouds && this.clouds.length) {
         B.cloudSun = [Math.min(255, env.rim[0] * 0.65 + 130), Math.min(255, env.rim[1] * 0.65 + 115), Math.min(255, env.rim[2] * 0.65 + 108)];
         B.cloudShd = [env.mid[0] * 0.58 + env.low[0] * 0.28 + 18, env.mid[1] * 0.58 + env.low[1] * 0.28 + 14, env.mid[2] * 0.58 + env.low[2] * 0.28 + 28];
@@ -5381,7 +5872,7 @@ var hA = class {
         }
         A.globalAlpha = 1;
       }
-      if (A.restore(), !this.homeLike && (this.cfg.view === "first" && this.drawCockpit(A, B), this.drawBossFx(A, B), this.drawHud()), this.flashRGBA.a > 0.01) {
+      if (A.restore(), this.drawTethers(A, B), !this.homeLike && (this.cfg.view === "first" && this.drawCockpit(A, B), this.drawBossFx(A, B), this.drawHud()), this.flashRGBA.a > 0.01) {
         let P = this.flashRGBA;
         A.fillStyle = `rgba(${P.r},${P.g},${P.b},${P.a})`, A.fillRect(0, 0, B.w, B.h);
       }
@@ -5416,7 +5907,7 @@ var hA = class {
         if (fp && !P.friendly && P.z < B.cam.z + 1.15 && Math.hypot(P.x - B.cam.x, P.y - B.cam.y) < 1.5) continue;
         let I = P.inst, sp = hyp(P.vx, P.vy, P.vz) || 1;
         (!gl || P.missile) && f.push(I);
-        let kind = P.missile ? "m" : P.friendly ? (P.src === "gunner" ? "g" : P.beam || "p") : "e", len = (kind === "p" || kind === "pw" || kind === "pk" || kind === "pm") ? 5.5 : kind === "pd" ? 4.2 : kind === "g" ? 3 : kind === "m" ? 6.5 : Math.min(3.2, Math.max(1.3, sp * 0.11)), k = len / sp;
+        let kind = P.missile ? "m" : P.friendly ? (P.src === "gunner" ? "g" : P.beam || "p") : P.src === "flak shrapnel" ? "flak" : "e", len = (kind === "p" || kind === "pw" || kind === "pk" || kind === "pm") ? 5.5 : kind === "pd" ? 4.2 : kind === "g" ? 3 : kind === "m" ? 6.5 : Math.min(3.2, Math.max(1.3, sp * 0.11)), k = len / sp;
         nb(kind, P.x - P.vx * k, P.y - P.vy * k, P.z - P.vz * k, P.x, P.y, P.z, void 0);
       }
       for (let e of this.ents) e.sniper && e.alive && e.state === "tell" && nb("s", e.x, e.y, e.z - 0.4, this.player.x, this.player.y, 0, Math.min(1, e.st / e.tellDur));
@@ -5435,8 +5926,8 @@ var hA = class {
     playerInst(B) {
       let A = this.player, v = this.shipInst, f = a[this.sel], P = this.shipModels.get(f.id);
       v.mesh = P.mesh, v.x = A.x, v.y = A.y, v.z = 0, v.yaw = 0, v.pitch = -A.pitch - Math.max(this.climbA * 0.85, this.launchPitch || 0), v.roll = -A.bank + A.spin, v.flash = A.grace > 0 ? Math.max(0, A.grace - 0.4) * 0.6 : 0, v.visible = !A.dead && (A.grace <= 0 || Math.floor(this.time * 14) % 2 === 0);
-      let w = (A.boosting ? 1.5 : 1) * (1 + Math.max(0, this.takeoffT || 0) * 0.7);
-      v.lights = P.engines.map((C) => ({ p: C, r: 0.8 * w, col: A.boosting ? "#ffd9a0" : "#ff9a4a", a: 0.75 })), A.dead || this.cfg.view === "first" || B.push(v);
+      let w = (A.boosting ? 1.35 : 1) * (1 + Math.min(0.4, Math.max(0, this.takeoffT || 0) * 0.18));
+      v.lights = P.engines.map((C) => ({ p: C, r: 0.62 * w, col: A.boosting ? "#ffd9a0" : "#ff9a4a", a: A.boosting ? 0.6 : 0.42 })), A.dead || this.cfg.view === "first" || B.push(v);
     }
     drawSky() {
       this.paintSky(this.r.ctx);
@@ -5493,9 +5984,9 @@ var hA = class {
       for (let i = -1; i < 24; i++) i & 1 && quad(-400, 18, i * 24 - dist % 48, i * 24 + 24 - dist % 48, "rgba(0,0,0,0.16)");
       for (let tz of [24, 58, 96, 134]) {
         let za = tz - dist;
-        za + 12 > zN && za < zE && (quad(-34, -7.2, za, za + 8, "rgb(42,34,74)"), quad(7.2, 34, za + 2, za + 10, "rgb(42,34,74)"));
+        za + 12 > zN && za < zE && (quad(-34, -7.2, za, za + 8, "rgb(42,50,68)"), quad(7.2, 34, za + 2, za + 10, "rgb(42,50,68)"));
       }
-      quad(-15, 15, zE, zE + 95, "rgb(38,29,68)"), quad(-8.6, -7.2, zN, zE, "rgb(66,52,96)"), quad(7.2, 8.6, zN, zE, "rgb(66,52,96)"), quad(-7.2, 7.2, zN, zE, "rgb(44,35,78)"), quad(-6.3, -5.9, zN, zE, "rgba(236,230,216,0.88)"), quad(5.9, 6.3, zN, zE, "rgba(236,230,216,0.88)"), quad(-7.2, -6.95, zN, zE, "rgba(255,175,96,0.45)"), quad(6.95, 7.2, zN, zE, "rgba(255,175,96,0.45)");
+      quad(-15, 15, zE, zE + 95, "rgb(36,45,63)"), quad(-8.6, -7.2, zN, zE, "rgb(67,77,96)"), quad(7.2, 8.6, zN, zE, "rgb(67,77,96)"), quad(-7.2, 7.2, zN, zE, "rgb(45,55,74)"), quad(-6.3, -5.9, zN, zE, "rgba(236,230,216,0.88)"), quad(5.9, 6.3, zN, zE, "rgba(236,230,216,0.88)"), quad(-7.2, -6.95, zN, zE, "rgba(255,175,96,0.45)"), quad(6.95, 7.2, zN, zE, "rgba(255,175,96,0.45)");
       for (let i = 0; i < 8; i++) quad(-5.6 + i * 1.5, -5.6 + i * 1.5 + 0.8, zE - 11, zE - 2, "rgba(236,230,216,0.92)");
       quad(-7.2, 7.2, zE - 0.85, zE, "rgba(255,112,78,0.92)");
       for (let i = -1; i < 44; i++) {
@@ -5532,7 +6023,7 @@ var hA = class {
       }
       objs.sort((p, q) => q.z0 - p.z0);
       for (let { o, z0 } of objs) {
-        let z1 = z0 + o.d, x0 = o.x - o.w / 2, x1 = o.x + o.w / 2, ya = Yg, yb = Yg + o.h, k = u(1.15 - z0 / 330, 0.25, 1), front = o.c === 1 ? "rgb(112,82,140)" : o.c === 2 ? "rgb(92,70,126)" : "rgb(84,60,114)", side = "rgb(54,38,86)", roof = "rgb(112,82,140)";
+        let z1 = z0 + o.d, x0 = o.x - o.w / 2, x1 = o.x + o.w / 2, ya = Yg, yb = Yg + o.h, k = u(1.15 - z0 / 330, 0.25, 1), front = o.c === 1 ? "rgb(112,120,140)" : o.c === 2 ? "rgb(91,103,124)" : "rgb(80,92,113)", side = "rgb(48,58,78)", roof = "rgb(112,120,140)";
         A.globalAlpha = fade * k, poly([pr(x0, ya, z0), pr(x1, ya, z0), pr(x1, yb, z0), pr(x0, yb, z0)], front), o.x > 0 ? poly([pr(x0, ya, z0), pr(x0, ya, z1), pr(x0, yb, z1), pr(x0, yb, z0)], side) : poly([pr(x1, ya, z0), pr(x1, ya, z1), pr(x1, yb, z1), pr(x1, yb, z0)], side), yb < (B.cam.y || 0) && poly([pr(x0, yb, z0), pr(x1, yb, z0), pr(x1, yb, z1), pr(x0, yb, z1)], roof);
         if (o.c === 0) {
           poly([pr(o.x - o.w * 0.3, ya, z0), pr(o.x + o.w * 0.3, ya, z0), pr(o.x + o.w * 0.3, ya + o.h * 0.62, z0), pr(o.x - o.w * 0.3, ya + o.h * 0.62, z0)], "rgba(255,186,110,0.64)");
@@ -5802,7 +6293,18 @@ var hA = class {
         A.fillText((mBear<-.8?'◄ ':'')+(mHot?'▲ MISSILE INBOUND':'▲ MISSILE LOCK')+(mN>1?' ×'+mN:'')+(mBear>.8?' ►':''),mx0,H*.19);
         A.fillStyle='rgba(255,120,94,.25)';A.fillRect(mx0,H*.202,bw-W*.016,Math.max(2.5,H*.007));
         A.fillStyle=mHot?'#ff4a38':'#ffd58a';A.fillRect(mx0,H*.202,(bw-W*.016)*mProg,Math.max(2.5,H*.007));
-      }else{A.font=`700 ${Math.max(8,H*.02)}px ${gB}`;A.fillStyle='rgba(255,210,170,.60)';A.fillText('◇ MISSILE / CLEAR',mx0,H*.19)}
+      }else{
+        let kTaut=false,kTel=false;
+        if(!P.dead)for(const e of this.ents)if(e.alive&&e.kite&&e.tetherMate?.alive&&e.id<e.tetherMate.id&&e.z>0){if(e.kiteState==='taut'){kTaut=true;break}if(e.kiteState==='telegraph')kTel=true}
+        if(kTaut||kTel){
+          const bw=W*.185,bh=H*.052,bx=mx0-W*.008,by=H*.162;
+          A.fillStyle=kTaut?(blink?'rgba(74,24,12,.88)':'rgba(38,14,10,.80)'):'rgba(24,18,46,.80)';
+          A.fillRect(bx,by,bw,bh);
+          A.strokeStyle=kTaut?'#ff5a2a':'#ff942a';A.lineWidth=Math.max(1.5,H*.003);A.strokeRect(bx,by,bw,bh);
+          A.fillStyle=kTaut?(blink?'#ffe6a8':'#ff942a'):'#ffd58a';
+          A.fillText(kTaut?'⚡ TETHER SWEEP · ROLL':'⚡ TETHER CHARGING',mx0,H*.19);
+        }
+      }
       // AI gunner status on the right canopy, mirroring the missile warning.
       this.gunnerTag(A,W*(.59+Math.max(0,H/W-.46)*.17),H*.19,Math.max(8,H*.02),'left');
       if(this.gun&&(t-this.gun.shotT<0.11||t-this.gun.defT<0.16)){let gf=t-this.gun.defT<0.16?0.22:0.12,side=this.gun.side>0?1:-1,gx=W*(0.5+side*0.26),gy=H*0.86,gg=A.createRadialGradient(gx,gy,0,gx,gy,W*0.09);gg.addColorStop(0,`rgba(106,215,255,${gf})`);gg.addColorStop(1,'rgba(106,215,255,0)');A.fillStyle=gg;A.fillRect(gx-W*0.1,gy-W*0.1,W*0.2,W*0.2)}
@@ -6110,6 +6612,15 @@ var hA = class {
           A.save(), A.strokeStyle = hot ? `rgba(255,213,138,${0.65 + 0.35 * pul})` : `rgba(198,245,66,${0.48 + 0.36 * pul})`, A.lineWidth = (hot ? 2.6 : 1.8) * P, A.beginPath(), A.arc(o.sx, o.sy, Math.max(13 * P, 0.85 * o.s), -Math.PI / 2, -Math.PI / 2 + wv * Math.PI * 2), A.stroke(), A.restore();
         }
       }
+      for (const e of this.ents) if (e.alive && e.kind === "flak" && e.state === "tell") {
+        const q = B.project(e.flakX, e.flakY, 9);
+        if (!q.ok) continue;
+        const rad = Math.max(16 * P, 2.7 * q.s), progress = Math.min(1, e.st / e.tellDur);
+        A.save(); A.strokeStyle = "rgba(255,145,42,0.9)"; A.lineWidth = 2.5 * P;
+        A.setLineDash([7 * P, 5 * P]); A.beginPath(); A.arc(q.sx,q.sy,rad,0,Math.PI*2); A.stroke(); A.setLineDash([]);
+        A.beginPath(); A.arc(q.sx,q.sy,rad+5*P,-Math.PI/2,-Math.PI/2+progress*Math.PI*2); A.stroke();
+        A.textAlign="center"; A.font=`700 ${12*P}px ${gB}`; A.fillStyle="#ffd299"; A.fillText("FLAK · DODGE",q.sx,q.sy-rad-10*P); A.restore();
+      }
       if (!w.dead) {
         let t = B.project(w.x, w.y, 16);
         if (t.ok) {
@@ -6205,7 +6716,7 @@ var hA = class {
       A.save(), A.translate(Math.max(0, sf.l - 8), Math.max(0, sf.t - 8));
       A.fillStyle = "rgba(11,8,32,0.62)";
       if (this.cfg.view !== "first") A.fillRect(D - 4, D - 4, e + 8, r + 8 + (this.touchUI ? 38 : 45) * P);
-      else if (!this.touchUI) A.fillRect(D - 4, D - 4, e * 0.52 + 8, 28 * P);
+
       let H = 14;
       for (let t = 0; this.cfg.view !== "first" && t < H; t++) {
         let o = (t + 0.5) / H <= I;
@@ -6228,7 +6739,8 @@ var hA = class {
         let t = Math.min(v * 0.6, 520 * P), o = v / 2 - t / 2, s2 = 22 * P;
         A.fillStyle = "rgba(11,8,32,0.66)", A.fillRect(o - 8, s2 - 6, t + 16, 40 * P), A.textAlign = "left", A.fillStyle = y, A.font = `700 ${15 * P}px ${AA}`, A.fillText(this.mid.title, o, s2 + 12 * P), A.fillStyle = "rgba(198,245,66,0.16)", A.fillRect(o, s2 + 22 * P, t, 8 * P), A.fillStyle = y, A.fillRect(o, s2 + 22 * P, t * u(this.mid.hp / this.mid.maxhp, 0, 1), 8 * P);
       }
-      this.toastT > 0 && (A.globalAlpha = u(this.toastT * 2, 0, 1), A.textAlign = "center", A.fillStyle = "#ece6d8", A.font = `700 ${26 * P}px ${AA}`, A.fillText(this.toastText, v / 2, f * 0.3), A.globalAlpha = 1), this.debug && (A.textAlign = "left", A.fillStyle = "#ece6d8", A.font = `600 ${12 * P}px ${gB}`, A.fillText(`${this.fps.toFixed(0)} fps \xB7 ${this.r.count} tris \xB7 hurtboxes on (H)`, D, f - D)), A.restore();
+      this.drawToast(A, P);
+      this.debug && (A.textAlign = "left", A.fillStyle = "#ece6d8", A.font = `600 ${12 * P}px ${gB}`, A.fillText(`${this.fps.toFixed(0)} fps \xB7 ${this.r.count} tris \xB7 hurtboxes on (H)`, D, f - D)), A.restore();
     }
     drawDebug() {
       let B = this.r, A = B.ctx;
@@ -6297,7 +6809,8 @@ var hA = class {
       return `<button class="pip ${open ? "" : "lock"} ${!done && k === t.k ? "cur" : ""}" data-k="${k}" ${open ? "" : "disabled"} aria-label="Chapter ${k + 1}, ${q.name}"><b>${k + 1}</b><span>${starStr(popc(c.sb[k]))}</span></button>`;
     }).join(""), M("hmStrip").querySelectorAll("button:not(.lock)").forEach((b) => b.addEventListener("click", () => (uiTap(1.04), openCard(+b.dataset.k, "brief"))));
     let intTag = L.cfg.inten === 0 ? " · Chill" : L.cfg.inten === 2 ? " · Intense" : "";
-    M("play").innerHTML = done ? `<b>Replay</b><small>Pick a chapter${intTag}</small>` : `<b>${t.mode === "cont" ? "Continue" : "Launch"}</b><small>Chapter ${t.k + 1}: ${d.name}${intTag}</small>`, M("hmShip").textContent = s.name, M("hmCh").textContent = `${Math.min(c.cleared, n)}/${n} cleared · ★${totStars}/${n * 3}`, M("homeHangar").classList.toggle("hint", L.canBuyAnyTech() || !done && !match && L.shipState(recI) === "own"), M("homeTut").classList.toggle("hint", !L.cfg.tut && c.cleared === 0), M("homeCoins").innerHTML = coinsHTML(L.getCoins()), document.documentElement.style.setProperty("--accent", s.accent);
+    let firstTut = !L.cfg.tut && !L.cfg.seen && c.cleared === 0 && !done && t.mode !== "cont";
+    M("play").innerHTML = done ? `<b>Replay</b><small>Pick a chapter${intTag}</small>` : firstTut ? `<b>Launch</b><small>First flight · Flight training${intTag}</small>` : `<b>${t.mode === "cont" ? "Continue" : "Launch"}</b><small>Chapter ${t.k + 1}: ${d.name}${intTag}</small>`, M("hmShip").textContent = s.name, M("hmCh").textContent = `${Math.min(c.cleared, n)}/${n} cleared · ★${totStars}/${n * 3}`, M("homeHangar").classList.toggle("hint", L.canBuyAnyTech() || !done && !match && L.shipState(recI) === "own"), M("homeTut").classList.toggle("hint", false), M("homeCoins").innerHTML = coinsHTML(L.getCoins()), document.documentElement.style.setProperty("--accent", s.accent);
   }
   var hgTab = "ship", techZoomMode = "fit", techZoomScale = 1, lastTechFit = 1;
   function techScaleNow() {
@@ -6587,7 +7100,7 @@ var hA = class {
   });
   M("hgDone").addEventListener("click", () => (uiTap(0.94), L.closeHangar()));
   M("homeHangar").addEventListener("click", () => (uiTap(1.04), L.openHangar("home")));
-  M("homeTut").addEventListener("click", () => (uiTap(1.06), L.startTutorial()));
+  M("homeTut").addEventListener("click", () => (uiTap(1.06), L.startTutorial("home")));
   M("homePrac").addEventListener("click", () => (uiTap(1.04), vA(BA.prac, true), syncDialogFocus(), L.announce("Boss practice")));
   M("pracBack").addEventListener("click", () => (uiTap(0.94), vA(BA.prac, false), syncDialogFocus()));
   M("play").addEventListener("click", () => {
@@ -6595,23 +7108,24 @@ var hA = class {
     let t = homeTarget();
     if (t.mode === "done") openMap();
     else if (t.mode === "cont") L.startRun("sector", true);
-    else if (!L.cfg.tut && !L.cfg.seen && L.loadCamp().cleared === 0 && t.k === 0) {
-      vA(BA.tutprompt, true), syncDialogFocus(), L.announce("Flight tutorial available");
-    } else !L.cfg.seen && t.k === 0 ? openCard(0, "brief") : L.startRun("sector", false, t.k);
+    else if (!L.cfg.tut && !L.cfg.seen && L.loadCamp().cleared === 0 && t.k === 0) L.startTutorial("play");
+    else !L.cfg.seen && t.k === 0 ? openCard(0, "brief") : L.startRun("sector", false, t.k);
   });
-  M("tutPrGo").addEventListener("click", () => (uiTap(1.1), vA(BA.tutprompt, false), syncDialogFocus(), L.startTutorial()));
+  M("tutPrGo").addEventListener("click", () => (uiTap(1.1), vA(BA.tutprompt, false), syncDialogFocus(), L.startTutorial("play")));
   M("tutPrSkip").addEventListener("click", () => (uiTap(1.04), vA(BA.tutprompt, false), syncDialogFocus(), L.cfg.tut = 1, L.saveCfg(), openCard(0, "brief")));
   M("tutPrBack").addEventListener("click", () => (uiTap(0.92), vA(BA.tutprompt, false), syncDialogFocus()));
   BA.tutprompt.querySelector(".scrim").addEventListener("click", (ev) => { ev.target === ev.currentTarget && (uiTap(0.92), vA(BA.tutprompt, false), syncDialogFocus()); });
   M("tutDoneGo").addEventListener("click", () => (uiTap(1.12), vA(BA.tutdone, false), L.startRun("sector", false, 0)));
   M("tutDoneHang").addEventListener("click", () => (uiTap(1.04), L.openHangar("tutdone")));
-  M("tutDoneRep").addEventListener("click", () => (uiTap(1.06), vA(BA.tutdone, false), L.startTutorial()));
+  M("tutDoneRep").addEventListener("click", () => (uiTap(1.06), vA(BA.tutdone, false), L.startTutorial("home")));
   M("tutDoneHome").addEventListener("click", () => (uiTap(0.94), L.toHome()));
   M("tutViewBtn").addEventListener("pointerdown", (ev) => ev.stopPropagation());
   M("tutSkipStep").addEventListener("pointerdown", (ev) => ev.stopPropagation());
+  M("tutSkipAll").addEventListener("pointerdown", (ev) => ev.stopPropagation());
   M("tutViewBtn").addEventListener("click", () => (uiTap(1.06), L.toggleView(), L.onTutUpdate(L.tutHudInfo())));
   M("tutSkipStep").addEventListener("click", () => (uiTap(1.04), L.skipTutStep()));
-  M("pauseSkipTut").addEventListener("click", () => (uiTap(1.08), L.cfg.tut = 1, L.saveCfg(), L.startRun("sector", false, 0)));
+  M("tutSkipAll").addEventListener("click", () => L.skipTutorial());
+  M("pauseSkipTut").addEventListener("click", () => (uiTap(1.08), L.skipTutorial()));
   M("pBul").addEventListener("click", RA("bulwark"));
   M("pMae").addEventListener("click", RA("maelstrom"));
   M("pLan").addEventListener("click", RA("lantern"));
@@ -6677,7 +7191,7 @@ var hA = class {
   }
   function applyCfgUI() {
     let c = L.cfg, t = M("touch");
-    t.classList.toggle("lefty", c.lefty), t.classList.toggle("noroll", !c.rbtn), (document.querySelector(".keys.tc").textContent = c.rbtn ? "Left thumb steers. Right thumb: Fire, hold Lock to target and release to launch, Boost for speed, Roll to dodge." : "Left thumb steers; flick the stick sideways to roll. Right thumb: Fire, hold Lock to target and release to launch, Boost for speed."), t.style.setProperty("--s", String(c.size)), M("sSens").value = String(c.sens), M("oSens").textContent = c.sens.toFixed(1) + "\xD7", M("sSize").value = String(c.size), M("oSize").textContent = Math.round(c.size * 100) + "%", M("mute").textContent = L.sfx.muted ? "Sound: off" : "Sound: on", M("tutViewBtn").textContent = c.view === "first" ? "Switch to Chase (V)" : "Switch to Cockpit (V)", setSeg("sAutoFire", c.autofire ? 1 : 0), setSeg("sMotion", c.motion ? 1 : 0), setSeg("sLeft", c.lefty ? 1 : 0), setSeg("sStick", c.stick), setSeg("sInt", c.inten), setSeg("sRollBtn", c.rbtn ? 1 : 0), setSeg("sView", c.view), setSeg("sQual", c.qual), setSeg("sDbg", L.debug ? 1 : 0);
+    t.classList.toggle("lefty", c.lefty), t.classList.toggle("noroll", !c.rbtn), BA.tuthud.classList.toggle("chase", c.view !== "first"), (document.querySelector(".keys.tc").textContent = c.rbtn ? "Left thumb steers. Right thumb: Fire, hold Lock to target and release to launch, Boost for speed, Roll to dodge." : "Left thumb steers; flick the stick sideways to roll. Right thumb: Fire, hold Lock to target and release to launch, Boost for speed."), t.style.setProperty("--s", String(c.size)), M("sSens").value = String(c.sens), M("oSens").textContent = c.sens.toFixed(1) + "\xD7", M("sSize").value = String(c.size), M("oSize").textContent = Math.round(c.size * 100) + "%", M("mute").textContent = L.sfx.muted ? "Sound: off" : "Sound: on", M("tutViewBtn").textContent = c.view === "first" ? "Switch to Chase (V)" : "Switch to Cockpit (V)", setSeg("sAutoFire", c.autofire ? 1 : 0), setSeg("sMotion", c.motion ? 1 : 0), setSeg("sLeft", c.lefty ? 1 : 0), setSeg("sStick", c.stick), setSeg("sInt", c.inten), setSeg("sRollBtn", c.rbtn ? 1 : 0), setSeg("sView", c.view), setSeg("sQual", c.qual), setSeg("sDbg", L.debug ? 1 : 0);
     L.state === "home" && hs();
   }
   function segBind(id, fn) {
@@ -6809,20 +7323,21 @@ var hA = class {
   }
   L.onTutUpdate = (info) => {
     if (!info) return;
-    M("tutStep").textContent = `TRAINING \xB7 ${info.step + 1} / ${info.total}`;
+    BA.tuthud.classList.toggle("chase", L.cfg.view !== "first");
+    M("tutStep").textContent = `${info.step + 1}/${info.total} \xB7 ${info.title}`;
     M("tutPips").innerHTML = Array.from({ length: info.total }, (_, i) => `<i class="${i < info.step ? "done" : i === info.step ? "cur" : ""}"></i>`).join("");
-    M("tutTitle").textContent = info.title;
     M("tutDesc").textContent = info.desc;
     M("tutBarFill").style.width = `${Math.round((info.done ? 1 : info.frac) * 100)}%`;
-    M("tutProg").textContent = info.done ? "\u2713 Complete" : info.prog;
+    M("tutProg").textContent = info.done ? "\u2713 Done" : info.prog;
     M("tutViewBtn").style.display = "";
     M("tutViewBtn").classList.toggle("show", info.step === 5);
     M("tutViewBtn").textContent = L.cfg.view === "first" ? "Switch to Chase (V)" : "Switch to Cockpit (V)";
     M("tutSkipStep").textContent = info.step >= info.total - 1 ? "Finish" : "Skip step";
+    M("tutSkipAll").textContent = L.tutFrom === "home" && L.cfg.seen ? "Exit" : "Skip tutorial";
     M("tutBox").classList.toggle("done", !!info.done);
   };
   L.onState = (g) => {
-    (g !== "play" || L.paused) && (L.keys.clear(), L.fireHeld = false, L.lockHeld = false, L.boostHeld = false, L.pointer.active = false, L.stick.on = false, L.stick.dx = L.stick.dy = L.stick.mag = 0), g === "play" && !L.paused && document.activeElement && document.activeElement.blur && document.activeElement.blur(), vA(BA.pick, g === "pick"), g === "pick" && vA(BA.intro, false), g !== "home" && (vA(BA.map, false), vA(BA.prac, false), vA(BA.tutprompt, false)), g === "clear" ? (vA(BA.intro, false), openCard(L.chapter + 1, "clear")) : g !== "home" && hideCard(), g === "home" && (hideCard(), hs()), vA(BA.home, g === "home"), vA(BA.hangar, g === "hangar"), g === "hangar" && setHgTab(L.hangarFrom === "over" && L.canBuyAnyTech() ? "tech" : hgTab), vA(BA.over, g === "over"), vA(BA.tutdone, g === "tutdone"), vA(BA.tuthud, L.mode === "tutorial" && g === "play" && !L.paused && !L.settingsOpen), vA(BA.pause, g === "play" && L.paused || L.settingsOpen), g === "play" && L.paused && updPauseUI(), vA(BA.touch, g === "play" && L.touchUI), M("pauseBtn").style.display = g === "play" ? "block" : "none", g === "over" && TB(), syncDialogFocus();
+    (g !== "play" || L.paused) && (L.keys.clear(), L.fireHeld = false, L.lockHeld = false, L.boostHeld = false, L.pointer.active = false, L.stick.on = false, L.stick.dx = L.stick.dy = L.stick.mag = 0), g === "play" && !L.paused && document.activeElement && document.activeElement.blur && document.activeElement.blur(), vA(BA.pick, g === "pick"), g === "pick" && vA(BA.intro, false), g !== "home" && (vA(BA.map, false), vA(BA.prac, false), vA(BA.tutprompt, false)), g === "clear" ? (vA(BA.intro, false), openCard(L.chapter + 1, "clear")) : g !== "home" && hideCard(), g === "home" && (hideCard(), hs()), vA(BA.home, g === "home"), vA(BA.hangar, g === "hangar"), g === "hangar" && setHgTab(L.hangarFrom === "over" && L.canBuyAnyTech() ? "tech" : hgTab), vA(BA.over, g === "over"), vA(BA.tutdone, g === "tutdone"), BA.tuthud.classList.toggle("chase", L.cfg.view !== "first"), vA(BA.tuthud, L.mode === "tutorial" && g === "play" && !L.paused && !L.settingsOpen), vA(BA.pause, g === "play" && L.paused || L.settingsOpen), g === "play" && L.paused && updPauseUI(), vA(BA.touch, g === "play" && L.touchUI), M("pauseBtn").style.display = g === "play" ? "block" : "none", g === "over" && TB(), syncDialogFocus();
     g === "pick" ? L.announce("Choose an upgrade") : g === "over" && L.result ? L.announce(M("overTitle").textContent) : g === "tutdone" ? L.announce("Training complete") : g === "play" && L.paused ? L.announce("Game paused") : g === "hangar" ? L.announce("Hangar") : g === "home" && L.announce("Main menu");
   };
   var DB = 0;

@@ -878,6 +878,18 @@ box(cockpit,0,.52,1.55,3.15,.12,.24,bone);box(cockpit,0,.59,1.55,3.00,.035,.16,d
     let body = F([{ z: -0.82, w: 0.2, h: 0.18 }, { z: -0.15, w: 0.34, h: 0.28 }, { z: 0.5, w: 0.26, h: 0.22 }, { z: 1.04, w: 0.04, h: 0.04 }], 6, (A, v) => A === 0 ? i.hull3 : i.hull, { capStart: true, capColStart: "#ff9a4a", capEmStart: 0.95 }), eye = F([{ z: 0.18, w: 0.12, h: 0.1, y: 0.2 }, { z: 0.52, w: 0.16, h: 0.12, y: 0.18 }, { z: 0.78, w: 0.05, h: 0.05, y: 0.14 }], 6, "#ff6844", { em: 0.95 }), wing = N(O([[0.18, 0.36], [1.24, -0.52], [1.14, -0.84], [0.22, -0.44]], -0.06, 0.06, { top: i.hull3, side: "#4e5880", bottom: i.belly }), { rz: -0.28 }), tip = N(O([[0.86, -0.2], [1.24, -0.52], [1.14, -0.84], [0.82, -0.5]], 0.06, 0.1, { top: "#ff8c4a", side: "#ff8c4a", bottom: "#ff8c4a", em: 0.85, sideEm: 0.85 }), { rz: -0.28 }), fin = O([[0.18, -0.12], [0.68, -0.62], [0.68, -0.85], [0.2, -0.78]], -0.04, 0.04, { top: i.hull3, side: "#ff8c4a", bottom: i.belly }, "yz");
     return j(body, eye, d(wing), d(tip), fin);
   }
+  // Quarantine sentry: shallow dorsal saucer, exposed front drum and three struts.
+  function FT() {
+    const dark = "#222b49", slate = "#485479", bone = "#dedbd6", cyan = "#48ccff";
+    let body = F([{z:-0.58,w:0.48,h:0.40},{z:0.3,w:0.62,h:0.48},{z:0.62,w:0.45,h:0.38}], 8, slate, {capStart:true,capEnd:true});
+    let drum = F([{z:0.60,w:0.40,h:0.40},{z:0.69,w:0.34,h:0.34},{z:0.73,w:0.25,h:0.25}], 8, dark, {capEnd:true,capColEnd:"#ff8a24",capEmEnd:1});
+    let dome = F([{z:-0.72,w:0.18,h:0.08,y:0.85},{z:-0.18,w:1.34,h:0.12,y:0.85},{z:0.45,w:1.18,h:0.10,y:0.85},{z:0.72,w:0.15,h:0.04,y:0.85}], 6, (c,q,b,top)=>top ? bone : dark, {capStart:true,capEnd:true});
+    let band = F([{z:-0.42,w:0.68,h:0.045,y:0.68},{z:0.42,w:0.68,h:0.045,y:0.68}], 6, cyan, {em:0.95});
+    let leg = N(O([[0.42,0.20],[1.45,0.10],[1.83,-0.55],[1.58,-0.72],[1.03,-0.20],[0.43,-0.22]],-0.15,0.15,{top:bone,side:slate,bottom:dark}),{rz:-0.22});
+    let glow = F([{z:-0.10,w:0.16,h:0.12,x:1.65,y:-0.66},{z:0.20,w:0.16,h:0.12,x:1.65,y:-0.66}],4,cyan,{em:1,capEnd:true,capColEnd:cyan,capEmEnd:1});
+    let tail = O([[-0.15,-0.25],[-0.35,-0.95],[-0.12,-1.10],[0.18,-0.35]],-0.12,0.12,{top:slate,side:dark,bottom:dark},"yz");
+    return j(body,drum,dome,band,d(leg),d(glow),tail);
+  }
   function TK(hot = false) {
     let bone = "#e2dcd0", slate = "#3d4366", slateHi = "#525b88", dark = "#232844", em = hot ? "#ff8428" : "#48ccff", emCore = hot ? "#ffe2a0" : "#a8ecff";
     // Central swept diamond hull (pointed nose +z faces player when yaw = PI)
@@ -2750,7 +2762,7 @@ var hA = class {
       })(), cruiser: (() => {
         let f = CR();
         return { ...f, mesh: _(f.mesh) };
-      })(), sniper: _(SN()), rocket: _(RK()), mine: _(MN()), seeker: _(WA()), drone: _(ZA()), kite: _(TK(false)), kiteHot: _(TK(true)), ring: $A(), bolt: oA("player"), ebolt: oA("enemy"), missile: oA("missile"), rocks: A, clouds: [CL_M(101), CL_M(202), CL_M(303), CL_M(404), CL_M(505), CL_M(606)] }, this.shipInst = V(this.shipModels.get("lark").mesh);
+      })(), sniper: _(SN()), rocket: _(RK()), mine: _(MN()), seeker: _(WA()), drone: _(ZA()), flak: _(FT()), kite: _(TK(false)), kiteHot: _(TK(true)), ring: $A(), bolt: oA("player"), ebolt: oA("enemy"), missile: oA("missile"), rocks: A, clouds: [CL_M(101), CL_M(202), CL_M(303), CL_M(404), CL_M(505), CL_M(606)] }, this.shipInst = V(this.shipModels.get("lark").mesh);
       let v = CB(77);
       for (let f = 0; f < 170; f++) this.stars.push({ x: v(), y: v(), s: 0.4 + v() * 1.4 });
       for (let f = 0; f < 110; f++) this.dust.push({ x: (v() - 0.5) * 60, y: (v() - 0.5) * 40, z: v() * 120 - 6 });
@@ -3591,6 +3603,9 @@ var hA = class {
         case "drone":
           w = this.meshes.drone, C = chill ? 3 : 4 + Math.floor((chB + 1) / 2), Q = 0.58;
           break;
+        case "flak":
+          w = this.meshes.flak, C = chill ? 8 : 12, Q = 0.75;
+          break;
         case "kite":
           B = "drone", w = this.meshes.kite, C = chill ? 3 : 4, Q = 0.62;
           break;
@@ -3610,10 +3625,11 @@ var hA = class {
           w = this.meshes.ring, C = 99, Q = 1.6;
       }
       let e = V(w);
-      (B === "gunner" || B === "drone") && (e.yaw = Math.PI, e.sx = e.sy = e.sz = 1.18), B === "rock" && (e.sx = e.sy = e.sz = P), B === "seeker" && (e.yaw = Math.PI, e.sx = e.sy = e.sz = 1.18), B === "rocket" && (f = Math.min(f, -24), e.yaw = 0, e.pitch = 0, e.sx = e.sy = e.sz = 1.65);
+      (B === "gunner" || B === "drone" || B === "flak") && (e.yaw = Math.PI, e.sx = e.sy = e.sz = 1.18), B === "rock" && (e.sx = e.sy = e.sz = P), B === "seeker" && (e.yaw = Math.PI, e.sx = e.sy = e.sz = 1.18), B === "rocket" && (f = Math.min(f, -24), e.yaw = 0, e.pitch = 0, e.sx = e.sy = e.sz = 1.65);
       let hd = B === "gunner" ? 23.5 : B === "drone" ? 22.5 : 26.5;
       let r = { id: this.nextId++, kind: B, x: A, y: v, z: f, z0: f, vx: 0, vy: 0, vz: 0, hp: C, maxhp: C, r: Q, inst: e, alive: true, t: 0, state: "in", st: 0, bx: A, by: v, phase: Math.random() * 6, hold: hd, tz: hd, lx: 0, ly: 0, fireCd: 0.55 + Math.random() * 0.52, size: P, spin: (Math.random() - 0.5) * 2, tellDur: B === "rocket" ? (chill ? 1.06 : 0.9) : B === "seeker" ? (chill ? 0.85 : 0.65) : 0.68, leave: B === "gunner" ? 10 : 9, passed: false, surpassed: false, boostDodged: false, muzzles: D, man: "flank", manT: 0.7 + Math.random() * 0.9, arcDir: A === 0 ? (this.nextId % 2 ? 1 : -1) : Math.sign(A), rollEvT: 0, rollLen: 0.44, rollDir: 1, evLen: 0.5, sqId: 0, sqSlot: 0, kite: w === this.meshes.kite, kiteState: "idle", kiteT: 0, tetherMate: null, tetherSide: 0 };
       r.targetPlayer = B === "rocket";
+      if (B === "flak") r.tellDur = chill ? 1.8 : 1.5, r.flakX = A, r.flakY = v;
       return r.kite && (e.lights = [{ p: [-1.45, -0.18, -0.1], r: 0.75, col: "#48ccff", a: 0.48 }, { p: [1.45, -0.18, -0.1], r: 0.75, col: "#48ccff", a: 0.48 }]), B === "ring" && (e.lights = [{ p: [0, 0, 0], r: 2.2, col: "#ff9a4a", a: 0.3 }]), B === "mine" && (e.lights = [{ p: [0, 0, 0], r: 1.2, col: y, a: 0.5 }]), B === "rocket" && (e.lights = [{ p: [0, 0, -0.9], r: 1.6, col: "#ff9a4a", a: 0.75 }]), B === "crate" && (e.tint = T("#ffd58a"), e.tintA = 0.5, e.sx = e.sy = e.sz = 0.8, e.lights = [{ p: [0, 0, 0], r: 2, col: "#ffd58a", a: 0.5 }]), this.ents.push(r), r;
     }
     spawnRocketOne(i, spread = 4.5) {
@@ -3826,6 +3842,9 @@ var hA = class {
       let t, z1, z2, a1, a2;
       if (k === 0) {
         kt.say(0.4, "Takeoff"), kt.kitePair(1.8, 0.5, 7.2, true), kt.rings(4.2, 3, -2.4, 0.2, 2.4, 0.1), kt.rockets(4.6, 1), kt.rise(6.4, 5, 2), kt.rockets(8.6, 2, 3.4), kt.crate(21), kt.wing(26 + R() * 6, 10), kt.ace(35);
+        // Two fixed set pieces only; excluded from procedural pools and other modes.
+        kt.at(48, () => this.spawnEnemy("flak", -2.5, 0.7, 70));
+        kt.at(105, () => this.spawnEnemy("flak", 2.5, 0.5, 70));
         z1 = z2 = (q) => q < 125 ? 0 : q < 250 ? 1 : 2, t = 11, a1 = 150, a2 = 145;
       } else {
         kt.say(0.4, nm), (k % 2 ? kt.rise(0.6, 4, 2.5) : kt.v(0.6, "drone", 4, 2.5)), kt.rings(1.5, 4, -3, 0.4, 2, 0), kt.wing(22 + R() * 5, 10), kt.ace(34);
@@ -4896,6 +4915,33 @@ var hA = class {
         v.t += B, v.st += B;
         let f = v.inst;
         switch (v.kind) {
+          case "flak": {
+            f.yaw = Math.PI;
+            if (v.state === "in") {
+              v.z = Math.max(26, v.z - (16 + surgeZ * 0.5) * B);
+              if (v.z <= 26) {
+                v.state = "tell", v.st = 0;
+                v.flakX = A.x; v.flakY = A.y;
+                this.sfx.play("warn", 0.5, 0.9, 0.1);
+                this.toast("FLAK INBOUND · DODGE", 1.5);
+              }
+            } else if (v.state === "tell") {
+              f.tint = T("#ff942a"), f.tintA = 0.1 + 0.2 * Math.abs(Math.sin(v.st * 12)), f.boost = 1;
+              if (v.st >= v.tellDur) {
+                const pos = [v.x, v.y, v.z], dz = 9 - v.z, duration = 0.8;
+                this.addBolt(false, pos, [(v.flakX-v.x)/duration, (v.flakY-v.y)/duration, dz/duration], 0, 0.25, v.tellDur, "flak shell");
+                let shell = this.bolts[this.bolts.length-1];
+                shell.flakShell = true; shell.flakTime = duration;
+                v.state = "leave", v.st = 0; f.tintA = 0; f.boost = 0;
+                this.sfx.play("shoot", 0.55, 0.7, 0.1);
+              }
+            } else {
+              v.z -= (15 + surgeZ * 0.5) * B;
+              if (v.z < -7) v.alive = false;
+            }
+            f.lights = [{p:[-1.6,-0.6,0],r:0.7,col:"#48ccff",a:0.6},{p:[1.6,-0.6,0],r:0.7,col:"#48ccff",a:0.6},{p:[0,0,0.7],r:0.6,col:"#ff942a",a:0.7}];
+            break;
+          }
           case "gunner":
           case "drone": {
             let P = v.kind === "gunner", midHold = v.cruiser && this.mid === v;
@@ -5142,6 +5188,33 @@ var hA = class {
       }
       { let j = 0, es = this.ents; for (let i = 0; i < es.length; i++) if (es[i].alive) es[j++] = es[i]; es.length = j; }
     }
+    flakShrapnel(x, y0, z, tell) {
+      this.burst([x,y0,z], "#ff942a", 22, 6, 0.7);
+      this.shockwave([x,y0,z], "#ff942a", 3.2, 0.35);
+      this.sfx.play("boom", 0.55, 1.2, 0.05);
+      // Seven separate, non-homing fragments, with a gap between each trajectory.
+      for (let n = 0; n < 7; n++) {
+        const a = n * Math.PI * 2 / 6;
+        const spread = n === 6 ? 0 : 5;
+        this.addBolt(false, [x,y0,z], [Math.cos(a)*spread, Math.sin(a)*spread, -18], 9, 0.17, tell, "flak shrapnel");
+        const b = this.bolts[this.bolts.length-1];
+        b.inst.lights = [{p:[0,0,0],r:0.6,col:"#ff942a",a:0.8}];
+      }
+    }
+    flakEarlyBlast(e) {
+      if (e.kind !== "flak" || e.state !== "tell" || e.flakDetonated) return;
+      e.flakDetonated = true;
+      this.burst([e.x,e.y,e.z], "#ff942a", 28, 7, 0.8);
+      this.shockwave([e.x,e.y,e.z], "#ff942a", 5, 0.4);
+      this.popup("FLAK CHAIN", [e.x,e.y+1,e.z], "#ffbd65", 18);
+      // Snapshot prevents recursive chain explosions from mutating the traversal.
+      for (const other of [...this.ents]) {
+        if (!other.alive || other === e || ["rock","ring","crate"].includes(other.kind)) continue;
+        if (hyp(other.x-e.x, other.y-e.y, other.z-e.z) > 5) continue;
+        other.hp -= 8; other.inst.flash = 1;
+        if (other.hp <= 0) this.destroyEnt(other, false, false);
+      }
+    }
     updateBolts(B) {
       let RK = null;
       for (let q of this.ents) q.alive && q.kind === "rock" && q.z > -1 && q.z < 62 && (RK || (RK = [])).push(q);
@@ -5156,6 +5229,14 @@ var hA = class {
           let cd = this.candidates()[0];
           cd && (A.target = cd.t);
         }
+        if (A.flakShell && !A.friendly && A.flakTime <= B + 1e-9 && A.life > 0) {
+          const travel = Math.max(0, A.flakTime);
+          A.x += A.vx * travel; A.y += A.vy * travel; A.z += A.vz * travel;
+          A.life = 0;
+          this.flakShrapnel(A.x, A.y, A.z, A.tell);
+          continue;
+        }
+        if (A.flakShell && !A.friendly) A.flakTime -= B;
         if (A.x += A.vx * B, A.y += A.vy * B, A.z += A.vz * B, A.life -= B, !A.friendly && !A.nmDone && A.pz > 0 && A.z <= 0) {
           A.nmDone = true;
           let tt = A.pz / Math.max(1e-6, A.pz - A.z), xs = A.px + (A.x - A.px) * tt, ys = A.py + (A.y - A.py) * tt, dd = hyp(xs - this.player.x, ys - this.player.y);
@@ -5208,6 +5289,7 @@ var hA = class {
         return sp;
       };
       if (e.kind === "rock" || e.kind === "crate" || e.kind === "ring") return set(1, [e.x, e.y, e.z, e.r]);
+      if (e.kind === "flak") return set(3, [e.x, e.y, e.z, 0.75], [e.x - 1.3, e.y - 0.35, e.z, 0.45], [e.x + 1.3, e.y - 0.35, e.z, 0.45]);
       if (e.kind === "mine") return set(1, [e.x, e.y, e.z, 0.72]);
       if (e.kind === "rocket") return set(3, [e.x, e.y, e.z - 0.65, e.r], [e.x, e.y, e.z, e.r], [e.x, e.y, e.z + 0.75, e.r]);
       if (e.kind === "seeker") return set(3, [e.x, e.y, e.z, 0.64], [e.x - 0.56, e.y, e.z, 0.4], [e.x + 0.56, e.y, e.z, 0.4]);
@@ -5231,6 +5313,7 @@ var hA = class {
     crashEnt(e, ix = 0, iy = 0, iz = 0, label = "", sc = 0) {
       if (!e || !e.alive) return;
       e.alive = false;
+      this.flakEarlyBlast(e);
       e.kite && this.snapKiteTether(e);
       if (e.cruiser || e.ace) {
         this.score += e.bonus, this.popup(`${e.title} down +${e.bonus}`, [e.x, e.y, e.z - 3], "#ffe1a8", 24), this.burst([e.x, e.y, e.z], "#ffb066", 60, 11, 1.4), this.burst([e.x, e.y, e.z], y, 30, 8, 1.2), this.shake(10), this.sfx.play("boombig", 0.9, 1), this.flashScreen(255, 220, 160, 0.35), e.heal && (this.player.hull = Math.min(this.player.max, this.player.hull + e.heal)), e.coins && this.mode === "sector" && this.awardCoins(e.coins), e.pick && (this.pickT = 1.6), this.mid === e && (this.mid = null);
@@ -5260,7 +5343,10 @@ var hA = class {
       { let j = 0, ws = this.wrecks; for (let i = 0; i < ws.length; i++) if (ws[i].life > 0) ws[j++] = ws[i]; ws.length = j; }
     }
     destroyEnt(B, A = false, C2 = false) {
-      if (B.alive = false, B.kite && this.snapKiteTether(B), B.kind === "crate") {
+      if (!B.alive) return;
+      B.alive = false;
+      this.flakEarlyBlast(B);
+      if (B.kite && this.snapKiteTether(B), B.kind === "crate") {
         this.crateTaken(B);
         return;
       }
@@ -6464,6 +6550,15 @@ var hA = class {
           let wv = Math.min(1, e.st / e.tellDur), hot = wv > 0.72, pul = 0.55 + 0.45 * Math.sin(e.st * (hot ? 26 : 16));
           A.save(), A.strokeStyle = hot ? `rgba(255,213,138,${0.65 + 0.35 * pul})` : `rgba(198,245,66,${0.48 + 0.36 * pul})`, A.lineWidth = (hot ? 2.6 : 1.8) * P, A.beginPath(), A.arc(o.sx, o.sy, Math.max(13 * P, 0.85 * o.s), -Math.PI / 2, -Math.PI / 2 + wv * Math.PI * 2), A.stroke(), A.restore();
         }
+      }
+      for (const e of this.ents) if (e.alive && e.kind === "flak" && e.state === "tell") {
+        const q = B.project(e.flakX, e.flakY, 9);
+        if (!q.ok) continue;
+        const rad = Math.max(16 * P, 2.7 * q.s), progress = Math.min(1, e.st / e.tellDur);
+        A.save(); A.strokeStyle = "rgba(255,145,42,0.9)"; A.lineWidth = 2.5 * P;
+        A.setLineDash([7 * P, 5 * P]); A.beginPath(); A.arc(q.sx,q.sy,rad,0,Math.PI*2); A.stroke(); A.setLineDash([]);
+        A.beginPath(); A.arc(q.sx,q.sy,rad+5*P,-Math.PI/2,-Math.PI/2+progress*Math.PI*2); A.stroke();
+        A.textAlign="center"; A.font=`700 ${12*P}px ${gB}`; A.fillStyle="#ffd299"; A.fillText("FLAK · DODGE",q.sx,q.sy-rad-10*P); A.restore();
       }
       if (!w.dead) {
         let t = B.project(w.x, w.y, 16);

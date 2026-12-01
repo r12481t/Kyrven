@@ -1,20 +1,12 @@
-# Enemy #2: Flak Tripod — visual design start
+# Enemy #2: Flak Tripod — Quarantine Sentry
 
-## Role
-A Chapter 1 quarantine perimeter sentry that briefly denies a visible pocket of airspace. Its silhouette and warning must read differently from the Tether Kite's long horizontal cable.
+## Visual direction
+Based on the supplied reference: a shallow bone-colored radar dome over a dark slate frame, an exposed orange front drum, three splayed supports and cyan hover lights. An orange target ring and progress arc mark the locked burst position during the warning. The in-game mesh is an interpretation of the reference; visual readability still needs an in-browser playtest.
 
-## Shape and palette
-- A compact central flak drum under a low, armored radar dome; three widely spaced struts form a clear triangular outline.
-- Bone-colored shoulder gussets over a dark slate frame, with small cyan hover lights at the elbows. The drum is the brightest focal point.
-- Keep the drum visible from the player's forward approach, not hidden behind the legs. Use a broad silhouette rather than thin, easily lost linework.
+## Implemented behavior
+- Two scripted appearances in Chapter 1, rather than an entry in the procedural spawn pools. The sentry approaches and holds at mid-range.
+- It locks the player's position and warns for 1.5 seconds (1.8 on Chill), then launches a visible shell to the marked position. The shell bursts into seven separate non-homing fragments.
+- Destroying the sentry during its warning triggers an early blast at the sentry, damaging nearby enemies within five units. Destroying it at other times does not trigger the chain.
+- The shell can be intercepted or deflected before bursting. The fragments use the existing enemy-projectile collision and roll systems.
 
-## State language
-1. **Idle:** cyan gyro ring and thrusters, with a slow counter-rotation.
-2. **Telegraph:** the drum turns amber and a distinct, outlined orange ring marks the intended burst zone before the shot. Do not rely on color alone: pulse and expand the ring.
-3. **Burst:** a short-lived, bounded orange shrapnel cloud; the warning zone and damaging area should match.
-4. **Destroyed:** the drum breaks apart and the three struts lose their hover lights.
-
-## Gameplay direction to prototype
-The sentry holds at mid-range and telegraphs a localized burst, inviting a lateral dodge or boost. Shooting the exposed drum during the warning could cancel or detonate the shot early. Timing, damage, interactions with other enemies, visual readability and accessibility need playtesting before integration.
-
-This is a design start, not an implemented enemy or a finalized balance specification.
+Timing, damage, visuals and encounter density remain subject to actual gameplay testing.

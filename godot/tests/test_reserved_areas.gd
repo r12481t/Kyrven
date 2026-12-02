@@ -4,7 +4,7 @@ var failed := false
 func _initialize() -> void:
 	var zones = Areas.new()
 	_check(zones.load_file().ok and zones.areas.is_empty(), "no invented reserved areas")
-	zones.areas = [{"latitude": 0.0, "longitude": deg_to_rad(179.999), "radius": 100.0}]
+	zones.areas.append({"latitude": 0.0, "longitude": deg_to_rad(179.999), "radius": 100.0})
 	_check(zones.contains(0.0, deg_to_rad(179.999), 0.0), "center excluded")
 	_check(zones.contains(0.0, deg_to_rad(-179.999), 150.0), "footprint overlaps across dateline")
 	_check(not zones.contains(0.0, deg_to_rad(-179.999), 0.0), "outside boundary permitted")

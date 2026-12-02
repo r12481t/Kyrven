@@ -1,0 +1,31 @@
+extends RefCounted
+## Unreviewed map extraction, NOT an authoritative cartographic projection.
+## Independent of settlement seed. Back hemisphere and polar margins are ocean.
+const Texture = preload("res://assets/world/map-prototype.png")
+const Geo = preload("res://scripts/planet_coordinates.gd")
+var image: Image = Texture.get_image()
+
+# Bilinear interpolation with longitude wrap and latitude clamp.
+func _sample(latitude: float, longitude: float) -> Color:
+	var u := fposmod(longitude + PI, TAU) / TAU * float(image.get_width())
+	var v := (0.5 - clampf(latitude, -PI / 2.0, PI / 2.0) / PI) * float(image.get_height() - 1)
+	var x0 := posmod(floori(u), image.get_width())
+	var x1 := posmod(x0 + 1, image.get_width())
+	var y0 := clampi(floori(v), 0, image.get_height() - 1)
+	var y1 := mini(y0 + 1, image.get_height() - 1)
+	var fx := u - floorf(u)
+	var fy := v - floorf(v)
+	return image.get_pixel(x0, y0).lerp(image.get_pixel(x1, y0), fx).lerp(image.get_pixel(x0, y1).lerp(image.get_pixel(x1, y1), fx), fy)
+
+func height(latitude: float, longitude: float) -> float:
+	var pixel := _sample(latitude, longitude)
+	# Ocean is at sea level; elevation is illustrative, not measured topography.
+	return (80.0 + pixel.r * 1100.0) * smoothstep(0.2, 0.8, pixel.g)
+
+func sample(latitude: float, longitude: float) -> Dictionary:
+	var pixel := _sample(latitude, longitude)
+	var offset := 100.0 / Geo.RADIUS_METERS
+	var ns := (height(latitude + offset, longitude) - height(latitude - offset, longitude)) / 200.0
+	var cos_lat := maxf(0.01, absf(cos(latitude)))
+	var ew := (height(latitude, longitude + offset / cos_lat) - height(latitude, longitude - offset / cos_lat)) / 200.0
+	return {"height": height(latitude, longitude), "land": pixel.g >= 0.5, "slope_degrees": rad_to_deg(atan(sqrt(ns * ns + ew * ew)))}

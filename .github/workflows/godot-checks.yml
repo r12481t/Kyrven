@@ -44,6 +44,16 @@ jobs:
             while IFS= read -r line; do echo "::error::$line"; done < /tmp/world.log
           fi
           exit "$result"
+      - name: Test prototype map sampler
+        run: |
+          set +e
+          /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_world_map.gd > /tmp/world-map.log 2>&1
+          result=$?
+          cat /tmp/world-map.log
+          if [ "$result" -ne 0 ]; then
+            while IFS= read -r line; do echo "::error::$line"; done < /tmp/world-map.log
+          fi
+          exit "$result"
       - name: Test world save slots
         run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_world_slots.gd
       - name: Test obstacle collision

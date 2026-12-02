@@ -44,6 +44,8 @@ jobs:
             while IFS= read -r line; do echo "::error::$line"; done < /tmp/world.log
           fi
           exit "$result"
+      - name: Test obstacle collision
+        run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_obstacle_collision.gd
       - name: Test world sandbox integration
         run: |
           set +e

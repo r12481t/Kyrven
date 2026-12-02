@@ -5,6 +5,7 @@ const Geo = preload("res://scripts/planet_coordinates.gd")
 const Stream = preload("res://scripts/terrain_stream.gd")
 const Generator = preload("res://scripts/settlement_generator.gd")
 const Landing = preload("res://scripts/landing_assist.gd")
+const ObstacleCollision = preload("res://scripts/obstacle_collision.gd")
 const SeedStore = preload("res://scripts/world_seed.gd")
 const ORIGIN_LAT := 0.0
 const ORIGIN_LON := 0.0
@@ -60,6 +61,7 @@ func _physics_process(delta: float) -> void:
 				status_message = "Landed · increase throttle or lift to take off"
 		craft.position = flight.position
 	else:
+		_resolve_building_collision(old_position)
 		_keep_above_surface()
 	var pressed := false
 	for id in Input.get_connected_joypads():
@@ -114,7 +116,7 @@ func _build_settlement(key: Vector2i) -> void:
 		var frame := Basis.looking_at(Vector3.RIGHT if absf(up.dot(Vector3.FORWARD)) > 0.99 else Vector3.FORWARD, up)
 		node.basis = frame.rotated(up, spec.rotation)
 		add_child(node)
-		list.append({"node": node, "base": base, "radius": float(spec.radius)})
+		list.append({"node": node, "base": base, "radius": float(spec.radius), "height": float(spec.building_height), "up": up})
 	buildings[key] = list
 
 func _surface_up(lat: float, lon: float) -> Vector3:
@@ -136,6 +138,23 @@ func _is_landing_clear(point: Vector3, up: Vector3) -> bool:
 			if horizontal.length() < float(item.radius) + SHIP_RADIUS:
 				return false
 	return true
+
+func _resolve_building_collision(previous: Vector3) -> void:
+	var nearest := 1.0
+	var collided := false
+	for list in buildings.values():
+		for item in list:
+			var up: Vector3 = item.get("up", Vector3.UP)
+			var hit: float = ObstacleCollision.first_hit(previous, flight.position, item.base, up, item.radius, item.get("height", 0.0), SHIP_RADIUS)
+			if hit >= 0.0 and hit <= nearest:
+				nearest = hit
+				collided = true
+	if collided:
+		flight.position = previous.lerp(flight.position, maxf(0.0, nearest - 0.001))
+		flight.velocity = Vector3.ZERO
+		flight.throttle = 0.0
+		craft.position = flight.position
+		status_message = "Obstacle contact"
 
 func _request_landing() -> void:
 	if assist.active:

@@ -56,6 +56,8 @@ jobs:
           exit "$result"
       - name: Test world save slots
         run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_world_slots.gd
+      - name: Test cloud placement
+        run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_cloud_field.gd
       - name: Test reserved areas
         run: |
           set +e

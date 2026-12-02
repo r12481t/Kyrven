@@ -3,6 +3,7 @@ extends "res://scripts/flight_scene.gd"
 ## implemented; the sphere and settlements are explicitly temporary.
 const Geo = preload("res://scripts/planet_coordinates.gd")
 const Stream = preload("res://scripts/terrain_stream.gd")
+const CloudField = preload("res://scripts/cloud_field.gd")
 const Tiles = preload("res://scripts/terrain_tiles.gd")
 const TileMesh = preload("res://scripts/terrain_mesh.gd")
 const Generator = preload("res://scripts/settlement_generator.gd")
@@ -22,6 +23,7 @@ var spawn_lat := 0.0
 var spawn_lon := 0.0
 var spawn_height := 20.0
 var stream: Node3D
+var cloud_field: Node3D
 var assist = Landing.new()
 var reserved = Reserved.new()
 var world_seed := 0
@@ -44,11 +46,8 @@ func _ready() -> void:
 			if child.is_in_group("reference_grid"):
 				child.visible = false
 			elif child.is_in_group("reference_cloud"):
-				# Keep the original faceted assets; avoid burying the old test
-				# placements underneath the new mapped terrain.
-				var ground: Dictionary = _ground_at(child.position)
-				if ground.valid:
-					child.position.y = ground.point.y + 90.0 + clampf(child.position.y + 38.0, 0.0, 80.0)
+				# The streamed field uses the same original faceted assets.
+				child.visible = false
 	spawn_lat = origin_lat
 	spawn_lon = origin_lon
 	spawn_height = origin_height
@@ -85,6 +84,11 @@ func _ready() -> void:
 	stream.material = ground_material
 	stream.terrain = terrain
 	stream.set_origin(origin_lat, origin_lon, origin_height)
+	if terrain != null:
+		cloud_field = CloudField.new()
+		add_child(cloud_field)
+		cloud_field.terrain = terrain
+		cloud_field.set_origin(origin_lat, origin_lon, origin_height)
 	_update_world()
 	_build_world_controls()
 
@@ -160,7 +164,7 @@ func _rebase_to(latitude: float, longitude: float, height: float) -> void:
 			item.node.queue_free()
 	buildings.clear()
 	for child in get_children():
-		if child is Node3D and child != craft and child != stream and not child.is_queued_for_deletion():
+		if child is Node3D and child != craft and child != stream and child != cloud_field and not child.is_queued_for_deletion():
 			child.position = rotation * child.position + translation
 			child.basis = rotation * child.basis
 	for index in course_positions.size():
@@ -174,6 +178,8 @@ func _rebase_to(latitude: float, longitude: float, height: float) -> void:
 	origin_lon = longitude
 	origin_height = height
 	stream.set_origin(latitude, longitude, height)
+	if cloud_field != null:
+		cloud_field.set_origin(latitude, longitude, height)
 	_update_world()
 
 func _update_world() -> void:
@@ -182,6 +188,8 @@ func _update_world() -> void:
 	var geo: Dictionary = Geo.from_local(flight.position, origin_lat, origin_lon, origin_height)
 	if not geo.ok:
 		return
+	if cloud_field != null:
+		cloud_field.update_field(geo.latitude, geo.longitude)
 	stream.plan(geo.latitude, geo.longitude, 1)
 	stream.build_pending(1)
 	for key in buildings.keys():

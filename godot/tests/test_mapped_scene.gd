@@ -14,10 +14,12 @@ func _run() -> void:
 	var slots = load("res://scripts/world_slots.gd").new()
 	_check(slots.load_slot("ci_map_sandbox").seed == slot_seed, "sandbox uses persisted slot seed")
 	_check(scene._ground_at(Vector3.ZERO).valid, "test spawn is on mapped land")
-	for child in scene.get_children():
-		if child.is_in_group("reference_cloud"):
-			var surface: Dictionary = scene._ground_at(child.position)
-			_check(child.position.y - surface.point.y > 80.0, "original cloud mesh stays above terrain")
+	_check(scene.cloud_field != null and scene.cloud_field.batches.size() == 6, "original faceted clouds are streamed")
+	var cloud_count := 0
+	for batch in scene.cloud_field.batches:
+		_check(batch.mesh != null, "original cloud mesh available")
+		cloud_count += batch.instance_count
+	_check(cloud_count == 72, "nearby cloud instances are populated")
 	_check(scene._sample_settlement_terrain(0.0, deg_to_rad(170.0)).land == false, "settlement sites reject ocean")
 	_check(scene._sample_settlement_terrain(scene.origin_lat, scene.origin_lon).land, "mapped spawn supports terrain site sampling")
 	_check(absf(scene._ground_at(Vector3.ZERO).point.y + 20.0) < 0.1, "terrain height matches spawn")

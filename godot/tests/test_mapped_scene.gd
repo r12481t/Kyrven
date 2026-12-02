@@ -4,9 +4,15 @@ func _initialize() -> void:
 	call_deferred("_run")
 func _run() -> void:
 	OS.set_environment("KYRVEN_MAP_PROTOTYPE", "1")
+	OS.set_environment("KYRVEN_WORLD_SLOT", "ci_map_sandbox")
+	var slot_path := ProjectSettings.globalize_path("user://world_slots/ci_map_sandbox.cfg")
+	DirAccess.remove_absolute(slot_path)
 	var scene = load("res://world_test.tscn").instantiate()
 	root.add_child(scene)
 	_check(scene.terrain != null, "map sampler attached")
+	var slot_seed: int = scene.world_seed
+	var slots = load("res://scripts/world_slots.gd").new()
+	_check(slots.load_slot("ci_map_sandbox").seed == slot_seed, "sandbox uses persisted slot seed")
 	_check(scene._ground_at(Vector3.ZERO).valid, "test spawn is on mapped land")
 	_check(absf(scene._ground_at(Vector3.ZERO).point.y + 20.0) < 0.1, "terrain height matches spawn")
 	var ground: Dictionary = scene._ground_at(Vector3.ZERO)
@@ -16,6 +22,8 @@ func _run() -> void:
 	_check(arrays[Mesh.ARRAY_VERTEX].size() > 0, "mapped terrain mesh generated")
 	scene.queue_free()
 	OS.unset_environment("KYRVEN_MAP_PROTOTYPE")
+	OS.unset_environment("KYRVEN_WORLD_SLOT")
+	DirAccess.remove_absolute(slot_path)
 	if not failed:
 		print("Mapped sandbox tests passed")
 	quit(1 if failed else 0)

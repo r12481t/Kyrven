@@ -8,6 +8,7 @@ const Landing = preload("res://scripts/landing_assist.gd")
 const ObstacleCollision = preload("res://scripts/obstacle_collision.gd")
 const DraftMap = preload("res://scripts/world_map_prototype.gd")
 const SeedStore = preload("res://scripts/world_seed.gd")
+const WorldSlots = preload("res://scripts/world_slots.gd")
 var origin_lat := 0.0
 var origin_lon := 0.0
 var origin_height := 20.0
@@ -37,7 +38,20 @@ func _ready() -> void:
 	spawn_lat = origin_lat
 	spawn_lon = origin_lon
 	spawn_height = origin_height
-	var seed_result: Dictionary = SeedStore.new().load_or_create()
+	var seed_result: Dictionary
+	var slot := OS.get_environment("KYRVEN_WORLD_SLOT")
+	if slot.is_empty():
+		seed_result = SeedStore.new().load_or_create()
+	else:
+		var slots = WorldSlots.new()
+		# Validation happens before any filesystem access. Never recreate a
+		# present but invalid or unreadable slot.
+		if not slots._valid_slot(slot):
+			seed_result = {"ok": false, "error": "Invalid slot name"}
+		elif FileAccess.file_exists(slots._path(slot)):
+			seed_result = slots.load_slot(slot)
+		else:
+			seed_result = slots.create_random(slot)
 	if seed_result.ok:
 		world_seed = seed_result.seed
 	else:

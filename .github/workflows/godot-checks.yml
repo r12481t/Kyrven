@@ -20,5 +20,7 @@ jobs:
         run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --editor --import
       - name: Test free-flight foundation
         run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_flight.gd
+      - name: Exercise flight scene input
+        run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_scene.gd
       - name: Start flight scene headlessly
         run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --quit-after 120

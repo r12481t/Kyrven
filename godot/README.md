@@ -11,3 +11,7 @@ godot --path godot
 ```
 
 GitHub Actions runs these checks on all branches. GitHub Actions also exports a debug Android APK after the checks pass, for each branch and pull request. For push builds, download the APK directly from the corresponding GitHub pre-release; pull-request runs also retain a ZIP artifact. The APK contains the Godot flight test only, not the old HTML game. It is debug-signed with a temporary key, for testing only; reinstalls from different runs may require uninstalling the prior build. Separate ARM64 and 32-bit ARM (ARMv7) test APKs are provided; x86 emulators are not included. The package ID is provisional. Mobile controls still require physical-device playtesting.
+
+## Planet foundation (not playable yet)
+
+An experimental planet math module supplies a seed-independent spherical height function, surface normals, seed-dependent settlement center candidates, reserved-area exclusion, and preliminary landing eligibility checks. Its radius, terrain shape and thresholds are placeholders, not a final map or approved visual direction. A separate prototype seed file persists one seed; it is not a campaign save or multiple save slots. The flight scene does not yet render or collide with the planet, generate buildings, use the seed, or execute landing. Reservation locations are intentionally not specified. Further work must connect these systems, handle obstacle clearance, design save slots and validate scale, visuals and controls on devices. Run `godot --headless --path godot --script res://tests/test_planet.gd` for foundation checks.

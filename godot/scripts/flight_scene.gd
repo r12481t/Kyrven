@@ -146,6 +146,7 @@ func _build_clouds() -> void:
 		var size := random.randf_range(3.2, 8.4)
 		cloud.scale = Vector3(size * 1.4, size * 0.65, size * 1.15)
 		cloud.rotation.y = random.randf_range(0.0, TAU)
+		cloud.add_to_group("reference_cloud")
 		add_child(cloud)
 
 func _add_grid_line(pos: Vector3, size: Vector3, material: Material) -> void:

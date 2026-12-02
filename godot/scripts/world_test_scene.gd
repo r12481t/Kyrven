@@ -43,6 +43,12 @@ func _ready() -> void:
 		for child in get_children():
 			if child.is_in_group("reference_grid"):
 				child.visible = false
+			elif child.is_in_group("reference_cloud"):
+				# Keep the original faceted assets; avoid burying the old test
+				# placements underneath the new mapped terrain.
+				var ground: Dictionary = _ground_at(child.position)
+				if ground.valid:
+					child.position.y = ground.point.y + 90.0 + clampf(child.position.y + 38.0, 0.0, 80.0)
 	spawn_lat = origin_lat
 	spawn_lon = origin_lon
 	spawn_height = origin_height

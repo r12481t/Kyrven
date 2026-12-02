@@ -10,6 +10,7 @@ func _run() -> void:
 	key.physical_keycode = KEY_SHIFT
 	key.pressed = true
 	Input.parse_input_event(key)
+	await process_frame
 	for i in 60:
 		scene._physics_process(1.0 / 60.0)
 	var release := InputEventKey.new()

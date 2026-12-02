@@ -73,7 +73,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/apk"
           /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --editor --import
           set +e
-          /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --export-debug 'Android Flight Test' "$RUNNER_TEMP/apk/kyrven-flight-test.apk" > /tmp/export.log 2>&1
+          /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --verbose --path godot --export-debug 'Android Flight Test' "$RUNNER_TEMP/apk/kyrven-flight-test.apk" > /tmp/export.log 2>&1
           result=$?
           set -e
           cat /tmp/export.log

@@ -140,7 +140,7 @@ func _ground_at(position: Vector3) -> Dictionary:
 	var surface_height: float = terrain.height(geo.latitude, geo.longitude) if terrain != null else 0.0
 	var normal: Vector3 = terrain.normal(geo.latitude, geo.longitude, origin_lat, origin_lon, origin_height) if terrain != null else up
 	var is_land: bool = terrain.sample(geo.latitude, geo.longitude).land if terrain != null else true
-	return {"valid": is_land, "point": Geo.to_local(geo.latitude, geo.longitude, surface_height, origin_lat, origin_lon, origin_height), "normal": normal, "up": up}
+	return {"valid": true, "land": is_land, "point": Geo.to_local(geo.latitude, geo.longitude, surface_height, origin_lat, origin_lon, origin_height), "normal": normal, "up": up}
 
 func _is_landing_clear(point: Vector3, up: Vector3) -> bool:
 	for list in buildings.values():
@@ -175,7 +175,11 @@ func _request_landing() -> void:
 		return
 	if assist.landed:
 		return
-	var result: Dictionary = assist.request(flight.position, flight.velocity, _ground_at(flight.position), _is_landing_clear)
+	var ground: Dictionary = _ground_at(flight.position)
+	if not ground.get("land", false):
+		status_message = "Cannot land on water"
+		return
+	var result: Dictionary = assist.request(flight.position, flight.velocity, ground, _is_landing_clear)
 	status_message = "Landing assist active" if result.ok else str(result.reason)
 
 func _keep_above_surface() -> void:

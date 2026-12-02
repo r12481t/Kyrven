@@ -24,6 +24,25 @@ func _initialize() -> void:
 	var inverse: Basis = Geo.frame_rotation(-0.2, -0.7, 0.3, 0.5)
 	var direction := Vector3(0.2, -0.4, 0.8).normalized()
 	_check((inverse * (rotation * direction)).distance_to(direction) < 0.00001, "local frame rotation round trip")
+	# Reframe a nearby point across the date line and compare with a direct
+	# coordinate conversion. This catches rotation direction/handedness bugs.
+	var old_lat := deg_to_rad(25.0)
+	var old_lon := deg_to_rad(179.99)
+	var new_lat := deg_to_rad(25.01)
+	var new_lon := deg_to_rad(-179.99)
+	var test_lat := deg_to_rad(25.012)
+	var test_lon := deg_to_rad(-179.985)
+	var old_point: Vector3 = Geo.to_local(test_lat, test_lon, 80.0, old_lat, old_lon, 100.0)
+	var shift: Vector3 = Geo.to_local(old_lat, old_lon, 100.0, new_lat, new_lon, 40.0)
+	var reframed: Vector3 = Geo.frame_rotation(old_lat, old_lon, new_lat, new_lon) * old_point + shift
+	var direct: Vector3 = Geo.to_local(test_lat, test_lon, 80.0, new_lat, new_lon, 40.0)
+	_check(reframed.distance_to(direct) < 0.05, "rebase agrees with direct conversion across date line")
+	var traveled_lon := 0.0
+	for i in 4000:
+		var traveled: Dictionary = Geo.from_local(Vector3(10000, 0, 0), 0.0, traveled_lon)
+		traveled_lon = traveled.longitude
+	var expected_lon: float = Geo.wrap_longitude(4000.0 * atan2(10000.0, Geo.RADIUS_METERS))
+	_check(absf(Geo.wrap_longitude(traveled_lon - expected_lon)) < 0.000001, "repeated local rebase crosses around globe")
 	_check(Tiles.tile_for(0.0, -PI) == Tiles.tile_for(0.0, PI), "tiles wrap at dateline")
 	_check(Tiles.tile_for(PI / 2.0, 0.0).y == Tiles.LAT_ROWS - 1, "north pole is in last row")
 	var neighbors: Array[Vector2i] = Tiles.neighborhood(Vector2i(0, 5), 1)

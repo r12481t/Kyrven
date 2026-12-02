@@ -10,6 +10,7 @@ func _run() -> void:
 	var scene = load("res://world_test.tscn").instantiate()
 	root.add_child(scene)
 	_check(scene.terrain != null, "map sampler attached")
+	_check((scene.craft.get_child(0) as Camera3D).far >= 20000.0, "camera reaches nearby terrain tiles")
 	var slot_seed: int = scene.world_seed
 	var slots = load("res://scripts/world_slots.gd").new()
 	_check(slots.load_slot("ci_map_sandbox").seed == slot_seed, "sandbox uses persisted slot seed")

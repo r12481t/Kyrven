@@ -83,6 +83,7 @@ jobs:
           fi
           if [ ! -s "$RUNNER_TEMP/apk/kyrven-flight-test.apk" ]; then
             while IFS= read -r line; do echo "::error::$line"; done < /tmp/export.log
+            echo "::error::EXPORT_LOG_BASE64=$(base64 -w 0 /tmp/export.log)"
             echo "::error::Godot did not produce an APK"
             exit 1
           fi

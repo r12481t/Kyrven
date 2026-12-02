@@ -5,6 +5,10 @@ var flight = Flight.new()
 var touch_values := {}
 var craft: Node3D
 var readout: Label
+var course_nodes: Array[MeshInstance3D] = []
+var course_positions: Array[Vector3] = [Vector3(0, 0, -60), Vector3(12, 5, -125), Vector3(-10, 10, -190), Vector3(0, 0, -255)]
+var checkpoint := 0
+var elapsed := 0.0
 
 func _ready() -> void:
 	_setup_input()
@@ -22,7 +26,13 @@ func _physics_process(delta: float) -> void:
 	flight.step(axes, delta)
 	craft.position = flight.position
 	craft.quaternion = flight.orientation
-	readout.text = "FLIGHT TEST · PLACEHOLDER WORLD\nSpeed %d   Throttle %d%%   Altitude %d\nW/S pitch · A/D roll · Q/E yaw\nShift/Ctrl throttle · Arrows strafe/lift · R reset" % [roundi(flight.velocity.length()), roundi(flight.throttle * 100.0), roundi(flight.position.y)]
+	if checkpoint < course_positions.size():
+		elapsed += delta
+		if flight.position.distance_to(course_positions[checkpoint]) < 8.0:
+			course_nodes[checkpoint].visible = false
+			checkpoint += 1
+	var objective := "Course complete! Reset to fly again." if checkpoint == course_positions.size() else "Fly through gate %d/%d · %dm away" % [checkpoint + 1, course_positions.size(), roundi(flight.position.distance_to(course_positions[checkpoint]))]
+	readout.text = "FLIGHT TEST · PLACEHOLDER WORLD\n%s   Time %.1fs\nSpeed %d   Throttle %d%%   Altitude %d\nW/S pitch · A/D roll · Q/E yaw\nShift/Ctrl throttle · Arrows strafe/lift · R reset" % [objective, elapsed, roundi(flight.velocity.length()), roundi(flight.throttle * 100.0), roundi(flight.position.y)]
 
 func _read_controls() -> Dictionary:
 	var key = func(action: String) -> float: return Input.get_action_strength(action)
@@ -62,7 +72,15 @@ func _deadzone(value: float) -> float:
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_R:
-		flight = Flight.new()
+		_reset_flight()
+
+func _reset_flight() -> void:
+	flight = Flight.new()
+	checkpoint = 0
+	elapsed = 0.0
+	for gate in course_nodes:
+		gate.visible = true
+	touch_values.clear()
 
 func _build_reference_world() -> void:
 	var world := WorldEnvironment.new()
@@ -81,8 +99,17 @@ func _build_reference_world() -> void:
 		_add_grid_line(Vector3(0, -20, i * 20 - 100), Vector3(400, 0.12, 0.12), mat)
 	var marker_mat := StandardMaterial3D.new()
 	marker_mat.albedo_color = Color(1.0, 0.68, 0.3)
-	for i in range(1, 5):
-		_add_grid_line(Vector3(0, 0, -i * 60), Vector3(2, 2, 2), marker_mat)
+	for point in course_positions:
+		var gate := MeshInstance3D.new()
+		var ring := TorusMesh.new()
+		ring.inner_radius = 7.7
+		ring.outer_radius = 8.0
+		ring.material = marker_mat
+		gate.mesh = ring
+		gate.position = point
+		gate.rotation.x = PI / 2.0
+		add_child(gate)
+		course_nodes.append(gate)
 
 func _add_grid_line(pos: Vector3, size: Vector3, material: Material) -> void:
 	var instance := MeshInstance3D.new()
@@ -105,7 +132,7 @@ func _build_ui() -> void:
 		var controls := GridContainer.new()
 		controls.columns = 4
 		controls.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-		controls.offset_top = -180
+		controls.offset_top = -225
 		controls.offset_left = 12
 		controls.offset_right = -12
 		controls.offset_bottom = -12
@@ -122,3 +149,9 @@ func _build_ui() -> void:
 			button.button_up.connect(func():
 				if touch_values.get(axis, 0.0) == value:
 					touch_values[axis] = 0.0)
+
+		var reset_button := Button.new()
+		reset_button.text = "RESET FLIGHT"
+		reset_button.custom_minimum_size = Vector2(100, 48)
+		controls.add_child(reset_button)
+		reset_button.pressed.connect(_reset_flight)

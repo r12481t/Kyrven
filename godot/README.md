@@ -1,6 +1,6 @@
 # Kyrven Godot foundation
 
-This is the beginning of the new Godot 4.4.1 / GDScript game, a basic playable flight test scene, not an Android build or a finished game. Its grid and markers are temporary reference visuals; there are no enemies. The existing cockpit, ships, faceted clouds and sky have not yet been ported. Keyboard, gamepad and touch mappings are implemented but need device testing and tuning.
+This is the beginning of the new Godot 4.4.1 / GDScript game, a basic playable flight test scene, not an Android build or a finished game. Its grid and four-gate course are temporary reference visuals; there are no enemies. Fly through each gate in order, then use Reset to try again. The existing cockpit, ships, faceted clouds and sky have not yet been ported. Keyboard, gamepad and touch mappings are implemented but need device testing and tuning.
 
 Run locally with Godot 4.4.1:
 

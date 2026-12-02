@@ -25,6 +25,21 @@ func _run() -> void:
 		printerr("FAIL: touch roll did not rotate craft")
 		quit(1)
 		return
+	scene.touch_values.clear()
+	for point in scene.course_positions:
+		scene.flight.position = point
+		scene.flight.velocity = Vector3.ZERO
+		scene.flight.throttle = 0.0
+		scene._physics_process(1.0 / 60.0)
+	if scene.checkpoint != scene.course_positions.size():
+		printerr("FAIL: course gates did not advance to completion")
+		quit(1)
+		return
+	scene._reset_flight()
+	if scene.checkpoint != 0 or scene.flight.position != Vector3.ZERO or not scene.course_nodes[0].visible:
+		printerr("FAIL: reset did not restore the course")
+		quit(1)
+		return
 	print("Flight scene input tests passed")
 	scene.queue_free()
 	quit(0)

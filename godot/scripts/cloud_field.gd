@@ -75,7 +75,7 @@ func update_field(latitude: float, longitude: float) -> void:
 		var land_height: float = terrain.height(spec.latitude, spec.longitude) if terrain != null else 0.0
 		var p: Vector3 = Geo.to_local(spec.latitude, spec.longitude, land_height + spec.height, origin_lat, origin_lon, origin_height)
 		var basis: Basis = Geo.frame_rotation(spec.latitude, spec.longitude, origin_lat, origin_lon) * Basis(Vector3.UP, spec.angle)
-		basis = basis.scaled_local(Vector3(spec.size * 1.4, spec.size * 0.65, spec.size * 1.15))
+		basis = basis * Basis(Vector3(spec.size * 1.4, 0, 0), Vector3(0, spec.size * 0.65, 0), Vector3(0, 0, spec.size * 1.15))
 		transforms[spec.model].append(Transform3D(basis, p))
 	for i in batches.size():
 		batches[i].instance_count = transforms[i].size()

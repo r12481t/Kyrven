@@ -1,6 +1,8 @@
 extends Node3D
 
 const Flight = preload("res://scripts/flight_model.gd")
+const Cockpit = preload("res://assets/lark-cockpit.glb")
+const CLOUD_MODELS = [preload("res://assets/cloud-101.glb"), preload("res://assets/cloud-202.glb"), preload("res://assets/cloud-303.glb"), preload("res://assets/cloud-404.glb"), preload("res://assets/cloud-505.glb"), preload("res://assets/cloud-606.glb")]
 var flight = Flight.new()
 var touch_values := {}
 var craft: Node3D
@@ -17,8 +19,12 @@ func _ready() -> void:
 	add_child(craft)
 	var camera := Camera3D.new()
 	camera.current = true
-	camera.fov = 75.0
+	camera.fov = 57.0
+	camera.near = 0.05
 	craft.add_child(camera)
+	var cockpit = Cockpit.instantiate()
+	cockpit.position = Vector3(0, -1.55, -4.75)
+	craft.add_child(cockpit)
 	_build_ui()
 
 func _physics_process(delta: float) -> void:
@@ -32,7 +38,7 @@ func _physics_process(delta: float) -> void:
 			course_nodes[checkpoint].visible = false
 			checkpoint += 1
 	var objective := "Course complete! Reset to fly again." if checkpoint == course_positions.size() else "Fly through gate %d/%d · %dm away" % [checkpoint + 1, course_positions.size(), roundi(flight.position.distance_to(course_positions[checkpoint]))]
-	readout.text = "FLIGHT TEST · PLACEHOLDER WORLD\n%s   Time %.1fs\nSpeed %d   Throttle %d%%   Altitude %d\nW/S pitch · A/D roll · Q/E yaw\nShift/Ctrl throttle · Arrows strafe/lift · R reset" % [objective, elapsed, roundi(flight.velocity.length()), roundi(flight.throttle * 100.0), roundi(flight.position.y)]
+	readout.text = "FLIGHT TEST · TEMPORARY SKY\n%s   Time %.1fs\nSpeed %d   Throttle %d%%   Altitude %d\nW/S pitch · A/D roll · Q/E yaw\nShift/Ctrl throttle · Arrows strafe/lift · R reset" % [objective, elapsed, roundi(flight.velocity.length()), roundi(flight.throttle * 100.0), roundi(flight.position.y)]
 
 func _read_controls() -> Dictionary:
 	var key = func(action: String) -> float: return Input.get_action_strength(action)
@@ -92,6 +98,12 @@ func _build_reference_world() -> void:
 	env.ambient_light_energy = 0.8
 	world.environment = env
 	add_child(world)
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-45, -25, 0)
+	sun.light_color = Color(1.0, 0.76, 0.57)
+	sun.light_energy = 1.2
+	add_child(sun)
+	_build_clouds()
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = Color(0.45, 0.58, 0.63)
 	for i in range(-10, 11):
@@ -110,6 +122,20 @@ func _build_reference_world() -> void:
 		gate.rotation.x = PI / 2.0
 		add_child(gate)
 		course_nodes.append(gate)
+
+func _build_clouds() -> void:
+	# Original cloud meshes from the HTML build, placed in world space for free flight.
+	# The sky and lighting here remain temporary until visual comparison is possible.
+	var random := RandomNumberGenerator.new()
+	random.seed = 77
+	for i in 36:
+		var cloud = CLOUD_MODELS[i % CLOUD_MODELS.size()].instantiate()
+		var side := -1.0 if i % 2 == 0 else 1.0
+		cloud.position = Vector3(side * random.randf_range(32.0, 170.0), random.randf_range(-38.0, -17.0) if i % 3 != 0 else random.randf_range(18.0, 42.0), random.randf_range(-300.0, 80.0))
+		var size := random.randf_range(3.2, 8.4)
+		cloud.scale = Vector3(size * 1.4, size * 0.65, size * 1.15)
+		cloud.rotation.y = random.randf_range(0.0, TAU)
+		add_child(cloud)
 
 func _add_grid_line(pos: Vector3, size: Vector3, material: Material) -> void:
 	var instance := MeshInstance3D.new()

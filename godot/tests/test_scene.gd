@@ -6,6 +6,10 @@ func _initialize() -> void:
 func _run() -> void:
 	var scene = load("res://flight_test.tscn").instantiate()
 	root.add_child(scene)
+	if scene.craft.get_child_count() < 2 or scene.CLOUD_MODELS.size() != 6:
+		printerr("FAIL: original cockpit or cloud models missing")
+		quit(1)
+		return
 	if not InputMap.has_action("flight_shift") or InputMap.action_get_events("flight_shift").is_empty():
 		printerr("FAIL: throttle keyboard binding missing")
 		quit(1)

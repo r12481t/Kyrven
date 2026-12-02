@@ -47,7 +47,7 @@ jobs:
       - name: Test world sandbox integration
         run: |
           set +e
-          /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_world_scene.gd > /tmp/world-scene.log 2>&1
+          timeout 45s /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_world_scene.gd > /tmp/world-scene.log 2>&1
           result=$?
           cat /tmp/world-scene.log
           if [ "$result" -ne 0 ]; then

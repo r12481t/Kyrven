@@ -198,6 +198,25 @@ func _ground_at(position: Vector3) -> Dictionary:
 	return {"valid": true, "land": is_land, "point": Geo.to_local(geo.latitude, geo.longitude, surface_height, origin_lat, origin_lon, origin_height), "normal": normal, "up": up}
 
 func _is_landing_clear(point: Vector3, up: Vector3) -> bool:
+	# Do not land while any nearby candidate tile is still unknown, or if seed
+	# persistence failed. Both conditions could hide a building from the check.
+	if stream == null or not stream.pending.is_empty() or not seed_error.is_empty():
+		return false
+	# Check a conservative disk of terrain samples, not only its center. This
+	# is still a prototype approximation, not a physics swept-volume query.
+	var east := up.cross(Vector3.FORWARD)
+	if east.length_squared() < 0.01:
+		east = up.cross(Vector3.RIGHT)
+	east = east.normalized()
+	var north := up.cross(east).normalized()
+	for offset in [Vector3.ZERO, east * SHIP_RADIUS, -east * SHIP_RADIUS, north * SHIP_RADIUS, -north * SHIP_RADIUS]:
+		var surface: Dictionary = _ground_at(point + offset)
+		if not surface.valid or not surface.land:
+			return false
+		if rad_to_deg(acos(clampf(surface.normal.dot(surface.up), -1.0, 1.0))) > Landing.MAX_SLOPE:
+			return false
+		if absf((surface.point - point).dot(up)) > 2.0:
+			return false
 	for list in buildings.values():
 		for item in list:
 			var difference: Vector3 = item.base - point

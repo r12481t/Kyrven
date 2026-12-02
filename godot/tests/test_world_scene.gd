@@ -11,7 +11,11 @@ func _run() -> void:
 	_check(absf(scene._ground_at(Vector3.ZERO).point.y + 20.0) < 0.01, "surface starts below craft")
 	scene.flight.velocity = Vector3.ZERO
 	scene._request_landing()
-	_check(scene.assist.active, "landing request starts")
+	_check(not scene.assist.active, "landing waits for nearby tiles")
+	for i in 12:
+		scene._update_world()
+	scene._request_landing()
+	_check(scene.assist.active, "landing request starts after terrain is loaded")
 	for i in 100:
 		scene._physics_process(0.1)
 	_check(scene.assist.landed, "assisted landing completes")

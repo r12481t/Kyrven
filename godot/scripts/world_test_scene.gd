@@ -167,7 +167,7 @@ func _update_world() -> void:
 				_build_settlement(key)
 
 func _build_settlement(key: Vector2i) -> void:
-	var sample := func(latitude: float, longitude: float): return terrain.sample(latitude, longitude) if terrain != null else {"land": true, "height": 0.0, "slope_degrees": 0.0}
+	var sample := func(latitude: float, longitude: float): return _sample_settlement_terrain(latitude, longitude)
 	# No story areas have been supplied, so none are invented here.
 	var no_reservations := func(_latitude: float, _longitude: float, _radius: float): return false
 	var generated: Array[Dictionary] = Generator.generate(world_seed, key, sample, no_reservations, world_generator_version)
@@ -206,6 +206,30 @@ func _build_settlement(key: Vector2i) -> void:
 		add_child(node)
 		list.append({"node": node, "base": base, "radius": float(spec.radius), "height": collision_height, "up": up})
 	buildings[key] = list
+
+# Settlement clearance is evaluated against the same triangles that render.
+# Four nearby samples conservatively cover the largest prototype footprint.
+func _sample_settlement_terrain(latitude: float, longitude: float) -> Dictionary:
+	if terrain == null:
+		return {"land": true, "height": 0.0, "slope_degrees": 0.0}
+	var center: Dictionary = terrain.sample(latitude, longitude)
+	if not center.land:
+		return center
+	var reference: Dictionary = TileMesh.sample_surface(latitude, longitude, origin_lat, origin_lon, origin_height, terrain)
+	var up := _surface_up(latitude, longitude)
+	var maximum_slope := rad_to_deg(acos(clampf(reference.normal.dot(up), -1.0, 1.0)))
+	var dlat := 14.0 / Geo.RADIUS_METERS
+	var dlon := dlat / maxf(0.01, absf(cos(latitude)))
+	for offset in [Vector2(dlat, 0), Vector2(-dlat, 0), Vector2(0, dlon), Vector2(0, -dlon)]:
+		var lat := latitude + offset.x
+		var lon := longitude + offset.y
+		if not terrain.sample(lat, lon).land:
+			return {"land": false}
+		var surface: Dictionary = TileMesh.sample_surface(lat, lon, origin_lat, origin_lon, origin_height, terrain)
+		if absf((surface.point - reference.point).dot(up)) > 2.0:
+			return {"land": false}
+		maximum_slope = maxf(maximum_slope, rad_to_deg(acos(clampf(surface.normal.dot(up), -1.0, 1.0))))
+	return {"land": true, "height": center.height, "slope_degrees": maximum_slope}
 
 func _surface_up(lat: float, lon: float) -> Vector3:
 	var dlon := Geo.wrap_longitude(lon - origin_lon)

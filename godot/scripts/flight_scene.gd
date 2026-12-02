@@ -155,6 +155,7 @@ func _add_grid_line(pos: Vector3, size: Vector3, material: Material) -> void:
 	mesh.material = material
 	instance.mesh = mesh
 	instance.position = pos
+	instance.add_to_group("reference_grid")
 	add_child(instance)
 
 func _touch_enabled() -> bool:

@@ -36,6 +36,9 @@ func _ready() -> void:
 		origin_lat = deg_to_rad(15.5)
 		origin_lon = deg_to_rad(-61.3)
 		origin_height = TileMesh.sample_surface(origin_lat, origin_lon, origin_lat, origin_lon, 0.0, terrain).point.y + 20.0
+		for child in get_children():
+			if child.is_in_group("reference_grid"):
+				child.visible = false
 	spawn_lat = origin_lat
 	spawn_lon = origin_lon
 	spawn_height = origin_height
@@ -61,7 +64,8 @@ func _ready() -> void:
 	stream = Stream.new()
 	add_child(stream)
 	var ground_material := StandardMaterial3D.new()
-	ground_material.albedo_color = Color(0.32, 0.37, 0.32)
+	ground_material.albedo_color = Color.WHITE if terrain != null else Color(0.32, 0.37, 0.32)
+	ground_material.vertex_color_use_as_albedo = terrain != null
 	ground_material.roughness = 1.0
 	stream.material = ground_material
 	stream.terrain = terrain

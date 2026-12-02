@@ -8,6 +8,7 @@ const SUBDIVISIONS := 16
 static func build(tile: Vector2i, origin_lat: float, origin_lon: float, origin_height: float = 0.0, terrain = null) -> ArrayMesh:
 	var vertices := PackedVector3Array()
 	var normals := PackedVector3Array()
+	var colors := PackedColorArray()
 	var indices := PackedInt32Array()
 	var stride := SUBDIVISIONS + 1
 	for y in stride:
@@ -23,6 +24,8 @@ static func build(tile: Vector2i, origin_lat: float, origin_lon: float, origin_h
 			var north := cos(origin_lat) * sin(lat) - sin(origin_lat) * cos(lat) * cos(dlon)
 			var up := sin(origin_lat) * sin(lat) + cos(origin_lat) * cos(lat) * cos(dlon)
 			normals.append(terrain.normal(lat, lon, origin_lat, origin_lon, origin_height) if terrain != null else Vector3(east, up, -north).normalized())
+			if terrain != null:
+				colors.append(terrain.color(lat, lon))
 	for y in SUBDIVISIONS:
 		for x in SUBDIVISIONS:
 			var a := y * stride + x
@@ -35,6 +38,8 @@ static func build(tile: Vector2i, origin_lat: float, origin_lon: float, origin_h
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = vertices
 	arrays[Mesh.ARRAY_NORMAL] = normals
+	if terrain != null:
+		arrays[Mesh.ARRAY_COLOR] = colors
 	arrays[Mesh.ARRAY_INDEX] = indices
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)

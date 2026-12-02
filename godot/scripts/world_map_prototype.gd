@@ -52,3 +52,12 @@ func normal(latitude: float, longitude: float, origin_lat: float, origin_lon: fl
 	var west := Geo.to_local(latitude, longitude - dlon, height(latitude, longitude - dlon), origin_lat, origin_lon, origin_height)
 	var east := Geo.to_local(latitude, longitude + dlon, height(latitude, longitude + dlon), origin_lat, origin_lon, origin_height)
 	return (east - west).cross(north - south).normalized()
+
+# Temporary visualization only; biome artwork has not yet been authored.
+func color(latitude: float, longitude: float) -> Color:
+	var pixel := _sample(latitude, longitude)
+	var sea := Color(0.08, 0.17, 0.25)
+	var lowland := Color(0.25, 0.30, 0.19)
+	var upland := Color(0.45, 0.43, 0.36)
+	var land := lowland.lerp(upland, smoothstep(0.35, 0.85, pixel.r))
+	return sea.lerp(land, smoothstep(0.2, 0.8, pixel.g))

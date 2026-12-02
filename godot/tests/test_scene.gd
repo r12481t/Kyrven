@@ -6,19 +6,16 @@ func _initialize() -> void:
 func _run() -> void:
 	var scene = load("res://flight_test.tscn").instantiate()
 	root.add_child(scene)
-	var key := InputEventKey.new()
-	key.physical_keycode = KEY_SHIFT
-	key.pressed = true
-	Input.parse_input_event(key)
-	await process_frame
+	if not InputMap.has_action("flight_shift") or InputMap.action_get_events("flight_shift").is_empty():
+		printerr("FAIL: throttle keyboard binding missing")
+		quit(1)
+		return
+	Input.action_press("flight_shift")
 	for i in 60:
 		scene._physics_process(1.0 / 60.0)
-	var release := InputEventKey.new()
-	release.physical_keycode = KEY_SHIFT
-	release.pressed = false
-	Input.parse_input_event(release)
+	Input.action_release("flight_shift")
 	if scene.flight.throttle <= 0.0 or scene.craft.position.z >= 0.0:
-		printerr("FAIL: keyboard throttle did not move scene forward")
+		printerr("FAIL: throttle input action did not move scene forward")
 		quit(1)
 		return
 	scene.touch_values["roll"] = 1.0

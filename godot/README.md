@@ -1,6 +1,6 @@
 # Kyrven Godot foundation
 
-This is the beginning of the new Godot 4.4.1 / GDScript game, a basic playable flight test scene, not an Android build or a finished game. Its grid and four-gate course are temporary reference visuals; there are no enemies. Fly through each gate in order, then use Reset to try again. The original cockpit geometry and faceted cloud meshes have been imported; original cockpit procedural finish textures, cloud lighting, full sky effects and ship assets are not yet ported. The base sky gradient uses the original first-chapter colors; the sky and lighting remain incomplete and need visual comparison. Keyboard, gamepad and touch mappings are implemented but need device testing and tuning.
+This is the beginning of the new Godot 4.4.1 / GDScript game, a basic playable flight test scene, not an Android build or a finished game. Its grid and four-gate course are temporary reference visuals; there are no enemies. Fly through each gate in order, then use Reset to try again. The original cockpit geometry and faceted cloud meshes have been imported; cloud lighting, full sky effects and ship assets are not yet ported. The base sky gradient uses the original first-chapter colors; the sky and lighting remain incomplete and need visual comparison. Keyboard, gamepad and touch mappings are implemented but need device testing and tuning.
 
 Run locally with Godot 4.4.1:
 

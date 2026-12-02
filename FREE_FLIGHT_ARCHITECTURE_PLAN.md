@@ -1,6 +1,8 @@
 # Kyrven: Free Flight and Campaign Architecture Plan
 
-**Status:** Planning draft, not approval to implement. Decisions below reflect the conversation; proposed architecture and milestones are subject to review. The current game remains the baseline until a replacement is approved.
+**Status:** Planning draft. The user has requested that work begin on free movement and game fundamentals; the prototype's controls and scope still need confirmation. Proposed architecture and milestones remain subject to review, and the current game remains the baseline until a replacement is approved.
+
+**Story update:** Read `story/Story_truth_source.txt`, `story/story_script.txt`, and `story/STORY_INTEGRATION_NOTES.md` alongside this plan. The supplied story fixes characters, beats, dialogue and outcomes; the seed places story content rather than changing those elements. Faction information-sharing, timed events, survivor consequences and the cloud-feasibility caveat are specified there. Where earlier general proposals below differ, resolve them with the author rather than silently overriding the story.
 
 ## 1. Vision and agreed direction
 
@@ -15,9 +17,13 @@
 - Campaign intelligence reflects observed equipment, outcomes, combat and flight performance, and specific tactics. Credible reports from encounters, witnesses and communications can spread within and between some factions. Reports are mostly accurate; local reactions can occur in a fight, while broader preparation takes time. Reputation persists across the long story campaign but can decrease gradually after credible reports of weaker performance. Convey its effects through the world, not a numeric reputation meter. Interfering with intelligence is limited to specific missions. Responses can involve tactics and resources, constrained by actual information, communications and available resources.
 - Preserve the user's auto-fire requirement: **auto-fire only when a live enemy is inside the lockhair**. Critical warnings and control instructions must remain visible and understandable. Any redesign of defensive rolls requires discussion.
 
+## Technology direction update
+
+The user chose Godot for the new game and requested no enemies for now. `godot/` starts a GDScript flight foundation; the JavaScript prototype is earlier exploratory work, not the target engine. Preserve the existing cockpit, ship, faceted clouds and sky during the eventual migration. GitHub Actions checks branches containing the workflow and publishes debug flight-test APKs as pre-release assets.
+
 ## 2. Existing baseline and implications
 
-The current game is a browser-based single-file build generated from `code.html` and `audio.json` via `build.py`; the dev and release builds are `dev.html` and `index.html`. Current simulation and rendering assume a predominantly forward-facing rail: for example, movement and projectile spawning in `updatePlayer`, scenery advancement in `stepScenery`, camera setup in `camSet`, enemy behavior in `updateEnts`, and scripted encounters. Existing formations and Tether Kite pairing use programmed behavior; a pretrained enemy neural model was not found in the enemy logic inspected.
+The current game is a browser-based single-file build generated from `code.html` and `audio.json` via `build.py`; the dev and release builds are `dev.html` and `index.html`. Current simulation and rendering assume a predominantly forward-facing rail: for example, movement and projectile spawning in `updatePlayer`, scenery advancement in `stepScenery`, camera setup in `camSet`, enemy behavior in `updateEnts`, and scripted encounters. Existing formations and Tether Kite pairing use programmed behavior. The game also contains embedded neural-network weights and an inference function used by enemy maneuver and seeker logic; its training history and effectiveness have not been established.
 
 Free flight requires coordinated changes to movement, camera, world coordinates, aiming, enemies, collisions and encounter progression. Reusing assets or ideas is possible, but existing behavior should not be presumed compatible. This is a substantial redesign rather than a camera tweak.
 

@@ -1,0 +1,223 @@
+Kyrven Campaign Script
+Dec 2, 2026 · @Barshon\
+This script turns the story bible into missions: five acts, each with required missions, optional missions, and one or more timed events, written so the game can be built from them. Each act has its own tab, and this tab holds everything the acts share.
+How to read this script
+Mission entry. Every mission has the same fields, so they can be scanned and compared:
+• ID and name. A2-04 means Act 2, mission 4.
+• Type and role. One of the types below, and whether it is Chain (runs in order), Open (the player picks the order inside the act), Optional (a side job) or Timed (a warned deadline).
+• Setup, objectives, beats. What the player sees, what they must do, and what happens along the way.
+• Fail. Either Retry (play it again) or Story (the story changes and the campaign goes on). Nothing is lost silently.
+• Saves. Which saved consequence it writes, if any. Only the saved list in the next section persists.
+• Seed. What the seed chooses (location, terrain, route). The people, beats and outcomes never change.
+Order inside an act. Chain missions run in order. Open missions can be taken in any order before the act's gate. Optional missions are open-sky jobs the player can pick up or ignore. No two Chain missions in a row share a type, so the flying keeps changing.
+Mission types.
+Type
+What the player does
+Used for
+Scramble
+Starts cold or under attack and has to turn a bad moment around
+Openings, ambushes, surprises
+Dogfight
+Beats a named wing or ace in open sky
+Commander clashes, rival squads
+Escort
+Keeps a moving group alive on a route
+Evacuations, convoys, shuttles
+Intercept
+Stops something before it arrives
+Couriers, bombers, reinforcements
+Defend
+Holds a place against waves until a clock runs out
+Strips, platforms, settlements
+Strike
+Destroys chosen targets on the ground or in orbit
+Platforms, depots, escorts
+Recon
+Watches, tags and reports without being noticed
+Trails, patrol patterns, targets
+Cloud run
+Flies inside the dense banks where sensors fail
+Skyborn missions, hidden routes
+Rescue
+Finds people or aircraft and gets them out
+Survivors, prisoners, crews
+Chase
+Pursues or flees at speed
+Couriers, escapes, pursuit
+Sabotage
+Disables something precisely, not by blowing it up
+Extraction, comms, fuel
+Survival
+Lasts against an overwhelming force until help or a window arrives
+Low points, ambush clashes
+Duel
+One-on-one against a named character
+Ceren Valdane, rival aces
+Parley
+Talks over the radio while flying: holds fire, answers a challenge, or makes a choice
+Standoffs, briefings, confrontations
+Recover
+Collects cargo, parts or records from a hazardous place and gets out
+Salvage, ledgers, supply runs
+Race
+Flies a timed course against the clock or a rival
+Friendly wagers, tests, memorial flights
+Fixed and seeded. The cast, beats, dialogue and outcomes are the same on every seed. The seed only places things: the airfield site, routes, bank layouts and where squadrons first appear. A mission entry names what its seed chooses.
+Cast
+Seven named leads carry the story, and five supporting characters give the missions faces. Names, roles and fate rules are fixed on every seed.
+Name
+Side
+Role
+Manner
+Fate
+Tavin Rook
+Low Wing
+Airfield radio controller, the player's voice in the opening, and the insider
+Warm, steady, dry jokes under pressure, quick to take the blame
+Always survives the opening. Act 3 outcome: expose, spare or turn
+Maren Ashby
+Low Wing
+Veteran cell leader who holds the scattered cells together
+Blunt, tired, fair, hates speeches
+Always survives. Her faction is split if Tavin is spared
+Pip Calloway
+Low Wing
+The player's wingmate and friend from the settlement
+Cocky, funny, talks the whole flight
+Lives at a middle or high survivor tally and is lost at a low one. Both versions are written
+Ceren Valdane
+Ascendancy
+Commander who struck the airfield and hunts the player
+Courteous, calm, respects a good pilot, never raises her voice
+Escapes in Act 4. Beaten but alive in Act 5, and her honest report ends the occupation
+Nahl
+Skyborn
+Elder who decides who may stay in the banks
+Guarded, few words, keeps a precise count of debts
+Present throughout. Standing with the player is saved
+Kei
+Skyborn
+Young liaison pilot who flies with the player and reports back
+Curious, blunt, tests the player before trusting them
+Present throughout. A friend by Act 4 if trust has been earned
+Brannoch Dusk
+Compact
+Broker who sold the airfield's location without knowing who was behind it
+Smooth, transactional, never names a seller
+Leaves Kyrven in Act 2 unless the player reaches him in time
+Dov Hale
+Low Wing
+Mechanic and quartermaster, keeps the survivors flying
+Gruff, patient, talks to the aircraft
+Survives. Runs the repair bay in the Skyborn shelter
+Orla Fenn
+Compact
+Convoy captain who owes the Low Wing an old favor
+Weary, honest for a trader, counts every fuel cell
+Appears in Acts 2 to 4
+Sable Quill
+Ascendancy
+Overseer of the extraction platforms in the banks
+Anxious, bureaucratic, sends too many reports
+Replaced by a colder overseer in Act 4
+Harrow Voss
+Ascendancy
+Ceren's wing leader and best ace
+Proud, impatient, resents the chase
+Duel in Act 3, killed or driven off in Act 4
+Joss Merrin
+Settlement
+The player's guardian, a baker in the garrisoned settlement
+Stubborn, kind, refuses to leave
+In the prisoner convoy of Act 3. Freed in Act 3 if the convoy is stopped, otherwise in Act 5
+The player
+Low Wing
+Junior escort pilot from the settlement, trained partly by Tavin
+Chooses their own callsign and keeps it throughout
+Never changes
+Saved consequences
+Only these consequences persist. Ordinary activity (kills, deaths, repairs, money) resets, so the story never depends on a tally the player cannot see.
+The survivor tally. The opening scores three counts, pilots out, aircraft out and civilians out, and sums them into one band. The band is saved.
+Band
+What it means
+Pip Calloway
+Effect later
+High
+Most pilots, aircraft and civilians escape
+Lives
+The Low Wing has spare aircraft for the Act 2 and Act 4 strikes, and Maren is less desperate
+Middle
+A mixed escape
+Lives, wounded
+Fewer spare aircraft, and the Skyborn favor has less cover
+Low
+The base empties badly
+Lost
+Few survivors, and the Act 5 plan has fewer wings. Maren is angrier and the Skyborn doubt the Low Wing
+Saved item
+Values
+Written in
+Read in
+Survivor tally
+High, middle, low
+Act 1
+Pip's fate, spare aircraft in Acts 2 and 4, Act 5 wings, Skyborn first impression
+Skyborn standing
+Wary, trusted, hostile
+Acts 1 to 4
+Kei's behavior, access to deep banks, Act 4 trust mission, Act 5 help
+Insider outcome
+Expose, spare, turn
+Act 3
+Act 4 and Act 5 (see below), epilogue
+Timed events
+Completed or missed, each of three
+Acts 2 to 4
+Trail strength, the settlement's state, Skyborn standing
+What each faction has learned
+Observed gear, tactics, outcomes
+Throughout
+Ceren's adaptation, Compact prices, Skyborn warmth
+What the insider outcome changes.
+Outcome
+Act 3 end
+Act 4
+Act 5
+Epilogue
+Expose
+Tavin is imprisoned and gives testimony naming Ceren and the settlement deal
+The Low Wing is united but grieving, and Ceren knows her source is gone
+Tavin has one quiet scene in custody before the strike
+Tavin faces the Low Wing's judgment after the withdrawal
+Spare
+Tavin is cast out alive
+Tavin returns with real intel on the loading station, and Maren's faction withholds some support
+Fewer allied wings in the final strike
+Tavin is given a second chance, uneasily
+Turn
+Tavin becomes a double agent for the decoy mission
+The decoy draws a squadron away. If Ceren sees through it, the decoy becomes an ambush
+Ceren is warier, and her squadrons are less predictable
+Tavin vanishes into the Ascendancy's records and may return
+Timed events
+Three warned deadlines interrupt the campaign, one each in Acts 2, 3 and 4. Each has a radio warning, a map marker with a visible clock, a clear success and a clear miss, and nothing is missed silently.
+Rules for all three.
+• One event is active at a time, and none starts inside a mission.
+• The clock is shown in minutes of play and holds during a mission's final beat.
+• A miss changes the story and never ends the campaign.
+• Each event is saved as completed or missed.
+TE-1 The broker's last convoy (Act 2). Orla Fenn warns the player that Brannoch Dusk has booked the next outbound convoy and will be off Kyrven by evening.
+• Window: 12 minutes from the warning.
+• Success: the player reaches Dusk at the convoy dock before the lift. The trail is strong, and Dusk gives the time and channel of the sale in Act 3.
+• Missed: Dusk is gone. Act 3 loses Dusk's help and adds a recovery mission for his ledger, which gives only the time and channel of the sale. The Compact thinks less of the player.
+• Saves: trail strength, Compact standing.
+TE-2 The prisoner convoy (Act 3). The Ascendancy is moving detained settlement residents, Joss Merrin among them, to an orbital transport.
+• Window: 10 minutes from the warning, until the transport docks.
+• Success: the convoy is stopped, Joss is freed, and the garrison weakens for a time.
+• Missed: the prisoners are lifted offworld, and Joss is held in the loading station until Act 5. The settlement's garrison hardens, and Act 4 patrols are heavier.
+• Saves: the settlement's state, Joss's fate.
+TE-3 The Quiet Bank (Act 4). The Ascendancy sends an extraction push into a bank where a Skyborn settlement has drifted, and Kei calls for help.
+• Window: 14 minutes from the warning.
+• Success: the push is delayed and the settlement gets out. Skyborn standing rises, and Nahl commits help to the Act 5 strike.
+• Missed: the bank is opened and the settlement is lost. Skyborn standing falls, and Kei flies alone in Act 5 with fewer Skyborn wings.
+• Saves: Skyborn standing, Act 5 help.

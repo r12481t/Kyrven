@@ -3,6 +3,7 @@ extends "res://scripts/flight_scene.gd"
 ## implemented; the sphere and settlements are explicitly temporary.
 const Geo = preload("res://scripts/planet_coordinates.gd")
 const Stream = preload("res://scripts/terrain_stream.gd")
+const Tiles = preload("res://scripts/terrain_tiles.gd")
 const TileMesh = preload("res://scripts/terrain_mesh.gd")
 const Generator = preload("res://scripts/settlement_generator.gd")
 const Reserved = preload("res://scripts/reserved_areas.gd")
@@ -195,7 +196,7 @@ func _world_ready_at(position: Vector3) -> bool:
 		var geo: Dictionary = Geo.from_local(position + offset, origin_lat, origin_lon, origin_height)
 		if not geo.ok:
 			return false
-		var key: Vector2i = stream.Tiles.tile_for(geo.latitude, geo.longitude)
+		var key: Vector2i = Tiles.tile_for(geo.latitude, geo.longitude)
 		if not stream.loaded.has(key) or not buildings.has(key):
 			return false
 	return true

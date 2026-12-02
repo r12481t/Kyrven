@@ -7,6 +7,7 @@ var craft: Node3D
 var readout: Label
 
 func _ready() -> void:
+	_setup_input()
 	_build_reference_world()
 	craft = Node3D.new()
 	add_child(craft)
@@ -24,14 +25,14 @@ func _physics_process(delta: float) -> void:
 	readout.text = "FLIGHT TEST · PLACEHOLDER WORLD\nSpeed %d   Throttle %d%%   Altitude %d\nW/S pitch · A/D roll · Q/E yaw\nShift/Ctrl throttle · Arrows strafe/lift · R reset" % [roundi(flight.velocity.length()), roundi(flight.throttle * 100.0), roundi(flight.position.y)]
 
 func _read_controls() -> Dictionary:
-	var key = func(code: Key) -> float: return 1.0 if Input.is_physical_key_pressed(code) else 0.0
+	var key = func(action: String) -> float: return Input.get_action_strength(action)
 	var input := {
-		"pitch": key.call(KEY_S) - key.call(KEY_W),
-		"roll": key.call(KEY_D) - key.call(KEY_A),
-		"yaw": key.call(KEY_E) - key.call(KEY_Q),
-		"throttle": key.call(KEY_SHIFT) - key.call(KEY_CTRL),
-		"strafe": key.call(KEY_RIGHT) - key.call(KEY_LEFT),
-		"lift": key.call(KEY_UP) - key.call(KEY_DOWN)
+		"pitch": key.call("flight_s") - key.call("flight_w"),
+		"roll": key.call("flight_d") - key.call("flight_a"),
+		"yaw": key.call("flight_e") - key.call("flight_q"),
+		"throttle": key.call("flight_shift") - key.call("flight_ctrl"),
+		"strafe": key.call("flight_right") - key.call("flight_left"),
+		"lift": key.call("flight_up") - key.call("flight_down")
 	}
 	var pads := Input.get_connected_joypads()
 	if not pads.is_empty():
@@ -45,6 +46,16 @@ func _read_controls() -> Dictionary:
 	for axis in touch_values:
 		input[axis] += touch_values[axis]
 	return input
+
+func _setup_input() -> void:
+	var bindings := {"s": KEY_S, "w": KEY_W, "d": KEY_D, "a": KEY_A, "e": KEY_E, "q": KEY_Q, "shift": KEY_SHIFT, "ctrl": KEY_CTRL, "right": KEY_RIGHT, "left": KEY_LEFT, "up": KEY_UP, "down": KEY_DOWN}
+	for name in bindings:
+		var action: String = "flight_" + name
+		if not InputMap.has_action(action):
+			InputMap.add_action(action)
+			var event := InputEventKey.new()
+			event.physical_keycode = bindings[name]
+			InputMap.action_add_event(action, event)
 
 func _deadzone(value: float) -> float:
 	return 0.0 if absf(value) < 0.15 else value

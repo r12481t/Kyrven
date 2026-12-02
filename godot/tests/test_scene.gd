@@ -12,8 +12,10 @@ func _run() -> void:
 	Input.parse_input_event(key)
 	for i in 60:
 		scene._physics_process(1.0 / 60.0)
-	key.pressed = false
-	Input.parse_input_event(key)
+	var release := InputEventKey.new()
+	release.physical_keycode = KEY_SHIFT
+	release.pressed = false
+	Input.parse_input_event(release)
 	if scene.flight.throttle <= 0.0 or scene.craft.position.z >= 0.0:
 		printerr("FAIL: keyboard throttle did not move scene forward")
 		quit(1)

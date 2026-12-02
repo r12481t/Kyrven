@@ -14,6 +14,8 @@ func _run() -> void:
 	var slots = load("res://scripts/world_slots.gd").new()
 	_check(slots.load_slot("ci_map_sandbox").seed == slot_seed, "sandbox uses persisted slot seed")
 	_check(scene._ground_at(Vector3.ZERO).valid, "test spawn is on mapped land")
+	_check(scene._sample_settlement_terrain(0.0, deg_to_rad(170.0)).land == false, "settlement sites reject ocean")
+	_check(scene._sample_settlement_terrain(scene.origin_lat, scene.origin_lon).land, "mapped spawn supports terrain site sampling")
 	_check(absf(scene._ground_at(Vector3.ZERO).point.y + 20.0) < 0.1, "terrain height matches spawn")
 	var ground: Dictionary = scene._ground_at(Vector3.ZERO)
 	_check(ground.normal.dot(ground.up) > 0.5, "surface normal faces outward")

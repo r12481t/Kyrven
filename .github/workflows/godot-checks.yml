@@ -21,6 +21,14 @@ jobs:
       - name: Test free-flight foundation
         run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_flight.gd
       - name: Exercise flight scene input
-        run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_scene.gd
+        run: |
+          set +e
+          /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_scene.gd > /tmp/scene.log 2>&1
+          result=$?
+          cat /tmp/scene.log
+          if [ "$result" -ne 0 ]; then
+            while IFS= read -r line; do echo "::error::$line"; done < /tmp/scene.log
+          fi
+          exit "$result"
       - name: Start flight scene headlessly
         run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --quit-after 120

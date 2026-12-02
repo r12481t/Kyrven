@@ -17,7 +17,8 @@ func _capture() -> void:
 		return
 	image.convert(Image.FORMAT_RGB8)
 	image.resize(640, 360, Image.INTERPOLATE_LANCZOS)
-	var err := image.save_jpg("/tmp/kyrven-flight-preview.jpg", 0.65)
+	var target := "/tmp/kyrven-touch-preview.jpg" if OS.get_environment("KYRVEN_FORCE_TOUCH") == "1" else "/tmp/kyrven-flight-preview.jpg"
+	var err := image.save_jpg(target, 0.65)
 	if err != OK:
 		printerr("FAIL: saving flight viewport capture: ", err)
 		quit(1)

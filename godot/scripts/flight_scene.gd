@@ -38,7 +38,8 @@ func _physics_process(delta: float) -> void:
 			course_nodes[checkpoint].visible = false
 			checkpoint += 1
 	var objective := "Course complete! Reset to fly again." if checkpoint == course_positions.size() else "Fly through gate %d/%d · %dm away" % [checkpoint + 1, course_positions.size(), roundi(flight.position.distance_to(course_positions[checkpoint]))]
-	readout.text = "FLIGHT TEST · SKY PORT IN PROGRESS\n%s   Time %.1fs\nSpeed %d   Throttle %d%%   Altitude %d\nW/S pitch · A/D roll · Q/E yaw\nShift/Ctrl throttle · Arrows strafe/lift · R reset" % [objective, elapsed, roundi(flight.velocity.length()), roundi(flight.throttle * 100.0), roundi(flight.position.y)]
+	var instructions := "Hold More speed to fly · Reset to restart" if _touch_enabled() else "W/S pitch · A/D roll · Q/E yaw\nShift/Ctrl throttle · Arrows strafe/lift · R reset"
+	readout.text = "FLIGHT TEST · SKY PORT IN PROGRESS\n%s   Time %.1fs\nSpeed %d   Throttle %d%%   Altitude %d\n%s" % [objective, elapsed, roundi(flight.velocity.length()), roundi(flight.throttle * 100.0), roundi(flight.position.y), instructions]
 
 func _read_controls() -> Dictionary:
 	var key = func(action: String) -> float: return Input.get_action_strength(action)
@@ -156,6 +157,9 @@ func _add_grid_line(pos: Vector3, size: Vector3, material: Material) -> void:
 	instance.position = pos
 	add_child(instance)
 
+func _touch_enabled() -> bool:
+	return DisplayServer.is_touchscreen_available() or OS.get_environment("KYRVEN_FORCE_TOUCH") == "1"
+
 func _build_ui() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
@@ -164,7 +168,7 @@ func _build_ui() -> void:
 	readout.add_theme_font_size_override("font_size", 18)
 	layer.add_child(readout)
 	# Explicit touch controls, shown only on touchscreen devices.
-	if DisplayServer.is_touchscreen_available():
+	if _touch_enabled():
 		var controls := GridContainer.new()
 		controls.columns = 4
 		controls.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)

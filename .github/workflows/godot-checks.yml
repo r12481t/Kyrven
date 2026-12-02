@@ -234,6 +234,17 @@ jobs:
           test -s "$RUNNER_TEMP/apk/kyrven-flight-test-armv7.apk"
           "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose "$RUNNER_TEMP/apk/kyrven-flight-test-armv7.apk"
           "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging "$RUNNER_TEMP/apk/kyrven-flight-test-armv7.apk"
+          # JSON is non-resource data and must be explicitly included in APKs.
+          python3 - "$RUNNER_TEMP/apk/kyrven-flight-test-arm64.apk" "$RUNNER_TEMP/apk/kyrven-flight-test-armv7.apk" <<'PYTHON'
+          import sys, zipfile
+          for path in sys.argv[1:]:
+              with zipfile.ZipFile(path) as apk:
+                  names = apk.namelist()
+                  matches = [name for name in names if name.endswith('data/reserved_areas.json')]
+                  if not matches:
+                      raise SystemExit(f"Missing reserved-area data in {path}")
+                  print(f"Verified {matches[0]} in {path}")
+          PYTHON
           (cd "$RUNNER_TEMP/apk" && sha256sum kyrven-flight-test-arm64.apk kyrven-flight-test-armv7.apk > SHA256SUMS.txt)
           python3 - "$RUNNER_TEMP/apk/kyrven-flight-test-arm64.apk" <<'PYTHON'
           import os, sys, zipfile

@@ -81,7 +81,11 @@ jobs:
             while IFS= read -r line; do echo "::error::$line"; done < /tmp/export.log
             exit "$result"
           fi
-          test -s "$RUNNER_TEMP/apk/kyrven-flight-test.apk"
+          if [ ! -s "$RUNNER_TEMP/apk/kyrven-flight-test.apk" ]; then
+            while IFS= read -r line; do echo "::error::$line"; done < /tmp/export.log
+            echo "::error::Godot did not produce an APK"
+            exit 1
+          fi
           "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose "$RUNNER_TEMP/apk/kyrven-flight-test.apk"
       - name: Upload test APK
         uses: actions/upload-artifact@v4

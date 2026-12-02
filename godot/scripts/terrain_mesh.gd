@@ -5,7 +5,7 @@ const Geo = preload("res://scripts/planet_coordinates.gd")
 const Tiles = preload("res://scripts/terrain_tiles.gd")
 const SUBDIVISIONS := 16
 
-static func build(tile: Vector2i, origin_lat: float, origin_lon: float, origin_height: float = 0.0) -> ArrayMesh:
+static func build(tile: Vector2i, origin_lat: float, origin_lon: float, origin_height: float = 0.0, terrain = null) -> ArrayMesh:
 	var vertices := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var indices := PackedInt32Array()
@@ -16,12 +16,13 @@ static func build(tile: Vector2i, origin_lat: float, origin_lon: float, origin_h
 		for x in stride:
 			var longitude_index := posmod(tile.x * SUBDIVISIONS + x, Tiles.LON_COLUMNS * SUBDIVISIONS)
 			var lon := -PI + TAU * float(longitude_index) / float(Tiles.LON_COLUMNS * SUBDIVISIONS)
-			vertices.append(Geo.to_local(lat, lon, 0.0, origin_lat, origin_lon, origin_height))
+			var surface_height: float = terrain.height(lat, lon) if terrain != null else 0.0
+			vertices.append(Geo.to_local(lat, lon, surface_height, origin_lat, origin_lon, origin_height))
 			var dlon := Geo.wrap_longitude(lon - origin_lon)
 			var east := cos(lat) * sin(dlon)
 			var north := cos(origin_lat) * sin(lat) - sin(origin_lat) * cos(lat) * cos(dlon)
 			var up := sin(origin_lat) * sin(lat) + cos(origin_lat) * cos(lat) * cos(dlon)
-			normals.append(Vector3(east, up, -north).normalized())
+			normals.append(terrain.normal(lat, lon, origin_lat, origin_lon, origin_height) if terrain != null else Vector3(east, up, -north).normalized())
 	for y in SUBDIVISIONS:
 		for x in SUBDIVISIONS:
 			var a := y * stride + x

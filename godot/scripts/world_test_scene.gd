@@ -6,10 +6,12 @@ const Stream = preload("res://scripts/terrain_stream.gd")
 const Generator = preload("res://scripts/settlement_generator.gd")
 const Landing = preload("res://scripts/landing_assist.gd")
 const ObstacleCollision = preload("res://scripts/obstacle_collision.gd")
+const DraftMap = preload("res://scripts/world_map_prototype.gd")
 const SeedStore = preload("res://scripts/world_seed.gd")
-const ORIGIN_LAT := 0.0
-const ORIGIN_LON := 0.0
-const ORIGIN_HEIGHT := 20.0
+var origin_lat := 0.0
+var origin_lon := 0.0
+var origin_height := 20.0
+var terrain = null
 const SHIP_RADIUS := 6.0
 var stream: Node3D
 var assist = Landing.new()
@@ -22,6 +24,12 @@ var previous_landing_button := false
 
 func _ready() -> void:
 	super._ready()
+	if OS.get_environment("KYRVEN_MAP_PROTOTYPE") == "1":
+		terrain = DraftMap.new()
+		# Approximate location inferred from the illustrated map, not authored.
+		origin_lat = deg_to_rad(15.5)
+		origin_lon = deg_to_rad(-61.3)
+		origin_height = terrain.height(origin_lat, origin_lon) + 20.0
 	var seed_result: Dictionary = SeedStore.new().load_or_create()
 	if seed_result.ok:
 		world_seed = seed_result.seed
@@ -34,7 +42,8 @@ func _ready() -> void:
 	ground_material.albedo_color = Color(0.32, 0.37, 0.32)
 	ground_material.roughness = 1.0
 	stream.material = ground_material
-	stream.set_origin(ORIGIN_LAT, ORIGIN_LON, ORIGIN_HEIGHT)
+	stream.terrain = terrain
+	stream.set_origin(origin_lat, origin_lon, origin_height)
 	_update_world()
 	_build_world_controls()
 
@@ -75,12 +84,12 @@ func _physics_process(delta: float) -> void:
 		_update_world()
 	var ground: Dictionary = _ground_at(flight.position)
 	var altitude: float = (flight.position - ground.point).dot(ground.up) if ground.valid else 0.0
-	readout.text += "\nWORLD SANDBOX · placeholder · height %.1fm · %s" % [altitude, status_message]
+	readout.text += "\nWORLD SANDBOX · draft terrain · height %.1fm · %s" % [altitude, status_message]
 
 func _update_world() -> void:
 	if stream == null:
 		return
-	var geo: Dictionary = Geo.from_local(flight.position, ORIGIN_LAT, ORIGIN_LON, ORIGIN_HEIGHT)
+	var geo: Dictionary = Geo.from_local(flight.position, origin_lat, origin_lon, origin_height)
 	if not geo.ok:
 		return
 	stream.plan(geo.latitude, geo.longitude, 1)
@@ -96,7 +105,7 @@ func _update_world() -> void:
 				_build_settlement(key)
 
 func _build_settlement(key: Vector2i) -> void:
-	var sample := func(_latitude: float, _longitude: float): return {"land": true, "height": 0.0, "slope_degrees": 0.0}
+	var sample := func(latitude: float, longitude: float): return terrain.sample(latitude, longitude) if terrain != null else {"land": true, "height": 0.0, "slope_degrees": 0.0}
 	# No story areas have been supplied, so none are invented here.
 	var no_reservations := func(_latitude: float, _longitude: float, _radius: float): return false
 	var generated: Array[Dictionary] = Generator.generate(world_seed, key, sample, no_reservations)
@@ -109,7 +118,7 @@ func _build_settlement(key: Vector2i) -> void:
 		var material := StandardMaterial3D.new()
 		material.albedo_color = Color(0.48, 0.42, 0.37)
 		node.material_override = material
-		var base: Vector3 = Geo.to_local(spec.latitude, spec.longitude, spec.height, ORIGIN_LAT, ORIGIN_LON, ORIGIN_HEIGHT)
+		var base: Vector3 = Geo.to_local(spec.latitude, spec.longitude, spec.height, origin_lat, origin_lon, origin_height)
 		var up := _surface_up(spec.latitude, spec.longitude)
 		node.position = base + up * float(spec.building_height) * 0.5
 		# Align box Y to local radial up, including on curved terrain.
@@ -120,15 +129,18 @@ func _build_settlement(key: Vector2i) -> void:
 	buildings[key] = list
 
 func _surface_up(lat: float, lon: float) -> Vector3:
-	var dlon := Geo.wrap_longitude(lon - ORIGIN_LON)
-	return Vector3(cos(lat) * sin(dlon), sin(ORIGIN_LAT) * sin(lat) + cos(ORIGIN_LAT) * cos(lat) * cos(dlon), -(cos(ORIGIN_LAT) * sin(lat) - sin(ORIGIN_LAT) * cos(lat) * cos(dlon))).normalized()
+	var dlon := Geo.wrap_longitude(lon - origin_lon)
+	return Vector3(cos(lat) * sin(dlon), sin(origin_lat) * sin(lat) + cos(origin_lat) * cos(lat) * cos(dlon), -(cos(origin_lat) * sin(lat) - sin(origin_lat) * cos(lat) * cos(dlon))).normalized()
 
 func _ground_at(position: Vector3) -> Dictionary:
-	var geo: Dictionary = Geo.from_local(position, ORIGIN_LAT, ORIGIN_LON, ORIGIN_HEIGHT)
+	var geo: Dictionary = Geo.from_local(position, origin_lat, origin_lon, origin_height)
 	if not geo.ok:
 		return {"valid": false}
 	var up := _surface_up(geo.latitude, geo.longitude)
-	return {"valid": true, "point": Geo.to_local(geo.latitude, geo.longitude, 0.0, ORIGIN_LAT, ORIGIN_LON, ORIGIN_HEIGHT), "normal": up, "up": up}
+	var surface_height: float = terrain.height(geo.latitude, geo.longitude) if terrain != null else 0.0
+	var normal: Vector3 = terrain.normal(geo.latitude, geo.longitude, origin_lat, origin_lon, origin_height) if terrain != null else up
+	var is_land: bool = terrain.sample(geo.latitude, geo.longitude).land if terrain != null else true
+	return {"valid": is_land, "point": Geo.to_local(geo.latitude, geo.longitude, surface_height, origin_lat, origin_lon, origin_height), "normal": normal, "up": up}
 
 func _is_landing_clear(point: Vector3, up: Vector3) -> bool:
 	for list in buildings.values():

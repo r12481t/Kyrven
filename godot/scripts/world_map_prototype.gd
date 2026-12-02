@@ -29,3 +29,13 @@ func sample(latitude: float, longitude: float) -> Dictionary:
 	var cos_lat := maxf(0.01, absf(cos(latitude)))
 	var ew := (height(latitude, longitude + offset / cos_lat) - height(latitude, longitude - offset / cos_lat)) / 200.0
 	return {"height": height(latitude, longitude), "land": pixel.g >= 0.5, "slope_degrees": rad_to_deg(atan(sqrt(ns * ns + ew * ew)))}
+
+# Surface normal in the supplied local frame, based on nearby fixed heights.
+func normal(latitude: float, longitude: float, origin_lat: float, origin_lon: float, origin_height: float) -> Vector3:
+	var dlat := 30.0 / Geo.RADIUS_METERS
+	var dlon := dlat / maxf(0.01, absf(cos(latitude)))
+	var south := Geo.to_local(latitude - dlat, longitude, height(latitude - dlat, longitude), origin_lat, origin_lon, origin_height)
+	var north := Geo.to_local(latitude + dlat, longitude, height(latitude + dlat, longitude), origin_lat, origin_lon, origin_height)
+	var west := Geo.to_local(latitude, longitude - dlon, height(latitude, longitude - dlon), origin_lat, origin_lon, origin_height)
+	var east := Geo.to_local(latitude, longitude + dlon, height(latitude, longitude + dlon), origin_lat, origin_lon, origin_height)
+	return (east - west).cross(north - south).normalized()

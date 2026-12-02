@@ -10,6 +10,7 @@ var loaded := {}
 var pending: Array[Vector2i] = []
 var _desired := {}
 var material: Material
+var terrain = null
 
 func set_origin(latitude: float, longitude: float, height: float = 0.0) -> void:
 	origin_lat = latitude
@@ -49,7 +50,7 @@ func build_pending(max_tiles: int = 1) -> int:
 		if not _desired.has(key) or loaded.has(key):
 			continue
 		var instance := MeshInstance3D.new()
-		instance.mesh = TileMesh.build(key, origin_lat, origin_lon, origin_height)
+		instance.mesh = TileMesh.build(key, origin_lat, origin_lon, origin_height, terrain)
 		instance.material_override = material
 		add_child(instance)
 		loaded[key] = instance

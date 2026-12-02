@@ -32,6 +32,21 @@ jobs:
           exit "$result"
       - name: Start flight scene headlessly
         run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --quit-after 120
+      - name: Capture rendered flight scene
+        run: |
+          LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s '-screen 0 1280x720x24' /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --path godot --rendering-method gl_compatibility --script res://tests/capture_scene.gd
+          test -s /tmp/kyrven-flight-preview.jpg
+          python3 - <<'PYTHON'
+          import base64
+          data = base64.b64encode(open('/tmp/kyrven-flight-preview.jpg','rb').read()).decode()
+          for i in range(0, len(data), 4000):
+              print('::notice::PREVIEW_%04d:%s' % (i // 4000, data[i:i+4000]))
+          PYTHON
+      - name: Upload flight preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: flight-preview-${{ github.sha }}
+          path: /tmp/kyrven-flight-preview.jpg
   android-test-apk:
     permissions:
       contents: write

@@ -10,8 +10,8 @@ const GENERATOR_VERSION := 1
 # The integer mixing here is deliberately defined rather than using hash(), so
 # results do not depend on dictionary iteration order or the global RNG state.
 static func _tile_seed(world_seed: int, tile: Vector2i) -> int:
-	var mixed := (world_seed & 0x7fffffff) ^ (tile.x * 73856093) ^ (tile.y * 19349663) ^ (GENERATOR_VERSION * 83492791)
-	return mixed & 0x7fffffff
+	var mixed := world_seed ^ (tile.x * 73856093) ^ (tile.y * 19349663) ^ (GENERATOR_VERSION * 83492791)
+	return mixed
 
 # sample_terrain(lat, lon) => {"height": float, "slope_degrees": float,
 # "land": bool}; is_reserved(lat, lon, radius_m) => bool.

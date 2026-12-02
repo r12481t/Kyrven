@@ -2,6 +2,7 @@ extends RefCounted
 ## Prototype save-slot seed records, separate from campaign/story persistence.
 ## Never silently regenerate an existing or unreadable seed.
 const FORMAT_VERSION := 1
+const GENERATOR_VERSION := 1
 var directory := "user://world_slots"
 
 func _valid_slot(slot: String) -> bool:
@@ -27,10 +28,11 @@ func create(slot: String, seed_value: int) -> Dictionary:
 	var file := ConfigFile.new()
 	file.set_value("world", "format", FORMAT_VERSION)
 	file.set_value("world", "seed", seed_value)
+	file.set_value("world", "generator", GENERATOR_VERSION)
 	err = file.save(path)
 	if err != OK:
 		return {"ok": false, "error": "Cannot save slot: %s" % error_string(err)}
-	return {"ok": true, "seed": seed_value}
+	return {"ok": true, "seed": seed_value, "generator": GENERATOR_VERSION}
 
 func create_random(slot: String) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
@@ -46,7 +48,11 @@ func load_slot(slot: String) -> Dictionary:
 		return {"ok": false, "error": "Cannot read slot: %s" % error_string(err)}
 	if file.get_value("world", "format", null) != FORMAT_VERSION:
 		return {"ok": false, "error": "Unsupported save format"}
+	# Records written before this field existed used version 1 as well.
+	var generator_version = file.get_value("world", "generator", 1)
+	if generator_version != GENERATOR_VERSION:
+		return {"ok": false, "error": "Unsupported world generator version"}
 	var seed_value = file.get_value("world", "seed", null)
 	if typeof(seed_value) != TYPE_INT:
 		return {"ok": false, "error": "Invalid world seed"}
-	return {"ok": true, "seed": seed_value}
+	return {"ok": true, "seed": seed_value, "generator": GENERATOR_VERSION}

@@ -8,6 +8,7 @@ func _initialize() -> void:
 	var water := func(_lat: float, _lon: float): return {"land": false}
 	var free := func(_lat: float, _lon: float, _radius: float): return false
 	var reserved := func(_lat: float, _lon: float, _radius: float): return true
+	_check(Generator._tile_seed(1, Vector2i(1000, 900)) != Generator._tile_seed(2147483649, Vector2i(1000, 900)), "high seed bits affect generation")
 	var found := false
 	for x in range(1000, 1100):
 		var tile := Vector2i(x, 900)

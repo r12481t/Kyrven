@@ -109,7 +109,15 @@ func _physics_process(delta: float) -> void:
 				status_message = "Landed · increase throttle or lift to take off"
 		craft.position = flight.position
 	else:
-		_resolve_building_collision(old_position)
+		# Never move into an area whose terrain/structure candidates have not
+		# loaded yet. Otherwise a fast aircraft can tunnel into unknown data.
+		if flight.position.distance_squared_to(old_position) > 0.000001 and not _world_ready_at(flight.position):
+			flight.position = old_position
+			flight.velocity = Vector3.ZERO
+			craft.position = flight.position
+			status_message = "Waiting for nearby terrain" if seed_error.is_empty() else seed_error
+		else:
+			_resolve_building_collision(old_position)
 		_keep_above_surface()
 	var pressed := false
 	for id in Input.get_connected_joypads():
@@ -176,6 +184,21 @@ func _update_world() -> void:
 		for key in stream.loaded:
 			if not buildings.has(key):
 				_build_settlement(key)
+
+# Require all tiles touched by the craft footprint to have generated their
+# structures. This is a fail-closed safeguard, not a substitute for profiling
+# streaming under real hardware and high-speed travel.
+func _world_ready_at(position: Vector3) -> bool:
+	if stream == null or not seed_error.is_empty():
+		return false
+	for offset in [Vector3.ZERO, Vector3(SHIP_RADIUS, 0, 0), Vector3(-SHIP_RADIUS, 0, 0), Vector3(0, 0, SHIP_RADIUS), Vector3(0, 0, -SHIP_RADIUS)]:
+		var geo: Dictionary = Geo.from_local(position + offset, origin_lat, origin_lon, origin_height)
+		if not geo.ok:
+			return false
+		var key: Vector2i = stream.Tiles.tile_for(geo.latitude, geo.longitude)
+		if not stream.loaded.has(key) or not buildings.has(key):
+			return false
+	return true
 
 func _build_settlement(key: Vector2i) -> void:
 	var sample := func(latitude: float, longitude: float): return _sample_settlement_terrain(latitude, longitude)

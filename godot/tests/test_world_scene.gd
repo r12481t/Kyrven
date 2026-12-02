@@ -7,6 +7,7 @@ func _run() -> void:
 	var scene = load("res://world_test.tscn").instantiate()
 	root.add_child(scene)
 	_check(scene.stream.loaded.size() == 1, "initial terrain tile loaded")
+	_check(not scene._world_ready_at(Vector3.ZERO), "flight waits while footprint tiles are unknown")
 	_check(scene._ground_at(Vector3.ZERO).valid, "ground query works")
 	_check(absf(scene._ground_at(Vector3.ZERO).point.y + 20.0) < 0.01, "surface starts below craft")
 	scene.flight.velocity = Vector3.ZERO
@@ -14,6 +15,7 @@ func _run() -> void:
 	_check(not scene.assist.active, "landing waits for nearby tiles")
 	for i in 12:
 		scene._update_world()
+	_check(scene._world_ready_at(Vector3.ZERO), "flight allowed when footprint tiles are ready")
 	scene._request_landing()
 	_check(scene.assist.active, "landing request starts after terrain is loaded")
 	scene.touch_values["roll"] = 1.0

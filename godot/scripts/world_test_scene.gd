@@ -31,7 +31,7 @@ var previous_landing_button := false
 
 func _ready() -> void:
 	super._ready()
-	if OS.get_environment("KYRVEN_MAP_PROTOTYPE") == "1":
+	if OS.get_environment("KYRVEN_MAP_PROTOTYPE") == "1" or Engine.get_meta("kyrven_map_prototype", false):
 		terrain = DraftMap.new()
 		# Approximate location inferred from the illustrated map, not authored.
 		origin_lat = deg_to_rad(15.5)
@@ -44,7 +44,7 @@ func _ready() -> void:
 	spawn_lon = origin_lon
 	spawn_height = origin_height
 	var seed_result: Dictionary
-	var slot := OS.get_environment("KYRVEN_WORLD_SLOT")
+	var slot: String = Engine.get_meta("kyrven_world_slot", OS.get_environment("KYRVEN_WORLD_SLOT"))
 	if slot.is_empty():
 		seed_result = SeedStore.new().load_or_create()
 	else:

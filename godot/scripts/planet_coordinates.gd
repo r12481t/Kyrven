@@ -36,3 +36,14 @@ static func from_local(local: Vector3, origin_lat: float, origin_lon: float, ori
 	if radius < 0.001:
 		return {"ok": false}
 	return {"ok": true, "latitude": atan2(axial, equatorial_length), "longitude": wrap_longitude(origin_lon + atan2(east, equatorial)), "height": radius - RADIUS_METERS}
+
+# Rotation from one local east/up/south frame to another. Unit-vector bases do
+# not contain planet-scale positions, so single-precision Basis is appropriate.
+static func frame_rotation(old_lat: float, old_lon: float, new_lat: float, new_lon: float) -> Basis:
+	return (_frame(new_lat, new_lon).transposed() * _frame(old_lat, old_lon)).orthonormalized()
+
+static func _frame(latitude: float, longitude: float) -> Basis:
+	var east := Vector3(-sin(longitude), 0.0, cos(longitude))
+	var up := Vector3(cos(latitude) * cos(longitude), sin(latitude), cos(latitude) * sin(longitude))
+	var south := Vector3(sin(latitude) * cos(longitude), -cos(latitude), sin(latitude) * sin(longitude))
+	return Basis(east, up, south).orthonormalized()

@@ -13,6 +13,10 @@ var origin_lon := 0.0
 var origin_height := 20.0
 var terrain = null
 const SHIP_RADIUS := 6.0
+const REBASE_DISTANCE := 2000.0
+var spawn_lat := 0.0
+var spawn_lon := 0.0
+var spawn_height := 20.0
 var stream: Node3D
 var assist = Landing.new()
 var world_seed := 0
@@ -30,6 +34,9 @@ func _ready() -> void:
 		origin_lat = deg_to_rad(15.5)
 		origin_lon = deg_to_rad(-61.3)
 		origin_height = terrain.height(origin_lat, origin_lon) + 20.0
+	spawn_lat = origin_lat
+	spawn_lon = origin_lon
+	spawn_height = origin_height
 	var seed_result: Dictionary = SeedStore.new().load_or_create()
 	if seed_result.ok:
 		world_seed = seed_result.seed
@@ -78,6 +85,8 @@ func _physics_process(delta: float) -> void:
 	if pressed and not previous_landing_button:
 		_request_landing()
 	previous_landing_button = pressed
+	if not assist.active and not assist.landed and flight.position.length() > REBASE_DISTANCE:
+		_rebase_to_craft()
 	timer += delta
 	if timer >= 0.25:
 		timer = 0.0
@@ -85,6 +94,38 @@ func _physics_process(delta: float) -> void:
 	var ground: Dictionary = _ground_at(flight.position)
 	var altitude: float = (flight.position - ground.point).dot(ground.up) if ground.valid else 0.0
 	readout.text += "\nWORLD SANDBOX · draft terrain · height %.1fm · %s" % [altitude, status_message]
+
+# Reframe the local scene near the aircraft. Geographic latitude, longitude
+# and altitude remain scalar doubles; render nodes stay within local precision.
+func _rebase_to_craft() -> void:
+	var geo: Dictionary = Geo.from_local(flight.position, origin_lat, origin_lon, origin_height)
+	if geo.ok:
+		_rebase_to(geo.latitude, geo.longitude, geo.height)
+
+func _rebase_to(latitude: float, longitude: float, height: float) -> void:
+	var rotation: Basis = Geo.frame_rotation(origin_lat, origin_lon, latitude, longitude)
+	var translation: Vector3 = Geo.to_local(origin_lat, origin_lon, origin_height, latitude, longitude, height)
+	# Tile meshes and generated structures are rebuilt in the new frame.
+	for list in buildings.values():
+		for item in list:
+			item.node.queue_free()
+	buildings.clear()
+	for child in get_children():
+		if child is Node3D and child != craft and child != stream and not child.is_queued_for_deletion():
+			child.position = rotation * child.position + translation
+			child.basis = rotation * child.basis
+	for index in course_positions.size():
+		course_positions[index] = rotation * course_positions[index] + translation
+	flight.position = rotation * flight.position + translation
+	flight.velocity = rotation * flight.velocity
+	flight.orientation = (rotation.get_rotation_quaternion() * flight.orientation).normalized()
+	craft.position = flight.position
+	craft.quaternion = flight.orientation
+	origin_lat = latitude
+	origin_lon = longitude
+	origin_height = height
+	stream.set_origin(latitude, longitude, height)
+	_update_world()
 
 func _update_world() -> void:
 	if stream == null:
@@ -200,6 +241,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		_request_landing()
 
 func _reset_flight() -> void:
+	if stream != null:
+		_rebase_to(spawn_lat, spawn_lon, spawn_height)
 	super._reset_flight()
 	assist.cancel()
 	status_message = "L / B: land assist"

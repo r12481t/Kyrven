@@ -24,6 +24,8 @@ jobs:
         run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_planet.gd
       - name: Test planet coordinates and tile addressing
         run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_planet_coordinates.gd
+      - name: Test terrain tile meshes and streaming
+        run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_terrain_stream.gd
       - name: Exercise flight scene input
         run: |
           set +e

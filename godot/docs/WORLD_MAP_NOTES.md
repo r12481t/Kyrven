@@ -11,3 +11,5 @@
 ## Full-scale foundation
 
 `planet_coordinates.gd` converts double-precision scalar latitude, longitude and altitude to a small local render frame using the intended radius. `terrain_tiles.gd` defines wrapped geographic tile addresses only; it does not stream, load or render terrain. Neither module is wired to the flight scene. Godot Vector3 is normally single precision, so local-origin rebasing and bounded local coordinates remain necessary. At the poles, tile rows are clipped rather than providing a complete neighborhood topology; a distance-aware streaming/LOD strategy and map projection remain open.
+
+`terrain_mesh.gd` and `terrain_stream.gd` provide an opt-in, synchronous tile-mesh prototype around a local origin. It renders a featureless sea-level sphere, not the supplied map, and is not connected to the flight scene. Tile boundaries and load/unload planning have automated tests. It has no collision, LOD, automatic origin rebasing, threaded generation, globe horizon view or device performance validation.

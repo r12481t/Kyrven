@@ -1,0 +1,51 @@
+extends SceneTree
+const Tiles = preload("res://scripts/terrain_tiles.gd")
+const MeshBuilder = preload("res://scripts/terrain_mesh.gd")
+const Stream = preload("res://scripts/terrain_stream.gd")
+var failed := false
+
+func _initialize() -> void:
+	var lat := 0.0
+	var lon := 0.0
+	var tile := Tiles.tile_for(lat, lon)
+	var mesh: ArrayMesh = MeshBuilder.build(tile, lat, lon)
+	var arrays := mesh.surface_get_arrays(0)
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var n: int = MeshBuilder.SUBDIVISIONS
+	_check(vertices.size() == (n + 1) * (n + 1), "mesh vertex count")
+	_check(indices.size() == n * n * 6, "mesh triangle count")
+	var face_normal := (vertices[indices[1]] - vertices[indices[0]]).cross(vertices[indices[2]] - vertices[indices[0]])
+	_check(face_normal.dot(normals[indices[0]]) < 0.0, "clockwise faces point outward")
+	var next: ArrayMesh = MeshBuilder.build(Vector2i(tile.x + 1, tile.y), lat, lon)
+	var next_vertices: PackedVector3Array = next.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	for y in n + 1:
+		_check(vertices[y * (n + 1) + n].distance_to(next_vertices[y * (n + 1)]) < 0.001, "neighbor seams match")
+	var edge: ArrayMesh = MeshBuilder.build(Vector2i(Tiles.LON_COLUMNS - 1, tile.y), lat, PI)
+	var wrap: ArrayMesh = MeshBuilder.build(Vector2i(0, tile.y), lat, PI)
+	var ev: PackedVector3Array = edge.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var wv: PackedVector3Array = wrap.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	for y in n + 1:
+		_check(ev[y * (n + 1) + n].distance_to(wv[y * (n + 1)]) < 0.001, "dateline seams match")
+	var stream = Stream.new()
+	stream.set_origin(lat, lon)
+	stream.plan(lat, lon)
+	_check(stream.pending.size() == 9 and stream.pending[0] == tile, "plan prioritizes center")
+	_check(stream.build_pending(2) == 2 and stream.loaded.size() == 2, "build budget")
+	stream.plan(lat, lon)
+	_check(stream.pending.size() == 7, "replanning retains loaded tiles")
+	stream.plan(lat, deg_to_rad(1.0))
+	_check(stream.loaded.is_empty() and stream.pending.size() == 9, "unloads distant tiles")
+	stream.build_pending(1)
+	stream.set_origin(lat, lon)
+	_check(stream.loaded.is_empty() and stream.pending.is_empty(), "rebasing clears old tiles")
+	stream.free()
+	if not failed:
+		print("Terrain mesh and streaming tests passed")
+	quit(1 if failed else 0)
+
+func _check(condition: bool, message: String) -> void:
+	if not condition:
+		printerr("FAIL: ", message)
+		failed = true

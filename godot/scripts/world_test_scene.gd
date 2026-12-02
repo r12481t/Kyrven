@@ -3,6 +3,7 @@ extends "res://scripts/flight_scene.gd"
 ## implemented; the sphere and settlements are explicitly temporary.
 const Geo = preload("res://scripts/planet_coordinates.gd")
 const Stream = preload("res://scripts/terrain_stream.gd")
+const TileMesh = preload("res://scripts/terrain_mesh.gd")
 const Generator = preload("res://scripts/settlement_generator.gd")
 const Landing = preload("res://scripts/landing_assist.gd")
 const ObstacleCollision = preload("res://scripts/obstacle_collision.gd")
@@ -34,7 +35,7 @@ func _ready() -> void:
 		# Approximate location inferred from the illustrated map, not authored.
 		origin_lat = deg_to_rad(15.5)
 		origin_lon = deg_to_rad(-61.3)
-		origin_height = terrain.height(origin_lat, origin_lon) + 20.0
+		origin_height = TileMesh.sample_surface(origin_lat, origin_lon, origin_lat, origin_lon, 0.0, terrain).point.y + 20.0
 	spawn_lat = origin_lat
 	spawn_lon = origin_lon
 	spawn_height = origin_height
@@ -173,7 +174,7 @@ func _build_settlement(key: Vector2i) -> void:
 		var material := StandardMaterial3D.new()
 		material.albedo_color = Color(0.48, 0.42, 0.37)
 		node.material_override = material
-		var base: Vector3 = Geo.to_local(spec.latitude, spec.longitude, spec.height, origin_lat, origin_lon, origin_height)
+		var base: Vector3 = TileMesh.sample_surface(spec.latitude, spec.longitude, origin_lat, origin_lon, origin_height, terrain).point
 		var up := _surface_up(spec.latitude, spec.longitude)
 		node.position = base + up * float(spec.building_height) * 0.5
 		# Align box Y to local radial up, including on curved terrain.
@@ -192,10 +193,9 @@ func _ground_at(position: Vector3) -> Dictionary:
 	if not geo.ok:
 		return {"valid": false}
 	var up := _surface_up(geo.latitude, geo.longitude)
-	var surface_height: float = terrain.height(geo.latitude, geo.longitude) if terrain != null else 0.0
-	var normal: Vector3 = terrain.normal(geo.latitude, geo.longitude, origin_lat, origin_lon, origin_height) if terrain != null else up
+	var surface: Dictionary = TileMesh.sample_surface(geo.latitude, geo.longitude, origin_lat, origin_lon, origin_height, terrain)
 	var is_land: bool = terrain.sample(geo.latitude, geo.longitude).land if terrain != null else true
-	return {"valid": true, "land": is_land, "point": Geo.to_local(geo.latitude, geo.longitude, surface_height, origin_lat, origin_lon, origin_height), "normal": normal, "up": up}
+	return {"valid": true, "land": is_land, "point": surface.point, "normal": surface.normal, "up": up}
 
 func _is_landing_clear(point: Vector3, up: Vector3) -> bool:
 	# Do not land while any nearby candidate tile is still unknown, or if seed

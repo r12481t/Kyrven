@@ -18,6 +18,8 @@ func _initialize() -> void:
 	_check(indices.size() == n * n * 6, "mesh triangle count")
 	var face_normal := (vertices[indices[1]] - vertices[indices[0]]).cross(vertices[indices[2]] - vertices[indices[0]])
 	_check(face_normal.dot(normals[indices[0]]) < 0.0, "clockwise faces point outward")
+	var point: Dictionary = MeshBuilder.sample_surface(lat, lon, lat, lon, 0.0)
+	_check(point.point.length() < 0.01 and point.normal.dot(Vector3.UP) > 0.99, "surface query follows mesh at origin")
 	var next: ArrayMesh = MeshBuilder.build(Vector2i(tile.x + 1, tile.y), lat, lon)
 	var next_vertices: PackedVector3Array = next.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 	for y in n + 1:

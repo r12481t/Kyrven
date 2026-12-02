@@ -19,6 +19,32 @@ func _run() -> void:
 	_check(absf(scene._ground_at(Vector3.ZERO).point.y + 20.0) < 0.1, "terrain height matches spawn")
 	var ground: Dictionary = scene._ground_at(Vector3.ZERO)
 	_check(ground.normal.dot(ground.up) > 0.5, "surface normal faces outward")
+	var key: Vector2i = scene.stream.loaded.keys()[0]
+	for item in scene.buildings.get(key, []):
+		item.node.queue_free()
+	scene.buildings.erase(key)
+	scene.world_generator_version = 3
+	var generated := false
+	for candidate_seed in 100:
+		scene.world_seed = candidate_seed
+		scene._build_settlement(key)
+		if not scene.buildings[key].is_empty():
+			generated = true
+			break
+		scene.buildings.erase(key)
+	_check(generated, "mapped land can create a settlement")
+	if generated:
+		var original: Array[Vector3] = []
+		for item in scene.buildings[key]:
+			original.append(item.base)
+			_check(item.node.get_child_count() >= 1 and item.height > 0.0, "generated building has geometry and collision height")
+			item.node.queue_free()
+		scene.buildings.erase(key)
+		scene._build_settlement(key)
+		var regenerated: Array[Vector3] = []
+		for item in scene.buildings[key]:
+			regenerated.append(item.base)
+		_check(original == regenerated, "same slot seed reproduces settlement geometry")
 	var tile = scene.stream.loaded.values()[0]
 	var arrays: Array = tile.mesh.surface_get_arrays(0)
 	_check(arrays[Mesh.ARRAY_VERTEX].size() > 0, "mapped terrain mesh generated")

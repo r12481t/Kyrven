@@ -85,10 +85,13 @@ func _physics_process(delta: float) -> void:
 	var old_position: Vector3 = flight.position
 	var was_landing: bool = assist.active or assist.landed
 	var input := _read_controls()
-	var takeoff: bool = absf(input.lift) > 0.01 or input.throttle > 0.01
+	var takeoff: bool = input.lift > 0.15 or input.throttle > 0.15
 	if assist.landed and takeoff:
 		assist.cancel()
 		status_message = "Takeoff"
+	elif assist.active and (absf(input.pitch) > 0.15 or absf(input.roll) > 0.15 or absf(input.yaw) > 0.15 or absf(input.strafe) > 0.15 or absf(input.lift) > 0.15 or absf(input.throttle) > 0.15):
+		assist.cancel()
+		status_message = "Landing cancelled by pilot"
 	was_landing = assist.active or assist.landed
 	super._physics_process(delta)
 	if was_landing:
@@ -98,6 +101,8 @@ func _physics_process(delta: float) -> void:
 		if assist.active:
 			var result: Dictionary = assist.step(old_position, delta, _is_landing_clear)
 			flight.position = result.position
+			if result.active or result.landed:
+				_level_for_landing(delta, result.landed)
 			if result.has("reason"):
 				status_message = result.reason
 			elif result.landed:
@@ -308,6 +313,23 @@ func _request_landing() -> void:
 		return
 	var result: Dictionary = assist.request(flight.position, flight.velocity, ground, _is_landing_clear)
 	status_message = "Landing assist active" if result.ok else str(result.reason)
+	if result.ok:
+		flight.throttle = 0.0
+
+# Level the craft to the landing surface without inventing a new compass
+# heading. The final snap is only after the assisted descent reaches target.
+func _level_for_landing(delta: float, complete: bool) -> void:
+	var up: Vector3 = assist.normal
+	var forward: Vector3 = flight.orientation * Vector3.FORWARD
+	forward -= up * forward.dot(up)
+	if forward.length_squared() < 0.0001:
+		forward = up.cross(flight.orientation * Vector3.RIGHT)
+	if forward.length_squared() < 0.0001:
+		return
+	var target := Basis.looking_at(forward.normalized(), up).get_rotation_quaternion()
+	var weight := 1.0 if complete else 1.0 - exp(-3.0 * maxf(0.0, delta))
+	flight.orientation = flight.orientation.slerp(target, weight).normalized()
+	craft.quaternion = flight.orientation
 
 func _keep_above_surface() -> void:
 	var ground: Dictionary = _ground_at(flight.position)

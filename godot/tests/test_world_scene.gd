@@ -16,9 +16,18 @@ func _run() -> void:
 		scene._update_world()
 	scene._request_landing()
 	_check(scene.assist.active, "landing request starts after terrain is loaded")
+	scene.touch_values["roll"] = 1.0
+	scene._physics_process(0.1)
+	_check(not scene.assist.active, "pilot input cancels landing assist")
+	scene.touch_values.clear()
+	scene.flight.position = Vector3.ZERO
+	scene.flight.velocity = Vector3.ZERO
+	scene.flight.orientation = Quaternion(Vector3.RIGHT, 0.4)
+	scene._request_landing()
 	for i in 100:
 		scene._physics_process(0.1)
 	_check(scene.assist.landed, "assisted landing completes")
+	_check((scene.flight.orientation * Vector3.UP).dot(Vector3.UP) > 0.999, "assisted landing levels craft")
 	_check(absf(scene.flight.position.y + 18.0) < 0.05, "craft remains above surface")
 	scene._reset_flight()
 	_check(not scene.assist.landed and not scene.assist.active, "reset clears landing state")

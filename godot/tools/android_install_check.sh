@@ -1,17 +1,19 @@
 #!/usr/bin/env bash
+# Emulator-only x86_64 sandbox launch. Does not validate either ARM APK or a
+# physical device; push builds continue to publish the separate ARM packages.
 set -euo pipefail
 adb wait-for-device
-for file in "$RUNNER_TEMP/apk/kyrven-flight-test-arm64.apk" "$RUNNER_TEMP/apk/kyrven-flight-test-armv7.apk"; do
-  set +e
-  result=$(adb install -r "$file" 2>&1)
-  status=$?
-  set -e
-  echo "$(basename "$file"): $result"
-  if [ "$status" -ne 0 ] && ! grep -q 'INSTALL_FAILED_NO_MATCHING_ABIS' <<<"$result"; then
-    echo "::error::Android emulator rejected $(basename "$file"): $result"
-    exit 1
-  fi
-  if [ "$status" -eq 0 ]; then
-    adb uninstall org.kyrven.flighttest >/dev/null
-  fi
-done
+adb logcat -c
+adb install -r "$RUNNER_TEMP/kyrven-sandbox-emulator.apk"
+adb shell monkey -p org.kyrven.flighttest 1
+# Give the Godot renderer time to initialize before checking process liveness.
+sleep 15
+if ! adb shell pidof org.kyrven.flighttest; then
+  adb logcat -d | tail -300
+  echo "::error::Sandbox process did not remain alive on the emulator"
+  exit 1
+fi
+adb shell screencap -p /sdcard/kyrven-sandbox.png
+adb pull /sdcard/kyrven-sandbox.png "$RUNNER_TEMP/sandbox-emulator.png"
+test -s "$RUNNER_TEMP/sandbox-emulator.png"
+echo 'x86_64 Android emulator installed and launched the sandbox menu.'

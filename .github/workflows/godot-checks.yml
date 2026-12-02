@@ -258,13 +258,23 @@ jobs:
         run: |
           "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging "$RUNNER_TEMP/apk/kyrven-flight-test-arm64.apk" > /tmp/badging.txt
           echo "::notice::BADGING_BASE64=$(base64 -w 0 /tmp/badging.txt)"
+      - name: Build x86_64 sandbox APK for emulator only
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          sed -i 's@architectures/armeabi-v7a=true@architectures/armeabi-v7a=false@;s@architectures/x86_64=false@architectures/x86_64=true@' godot/export_presets.cfg
+          sed -i 's@run/main_scene="res://flight_test.tscn"@run/main_scene="res://world_test_menu.tscn"@' godot/project.godot
+          grep -q 'run/main_scene="res://world_test_menu.tscn"' godot/project.godot
+          /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --editor --import
+          /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --export-debug 'Android Flight Test' "$RUNNER_TEMP/kyrven-sandbox-emulator.apk"
+          test -s "$RUNNER_TEMP/kyrven-sandbox-emulator.apk"
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose "$RUNNER_TEMP/kyrven-sandbox-emulator.apk"
       - name: Enable KVM for emulator
         if: github.event_name == 'workflow_dispatch'
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Test APK parsing on Android 15 emulator
+      - name: Launch sandbox on Android 15 emulator
         if: github.event_name == 'workflow_dispatch'
         timeout-minutes: 8
         uses: reactivecircus/android-emulator-runner@v2
@@ -274,6 +284,14 @@ jobs:
           arch: x86_64
           disable-animations: true
           script: bash godot/tools/android_install_check.sh
+      - name: Upload emulator screenshot
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: sandbox-emulator-preview-${{ github.sha }}
+          path: ${{ runner.temp }}/sandbox-emulator.png
+          if-no-files-found: error
+          retention-days: 14
       - name: Upload test APK
         uses: actions/upload-artifact@v4
         with:

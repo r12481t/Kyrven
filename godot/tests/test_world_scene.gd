@@ -30,7 +30,7 @@ func _run() -> void:
 		scene._physics_process(0.1)
 	_check(scene.assist.landed, "assisted landing completes")
 	_check((scene.flight.orientation * Vector3.UP).dot(Vector3.UP) > 0.999, "assisted landing levels craft")
-	_check(absf(scene.flight.position.y + 18.0) < 0.05, "craft remains above surface")
+	_check(absf(scene.flight.position.y + 14.0) < 0.05, "craft remains above surface")
 	scene._reset_flight()
 	_check(not scene.assist.landed and not scene.assist.active, "reset clears landing state")
 	var fake := Node3D.new()

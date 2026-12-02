@@ -101,6 +101,7 @@ func _physics_process(delta: float) -> void:
 		status_message = "Landing cancelled by pilot"
 	was_landing = assist.active or assist.landed
 	super._physics_process(delta)
+	var base_altitude := roundi(flight.position.y)
 	if was_landing:
 		flight.position = old_position
 		flight.velocity = Vector3.ZERO
@@ -140,7 +141,8 @@ func _physics_process(delta: float) -> void:
 		_update_world()
 	var ground: Dictionary = _ground_at(flight.position)
 	var altitude: float = (flight.position - ground.point).dot(ground.up) if ground.valid else 0.0
-	readout.text += "\nWORLD SANDBOX · draft terrain · height %.1fm · %s" % [altitude, status_message]
+	readout.text = readout.text.replace("Altitude %d" % base_altitude, "Altitude %d" % roundi(altitude))
+	readout.text += "\nWORLD SANDBOX · draft terrain · %s" % status_message
 
 # Reframe the local scene near the aircraft. Geographic latitude, longitude
 # and altitude remain scalar doubles; render nodes stay within local precision.

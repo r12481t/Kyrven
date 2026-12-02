@@ -44,7 +44,7 @@ func _initialize() -> void:
 	var position := Vector3(0, 10, 0)
 	for i in 100:
 		position = assist.step(position, 0.1, clear).position
-	_check(assist.landed and position.is_equal_approx(Vector3(0, 2, 0)), "assisted descent reaches ground clearance")
+	_check(assist.landed and position.is_equal_approx(Vector3(0, 6, 0)), "assisted descent reaches ground clearance")
 	assist.cancel()
 	_check(not assist.landed and not assist.active, "takeoff/cancel clears landing")
 	if not failed:

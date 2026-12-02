@@ -7,3 +7,7 @@
 - The free-flight test spawn should be in the Draxen region. This is not a story spawn or a reserved zone.
 - Settlements and other structures are generated from a per-playthrough seed; terrain is the same across playthroughs. Assisted landing is player-triggered and must reject ground obstructed by buildings.
 - Existing `planet_model.gd` is an isolated, deliberately temporary math prototype. Its 2,000-unit radius, abstract height function and seed storage do not implement the above planet, map or save requirements and are not connected to flight. A planet-scale coordinate/precision and streaming design will be needed; do not simply switch its radius and claim full-scale world support.
+
+## Full-scale foundation
+
+`planet_coordinates.gd` converts double-precision scalar latitude, longitude and altitude to a small local render frame using the intended radius. `terrain_tiles.gd` defines wrapped geographic tile addresses only; it does not stream, load or render terrain. Neither module is wired to the flight scene. Godot Vector3 is normally single precision, so local-origin rebasing and bounded local coordinates remain necessary. At the poles, tile rows are clipped rather than providing a complete neighborhood topology; a distance-aware streaming/LOD strategy and map projection remain open.

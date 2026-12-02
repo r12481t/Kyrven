@@ -23,6 +23,13 @@ func _initialize() -> void:
 			_check(a != Generator.generate(5678, tile, ground, free), "different seed changes placement")
 			for building in a:
 				_check(building.height == 42.0, "building follows terrain")
+				_check(building.has("variant"), "new settlements have building variants")
+				var first: Dictionary = a[0]
+				var spacing := Vector2((building.longitude - first.longitude) * 6370000.0, (building.latitude - first.latitude) * 6370000.0).length()
+				_check(spacing < 400.0, "new buildings cluster into a settlement")
+			var legacy: Array[Dictionary] = Generator.generate(1234, tile, ground, free, 2)
+			if not legacy.is_empty():
+				_check(not legacy[0].has("variant"), "older generator keeps original appearance")
 	_check(found, "settlement candidates generated")
 	var assist = Landing.new()
 	var surface := {"valid": true, "point": Vector3.ZERO, "normal": Vector3.UP, "up": Vector3.UP}

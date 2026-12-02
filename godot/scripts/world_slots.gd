@@ -2,7 +2,7 @@ extends RefCounted
 ## Prototype save-slot seed records, separate from campaign/story persistence.
 ## Never silently regenerate an existing or unreadable seed.
 const FORMAT_VERSION := 1
-const GENERATOR_VERSION := 2
+const GENERATOR_VERSION := 3
 var directory := "user://world_slots"
 
 func _valid_slot(slot: String) -> bool:
@@ -50,7 +50,7 @@ func load_slot(slot: String) -> Dictionary:
 		return {"ok": false, "error": "Unsupported save format"}
 	# Records written before this field existed used version 1 as well.
 	var generator_version = file.get_value("world", "generator", 1)
-	if generator_version != 1 and generator_version != GENERATOR_VERSION:
+	if typeof(generator_version) != TYPE_INT or generator_version < 1 or generator_version > GENERATOR_VERSION:
 		return {"ok": false, "error": "Unsupported world generator version"}
 	var seed_value = file.get_value("world", "seed", null)
 	if typeof(seed_value) != TYPE_INT:

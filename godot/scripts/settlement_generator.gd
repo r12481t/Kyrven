@@ -5,7 +5,7 @@ extends RefCounted
 ## to gameplay or the authored map. Generation parameters are provisional.
 const Tiles = preload("res://scripts/terrain_tiles.gd")
 const Geo = preload("res://scripts/planet_coordinates.gd")
-const GENERATOR_VERSION := 2
+const GENERATOR_VERSION := 3
 
 # The integer mixing here is deliberately defined rather than using hash(), so
 # results do not depend on dictionary iteration order or the global RNG state.
@@ -19,7 +19,7 @@ static func _tile_seed(world_seed: int, tile: Vector2i, version: int = GENERATOR
 # A tile owns its buildings and maintains a margin to avoid cross-tile overlap.
 static func generate(world_seed: int, tile: Vector2i, sample_terrain: Callable, is_reserved: Callable, version: int = GENERATOR_VERSION) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
-	if version != 1 and version != GENERATOR_VERSION:
+	if version < 1 or version > GENERATOR_VERSION:
 		return result
 	if tile.y < 0 or tile.y >= Tiles.LAT_ROWS:
 		return result
@@ -34,8 +34,11 @@ static func generate(world_seed: int, tile: Vector2i, sample_terrain: Callable, 
 	for attempt in 80:
 		if result.size() >= 8:
 			break
-		var x := center_x + rng.randf_range(-0.08, 0.08)
-		var y := center_y + rng.randf_range(-0.08, 0.08)
+		# Version 3 groups buildings into a more compact settlement; earlier
+		# generators keep their original distribution for existing saves.
+		var spread := 0.01 if version >= 3 else 0.08
+		var x := center_x + rng.randf_range(-spread, spread)
+		var y := center_y + rng.randf_range(-spread, spread)
 		var latitude := -PI / 2.0 + PI * (float(tile.y) + y) / float(Tiles.LAT_ROWS)
 		var longitude := Geo.wrap_longitude(-PI + TAU * (float(posmod(tile.x, Tiles.LON_COLUMNS)) + x) / float(Tiles.LON_COLUMNS))
 		# Avoid polar convergence until an alternative tile scheme is implemented.
@@ -56,5 +59,12 @@ static func generate(world_seed: int, tile: Vector2i, sample_terrain: Callable, 
 		if not clear:
 			continue
 		centers.append(local)
-		result.append({"latitude": latitude, "longitude": longitude, "height": float(sample.get("height", 0.0)), "radius": footprint, "building_height": rng.randf_range(7.0, 22.0), "rotation": rng.randf_range(0.0, TAU)})
+		var building := {"latitude": latitude, "longitude": longitude, "height": float(sample.get("height", 0.0)), "radius": footprint, "building_height": rng.randf_range(7.0, 22.0), "rotation": rng.randf_range(0.0, TAU)}
+		if version >= 3:
+			# A separate RNG prevents appearance decisions from perturbing the
+			# placement stream for subsequent buildings.
+			var appearance := RandomNumberGenerator.new()
+			appearance.seed = _tile_seed(world_seed, tile, version) ^ (attempt * 2654435761)
+			building["variant"] = appearance.randi_range(0, 2)
+		result.append(building)
 	return result

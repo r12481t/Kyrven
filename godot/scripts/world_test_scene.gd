@@ -173,21 +173,38 @@ func _build_settlement(key: Vector2i) -> void:
 	var generated: Array[Dictionary] = Generator.generate(world_seed, key, sample, no_reservations, world_generator_version)
 	var list: Array = []
 	for spec in generated:
-		var node := MeshInstance3D.new()
-		var box := BoxMesh.new()
-		box.size = Vector3(spec.radius * 1.4, spec.building_height, spec.radius * 1.4)
-		node.mesh = box
+		var node := Node3D.new()
 		var material := StandardMaterial3D.new()
 		material.albedo_color = Color(0.48, 0.42, 0.37)
-		node.material_override = material
+		var height: float = spec.building_height
+		var body := MeshInstance3D.new()
+		var body_mesh := BoxMesh.new()
+		body_mesh.size = Vector3(spec.radius * 1.4, height, spec.radius * 1.4)
+		body.mesh = body_mesh
+		body.material_override = material
+		body.position.y = height * 0.5
+		node.add_child(body)
+		var collision_height := height
+		# Distinct temporary silhouettes; legacy versions remain single boxes.
+		var variant: int = spec.get("variant", 0)
+		if variant > 0:
+			var roof := MeshInstance3D.new()
+			var roof_mesh := BoxMesh.new()
+			var roof_height: float = height * (0.4 if variant == 1 else 0.15)
+			roof_mesh.size = Vector3(spec.radius * 0.7, roof_height, spec.radius * 0.7)
+			roof.mesh = roof_mesh
+			roof.material_override = material
+			roof.position.y = height + roof_height * 0.5
+			node.add_child(roof)
+			collision_height += roof_height
 		var base: Vector3 = TileMesh.sample_surface(spec.latitude, spec.longitude, origin_lat, origin_lon, origin_height, terrain).point
 		var up := _surface_up(spec.latitude, spec.longitude)
-		node.position = base + up * float(spec.building_height) * 0.5
+		node.position = base
 		# Align box Y to local radial up, including on curved terrain.
 		var frame := Basis.looking_at(Vector3.RIGHT if absf(up.dot(Vector3.FORWARD)) > 0.99 else Vector3.FORWARD, up)
 		node.basis = frame.rotated(up, spec.rotation)
 		add_child(node)
-		list.append({"node": node, "base": base, "radius": float(spec.radius), "height": float(spec.building_height), "up": up})
+		list.append({"node": node, "base": base, "radius": float(spec.radius), "height": collision_height, "up": up})
 	buildings[key] = list
 
 func _surface_up(lat: float, lon: float) -> Vector3:

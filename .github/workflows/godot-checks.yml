@@ -78,6 +78,16 @@ jobs:
             while IFS= read -r line; do echo "::error::$line"; done < /tmp/menu.log
           fi
           exit "$result"
+      - name: Test sandbox menu navigation
+        run: |
+          set +e
+          timeout 45s /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_world_menu_flow.gd > /tmp/menu-flow.log 2>&1
+          result=$?
+          cat /tmp/menu-flow.log
+          if [ "$result" -ne 0 ]; then
+            while IFS= read -r line; do echo "::error::$line"; done < /tmp/menu-flow.log
+          fi
+          exit "$result"
       - name: Test mapped world sandbox
         run: |
           set +e

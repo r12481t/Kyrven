@@ -276,8 +276,11 @@ func _keep_above_surface() -> void:
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	super._unhandled_key_input(event)
-	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_L:
-		_request_landing()
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.physical_keycode == KEY_L:
+			_request_landing()
+		elif event.physical_keycode == KEY_ESCAPE:
+			_return_to_menu()
 
 func _reset_flight() -> void:
 	if stream != null:
@@ -286,11 +289,20 @@ func _reset_flight() -> void:
 	assist.cancel()
 	status_message = "L / B: land assist"
 
+func _return_to_menu() -> void:
+	get_tree().change_scene_to_file("res://world_test_menu.tscn")
+
 func _build_world_controls() -> void:
-	if not _touch_enabled():
-		return
 	var layer := CanvasLayer.new()
 	add_child(layer)
+	var menu_button := Button.new()
+	menu_button.text = "SAVE SLOTS"
+	menu_button.position = Vector2(1040, 76 if _touch_enabled() else 16)
+	menu_button.custom_minimum_size = Vector2(170, 52)
+	menu_button.pressed.connect(_return_to_menu)
+	layer.add_child(menu_button)
+	if not _touch_enabled():
+		return
 	var button := Button.new()
 	button.text = "LAND / CANCEL"
 	button.position = Vector2(1040, 16)

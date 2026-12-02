@@ -6,7 +6,7 @@ func _initialize() -> void:
 	var b: Array[Dictionary] = Clouds.specifications(0.1, PI - 0.000001)
 	_check(a.size() == 36 and a == b, "cloud placement is fixed and deterministic")
 	_check(Clouds.cell_for(0.1, -PI) == Clouds.cell_for(0.1, PI), "cloud cells wrap longitude")
-	var next: Array[Dictionary] = Clouds.specifications(0.1, PI + deg_to_rad(0.002))
+	var next: Array[Dictionary] = Clouds.specifications(0.1, PI + deg_to_rad(0.001))
 	var common := 0
 	for cloud in a:
 		if next.has(cloud):

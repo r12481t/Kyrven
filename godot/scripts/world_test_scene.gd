@@ -1,0 +1,180 @@
+extends "res://scripts/flight_scene.gd"
+## Opt-in world integration sandbox. The real map and story locations are NOT
+## implemented; the sphere and settlements are explicitly temporary.
+const Geo = preload("res://scripts/planet_coordinates.gd")
+const Stream = preload("res://scripts/terrain_stream.gd")
+const Generator = preload("res://scripts/settlement_generator.gd")
+const Landing = preload("res://scripts/landing_assist.gd")
+const SeedStore = preload("res://scripts/world_seed.gd")
+const ORIGIN_LAT := 0.0
+const ORIGIN_LON := 0.0
+const ORIGIN_HEIGHT := 20.0
+const SHIP_RADIUS := 6.0
+var stream: Node3D
+var assist = Landing.new()
+var world_seed := 0
+var seed_error := ""
+var buildings := {}
+var status_message := "L / B: land assist"
+var timer := 0.0
+var previous_landing_button := false
+
+func _ready() -> void:
+	super._ready()
+	var seed_result: Dictionary = SeedStore.new().load_or_create()
+	if seed_result.ok:
+		world_seed = seed_result.seed
+	else:
+		seed_error = seed_result.error
+		status_message = seed_error
+	stream = Stream.new()
+	add_child(stream)
+	var ground_material := StandardMaterial3D.new()
+	ground_material.albedo_color = Color(0.32, 0.37, 0.32)
+	ground_material.roughness = 1.0
+	stream.material = ground_material
+	stream.set_origin(ORIGIN_LAT, ORIGIN_LON, ORIGIN_HEIGHT)
+	_update_world()
+	_build_world_controls()
+
+func _physics_process(delta: float) -> void:
+	var old_position: Vector3 = flight.position
+	var was_landing: bool = assist.active or assist.landed
+	var input := _read_controls()
+	var takeoff := absf(input.lift) > 0.01 or input.throttle > 0.01
+	if assist.landed and takeoff:
+		assist.cancel()
+		status_message = "Takeoff"
+	was_landing = assist.active or assist.landed
+	super._physics_process(delta)
+	if was_landing:
+		flight.position = old_position
+		flight.velocity = Vector3.ZERO
+		flight.throttle = 0.0
+		if assist.active:
+			var result: Dictionary = assist.step(old_position, delta, _is_landing_clear)
+			flight.position = result.position
+			if result.has("reason"):
+				status_message = result.reason
+			elif result.landed:
+				status_message = "Landed · increase throttle or lift to take off"
+		craft.position = flight.position
+	else:
+		_keep_above_surface()
+	var pressed := false
+	for id in Input.get_connected_joypads():
+		pressed = pressed or Input.is_joy_button_pressed(id, JOY_BUTTON_B)
+	if pressed and not previous_landing_button:
+		_request_landing()
+	previous_landing_button = pressed
+	timer += delta
+	if timer >= 0.25:
+		timer = 0.0
+		_update_world()
+	readout.text += "\nWORLD SANDBOX · placeholder sphere / buildings · %s" % status_message
+
+func _update_world() -> void:
+	if stream == null:
+		return
+	var geo: Dictionary = Geo.from_local(flight.position, ORIGIN_LAT, ORIGIN_LON, ORIGIN_HEIGHT)
+	if not geo.ok:
+		return
+	stream.plan(geo.latitude, geo.longitude, 1)
+	stream.build_pending(1)
+	for key in buildings.keys():
+		if not stream.loaded.has(key):
+			for item in buildings[key]:
+				item.node.queue_free()
+			buildings.erase(key)
+	if seed_error.is_empty():
+		for key in stream.loaded:
+			if not buildings.has(key):
+				_build_settlement(key)
+
+func _build_settlement(key: Vector2i) -> void:
+	var sample := func(_latitude: float, _longitude: float): return {"land": true, "height": 0.0, "slope_degrees": 0.0}
+	# No story areas have been supplied, so none are invented here.
+	var no_reservations := func(_latitude: float, _longitude: float, _radius: float): return false
+	var generated: Array[Dictionary] = Generator.generate(world_seed, key, sample, no_reservations)
+	var list: Array = []
+	for spec in generated:
+		var node := MeshInstance3D.new()
+		var box := BoxMesh.new()
+		box.size = Vector3(spec.radius * 1.4, spec.building_height, spec.radius * 1.4)
+		node.mesh = box
+		var material := StandardMaterial3D.new()
+		material.albedo_color = Color(0.48, 0.42, 0.37)
+		node.material_override = material
+		var base: Vector3 = Geo.to_local(spec.latitude, spec.longitude, spec.height, ORIGIN_LAT, ORIGIN_LON, ORIGIN_HEIGHT)
+		var up := _surface_up(spec.latitude, spec.longitude)
+		node.position = base + up * float(spec.building_height) * 0.5
+		# Align box Y to local radial up, including on curved terrain.
+		var frame := Basis.looking_at(-Vector3.FORWARD if absf(up.dot(Vector3.FORWARD)) > 0.99 else Vector3.FORWARD, up)
+		node.basis = frame.rotated(up, spec.rotation)
+		add_child(node)
+		list.append({"node": node, "base": base, "radius": float(spec.radius)})
+	buildings[key] = list
+
+func _surface_up(lat: float, lon: float) -> Vector3:
+	var dlon := Geo.wrap_longitude(lon - ORIGIN_LON)
+	return Vector3(cos(lat) * sin(dlon), sin(ORIGIN_LAT) * sin(lat) + cos(ORIGIN_LAT) * cos(lat) * cos(dlon), -(cos(ORIGIN_LAT) * sin(lat) - sin(ORIGIN_LAT) * cos(lat) * cos(dlon))).normalized()
+
+func _ground_at(position: Vector3) -> Dictionary:
+	var geo: Dictionary = Geo.from_local(position, ORIGIN_LAT, ORIGIN_LON, ORIGIN_HEIGHT)
+	if not geo.ok:
+		return {"valid": false}
+	var up := _surface_up(geo.latitude, geo.longitude)
+	return {"valid": true, "point": Geo.to_local(geo.latitude, geo.longitude, 0.0, ORIGIN_LAT, ORIGIN_LON, ORIGIN_HEIGHT), "normal": up, "up": up}
+
+func _is_landing_clear(point: Vector3, up: Vector3) -> bool:
+	for list in buildings.values():
+		for item in list:
+			var difference: Vector3 = item.base - point
+			var horizontal := difference - up * difference.dot(up)
+			if horizontal.length() < float(item.radius) + SHIP_RADIUS:
+				return false
+	return true
+
+func _request_landing() -> void:
+	if assist.active:
+		assist.cancel()
+		status_message = "Landing cancelled"
+		return
+	if assist.landed:
+		return
+	var result: Dictionary = assist.request(flight.position, flight.velocity, _ground_at(flight.position), _is_landing_clear)
+	status_message = "Landing assist active" if result.ok else str(result.reason)
+
+func _keep_above_surface() -> void:
+	var ground: Dictionary = _ground_at(flight.position)
+	if not ground.valid:
+		return
+	var up: Vector3 = ground.up
+	var distance: float = (flight.position - ground.point).dot(up)
+	if distance < Landing.CLEARANCE:
+		flight.position += up * (Landing.CLEARANCE - distance)
+		if flight.velocity.dot(up) < 0.0:
+			flight.velocity -= up * flight.velocity.dot(up)
+		craft.position = flight.position
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	super._unhandled_key_input(event)
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_L:
+		_request_landing()
+
+func _reset_flight() -> void:
+	super._reset_flight()
+	assist.cancel()
+	status_message = "L / B: land assist"
+
+func _build_world_controls() -> void:
+	if not _touch_enabled():
+		return
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	var button := Button.new()
+	button.text = "LAND / CANCEL"
+	button.position = Vector2(1040, 16)
+	button.custom_minimum_size = Vector2(170, 52)
+	button.pressed.connect(_request_landing)
+	layer.add_child(button)

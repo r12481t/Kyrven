@@ -29,7 +29,7 @@ static func build(tile: Vector2i, origin_lat: float, origin_lon: float, origin_h
 			var c := a + stride
 			var d := c + 1
 			# Godot uses clockwise front faces. Order faces outward.
-			indices.append_array(PackedInt32Array([a, b, c, b, d, c]))
+			indices.append_array(PackedInt32Array([a, c, b, b, c, d]))
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = vertices

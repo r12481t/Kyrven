@@ -25,7 +25,15 @@ jobs:
       - name: Test planet coordinates and tile addressing
         run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_planet_coordinates.gd
       - name: Test terrain tile meshes and streaming
-        run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_terrain_stream.gd
+        run: |
+          set +e
+          /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_terrain_stream.gd > /tmp/terrain.log 2>&1
+          result=$?
+          cat /tmp/terrain.log
+          if [ "$result" -ne 0 ]; then
+            while IFS= read -r line; do echo "::error::$line"; done < /tmp/terrain.log
+          fi
+          exit "$result"
       - name: Exercise flight scene input
         run: |
           set +e

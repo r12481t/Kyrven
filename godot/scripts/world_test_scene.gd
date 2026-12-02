@@ -71,7 +71,9 @@ func _physics_process(delta: float) -> void:
 	if timer >= 0.25:
 		timer = 0.0
 		_update_world()
-	readout.text += "\nWORLD SANDBOX · placeholder sphere / buildings · %s" % status_message
+	var ground: Dictionary = _ground_at(flight.position)
+	var altitude: float = (flight.position - ground.point).dot(ground.up) if ground.valid else 0.0
+	readout.text += "\nWORLD SANDBOX · placeholder · height %.1fm · %s" % [altitude, status_message]
 
 func _update_world() -> void:
 	if stream == null:
@@ -109,7 +111,7 @@ func _build_settlement(key: Vector2i) -> void:
 		var up := _surface_up(spec.latitude, spec.longitude)
 		node.position = base + up * float(spec.building_height) * 0.5
 		# Align box Y to local radial up, including on curved terrain.
-		var frame := Basis.looking_at(-Vector3.FORWARD if absf(up.dot(Vector3.FORWARD)) > 0.99 else Vector3.FORWARD, up)
+		var frame := Basis.looking_at(Vector3.RIGHT if absf(up.dot(Vector3.FORWARD)) > 0.99 else Vector3.FORWARD, up)
 		node.basis = frame.rotated(up, spec.rotation)
 		add_child(node)
 		list.append({"node": node, "base": base, "radius": float(spec.radius)})

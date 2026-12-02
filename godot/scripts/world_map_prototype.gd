@@ -4,6 +4,12 @@ extends RefCounted
 const MAP_TEXTURE = preload("res://assets/world/map-prototype.png")
 const Geo = preload("res://scripts/planet_coordinates.gd")
 var image: Image = MAP_TEXTURE.get_image()
+var terrain_noise := FastNoiseLite.new()
+
+func _init() -> void:
+	# Fixed world detail, deliberately unrelated to settlement save seeds.
+	terrain_noise.seed = 19281
+	terrain_noise.frequency = 0.35
 
 # Bilinear interpolation with longitude wrap and latitude clamp.
 func _sample(latitude: float, longitude: float) -> Color:
@@ -19,8 +25,15 @@ func _sample(latitude: float, longitude: float) -> Color:
 
 func height(latitude: float, longitude: float) -> float:
 	var pixel := _sample(latitude, longitude)
-	# Ocean is at sea level; elevation is illustrative, not measured topography.
-	return (80.0 + pixel.r * 1100.0) * smoothstep(0.2, 0.8, pixel.g)
+	# Illustration brightness is not measured elevation. Fixed spherical
+	# detail uses planet-centered scalar coordinates in kilometers; the shape
+	# does not depend on the settlement seed and wraps continuously.
+	var land_weight := smoothstep(0.2, 0.8, pixel.g)
+	if land_weight <= 0.0:
+		return 0.0
+	var scale := Geo.RADIUS_METERS / 1000.0
+	var detail := terrain_noise.get_noise_3d(scale * cos(latitude) * cos(longitude), scale * sin(latitude), scale * cos(latitude) * sin(longitude)) * 35.0
+	return maxf(0.0, (80.0 + pixel.r * 1100.0 + detail) * land_weight)
 
 func sample(latitude: float, longitude: float) -> Dictionary:
 	var pixel := _sample(latitude, longitude)

@@ -38,7 +38,7 @@ func _physics_process(delta: float) -> void:
 			course_nodes[checkpoint].visible = false
 			checkpoint += 1
 	var objective := "Course complete! Reset to fly again." if checkpoint == course_positions.size() else "Fly through gate %d/%d · %dm away" % [checkpoint + 1, course_positions.size(), roundi(flight.position.distance_to(course_positions[checkpoint]))]
-	readout.text = "FLIGHT TEST · TEMPORARY SKY\n%s   Time %.1fs\nSpeed %d   Throttle %d%%   Altitude %d\nW/S pitch · A/D roll · Q/E yaw\nShift/Ctrl throttle · Arrows strafe/lift · R reset" % [objective, elapsed, roundi(flight.velocity.length()), roundi(flight.throttle * 100.0), roundi(flight.position.y)]
+	readout.text = "FLIGHT TEST · SKY PORT IN PROGRESS\n%s   Time %.1fs\nSpeed %d   Throttle %d%%   Altitude %d\nW/S pitch · A/D roll · Q/E yaw\nShift/Ctrl throttle · Arrows strafe/lift · R reset" % [objective, elapsed, roundi(flight.velocity.length()), roundi(flight.throttle * 100.0), roundi(flight.position.y)]
 
 func _read_controls() -> Dictionary:
 	var key = func(action: String) -> float: return Input.get_action_strength(action)
@@ -89,10 +89,20 @@ func _reset_flight() -> void:
 	touch_values.clear()
 
 func _build_reference_world() -> void:
+	var sky_layer := CanvasLayer.new()
+	sky_layer.layer = -1
+	add_child(sky_layer)
+	var sky_rect := ColorRect.new()
+	sky_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	sky_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sky_material := ShaderMaterial.new()
+	sky_material.shader = load("res://shaders/legacy_sky.gdshader")
+	sky_rect.material = sky_material
+	sky_layer.add_child(sky_rect)
 	var world := WorldEnvironment.new()
 	var env := Environment.new()
-	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color(0.18, 0.22, 0.30)
+	env.background_mode = Environment.BG_CANVAS
+	env.background_canvas_max_layer = -1
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.7, 0.75, 0.85)
 	env.ambient_light_energy = 0.8

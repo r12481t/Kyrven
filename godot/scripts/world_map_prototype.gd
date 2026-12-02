@@ -57,7 +57,9 @@ func normal(latitude: float, longitude: float, origin_lat: float, origin_lon: fl
 func color(latitude: float, longitude: float) -> Color:
 	var pixel := _sample(latitude, longitude)
 	var sea := Color(0.08, 0.17, 0.25)
-	var lowland := Color(0.25, 0.30, 0.19)
-	var upland := Color(0.45, 0.43, 0.36)
-	var land := lowland.lerp(upland, smoothstep(0.35, 0.85, pixel.r))
+	var arid := Color(0.49, 0.36, 0.20)
+	var green := Color(0.25, 0.30, 0.19)
+	var snow := Color(0.67, 0.70, 0.68)
+	var land := arid.lerp(green, smoothstep(0.25, 0.60, pixel.b))
+	land = land.lerp(snow, smoothstep(0.66, 0.94, pixel.b))
 	return sea.lerp(land, smoothstep(0.2, 0.8, pixel.g))

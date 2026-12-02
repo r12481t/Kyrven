@@ -20,9 +20,13 @@ func _run() -> void:
 	_check(not scene.assist.landed and not scene.assist.active, "reset clears landing state")
 	var fake := Node3D.new()
 	scene.add_child(fake)
-	scene.buildings[Vector2i(-1, -1)] = [{"node": fake, "base": Vector3(0, -20, 0), "radius": 10.0}]
+	scene.buildings[Vector2i(-1, -1)] = [{"node": fake, "base": Vector3(0, -20, 0), "radius": 10.0, "height": 12.0, "up": Vector3.UP}]
 	scene._request_landing()
 	_check(not scene.assist.active and scene.status_message == "Landing area obstructed", "building blocks landing")
+	scene.flight.position = Vector3(30, -15, 0)
+	scene.flight.velocity = Vector3(45, 0, 0)
+	scene._resolve_building_collision(Vector3(-30, -15, 0))
+	_check(scene.flight.position.x < -15.9 and scene.flight.velocity.length() < 0.001, "fast flight stops at building")
 	scene.queue_free()
 	quit(1 if failed else 0)
 

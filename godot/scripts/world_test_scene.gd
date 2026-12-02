@@ -221,8 +221,8 @@ func _sample_settlement_terrain(latitude: float, longitude: float) -> Dictionary
 	var dlat := 14.0 / Geo.RADIUS_METERS
 	var dlon := dlat / maxf(0.01, absf(cos(latitude)))
 	for offset in [Vector2(dlat, 0), Vector2(-dlat, 0), Vector2(0, dlon), Vector2(0, -dlon)]:
-		var lat := latitude + offset.x
-		var lon := longitude + offset.y
+		var lat: float = latitude + offset.x
+		var lon: float = longitude + offset.y
 		if not terrain.sample(lat, lon).land:
 			return {"land": false}
 		var surface: Dictionary = TileMesh.sample_surface(lat, lon, origin_lat, origin_lon, origin_height, terrain)

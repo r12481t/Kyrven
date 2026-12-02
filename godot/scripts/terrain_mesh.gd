@@ -3,7 +3,7 @@ extends RefCounted
 ## Vertices are generated in a shared nearby local origin, never planet-centered.
 const Geo = preload("res://scripts/planet_coordinates.gd")
 const Tiles = preload("res://scripts/terrain_tiles.gd")
-const SUBDIVISIONS := 16
+const SUBDIVISIONS := 32
 
 static func build(tile: Vector2i, origin_lat: float, origin_lon: float, origin_height: float = 0.0, terrain = null) -> ArrayMesh:
 	var vertices := PackedVector3Array()

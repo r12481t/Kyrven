@@ -10,4 +10,4 @@ godot --headless --path godot --script res://tests/test_flight.gd
 godot --path godot
 ```
 
-GitHub Actions runs these checks on all branches. The requested downloadable Android APK workflow is intentionally deferred until a playable free-flight scene, device controls, Android export configuration, and debug signing are in place. Do not use the old HTML game as a substitute APK. The eventual Android artifact is for testing, not a signed production release.
+GitHub Actions runs these checks on all branches. GitHub Actions also exports a debug Android APK after the checks pass, for each branch and pull request. Download the `kyrven-flight-test-*` artifact from the workflow run. The APK contains the Godot flight test only, not the old HTML game. It is debug-signed with a temporary key, for testing only; reinstalls from different runs may require uninstalling the prior build. The package ID is provisional. Mobile controls still require physical-device playtesting.

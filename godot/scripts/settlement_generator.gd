@@ -5,23 +5,26 @@ extends RefCounted
 ## to gameplay or the authored map. Generation parameters are provisional.
 const Tiles = preload("res://scripts/terrain_tiles.gd")
 const Geo = preload("res://scripts/planet_coordinates.gd")
-const GENERATOR_VERSION := 1
+const GENERATOR_VERSION := 2
 
 # The integer mixing here is deliberately defined rather than using hash(), so
 # results do not depend on dictionary iteration order or the global RNG state.
-static func _tile_seed(world_seed: int, tile: Vector2i) -> int:
-	var mixed := world_seed ^ (tile.x * 73856093) ^ (tile.y * 19349663) ^ (GENERATOR_VERSION * 83492791)
-	return mixed
+static func _tile_seed(world_seed: int, tile: Vector2i, version: int = GENERATOR_VERSION) -> int:
+	var seed_bits := (world_seed & 0x7fffffff) if version == 1 else world_seed
+	var mixed := seed_bits ^ (tile.x * 73856093) ^ (tile.y * 19349663) ^ (version * 83492791)
+	return (mixed & 0x7fffffff) if version == 1 else mixed
 
 # sample_terrain(lat, lon) => {"height": float, "slope_degrees": float,
 # "land": bool}; is_reserved(lat, lon, radius_m) => bool.
 # A tile owns its buildings and maintains a margin to avoid cross-tile overlap.
-static func generate(world_seed: int, tile: Vector2i, sample_terrain: Callable, is_reserved: Callable) -> Array[Dictionary]:
+static func generate(world_seed: int, tile: Vector2i, sample_terrain: Callable, is_reserved: Callable, version: int = GENERATOR_VERSION) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
+	if version != 1 and version != GENERATOR_VERSION:
+		return result
 	if tile.y < 0 or tile.y >= Tiles.LAT_ROWS:
 		return result
 	var rng := RandomNumberGenerator.new()
-	rng.seed = _tile_seed(world_seed, Vector2i(posmod(tile.x, Tiles.LON_COLUMNS), tile.y))
+	rng.seed = _tile_seed(world_seed, Vector2i(posmod(tile.x, Tiles.LON_COLUMNS), tile.y), version)
 	# Sparse settlement chance per tile. This is not an authored settlement map.
 	if rng.randf() >= 0.18:
 		return result

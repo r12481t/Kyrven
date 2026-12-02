@@ -22,6 +22,7 @@ var spawn_height := 20.0
 var stream: Node3D
 var assist = Landing.new()
 var world_seed := 0
+var world_generator_version := 1
 var seed_error := ""
 var buildings := {}
 var status_message := "L / B: land assist"
@@ -58,6 +59,7 @@ func _ready() -> void:
 			seed_result = slots.create_random(slot)
 	if seed_result.ok:
 		world_seed = seed_result.seed
+		world_generator_version = seed_result.get("generator", 1)
 	else:
 		seed_error = seed_result.error
 		status_message = seed_error
@@ -168,7 +170,7 @@ func _build_settlement(key: Vector2i) -> void:
 	var sample := func(latitude: float, longitude: float): return terrain.sample(latitude, longitude) if terrain != null else {"land": true, "height": 0.0, "slope_degrees": 0.0}
 	# No story areas have been supplied, so none are invented here.
 	var no_reservations := func(_latitude: float, _longitude: float, _radius: float): return false
-	var generated: Array[Dictionary] = Generator.generate(world_seed, key, sample, no_reservations)
+	var generated: Array[Dictionary] = Generator.generate(world_seed, key, sample, no_reservations, world_generator_version)
 	var list: Array = []
 	for spec in generated:
 		var node := MeshInstance3D.new()

@@ -1,0 +1,4 @@
+.godot/
+export.cfg
+*.apk
+*.keystore

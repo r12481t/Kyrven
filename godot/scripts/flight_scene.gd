@@ -1,0 +1,113 @@
+extends Node3D
+
+const Flight = preload("res://scripts/flight_model.gd")
+var flight = Flight.new()
+var touch_values := {}
+var craft: Node3D
+var readout: Label
+
+func _ready() -> void:
+	_build_reference_world()
+	craft = Node3D.new()
+	add_child(craft)
+	var camera := Camera3D.new()
+	camera.current = true
+	camera.fov = 75.0
+	craft.add_child(camera)
+	_build_ui()
+
+func _physics_process(delta: float) -> void:
+	var axes := _read_controls()
+	flight.step(axes, delta)
+	craft.position = flight.position
+	craft.quaternion = flight.orientation
+	readout.text = "FLIGHT TEST · PLACEHOLDER WORLD\nSpeed %d   Throttle %d%%   Altitude %d\nW/S pitch · A/D roll · Q/E yaw\nShift/Ctrl throttle · Arrows strafe/lift · R reset" % [roundi(flight.velocity.length()), roundi(flight.throttle * 100.0), roundi(flight.position.y)]
+
+func _read_controls() -> Dictionary:
+	var key = func(code: Key) -> float: return 1.0 if Input.is_physical_key_pressed(code) else 0.0
+	var input := {
+		"pitch": key.call(KEY_S) - key.call(KEY_W),
+		"roll": key.call(KEY_D) - key.call(KEY_A),
+		"yaw": key.call(KEY_E) - key.call(KEY_Q),
+		"throttle": key.call(KEY_SHIFT) - key.call(KEY_CTRL),
+		"strafe": key.call(KEY_RIGHT) - key.call(KEY_LEFT),
+		"lift": key.call(KEY_UP) - key.call(KEY_DOWN)
+	}
+	var pads := Input.get_connected_joypads()
+	if not pads.is_empty():
+		var id: int = pads[0]
+		input.pitch += _deadzone(Input.get_joy_axis(id, JOY_AXIS_LEFT_Y))
+		input.roll += _deadzone(Input.get_joy_axis(id, JOY_AXIS_LEFT_X))
+		input.yaw += _deadzone(Input.get_joy_axis(id, JOY_AXIS_RIGHT_X))
+		input.lift -= _deadzone(Input.get_joy_axis(id, JOY_AXIS_RIGHT_Y))
+		input.throttle += maxf(0.0, Input.get_joy_axis(id, JOY_AXIS_TRIGGER_RIGHT)) - maxf(0.0, Input.get_joy_axis(id, JOY_AXIS_TRIGGER_LEFT))
+		input.strafe += (1.0 if Input.is_joy_button_pressed(id, JOY_BUTTON_RIGHT_SHOULDER) else 0.0) - (1.0 if Input.is_joy_button_pressed(id, JOY_BUTTON_LEFT_SHOULDER) else 0.0)
+	for axis in touch_values:
+		input[axis] += touch_values[axis]
+	return input
+
+func _deadzone(value: float) -> float:
+	return 0.0 if absf(value) < 0.15 else value
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_R:
+		flight = Flight.new()
+
+func _build_reference_world() -> void:
+	var world := WorldEnvironment.new()
+	var env := Environment.new()
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color(0.18, 0.22, 0.30)
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color(0.7, 0.75, 0.85)
+	env.ambient_light_energy = 0.8
+	world.environment = env
+	add_child(world)
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.45, 0.58, 0.63)
+	for i in range(-10, 11):
+		_add_grid_line(Vector3(i * 20, -20, -100), Vector3(0.12, 0.12, 400), mat)
+		_add_grid_line(Vector3(0, -20, i * 20 - 100), Vector3(400, 0.12, 0.12), mat)
+	var marker_mat := StandardMaterial3D.new()
+	marker_mat.albedo_color = Color(1.0, 0.68, 0.3)
+	for i in range(1, 5):
+		_add_grid_line(Vector3(0, 0, -i * 60), Vector3(2, 2, 2), marker_mat)
+
+func _add_grid_line(pos: Vector3, size: Vector3, material: Material) -> void:
+	var instance := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	mesh.material = material
+	instance.mesh = mesh
+	instance.position = pos
+	add_child(instance)
+
+func _build_ui() -> void:
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	readout = Label.new()
+	readout.position = Vector2(16, 12)
+	readout.add_theme_font_size_override("font_size", 18)
+	layer.add_child(readout)
+	# Explicit touch controls, shown only on touchscreen devices.
+	if DisplayServer.is_touchscreen_available():
+		var controls := GridContainer.new()
+		controls.columns = 4
+		controls.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+		controls.offset_top = -180
+		controls.offset_left = 12
+		controls.offset_right = -12
+		controls.offset_bottom = -12
+		layer.add_child(controls)
+		for spec in [["Pitch up", "pitch", 1.0], ["Pitch down", "pitch", -1.0], ["Roll left", "roll", -1.0], ["Roll right", "roll", 1.0], ["Yaw left", "yaw", -1.0], ["Yaw right", "yaw", 1.0], ["More speed", "throttle", 1.0], ["Less speed", "throttle", -1.0], ["Strafe left", "strafe", -1.0], ["Strafe right", "strafe", 1.0], ["Lift", "lift", 1.0], ["Down", "lift", -1.0]]:
+			var button := Button.new()
+			button.text = spec[0]
+			button.custom_minimum_size = Vector2(100, 48)
+			button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			controls.add_child(button)
+			var axis: String = spec[1]
+			var value: float = spec[2]
+			button.button_down.connect(func(): touch_values[axis] = value)
+			button.button_up.connect(func():
+				if touch_values.get(axis, 0.0) == value:
+					touch_values[axis] = 0.0)

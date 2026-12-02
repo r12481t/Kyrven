@@ -1,6 +1,6 @@
 # Kyrven world map reference
 
-`kyrven-world-map-reference.png` is the map supplied by the user. Treat the depicted coastlines and biomes as closely as practical as the fixed world geography, independent of settlement seed. The image is an illustration, not a georeferenced heightmap or unambiguous complete globe projection; its hidden or unspecified side is mostly ocean. Do not claim a faithful spherical reconstruction until the projection and approximation have been reviewed.
+`../../docs/kyrven-world-map-reference.png` is the map supplied by the user. Treat the depicted coastlines and biomes as closely as practical as the fixed world geography, independent of settlement seed. The image is an illustration, not a georeferenced heightmap or unambiguous complete globe projection; its hidden or unspecified side is mostly ocean. Do not claim a faithful spherical reconstruction until the projection and approximation have been reviewed.
 
 - The intended planet diameter is approximately 12,740 km in-game. The user plans a turbo mode for shorter long-distance travel; its design is still being drafted. Do not invent its rules or speed.
 - Named labels denote regions; they are not automatically individual fixed, handmade main areas. The user is still developing reserved zones and world story details. Do not invent their locations or story.

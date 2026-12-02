@@ -1,9 +1,9 @@
 extends RefCounted
 ## Unreviewed map extraction, NOT an authoritative cartographic projection.
 ## Independent of settlement seed. Back hemisphere and polar margins are ocean.
-const Texture = preload("res://assets/world/map-prototype.png")
+const MAP_TEXTURE = preload("res://assets/world/map-prototype.png")
 const Geo = preload("res://scripts/planet_coordinates.gd")
-var image: Image = Texture.get_image()
+var image: Image = MAP_TEXTURE.get_image()
 
 # Bilinear interpolation with longitude wrap and latitude clamp.
 func _sample(latitude: float, longitude: float) -> Color:

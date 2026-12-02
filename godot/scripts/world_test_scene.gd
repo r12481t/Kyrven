@@ -5,6 +5,7 @@ const Geo = preload("res://scripts/planet_coordinates.gd")
 const Stream = preload("res://scripts/terrain_stream.gd")
 const TileMesh = preload("res://scripts/terrain_mesh.gd")
 const Generator = preload("res://scripts/settlement_generator.gd")
+const Reserved = preload("res://scripts/reserved_areas.gd")
 const Landing = preload("res://scripts/landing_assist.gd")
 const ObstacleCollision = preload("res://scripts/obstacle_collision.gd")
 const DraftMap = preload("res://scripts/world_map_prototype.gd")
@@ -21,6 +22,7 @@ var spawn_lon := 0.0
 var spawn_height := 20.0
 var stream: Node3D
 var assist = Landing.new()
+var reserved = Reserved.new()
 var world_seed := 0
 var world_generator_version := 1
 var seed_error := ""
@@ -62,6 +64,10 @@ func _ready() -> void:
 		world_generator_version = seed_result.get("generator", 1)
 	else:
 		seed_error = seed_result.error
+		status_message = seed_error
+	var areas_result: Dictionary = reserved.load_file()
+	if not areas_result.ok:
+		seed_error = areas_result.error
 		status_message = seed_error
 	stream = Stream.new()
 	add_child(stream)
@@ -168,9 +174,9 @@ func _update_world() -> void:
 
 func _build_settlement(key: Vector2i) -> void:
 	var sample := func(latitude: float, longitude: float): return _sample_settlement_terrain(latitude, longitude)
-	# No story areas have been supplied, so none are invented here.
-	var no_reservations := func(_latitude: float, _longitude: float, _radius: float): return false
-	var generated: Array[Dictionary] = Generator.generate(world_seed, key, sample, no_reservations, world_generator_version)
+	# The fixed-area file is empty until the author supplies reserved zones.
+	var is_reserved := func(latitude: float, longitude: float, radius: float): return reserved.contains(latitude, longitude, radius)
+	var generated: Array[Dictionary] = Generator.generate(world_seed, key, sample, is_reserved, world_generator_version)
 	var list: Array = []
 	for spec in generated:
 		var node := Node3D.new()

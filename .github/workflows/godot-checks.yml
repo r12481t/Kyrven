@@ -56,6 +56,16 @@ jobs:
           exit "$result"
       - name: Test world save slots
         run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_world_slots.gd
+      - name: Test reserved areas
+        run: |
+          set +e
+          timeout 30s /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_reserved_areas.gd > /tmp/reserved.log 2>&1
+          result=$?
+          cat /tmp/reserved.log
+          if [ "$result" -ne 0 ]; then
+            while IFS= read -r line; do echo "::error::$line"; done < /tmp/reserved.log
+          fi
+          exit "$result"
       - name: Test obstacle collision
         run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_obstacle_collision.gd
       - name: Test world sandbox integration

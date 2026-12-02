@@ -57,7 +57,15 @@ jobs:
       - name: Test world save slots
         run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_world_slots.gd
       - name: Test cloud placement
-        run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_cloud_field.gd
+        run: |
+          set +e
+          timeout 30s /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_cloud_field.gd > /tmp/cloud.log 2>&1
+          result=$?
+          cat /tmp/cloud.log
+          if [ "$result" -ne 0 ]; then
+            while IFS= read -r line; do echo "::error::$line"; done < /tmp/cloud.log
+          fi
+          exit "$result"
       - name: Test reserved areas
         run: |
           set +e

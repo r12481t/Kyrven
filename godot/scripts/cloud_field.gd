@@ -5,9 +5,9 @@ extends Node3D
 ## still need device testing.
 const Geo = preload("res://scripts/planet_coordinates.gd")
 const MODELS = [preload("res://assets/cloud-101.glb"), preload("res://assets/cloud-202.glb"), preload("res://assets/cloud-303.glb"), preload("res://assets/cloud-404.glb"), preload("res://assets/cloud-505.glb"), preload("res://assets/cloud-606.glb")]
-const LAT_ROWS := 36000
-const LON_COLUMNS := 72000
-const CLOUDS_PER_CELL := 8
+const LAT_ROWS := 90000
+const LON_COLUMNS := 180000
+const CLOUDS_PER_CELL := 4
 var origin_lat := 0.0
 var origin_lon := 0.0
 var origin_height := 0.0
@@ -60,7 +60,7 @@ static func specifications(latitude: float, longitude: float) -> Array[Dictionar
 			for n in CLOUDS_PER_CELL:
 				var lat := -PI / 2.0 + PI * (float(row) + rng.randf()) / float(LAT_ROWS)
 				var lon := -PI + TAU * (float(col) + rng.randf()) / float(LON_COLUMNS)
-				specs.append({"latitude": lat, "longitude": lon, "model": rng.randi_range(0, MODELS.size() - 1), "height": rng.randf_range(90.0, 300.0), "angle": rng.randf_range(0.0, TAU), "size": rng.randf_range(3.2, 8.4)})
+				specs.append({"latitude": lat, "longitude": lon, "model": rng.randi_range(0, MODELS.size() - 1), "height": rng.randf_range(70.0, 170.0), "angle": rng.randf_range(0.0, TAU), "size": rng.randf_range(3.2, 8.4)})
 	return specs
 
 func update_field(latitude: float, longitude: float) -> void:

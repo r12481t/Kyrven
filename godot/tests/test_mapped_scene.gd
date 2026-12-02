@@ -19,7 +19,7 @@ func _run() -> void:
 	for batch in scene.cloud_field.batches:
 		_check(batch.mesh != null, "original cloud mesh available")
 		cloud_count += batch.instance_count
-	_check(cloud_count == 72, "nearby cloud instances are populated")
+	_check(cloud_count == 36, "nearby cloud instances are populated")
 	_check(scene._sample_settlement_terrain(0.0, deg_to_rad(170.0)).land == false, "settlement sites reject ocean")
 	_check(scene._sample_settlement_terrain(scene.origin_lat, scene.origin_lon).land, "mapped spawn supports terrain site sampling")
 	_check(absf(scene._ground_at(Vector3.ZERO).point.y + 20.0) < 0.1, "terrain height matches spawn")

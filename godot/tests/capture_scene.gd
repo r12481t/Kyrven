@@ -4,7 +4,8 @@ func _initialize() -> void:
 	call_deferred("_capture")
 
 func _capture() -> void:
-	var scene = load("res://flight_test.tscn").instantiate()
+	var scene_path := "res://world_test.tscn" if OS.get_environment("KYRVEN_WORLD_TEST") == "1" else "res://flight_test.tscn"
+	var scene = load(scene_path).instantiate()
 	root.add_child(scene)
 	DisplayServer.window_set_size(Vector2i(1280, 720))
 	await create_timer(2.0).timeout
@@ -17,7 +18,7 @@ func _capture() -> void:
 		return
 	image.convert(Image.FORMAT_RGB8)
 	image.resize(640, 360, Image.INTERPOLATE_LANCZOS)
-	var target := "/tmp/kyrven-touch-preview.jpg" if OS.get_environment("KYRVEN_FORCE_TOUCH") == "1" else "/tmp/kyrven-flight-preview.jpg"
+	var target := "/tmp/kyrven-world-preview.jpg" if OS.get_environment("KYRVEN_WORLD_TEST") == "1" else ("/tmp/kyrven-touch-preview.jpg" if OS.get_environment("KYRVEN_FORCE_TOUCH") == "1" else "/tmp/kyrven-flight-preview.jpg")
 	var err := image.save_jpg(target, 0.65)
 	if err != OK:
 		printerr("FAIL: saving flight viewport capture: ", err)

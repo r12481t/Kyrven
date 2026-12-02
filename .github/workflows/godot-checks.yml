@@ -76,6 +76,16 @@ jobs:
           for i in range(0, len(data), 4000):
               print('::notice::PREVIEW_%04d:%s' % (i // 4000, data[i:i+4000]))
           PYTHON
+      - name: Capture experimental world sandbox
+        run: |
+          KYRVEN_WORLD_TEST=1 LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s '-screen 0 1280x720x24' /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --path godot --rendering-method gl_compatibility --script res://tests/capture_scene.gd
+          test -s /tmp/kyrven-world-preview.jpg
+          python3 - <<'PYTHON'
+          import base64
+          data = base64.b64encode(open('/tmp/kyrven-world-preview.jpg','rb').read()).decode()
+          for i in range(0, len(data), 4000):
+              print('::notice::WORLD_%04d:%s' % (i // 4000, data[i:i+4000]))
+          PYTHON
       - name: Capture touch control preview
         run: |
           KYRVEN_FORCE_TOUCH=1 LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s '-screen 0 1280x720x24' /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --path godot --rendering-method gl_compatibility --script res://tests/capture_scene.gd
@@ -93,6 +103,7 @@ jobs:
           path: |
             /tmp/kyrven-flight-preview.jpg
             /tmp/kyrven-touch-preview.jpg
+            /tmp/kyrven-world-preview.jpg
   android-test-apk:
     permissions:
       contents: write

@@ -25,7 +25,16 @@ func _run() -> void:
 		world.flight.throttle = 0.4
 		var Geo = load("res://scripts/planet_coordinates.gd")
 		var expected: Dictionary = Geo.from_local(world.flight.position, world.origin_lat, world.origin_lon, world.origin_height)
+		# A missing/unwritable slot must not be silently recreated or discarded.
+		var backup := path + ".backup"
+		_check(DirAccess.rename_absolute(path, backup) == OK, "temporarily hide slot to test save failure")
 		world._return_to_menu()
+		_check(current_scene == world and world.status_message.begins_with("Save failed:") and not FileAccess.file_exists(path), "save failure keeps player in world without replacing slot")
+		_check(DirAccess.rename_absolute(backup, path) == OK, "restore test slot")
+		var exit_button := _find_button(world, "SAVE & EXIT")
+		_check(exit_button != null, "save and exit button exists")
+		if exit_button != null:
+			exit_button.pressed.emit()
 		await process_frame
 		await process_frame
 		_check(current_scene != null and current_scene.has_method("_prepare_slot"), "return to slot menu")
@@ -56,3 +65,12 @@ func _check(condition: bool, message: String) -> void:
 	if not condition:
 		printerr("FAIL: ", message)
 		failed = true
+
+func _find_button(node: Node, caption: String) -> Button:
+	if node is Button and node.text == caption:
+		return node
+	for child in node.get_children():
+		var result := _find_button(child, caption)
+		if result != null:
+			return result
+	return null

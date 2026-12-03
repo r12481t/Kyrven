@@ -172,7 +172,10 @@ func _build_ui() -> void:
 	var world_button := Button.new()
 	world_button.text = "WORLD PROTOTYPE"
 	world_button.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	world_button.position = Vector2(-230, 12)
+	world_button.offset_left = -230
+	world_button.offset_right = -20
+	world_button.offset_top = 12
+	world_button.offset_bottom = 60
 	world_button.custom_minimum_size = Vector2(210, 48)
 	world_button.pressed.connect(func(): get_tree().change_scene_to_file("res://world_test_menu.tscn"))
 	# Sandbox inherits this scene and supplies its own navigation.

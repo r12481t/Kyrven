@@ -83,10 +83,14 @@ func _ready() -> void:
 	stream = Stream.new()
 	add_child(stream)
 	var ground_material := StandardMaterial3D.new()
-	ground_material.albedo_color = Color.WHITE if terrain != null else Color(0.32, 0.37, 0.32)
-	ground_material.vertex_color_use_as_albedo = terrain != null
+	ground_material.albedo_color = Color(0.32, 0.37, 0.32)
 	ground_material.roughness = 1.0
-	stream.material = ground_material
+	if terrain != null:
+		var draft_material := ShaderMaterial.new()
+		draft_material.shader = load("res://shaders/terrain_prototype.gdshader")
+		stream.material = draft_material
+	else:
+		stream.material = ground_material
 	stream.terrain = terrain
 	stream.set_origin(origin_lat, origin_lon, origin_height)
 	if terrain != null:

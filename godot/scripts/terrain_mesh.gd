@@ -9,6 +9,7 @@ static func build(tile: Vector2i, origin_lat: float, origin_lon: float, origin_h
 	var vertices := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var colors := PackedColorArray()
+	var uvs := PackedVector2Array()
 	var indices := PackedInt32Array()
 	var stride := SUBDIVISIONS + 1
 	for y in stride:
@@ -26,6 +27,9 @@ static func build(tile: Vector2i, origin_lat: float, origin_lon: float, origin_h
 			normals.append(terrain.normal(lat, lon, origin_lat, origin_lon, origin_height) if terrain != null else Vector3(east, up, -north).normalized())
 			if terrain != null:
 				colors.append(terrain.color(lat, lon))
+				# Unwrapped within the last tile so interpolation crosses the
+				# date line continuously; the shader repeats its X coordinate.
+				uvs.append(Vector2(float(tile.x * SUBDIVISIONS + x) / float(Tiles.LON_COLUMNS * SUBDIVISIONS), float(tile.y * SUBDIVISIONS + y) / float(Tiles.LAT_ROWS * SUBDIVISIONS)))
 	for y in SUBDIVISIONS:
 		for x in SUBDIVISIONS:
 			var a := y * stride + x
@@ -40,6 +44,7 @@ static func build(tile: Vector2i, origin_lat: float, origin_lon: float, origin_h
 	arrays[Mesh.ARRAY_NORMAL] = normals
 	if terrain != null:
 		arrays[Mesh.ARRAY_COLOR] = colors
+		arrays[Mesh.ARRAY_TEX_UV] = uvs
 	arrays[Mesh.ARRAY_INDEX] = indices
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)

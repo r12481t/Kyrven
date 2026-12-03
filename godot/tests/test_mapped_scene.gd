@@ -61,6 +61,7 @@ func _run() -> void:
 	var tile = scene.stream.loaded.values()[0]
 	var arrays: Array = tile.mesh.surface_get_arrays(0)
 	_check(arrays[Mesh.ARRAY_VERTEX].size() > 0, "mapped terrain mesh generated")
+	_check(arrays[Mesh.ARRAY_TEX_UV].size() == arrays[Mesh.ARRAY_VERTEX].size(), "terrain has fixed geographic material coordinates")
 	scene.queue_free()
 	OS.unset_environment("KYRVEN_MAP_PROTOTYPE")
 	OS.unset_environment("KYRVEN_WORLD_SLOT")

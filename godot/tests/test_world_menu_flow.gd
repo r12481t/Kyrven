@@ -39,7 +39,7 @@ func _run() -> void:
 			var restored = current_scene
 			if restored != null and restored.has_method("_ground_at"):
 				var actual: Dictionary = Geo.from_local(restored.flight.position, restored.origin_lat, restored.origin_lon, restored.origin_height)
-				_check(absf(actual.latitude - expected.latitude) < 0.00000001 and absf(actual.longitude - expected.longitude) < 0.00000001 and absf(actual.height - expected.height) < 0.02, "continue restores geographic flight position")
+				_check(absf(actual.latitude - expected.latitude) < 0.00000001 and absf(actual.longitude - expected.longitude) < 0.00000001 and absf(actual.height - expected.height) < 0.02, "continue restores geographic flight position: actual=%s expected=%s local=%s" % [actual, expected, restored.flight.position])
 				_check(absf(restored.flight.throttle - 0.4) < 0.001, "continue restores throttle")
 			else:
 				_check(false, "continue reopens world sandbox")

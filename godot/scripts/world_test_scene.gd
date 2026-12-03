@@ -224,8 +224,9 @@ func _update_world() -> void:
 # streaming under real hardware and high-speed travel.
 func _readiness_offsets() -> Array[Vector3]:
 	var r := READINESS_RADIUS
-	var diagonal := r * 0.70710678118
-	return [Vector3.ZERO, Vector3(r, 0, 0), Vector3(-r, 0, 0), Vector3(0, 0, r), Vector3(0, 0, -r), Vector3(diagonal, 0, diagonal), Vector3(diagonal, 0, -diagonal), Vector3(-diagonal, 0, diagonal), Vector3(-diagonal, 0, -diagonal)]
+	# Use square corners rather than inscribed-circle samples so tile-corner
+	# slivers cannot hide an overlapping building footprint.
+	return [Vector3.ZERO, Vector3(r, 0, 0), Vector3(-r, 0, 0), Vector3(0, 0, r), Vector3(0, 0, -r), Vector3(r, 0, r), Vector3(r, 0, -r), Vector3(-r, 0, r), Vector3(-r, 0, -r)]
 
 func _world_ready_at(position: Vector3) -> bool:
 	if stream == null or not seed_error.is_empty():

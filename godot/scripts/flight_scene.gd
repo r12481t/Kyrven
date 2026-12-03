@@ -5,6 +5,7 @@ const Cockpit = preload("res://assets/lark-cockpit.glb")
 const CLOUD_MODELS = [preload("res://assets/cloud-101.glb"), preload("res://assets/cloud-202.glb"), preload("res://assets/cloud-303.glb"), preload("res://assets/cloud-404.glb"), preload("res://assets/cloud-505.glb"), preload("res://assets/cloud-606.glb")]
 var flight = Flight.new()
 var touch_values := {}
+var touch_held := {}
 var craft: Node3D
 var readout: Label
 var course_nodes: Array[MeshInstance3D] = []
@@ -88,6 +89,23 @@ func _reset_flight() -> void:
 	for gate in course_nodes:
 		gate.visible = true
 	touch_values.clear()
+	touch_held.clear()
+
+# Keep the two directions independently so releasing one does not cancel the
+# other if both signals have been received. Real multitouch still needs device
+# validation; ordinary Control buttons may depend on touch/mouse emulation.
+func _set_touch_direction(axis: String, direction: float, pressed: bool) -> void:
+	var key := axis + ("+" if direction > 0.0 else "-")
+	if pressed:
+		touch_held[key] = true
+	else:
+		touch_held.erase(key)
+	touch_values[axis] = (1.0 if touch_held.has(axis + "+") else 0.0) - (1.0 if touch_held.has(axis + "-") else 0.0)
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		touch_held.clear()
+		touch_values.clear()
 
 func _build_reference_world() -> void:
 	var sky_layer := CanvasLayer.new()
@@ -201,10 +219,8 @@ func _build_ui() -> void:
 			controls.add_child(button)
 			var axis: String = spec[1]
 			var value: float = spec[2]
-			button.button_down.connect(func(): touch_values[axis] = value)
-			button.button_up.connect(func():
-				if touch_values.get(axis, 0.0) == value:
-					touch_values[axis] = 0.0)
+			button.button_down.connect(func(): _set_touch_direction(axis, value, true))
+			button.button_up.connect(func(): _set_touch_direction(axis, value, false))
 
 		var reset_button := Button.new()
 		reset_button.text = "RESET FLIGHT"

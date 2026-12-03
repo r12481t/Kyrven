@@ -139,6 +139,8 @@ func _physics_process(delta: float) -> void:
 			craft.position = flight.position
 			status_message = "Waiting for nearby terrain" if seed_error.is_empty() else seed_error
 		else:
+			if status_message == "Waiting for nearby terrain":
+				status_message = "L / B: land assist"
 			_resolve_building_collision(old_position)
 		_keep_above_surface()
 	var pressed := false

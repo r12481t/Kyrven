@@ -16,6 +16,13 @@ func _run() -> void:
 	for i in 40:
 		scene._update_world()
 	_check(scene._world_ready_at(Vector3.ZERO), "flight allowed when footprint tiles are ready")
+	var landing_key := InputEventKey.new()
+	landing_key.physical_keycode = KEY_L
+	landing_key.pressed = true
+	scene._unhandled_key_input(landing_key)
+	_check(scene.assist.active, "keyboard landing mapping starts assist")
+	scene._unhandled_key_input(landing_key)
+	_check(not scene.assist.active, "keyboard landing mapping cancels assist")
 	scene._request_landing()
 	_check(scene.assist.active, "landing request starts after terrain is loaded")
 	scene.touch_values["roll"] = 1.0

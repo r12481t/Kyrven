@@ -113,6 +113,16 @@ jobs:
             while IFS= read -r line; do echo "::error::$line"; done < /tmp/menu-flow.log
           fi
           exit "$result"
+      - name: Test sandbox touch landing signal
+        run: |
+          set +e
+          timeout 45s /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_world_touch.gd > /tmp/world-touch.log 2>&1
+          result=$?
+          cat /tmp/world-touch.log
+          if [ "$result" -ne 0 ]; then
+            while IFS= read -r line; do echo "::error::$line"; done < /tmp/world-touch.log
+          fi
+          exit "$result"
       - name: Test mapped world sandbox
         run: |
           set +e
@@ -176,6 +186,17 @@ jobs:
           for i in range(0, len(data), 4000):
               print('::notice::MAPPED_%04d:%s' % (i // 4000, data[i:i+4000]))
           PYTHON
+      - name: Capture sandbox touch layout
+        run: |
+          KYRVEN_FORCE_TOUCH=1 KYRVEN_MAP_PROTOTYPE=1 KYRVEN_WORLD_TEST=1 LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s '-screen 0 1280x720x24' /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --path godot --rendering-method gl_compatibility --script res://tests/capture_scene.gd
+          test -s /tmp/kyrven-world-preview.jpg
+          mv /tmp/kyrven-world-preview.jpg /tmp/kyrven-world-touch-preview.jpg
+          python3 - <<'PYTHON'
+          import base64
+          data = base64.b64encode(open('/tmp/kyrven-world-touch-preview.jpg','rb').read()).decode()
+          for i in range(0, len(data), 4000):
+              print('::notice::WTOUCH_%04d:%s' % (i // 4000, data[i:i+4000]))
+          PYTHON
       - name: Capture touch control preview
         run: |
           KYRVEN_FORCE_TOUCH=1 LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s '-screen 0 1280x720x24' /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --path godot --rendering-method gl_compatibility --script res://tests/capture_scene.gd
@@ -194,6 +215,7 @@ jobs:
             /tmp/kyrven-flight-preview.jpg
             /tmp/kyrven-touch-preview.jpg
             /tmp/kyrven-mapped-preview.jpg
+            /tmp/kyrven-world-touch-preview.jpg
   android-test-apk:
     permissions:
       contents: write

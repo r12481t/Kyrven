@@ -124,13 +124,20 @@ func _physics_process(delta: float) -> void:
 		flight.throttle = 0.0
 		if assist.active:
 			var result: Dictionary = assist.step(old_position, delta, _is_landing_clear)
-			flight.position = result.position
-			if result.active or result.landed:
-				_level_for_landing(delta, result.landed)
-			if result.has("reason"):
-				status_message = result.reason
-			elif result.landed:
-				status_message = "Landed · increase throttle or lift to take off"
+			if _first_building_hit(old_position, result.position) >= 0.0:
+				# The landing spot may be clear while the descent path intersects a
+				# structure. Stop and leave the pilot in control rather than land.
+				assist.cancel()
+				flight.position = old_position
+				status_message = "Landing path obstructed"
+			else:
+				flight.position = result.position
+				if result.active or result.landed:
+					_level_for_landing(delta, result.landed)
+				if result.has("reason"):
+					status_message = result.reason
+				elif result.landed:
+					status_message = "Landed · increase throttle or lift to take off"
 		craft.position = flight.position
 	else:
 		# Never move into an area whose terrain/structure candidates have not
@@ -355,18 +362,22 @@ func _is_landing_clear(point: Vector3, up: Vector3) -> bool:
 				return false
 	return true
 
-func _resolve_building_collision(previous: Vector3) -> void:
+func _first_building_hit(previous: Vector3, destination: Vector3) -> float:
 	var nearest := 1.0
 	var collided := false
 	for list in buildings.values():
 		for item in list:
 			var up: Vector3 = item.get("up", Vector3.UP)
-			var hit: float = ObstacleCollision.first_hit(previous, flight.position, item.base, up, item.radius, item.get("height", 0.0), SHIP_RADIUS)
+			var hit: float = ObstacleCollision.first_hit(previous, destination, item.base, up, item.radius, item.get("height", 0.0), SHIP_RADIUS)
 			if hit >= 0.0 and hit <= nearest:
 				nearest = hit
 				collided = true
-	if collided:
-		flight.position = previous.lerp(flight.position, maxf(0.0, nearest - 0.001))
+	return nearest if collided else -1.0
+
+func _resolve_building_collision(previous: Vector3) -> void:
+	var hit := _first_building_hit(previous, flight.position)
+	if hit >= 0.0:
+		flight.position = previous.lerp(flight.position, maxf(0.0, hit - 0.001))
 		flight.velocity = Vector3.ZERO
 		flight.throttle = 0.0
 		craft.position = flight.position

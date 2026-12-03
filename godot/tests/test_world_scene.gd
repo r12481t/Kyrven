@@ -40,6 +40,18 @@ func _run() -> void:
 	_check(absf(scene.flight.position.y + 14.0) < 0.05, "craft remains above surface")
 	scene._reset_flight()
 	_check(not scene.assist.landed and not scene.assist.active, "reset clears landing state")
+	# A clear target does not guarantee a clear descent path. Inject a nearby
+	# roof after requesting assist to verify the swept building check aborts.
+	scene._request_landing()
+	scene.assist.target = Vector3(10, -14, 0)
+	var path_obstacle := Node3D.new()
+	scene.add_child(path_obstacle)
+	scene.buildings[Vector2i(-2, -2)] = [{"node": path_obstacle, "base": Vector3(-4.1, -20, 0), "radius": 8.0, "height": 30.0, "up": Vector3.UP}]
+	scene._physics_process(0.1)
+	_check(not scene.assist.active and not scene.assist.landed and scene.status_message == "Landing path obstructed", "landing aborts for an obstructed descent path")
+	scene.buildings.erase(Vector2i(-2, -2))
+	path_obstacle.queue_free()
+	scene._reset_flight()
 	var fake := Node3D.new()
 	scene.add_child(fake)
 	scene.buildings[Vector2i(-1, -1)] = [{"node": fake, "base": Vector3(0, -20, 0), "radius": 10.0, "height": 12.0, "up": Vector3.UP}]

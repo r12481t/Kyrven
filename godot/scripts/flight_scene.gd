@@ -6,6 +6,8 @@ const CLOUD_MODELS = [preload("res://assets/cloud-101.glb"), preload("res://asse
 var flight = Flight.new()
 var touch_values := {}
 var touch_held := {}
+var touch_pointers := {}
+var touch_regions: Array[Dictionary] = []
 var craft: Node3D
 var readout: Label
 var course_nodes: Array[MeshInstance3D] = []
@@ -90,22 +92,66 @@ func _reset_flight() -> void:
 		gate.visible = true
 	touch_values.clear()
 	touch_held.clear()
+	touch_pointers.clear()
 
 # Keep the two directions independently so releasing one does not cancel the
-# other if both signals have been received. Real multitouch still needs device
-# validation; ordinary Control buttons may depend on touch/mouse emulation.
+# other if both signals have been received. Screen touch IDs are tracked
+# independently below; physical-device multitouch still requires validation.
 func _set_touch_direction(axis: String, direction: float, pressed: bool) -> void:
 	var key := axis + ("+" if direction > 0.0 else "-")
 	if pressed:
 		touch_held[key] = true
 	else:
 		touch_held.erase(key)
-	touch_values[axis] = (1.0 if touch_held.has(axis + "+") else 0.0) - (1.0 if touch_held.has(axis + "-") else 0.0)
+	_refresh_touch_axis(axis)
+
+func _refresh_touch_axis(axis: String) -> void:
+	var positive := touch_held.has(axis + "+")
+	var negative := touch_held.has(axis + "-")
+	for spec in touch_pointers.values():
+		if spec.axis == axis:
+			positive = positive or spec.value > 0.0
+			negative = negative or spec.value < 0.0
+	touch_values[axis] = (1.0 if positive else 0.0) - (1.0 if negative else 0.0)
+
+func _input(event: InputEvent) -> void:
+	if not _touch_enabled():
+		return
+	if event is InputEventScreenTouch:
+		if event.pressed:
+			_update_touch_pointer(event.index, event.position)
+		else:
+			var prior: Dictionary = touch_pointers.get(event.index, {})
+			if not prior.is_empty():
+				touch_pointers.erase(event.index)
+				_refresh_touch_axis(prior.axis)
+				get_viewport().set_input_as_handled()
+	elif event is InputEventScreenDrag and touch_pointers.has(event.index):
+		_update_touch_pointer(event.index, event.position)
+		get_viewport().set_input_as_handled()
+
+func _update_touch_pointer(index: int, position: Vector2) -> void:
+	var prior: Dictionary = touch_pointers.get(index, {})
+	var next: Dictionary = {}
+	for region in touch_regions:
+		if is_instance_valid(region.button) and region.button.is_visible_in_tree() and region.button.get_global_rect().has_point(position):
+			next = region
+			break
+	if next.is_empty():
+		touch_pointers.erase(index)
+	else:
+		touch_pointers[index] = next
+		get_viewport().set_input_as_handled()
+	if not prior.is_empty():
+		_refresh_touch_axis(prior.axis)
+	if not next.is_empty():
+		_refresh_touch_axis(next.axis)
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		touch_held.clear()
 		touch_values.clear()
+		touch_pointers.clear()
 
 func _build_reference_world() -> void:
 	var sky_layer := CanvasLayer.new()
@@ -219,6 +265,11 @@ func _build_ui() -> void:
 			controls.add_child(button)
 			var axis: String = spec[1]
 			var value: float = spec[2]
+			touch_regions.append({"button": button, "axis": axis, "value": value})
+			# On actual touchscreens, screen touch IDs drive these controls. Ignore
+			# emulated mouse events to avoid duplicate/stuck direction signals.
+			if DisplayServer.is_touchscreen_available():
+				button.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			button.button_down.connect(func(): _set_touch_direction(axis, value, true))
 			button.button_up.connect(func(): _set_touch_direction(axis, value, false))
 

@@ -21,6 +21,36 @@ func _run() -> void:
 		scene._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
 		_check(scene.touch_values.is_empty() and scene.touch_held.is_empty(), "focus loss clears held controls")
 		right.button_up.emit()
+		# Inject separate screen contacts, rather than only button signals.
+		await process_frame
+		var first := InputEventScreenTouch.new()
+		first.index = 3
+		first.pressed = true
+		first.position = left.get_global_rect().get_center()
+		scene._input(first)
+		var second := InputEventScreenTouch.new()
+		second.index = 4
+		second.pressed = true
+		second.position = right.get_global_rect().get_center()
+		scene._input(second)
+		_check(scene.touch_values.get("roll") == 0.0, "independent screen contacts cancel opposing roll")
+		first.pressed = false
+		scene._input(first)
+		_check(scene.touch_values.get("roll") == 1.0, "releasing one finger preserves the other")
+		second.pressed = false
+		scene._input(second)
+		_check(scene.touch_values.get("roll") == 0.0, "releasing both fingers clears roll")
+		var throttle := _find_button(scene, "More speed")
+		var lift := _find_button(scene, "Lift")
+		first.pressed = true
+		first.position = throttle.get_global_rect().get_center()
+		scene._input(first)
+		second.pressed = true
+		second.position = lift.get_global_rect().get_center()
+		scene._input(second)
+		_check(scene.touch_values.get("throttle") == 1.0 and scene.touch_values.get("lift") == 1.0, "two fingers control separate axes")
+		scene._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+		_check(scene.touch_pointers.is_empty() and scene.touch_values.is_empty(), "focus loss clears all fingers")
 	var button := _find_landing(scene)
 	_check(button != null, "touch landing button exists")
 	if button != null:

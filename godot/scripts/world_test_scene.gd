@@ -67,7 +67,9 @@ func _ready() -> void:
 		# present but invalid or unreadable slot.
 		if not slots._valid_slot(slot):
 			seed_result = {"ok": false, "error": "Invalid slot name"}
-		elif FileAccess.file_exists(slots._path(slot)):
+		elif Engine.has_meta("kyrven_world_slot") or FileAccess.file_exists(slots._path(slot)):
+			# A menu-selected slot must already exist. Never silently replace it
+			# with a different seed if it disappears between menu and launch.
 			seed_result = slots.load_slot(slot)
 		else:
 			seed_result = slots.create_random(slot)

@@ -169,6 +169,17 @@ func _build_ui() -> void:
 	readout.position = Vector2(16, 12)
 	readout.add_theme_font_size_override("font_size", 18)
 	layer.add_child(readout)
+	var world_button := Button.new()
+	world_button.text = "WORLD PROTOTYPE"
+	world_button.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	world_button.position = Vector2(-230, 12)
+	world_button.custom_minimum_size = Vector2(210, 48)
+	world_button.pressed.connect(func(): get_tree().change_scene_to_file("res://world_test_menu.tscn"))
+	# Sandbox inherits this scene and supplies its own navigation.
+	if get_script().resource_path == "res://scripts/flight_scene.gd":
+		layer.add_child(world_button)
+	else:
+		world_button.free()
 	# Explicit touch controls, shown only on touchscreen devices.
 	if _touch_enabled():
 		var controls := GridContainer.new()

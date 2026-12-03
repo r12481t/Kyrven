@@ -10,8 +10,8 @@ func _ready() -> void:
 	panel.set_anchors_preset(Control.PRESET_CENTER)
 	panel.offset_left = -220
 	panel.offset_right = 220
-	panel.offset_top = -170
-	panel.offset_bottom = 170
+	panel.offset_top = -200
+	panel.offset_bottom = 200
 	add_child(panel)
 	var title := Label.new()
 	title.text = "WORLD SANDBOX — NOT FINAL"
@@ -36,6 +36,11 @@ func _ready() -> void:
 	load_button.custom_minimum_size.y = 52
 	load_button.pressed.connect(func(): _open_slot(false))
 	panel.add_child(load_button)
+	var back_button := Button.new()
+	back_button.text = "BACK TO FLIGHT TEST"
+	back_button.custom_minimum_size.y = 52
+	back_button.pressed.connect(func(): get_tree().change_scene_to_file("res://flight_test.tscn"))
+	panel.add_child(back_button)
 	message = Label.new()
 	message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	panel.add_child(message)

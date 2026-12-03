@@ -142,6 +142,7 @@ func _physics_process(delta: float) -> void:
 			if status_message == "Waiting for nearby terrain":
 				status_message = "L / B: land assist"
 			_resolve_building_collision(old_position)
+			_resolve_terrain_sweep(old_position)
 		_keep_above_surface()
 	var pressed := false
 	for id in Input.get_connected_joypads():
@@ -399,6 +400,33 @@ func _level_for_landing(delta: float, complete: bool) -> void:
 	var weight := 1.0 if complete else 1.0 - exp(-3.0 * maxf(0.0, delta))
 	flight.orientation = flight.orientation.slerp(target, weight).normalized()
 	craft.quaternion = flight.orientation
+
+# Check the travel segment against the visible triangle surface. Bounding the
+# sample interval reduces tunnelling at current flight speeds; it is not a
+# continuous swept-volume physics solver for the whole aircraft.
+func _resolve_terrain_sweep(previous: Vector3) -> void:
+	var destination: Vector3 = flight.position
+	var distance := previous.distance_to(destination)
+	var steps := maxi(1, ceili(distance / 2.0))
+	if steps > 128:
+		flight.position = previous
+		flight.velocity = Vector3.ZERO
+		flight.throttle = 0.0
+		craft.position = previous
+		status_message = "Movement exceeds terrain safety limit"
+		return
+	var last_safe := previous
+	for step in range(1, steps + 1):
+		var candidate := previous.lerp(destination, float(step) / float(steps))
+		var ground: Dictionary = _ground_at(candidate)
+		if not ground.valid or (candidate - ground.point).dot(ground.up) < Landing.CLEARANCE:
+			flight.position = last_safe
+			flight.velocity = Vector3.ZERO
+			flight.throttle = 0.0
+			craft.position = last_safe
+			status_message = "Terrain contact"
+			return
+		last_safe = candidate
 
 func _keep_above_surface() -> void:
 	var ground: Dictionary = _ground_at(flight.position)

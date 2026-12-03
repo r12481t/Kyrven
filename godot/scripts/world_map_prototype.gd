@@ -43,7 +43,7 @@ func height(latitude: float, longitude: float) -> float:
 	# are explicitly provisional; photo-derived color is only a rough cue.
 	var green_or_rock := smoothstep(0.35, 0.62, pixel.b)
 	var pale_highlands := smoothstep(0.70, 0.94, pixel.b)
-	var amplitude := 120.0 + 220.0 * green_or_rock + 650.0 * pale_highlands
+	var amplitude := 300.0 + 1300.0 * green_or_rock + 1400.0 * pale_highlands
 	var regional := (0.5 + 0.5 * regional_noise.get_noise_3d(x, y, z)) * amplitude
 	return maxf(0.0, (80.0 + pixel.r * 1100.0 + regional + detail) * land_weight)
 

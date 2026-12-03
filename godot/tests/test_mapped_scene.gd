@@ -23,7 +23,7 @@ func _run() -> void:
 	_check(scene.assist.active, "landing starts on the mapped test site: " + scene.status_message)
 	for i in 100:
 		scene._physics_process(0.1)
-	_check(scene.assist.landed, "landing completes on the visible mapped terrain")
+	_check(scene.assist.landed, "landing completes on the visible mapped terrain: status=%s active=%s pos=%s" % [scene.status_message, scene.assist.active, scene.flight.position])
 	if scene.assist.landed:
 		var landed_ground: Dictionary = scene._ground_at(scene.flight.position)
 		var clearance: float = (scene.flight.position - landed_ground.point).dot(landed_ground.normal)

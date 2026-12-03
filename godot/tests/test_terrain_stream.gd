@@ -2,6 +2,7 @@ extends SceneTree
 const Tiles = preload("res://scripts/terrain_tiles.gd")
 const MeshBuilder = preload("res://scripts/terrain_mesh.gd")
 const Stream = preload("res://scripts/terrain_stream.gd")
+const Geo = preload("res://scripts/planet_coordinates.gd")
 var failed := false
 
 func _initialize() -> void:
@@ -35,6 +36,23 @@ func _initialize() -> void:
 	stream.plan(lat, lon)
 	_check(stream.pending.size() == 9 and stream.pending[0] == tile, "plan prioritizes center")
 	_check(stream.build_pending(2) == 2 and stream.loaded.size() == 2, "build budget")
+	var kept = stream.loaded[tile]
+	var original_vertex: Vector3 = kept.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX][0]
+	var new_lat := deg_to_rad(0.01)
+	var new_lon := deg_to_rad(0.02)
+	var rotation: Basis = Geo.frame_rotation(lat, lon, new_lat, new_lon)
+	var shift: Vector3 = Geo.to_local(lat, lon, 0.0, new_lat, new_lon, 50.0)
+	stream.rebase(new_lat, new_lon, 50.0, rotation, shift)
+	var rebased_vertex: Vector3 = kept.transform * original_vertex
+	var expected_vertex: Vector3 = Geo.to_local(lat, lon, 0.0, new_lat, new_lon, 50.0)
+	_check(rebased_vertex.distance_to(expected_vertex) < 0.02, "rebased terrain vertex agrees with geographic position")
+	_check(stream.loaded[tile] == kept, "rebase retains terrain mesh")
+	# A tile built after rebasing must share an edge with the retained tile.
+	var adjacent: ArrayMesh = MeshBuilder.build(Vector2i(tile.x + 1, tile.y), new_lat, new_lon, 50.0)
+	var new_vertices: PackedVector3Array = adjacent.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var old_vertices: PackedVector3Array = kept.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	for y in n + 1:
+		_check((kept.transform * old_vertices[y * (n + 1) + n]).distance_to(new_vertices[y * (n + 1)]) < 0.02, "rebased and new tile edges meet")
 	stream.plan(lat, lon)
 	_check(stream.pending.size() == 7, "replanning retains loaded tiles")
 	stream.plan(lat, deg_to_rad(1.0))

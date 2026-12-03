@@ -20,6 +20,11 @@ func _initialize() -> void:
 	var invalid := flight.duplicate()
 	invalid.latitude = NAN
 	_check(not store.save_flight("alpha", invalid).ok and store.load_slot("alpha").flight == flight, "invalid position cannot overwrite valid save")
+	invalid = flight.duplicate()
+	invalid.height = -6370000.0
+	_check(not store.save_flight("alpha", invalid).ok, "planet-center position is rejected")
+	invalid.height = 1.0e100
+	_check(not store.save_flight("alpha", invalid).ok, "unrepresentable distance is rejected")
 	_check(not store.save_flight("missing", flight).ok, "missing slot cannot be created by saving")
 	var corrupt := ConfigFile.new()
 	corrupt.set_value("world", "format", 999)

@@ -105,6 +105,11 @@ func _valid_flight(state) -> bool:
 			return false
 	if absf(float(state.latitude)) > PI / 2.0 or absf(float(state.longitude)) > PI:
 		return false
+	# Reject positions inside the planet center and absurd/corrupt magnitudes
+	# that would overflow the coordinate calculations. This is a safety bound,
+	# not a gameplay limit for the user's future orbit/turbo design.
+	if float(state.height) <= -6370000.0 or float(state.height) > 1.0e12:
+		return false
 	if float(state.throttle) < 0.0 or float(state.throttle) > 1.0:
 		return false
 	var velocity = state.get("velocity")

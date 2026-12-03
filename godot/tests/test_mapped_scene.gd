@@ -102,6 +102,19 @@ func _run() -> void:
 	var arrays: Array = tile.mesh.surface_get_arrays(0)
 	_check(arrays[Mesh.ARRAY_VERTEX].size() > 0, "mapped terrain mesh generated")
 	_check(arrays[Mesh.ARRAY_TEX_UV].size() == arrays[Mesh.ARRAY_VERTEX].size(), "terrain has fixed geographic material coordinates")
+	var MeshBuilder = load("res://scripts/terrain_mesh.gd")
+	var Tiles = load("res://scripts/terrain_tiles.gd")
+	var tile_key: Vector2i = scene.stream.loaded.keys()[0]
+	var grid: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var subdivisions: int = MeshBuilder.SUBDIVISIONS
+	var stride := subdivisions + 1
+	var ix := 10
+	var iy := 10
+	var latitude: float = -PI / 2.0 + PI * (float(tile_key.y) + (float(iy) + 0.25) / subdivisions) / Tiles.LAT_ROWS
+	var longitude: float = -PI + TAU * (float(tile_key.x) + (float(ix) + 0.25) / subdivisions) / Tiles.LON_COLUMNS
+	var expected: Vector3 = grid[iy * stride + ix] * 0.5 + grid[(iy + 1) * stride + ix] * 0.25 + grid[iy * stride + ix + 1] * 0.25
+	var sampled: Dictionary = MeshBuilder.sample_surface(latitude, longitude, scene.origin_lat, scene.origin_lon, scene.origin_height, scene.terrain)
+	_check(sampled.point.distance_to(expected) < 0.02, "ground collision query matches rendered triangle")
 	scene.queue_free()
 	OS.unset_environment("KYRVEN_MAP_PROTOTYPE")
 	OS.unset_environment("KYRVEN_WORLD_SLOT")

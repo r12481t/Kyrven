@@ -1,0 +1,215 @@
+{
+  "source": "story/kyrven-campaign-script.docx",
+  "source_sha256": "ad6814a2adcfcff20e02e1106a7f6c9696642aad0af0b5140bd63e47dd2b0a69",
+  "purpose": "Reference only; not playable mission data.",
+  "act": 3,
+  "missions": [
+    {
+      "id": "A3-01",
+      "title": "Haze Market",
+      "paragraphs": [
+        "Parley · Chain · Fail: none · Seed: market location at the cloud edge",
+        "Orla Fenn takes the player to the Compact's floating market, where Brannoch Dusk is waiting.",
+        "If TE-1 succeeded: Dusk is here and has agreed to talk.",
+        "If TE-1 was missed: Dusk is gone. Orla takes the player to the empty dock instead, which opens A3-01b.",
+        "Beats: the market is crowded and cheerful, a cloud-edge bazaar where every faction trades. Dusk sells what he saw and nothing more, and he sets a price.",
+        "Scene: Dusk: \"I can tell you when the airfield was sold, and over what channel. I can't tell you who. For that I'd need a face I never saw. My fee is a convoy, past one patrol.\""
+      ]
+    },
+    {
+      "id": "A3-01b",
+      "title": "Dusk's Ledger",
+      "paragraphs": [
+        "Recover · Conditional (TE-1 missed) · Fail: Retry · Seed: dock location",
+        "Dusk left his ledger in a drop box at the abandoned convoy dock, and an Ascendancy patrol is sweeping it.",
+        "Objectives: recover the ledger without alerting the patrol.",
+        "Beats: the ledger holds the time and channel of the sale but no more. Orla is quietly angry that the player was too slow.",
+        "Replaces: A3-02 and A3-03 are skipped when this is played, and the player goes straight to Part 2."
+      ]
+    },
+    {
+      "id": "A3-02",
+      "title": "Past the Picket",
+      "paragraphs": [
+        "Escort · Chain · Fail: Retry · Seed: picket position, convoy route",
+        "Dusk's fee is paid by protecting a Compact convoy past an Ascendancy picket.",
+        "Objectives: get the convoy through a picket of fighters and a patrol boat.",
+        "Beats: if the Compact has seen the player protect convoys (A2-07, A2-O1), Orla discounts the fee, and the picket is smaller.",
+        "Saves: Compact standing and what the Compact has seen."
+      ]
+    },
+    {
+      "id": "A3-03",
+      "title": "A Time and a Channel",
+      "paragraphs": [
+        "Parley · Chain · Fail: none",
+        "Dusk pays his side and gives the time and the channel of the sale.",
+        "Beats: the sale was made over a coded Low Wing relay at 03:40, the night before the strike. Dusk remembers only a calm voice, and nothing else.",
+        "Scene: Dusk: \"Whoever it was, they were good with a radio. Careful. Patient. Sorry afterwards, I think.\""
+      ]
+    },
+    {
+      "id": "A3-04",
+      "title": "Ashes",
+      "paragraphs": [
+        "Recover · Chain · Fail: Retry · Seed: the airfield site, the hidden logs bunker",
+        "The player returns to the ruined airfield to retrieve the tower's backed-up logs from a buried comms bunker.",
+        "Objectives: find the bunker, retrieve the logs, and get out before the Ascendancy salvage teams see the player.",
+        "Beats: the airfield module returns as a burnt-out ruin, placed on the same seeded site. The player flies over the strips they took off from, with the wreckage of the hangars below."
+      ]
+    },
+    {
+      "id": "A3-05",
+      "title": "Reading the Logs",
+      "paragraphs": [
+        "Parley · Chain · Fail: Story",
+        "Maren and the player read the shift logs against the time and channel from the Compact.",
+        "Objectives: decide who was on the relay at 03:40.",
+        "Beats: the logs narrow it to two people with tower relay access, Tavin and Dov Hale. The player can read the console signature correctly and name Tavin, or misread it and name Dov.",
+        "Fail: if the player names Dov, Maren stops it and Dov is hurt but understands. Tavin sympathizes, which will read differently later. The player re-reads the logs.",
+        "Scene: Dov, quietly, if wrongly named: \"If it was me I'd tell you. I'd save you the trouble. But it wasn't me.\"",
+        "Saves: the player now knows who sold the airfield and can choose when to confront them."
+      ]
+    },
+    {
+      "id": "A3-06",
+      "title": "License to Fly",
+      "paragraphs": [
+        "Intercept · Open · Fail: Retry · Seed: toll patrol routes",
+        "The Ascendancy has begun licensing all flight and forcing small craft to land for search.",
+        "Objectives: intercept the toll patrols before they reach a Compact route.",
+        "Beats: Orla's convoys fly under the player's cover, and the patrols are small enough to beat but too many to ignore.",
+        "Saves: Compact standing."
+      ]
+    },
+    {
+      "id": "A3-07",
+      "title": "Harrow's Hunt",
+      "paragraphs": [
+        "Duel · Open · Fail: Retry · Seed: arena location, terrain",
+        "Harrow Voss challenges the player on an open channel above a ridge.",
+        "Objectives: beat Harrow in a one-on-one fight while his wing watches and does not interfere.",
+        "Beats: Harrow is a proud, fast ace who resents being sent to chase a junior pilot. He is driven off damaged and returns in Act 4.",
+        "Scene: Harrow: \"Ceren says be polite. I'm not good at polite.\"",
+        "Saves: the Ascendancy has seen the player's close-in tactics."
+      ]
+    },
+    {
+      "id": "A3-08",
+      "title": "Strip Under Siege",
+      "paragraphs": [
+        "Survival · Open · Fail: Story · Seed: strip location",
+        "The Old Strip from Act 2, or the poorer site if it fell, comes under heavy raid.",
+        "Objectives: survive until Dov's aircraft are airborne.",
+        "Beats: the raid is bigger than anything the cell can answer, so the job is to last, not to win. If the strip was lost in A2-05, the evacuation is rougher.",
+        "Fail: the strip is lost and the cell moves in with the HQ.",
+        "Timed event: TE-2 The prisoner convoy",
+        "Can fire from the start of Part 3. The Ascendancy is moving detained settlement residents, Joss Merrin among them, to an orbital transport."
+      ]
+    },
+    {
+      "id": "A3-TE2",
+      "title": "Prisoner Convoy",
+      "paragraphs": [
+        "Intercept · Timed · Window: flight time plus 5 minutes · Fail: Story · Seed: transport route",
+        "Objectives: reach the convoy before it docks, break the escorts, and disable the transport's engines without destroying it.",
+        "Beats: the prisoners are aboard, so the player cannot just shoot. Joss's voice comes over the radio, grumbling about the noise.",
+        "Scene: Joss: \"If that's you out there, mind the roof. I just had it patched.\"",
+        "Success: the transport is forced down and the prisoners are freed. Joss is out in Act 3 and the garrison weakens for a time.",
+        "Missed: the transport docks. Joss is held in the loading station until Act 5, and Act 4 patrols are heavier.",
+        "Saves: TE-2 completed or missed."
+      ]
+    },
+    {
+      "id": "A3-09",
+      "title": "Three Chairs",
+      "paragraphs": [
+        "Parley · Chain · Fail: none",
+        "The player asks Tavin to meet in the old control room at the HQ, with Maren present only if the player asks for it.",
+        "Objectives: present the evidence, hear Tavin out, and choose.",
+        "Beats: Tavin does not deny it. Their reasons come out slowly and plainly. The player chooses one of three outcomes.",
+        "Scene: Tavin, steadily: \"They told me it'd be quiet. A takeover, with a warning. I thought everyone would be gone before they landed. They never sent the warning.\"",
+        "Choice: expose (Tavin faces the Low Wing), spare (Tavin is cast out alive), or turn (Tavin becomes a double agent).",
+        "Saves: the insider outcome."
+      ]
+    },
+    {
+      "id": "A3-10",
+      "title": "The outcome mission",
+      "paragraphs": [
+        "One of three missions follows, by choice.",
+        "Expose: The Hearing",
+        "Parley · Fail: none",
+        "Maren and the cell leaders hear Tavin's full account. Tavin is imprisoned and gives full testimony naming Ceren Valdane and the settlement deal.",
+        "Beats: the HQ is quiet and shaken, and a few of the survivors cannot look at Tavin. Maren holds the room together. The player sees what the loss of their controller means for the Low Wing.",
+        "Spare: Cast Out",
+        "Escort · Fail: Retry · Seed: drop point route",
+        "The player flies Tavin's transport out of the HQ to a Compact drop point, past two cells that would rather see Tavin dead.",
+        "Objectives: get the transport past the cells' wings without firing, and past one Ascendancy patrol.",
+        "Beats: Pip, if alive, flies on the player's wing and says nothing for once. Maren watches from the HQ. The Low Wing is split over the mercy, and Maren's faction will withhold some support later.",
+        "Turn: The Script",
+        "Recon · Fail: Retry · Seed: relay position",
+        "The player and Tavin build the false report they will send to Ceren.",
+        "Objectives: read an Ascendancy relay to learn the format and the code words the empire expects, without being seen.",
+        "Beats: Tavin knows the Ascendancy's habits better than they should, and the player has to decide whether to trust them. The decoy itself is flown in Act 4."
+      ]
+    },
+    {
+      "id": "A3-11",
+      "title": "Move Out",
+      "paragraphs": [
+        "Chase · Conditional (Tavin spared) · Fail: Retry · Seed: new mountain site, decoy routes",
+        "Tavin knew the HQ, so Maren insists on moving it before anyone else can learn what Tavin knows.",
+        "Objectives: draw the patrols away with decoy runs while the column leaves for a second mountain, then rejoin it at the new entrance.",
+        "Beats: the second site is another seeded mountain with the same authored interior. Maren keeps the move quick and tense, and takes over the comms channel for good.",
+        "Scene: Maren: \"I'm not saying I was wrong. I'm saying I'm not betting the base on you being right.\"",
+        "Note: only played if Tavin was spared. With Expose or Turn the HQ stays where it is."
+      ]
+    },
+    {
+      "id": "A3-O1",
+      "title": "Bread Run",
+      "paragraphs": [
+        "Recover · Optional · Fail: Retry · Seed: route into the settlement",
+        "The player smuggles flour and medicine to the garrisoned settlement.",
+        "Reward: a short scene with Joss Merrin that grounds the player's stake, and the settlement's morale rises."
+      ]
+    },
+    {
+      "id": "A3-O2",
+      "title": "Garrison Eyes",
+      "paragraphs": [
+        "Sabotage · Optional · Fail: Retry · Seed: radar post positions",
+        "Knock out the garrison's radar and listening posts around the settlement.",
+        "Reward: the garrison is blind for a time, and the settlement's patrols thin out."
+      ]
+    },
+    {
+      "id": "A3-O3",
+      "title": "Deep Bank",
+      "paragraphs": [
+        "Cloud run · Optional (needs trusted Skyborn standing) · Fail: Retry · Seed: bank layout",
+        "Kei shows the player a Skyborn site deep in the clouds.",
+        "Reward: Skyborn standing rises, and a shortcut to Act 4's strike targets opens."
+      ]
+    },
+    {
+      "id": "A3-O4",
+      "title": "Compact Courier",
+      "paragraphs": [
+        "Chase · Optional · Fail: Retry · Seed: route",
+        "Orla needs a package delivered faster than any convoy can.",
+        "Reward: Compact standing rises, and the Compact has seen the player fly fast."
+      ]
+    },
+    {
+      "id": "A3-O5",
+      "title": "Pip's Wager",
+      "paragraphs": [
+        "Race · Optional · Fail: Retry · Seed: course",
+        "If Pip is alive, Pip bets the player cannot beat a timed course around the HQ. If Pip is lost, Dov sets up the same course and says nothing about why.",
+        "Reward: a moment of warmth in a hard act."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,191 @@
+{
+  "source": "story/kyrven-campaign-script.docx",
+  "source_sha256": "ad6814a2adcfcff20e02e1106a7f6c9696642aad0af0b5140bd63e47dd2b0a69",
+  "purpose": "Reference only; not playable mission data.",
+  "act": 1,
+  "missions": [
+    {
+      "id": "A1-01",
+      "title": "Cold Start",
+      "paragraphs": [
+        "Scramble · Chain · Fail: Retry · Seed: airfield site, strip layout, terrain",
+        "Dawn on the strip. The first bombs land while the player is crossing the apron, and Tavin Rook is on the radio from the tower.",
+        "Objectives: reach the aircraft, take off down a strip that is being cratered, and climb clear.",
+        "Beats: Tavin talks the player through the controls as the first strip collapses, then picks a shorter taxiway. Pip Calloway lifts off on the player's wing. The mission teaches throttle, climb and basic turns.",
+        "Scene: Tavin, steady even as the tower shakes: \"All pilots, scramble. This isn't a drill. Junior pilots, you've got the short taxi, so you go first. Throttle up and don't look left.\""
+      ]
+    },
+    {
+      "id": "A1-02",
+      "title": "First Wing",
+      "paragraphs": [
+        "Dogfight · Chain · Fail: Retry · Seed: attack vectors",
+        "Ascendancy fighters are strafing the strips to stop anyone from launching.",
+        "Objectives: shoot down the four strafing leaders to open the launch corridor.",
+        "Beats: Pip takes the first kill and boasts about it. A second pair arrives from the cloud side, and Tavin reroutes the launches around them. The mission teaches targeting and the lockhair rule: auto-fire only when a live enemy is inside it."
+      ]
+    },
+    {
+      "id": "A1-03",
+      "title": "Lift the Wings",
+      "paragraphs": [
+        "Escort · Chain · Fail: Story · Seed: corridor route",
+        "Three launch waves of pilots lift off from the hidden strips, and Maren Ashby takes over the radio to organize them.",
+        "Objectives: escort each wave to the safe corridor against fighters and bombers.",
+        "Beats: each wave is harder than the last. A wave caught on the ground loses aircraft.",
+        "Saves: the pilots count of the tally. Missing pilots are a story change and never a retry."
+      ]
+    },
+    {
+      "id": "A1-04",
+      "title": "Flak Line",
+      "paragraphs": [
+        "Strike · Chain · Fail: Retry · Seed: ridge position",
+        "Mobile flak batteries on the ridge cover the corridor and are tearing wave three apart.",
+        "Objectives: destroy the batteries, staying low and using the terrain.",
+        "Beats: the batteries move, so the player sweeps the ridge in two passes. Pip offers to split the line with the player, and Maren overrides the call and keeps them together."
+      ]
+    },
+    {
+      "id": "A1-05",
+      "title": "Hangar Run",
+      "paragraphs": [
+        "Intercept · Chain · Fail: Story · Seed: bomber approach",
+        "A bomber group is heading for the hangars and the fuel store, where most of the remaining aircraft sit.",
+        "Objectives: stop the bombers before they drop.",
+        "Beats: the group splits in two, and the player cannot catch both. Dov Hale pulls aircraft out of the hangars on the radio, and each bomber that gets through costs him one.",
+        "Saves: the aircraft count of the tally."
+      ]
+    },
+    {
+      "id": "A1-06",
+      "title": "Last Lift",
+      "paragraphs": [
+        "Defend · Chain · Fail: Story · Seed: pad position",
+        "The last civilian transports are loading at the shuttle pad.",
+        "Objectives: hold the pad against waves for four minutes.",
+        "Beats: Tavin sequences the loading from the tower. If the pad falls early, the transports leave half full, and Maren's wing pulls Tavin out of the tower, so Tavin always escapes.",
+        "Saves: the civilians count. This fixes the tally band."
+      ]
+    },
+    {
+      "id": "A1-07",
+      "title": "Last Light",
+      "paragraphs": [
+        "Survival · Chain · Fail: Retry · Seed: hangar positions",
+        "The strike force drops on the base itself. The player cannot stop it and has to stay alive while the survivors clear the corridor.",
+        "Objectives: survive three minutes of overwhelming attack and keep the corridor open for the last aircraft.",
+        "Beats: the tower falls, and Tavin's channel goes quiet as the last transport lifts. The player sees the strike's command craft hanging over the strips, and Ceren Valdane's voice comes through on an open channel.",
+        "Scene: Ceren, calm and unhurried: \"All squadrons, hangar two next, then the western strips. Leave the tower for last. Nothing here is going anywhere.\""
+      ]
+    },
+    {
+      "id": "A1-08",
+      "title": "No Search Pattern",
+      "paragraphs": [
+        "Recon · Chain · Fail: Retry · Seed: where the strike groups cross the ridges",
+        "The survivors regroup high above the ridge, and Maren needs to know what hit them and where it is going.",
+        "Objectives: tag three strike groups from above without being engaged.",
+        "Beats: the tracks show the squadrons flew straight to the three hidden strips with no search pattern. Pip says it out loud and Maren cuts the channel. Nobody names a conclusion.",
+        "Saves: step 1 of the insider trail is now in the player's log."
+      ]
+    },
+    {
+      "id": "A1-09",
+      "title": "Run for the Clouds",
+      "paragraphs": [
+        "Chase · Chain · Fail: Retry · Seed: route to the nearest bank",
+        "Ceren's interceptors close on the survivors, and the nearest cloud bank is the only cover left.",
+        "Objectives: reach the bank's edge with the group together, using terrain and speed.",
+        "Beats: Harrow Voss and his wing shadow the group, trading shots and taunts. At the edge the pursuit stops, because Ascendancy sensors fail inside the dense cloud.",
+        "Scene: Harrow, over the open channel: \"You can't stay in there forever, little wings. Come out when you're hungry.\""
+      ]
+    },
+    {
+      "id": "A1-10",
+      "title": "Whiteout",
+      "paragraphs": [
+        "Cloud run · Chain · Fail: Retry · Seed: bank layout",
+        "Inside the bank the instruments blur and the group is cut off from each other. The world looks as it does now. Only the sensors fail.",
+        "Objectives: follow the facets of the cloud and the pulse chain to the first rally point.",
+        "Beats: the first time the player flies inside a bank, with the cloud's shape as the only guide. Radio drops to bursts of static.",
+        "Note: depends on the feasibility check for flying inside the clouds. If it fails, the beat is reworked and the surrounding missions stay."
+      ]
+    },
+    {
+      "id": "A1-11",
+      "title": "Strays",
+      "paragraphs": [
+        "Rescue · Chain · Fail: Story · Seed: where the strays drift",
+        "Several aircraft got separated in the cloud, some damaged and one or two out of fuel.",
+        "Objectives: find the strays and guide them to the rally pulse.",
+        "Beats: the number of strays follows the tally band. At a middle or high band Pip's aircraft is one of them, damaged and drifting. At a low band the player finds only Pip's emergency beacon, too late.",
+        "Saves: the story changes with each stray lost, and Pip's fate follows the tally."
+      ]
+    },
+    {
+      "id": "A1-12",
+      "title": "Trespassers",
+      "paragraphs": [
+        "Parley · Chain · Fail: Story · Seed: where the Skyborn craft appear",
+        "Skyborn craft slide out of the cloud and surround the survivors as trespassers.",
+        "Objectives: hold fire, answer the challenge, and follow the escort in.",
+        "Beats: Kei pulls alongside and is plainly more curious than hostile. Nahl speaks from the shelter, and the survivors are allowed to stay on conditions.",
+        "Fail: if the player fires, Skyborn standing begins as hostile instead of wary and Kei becomes the player's guard. The shelter is still granted, because Maren steps in.",
+        "Scene: Nahl: \"You came in running. Running is not a reason. You may stay, and we will name the price when we have counted you.\" Kei, on a private channel: \"Don't touch anything. Especially the weapons.\"",
+        "Saves: Skyborn standing begins here."
+      ]
+    },
+    {
+      "id": "A1-13",
+      "title": "Count the Cost",
+      "paragraphs": [
+        "Parley · Chain · Fail: none · Seed: none",
+        "The player is docked in the shelter. Maren reads the roll call over the radio, and the survivors answer one by one.",
+        "Objectives: listen, answer, and take in who made it.",
+        "Beats: the tally is shown in the voices that answer and the ones that do not. Tavin reads the list with Maren, shaken. Dov counts what aircraft can still fly. Nahl names the first favor, to escort a drifting Skyborn settlement out of a bank the Ascendancy is about to open, with no strikes on the platform.",
+        "Scene: Maren: \"Roll call. Answer when I read your name. If I don't hear you, I'll read it again.\"",
+        "Saves: the tally and Pip's fate are now visible to the player and recorded."
+      ]
+    },
+    {
+      "id": "A1-O1",
+      "title": "Salvage Drift",
+      "paragraphs": [
+        "Recover · Optional · Fail: Retry · Seed: where the debris trails",
+        "Dov asks the player to collect spare parts and crates from the debris that fell along the escape route, without drawing a patrol.",
+        "Objectives: pick up eight crates and avoid the patrol that sweeps the edge.",
+        "Reward: extra aircraft are available in the repair bay for the next acts."
+      ]
+    },
+    {
+      "id": "A1-O2",
+      "title": "Edge Watch",
+      "paragraphs": [
+        "Recon · Optional · Fail: Retry · Seed: which edge is watched",
+        "Maren asks the player to watch the cloud edge and report what the Ascendancy does next.",
+        "Objectives: watch three patrols without being seen and mark their patterns.",
+        "Reward: the Ascendancy's patrol pattern is known for Act 2."
+      ]
+    },
+    {
+      "id": "A1-O3",
+      "title": "Learn the Banks",
+      "paragraphs": [
+        "Cloud run · Optional · Fail: Retry · Seed: course layout",
+        "Kei challenges the player to a timed run through a marked course in the cloud.",
+        "Objectives: finish the course, and finish it well.",
+        "Saves: a good run raises Skyborn standing a step. Refusing the challenge leaves it unchanged."
+      ]
+    },
+    {
+      "id": "A1-O4",
+      "title": "Pip's Route",
+      "paragraphs": [
+        "Dogfight (Pip alive) or Cloud run (Pip lost) · Optional · Fail: Retry",
+        "If Pip lives, Pip challenges the player to a friendly dogfight to settle who really took the first kill. If Pip is lost, the player flies Pip's last logged route in a quiet memorial flight.",
+        "Reward: a scene with Dov or Kei that sets up Pip's place in the story, whichever way it went."
+      ]
+    }
+  ]
+}

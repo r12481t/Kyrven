@@ -1,0 +1,225 @@
+{
+  "source": "story/kyrven-campaign-script.docx",
+  "source_sha256": "ad6814a2adcfcff20e02e1106a7f6c9696642aad0af0b5140bd63e47dd2b0a69",
+  "purpose": "Reference only; not playable mission data.",
+  "act": 2,
+  "missions": [
+    {
+      "id": "A2-01",
+      "title": "Quiet Water",
+      "paragraphs": [
+        "Cloud run · Chain · Fail: Retry · Seed: bank layout, platform position",
+        "Kei takes the player through the bank to find an exit route for a drifting Skyborn settlement, out of reach of the platform's sensors.",
+        "Objectives: follow Kei, mark a safe route, and stay out of the platform's reach.",
+        "Beats: the Skyborn share their routes with no one, so Kei will not tell the player where the calm stretch is. The player has to notice it.",
+        "Scene: Kei: \"I'm not allowed to tell you where it is. You're allowed to follow me and notice.\""
+      ]
+    },
+    {
+      "id": "A2-02",
+      "title": "The Drift",
+      "paragraphs": [
+        "Escort · Chain · Fail: Story · Seed: drift route, skiff approach",
+        "The settlement, a ring of dwellings lashed to a drifting cloud shelf, moves out as the Ascendancy prepares to open the bank.",
+        "Objectives: keep the tow craft alive through two skiff waves and an escort pair. The player may not strike the platform.",
+        "Beats: the survivor tally decides how many Low Wing aircraft fly cover, so the mission is easier at a high band and tighter at a low one. Nahl watches from the settlement and says little.",
+        "Fail: if the settlement loses a section, Skyborn standing drops.",
+        "Saves: Skyborn standing.",
+        "Scene: Nahl: \"You may fly beside us. You may not make our war.\""
+      ]
+    },
+    {
+      "id": "A2-03",
+      "title": "Debts",
+      "paragraphs": [
+        "Parley · Chain · Fail: none",
+        "Nahl accepts the favor as paid, and the Low Wing may stay.",
+        "Objectives: listen, answer, and decide whether to take Kei as a wingmate.",
+        "Beats: Nahl warns the player that the Ascendancy pays the Skyborn to look away and will stop the moment they are in the way. Kei asks to fly with the player and is assigned as liaison for the rest of the story. Maren has found a mountain to use as an HQ, and the Low Wing leaves the shelter once the favor is paid."
+      ]
+    },
+    {
+      "id": "A2-03b",
+      "title": "Move In",
+      "paragraphs": [
+        "Escort · Chain · Fail: Retry · Seed: mountain site, route, hidden entrance",
+        "At dusk the survivors and Dov's equipment leave the Skyborn bank for a hollowed mountain on the surface, with an Ascendancy patrol sweeping the valleys.",
+        "Objectives: lead the column low through the valleys to the hidden hangar entrance and see it in before dawn.",
+        "Beats: the mountain is chosen by the seed, and the entrance is cut into the rock with no second door. Kei flies cover as far as the cloud edge and says goodbye for now. The first HQ panel appears when the player lands: the briefing board and the comms, with Tavin on the channel.",
+        "Scene: Tavin, steady: \"Hangar door's open. Bring them in slow, we've only got the one way out.\"",
+        "Scene: Maren, from the dark of the hangar: \"Cold, damp, and nobody will find it. It'll do.\"",
+        "Opens: the HQ, from here on the player's hub."
+      ]
+    },
+    {
+      "id": "A2-04",
+      "title": "Cell Nine",
+      "paragraphs": [
+        "Rescue · Open · Fail: Story · Seed: ridge strip",
+        "A cell is cut off on a ridge strip while an Ascendancy search party closes in.",
+        "Objectives: find the strip, drive off the search party, and bring three pilots and a mechanic out.",
+        "Fail: each person lost is one fewer Low Wing wing in later acts."
+      ]
+    },
+    {
+      "id": "A2-05",
+      "title": "The Old Strip",
+      "paragraphs": [
+        "Defend · Open · Fail: Story · Seed: ruin site",
+        "A cell is rebuilding engines on a strip among old ruins and needs five minutes.",
+        "Objectives: hold the strip through three raid waves.",
+        "Fail: if the strip falls, the cell moves to a poorer site and brings fewer aircraft."
+      ]
+    },
+    {
+      "id": "A2-06",
+      "title": "Courier",
+      "paragraphs": [
+        "Chase · Open · Fail: Story · Seed: courier's route",
+        "A Low Wing courier carrying a list of cell contacts is being hunted by fast fighters.",
+        "Objectives: pull the pursuers off the courier and see the courier into the cloud.",
+        "Fail: if the courier is lost, one cell cannot be reached and its wings are gone for good."
+      ]
+    },
+    {
+      "id": "A2-07",
+      "title": "Fuel for Favors",
+      "paragraphs": [
+        "Escort · Open · Fail: Retry · Seed: convoy route",
+        "Orla Fenn's Compact convoy is bringing fuel and medicine to the HQ, with an Ascendancy picket in the way.",
+        "Objectives: protect the convoy to the HQ.",
+        "Beats: Orla's first meeting is transactional and plain: she takes payment and no side. She watches how the player flies, and the Compact now has a first look at what the player does.",
+        "Scene: Orla: \"I don't take sides. I take payment. But I'll remember who flew well for free.\"",
+        "Saves: what the Compact has seen of the player.",
+        "Opens: TE-1 can now fire."
+      ]
+    },
+    {
+      "id": "A2-08",
+      "title": "The Council of Cells",
+      "paragraphs": [
+        "Parley · Chain (after the four above) · Fail: none",
+        "Maren gathers the cell leaders at the HQ, and Tavin briefs them on platform schedules.",
+        "Objectives: listen, and take the recon wing when Maren asks.",
+        "Beats: Tavin knows the platform schedules a little too well, which the player does not yet notice. Maren puts the player on the recon wing because they flew the banks best.",
+        "Scene: Maren: \"We can't beat the empire. We can make it expensive. Pick the platform that costs it most.\""
+      ]
+    },
+    {
+      "id": "A2-09",
+      "title": "Platform Eyes",
+      "paragraphs": [
+        "Recon · Chain · Fail: Retry · Seed: platform position, defense layout",
+        "The recon wing watches a platform from the cloud edge to learn its patrols, shift changes and flak.",
+        "Objectives: tag the flak positions, the sensor mast and the loader arms over two shift changes, without being seen.",
+        "Beats: Kei, on the shared channel, is quietly impressed. Tavin sends in schedule corrections from the HQ, and they are always right."
+      ]
+    },
+    {
+      "id": "A2-10",
+      "title": "Quiet Wires",
+      "paragraphs": [
+        "Sabotage · Chain · Fail: Retry · Seed: mast and relay positions",
+        "Before the strike, the platform's sensors and comms relay must go dark without raising an alarm.",
+        "Objectives: disable the sensor mast and the relay nodes with precise shots, from inside the cloud edge.",
+        "Beats: a destroyed relay triggers an alarm, so the player disables each one with a short burst on its coupling.",
+        "Scene: Maren: \"Quiet hands. If it screams, we leave.\""
+      ]
+    },
+    {
+      "id": "A2-11",
+      "title": "Cut the Line",
+      "paragraphs": [
+        "Strike · Chain · Fail: Retry · Seed: loader arm layout",
+        "The sensors are dark, and the strike wing goes in on the extraction gear.",
+        "Objectives: destroy the loader arms and storage tanks before the escorts arrive.",
+        "Beats: the tanks burst into drifting glass. The clouds look exactly as they do now, and the facet-glass that matters is in the tanks, not the sky.",
+        "Saves: this platform's extraction is crippled for the rest of the campaign."
+      ]
+    },
+    {
+      "id": "A2-12",
+      "title": "Escort Wing",
+      "paragraphs": [
+        "Dogfight · Chain · Fail: Retry · Seed: escort arrival bearing",
+        "The platform's escort squadron arrives faster than the schedule said.",
+        "Objectives: break the escort wing, six fighters in two flights.",
+        "Beats: the squadron flies as a team. Their formation is the first thing the Ascendancy will remember about the player.",
+        "Saves: the Ascendancy has now seen the player's gear and tactics."
+      ]
+    },
+    {
+      "id": "A2-13",
+      "title": "Break Off",
+      "paragraphs": [
+        "Chase · Chain · Fail: Retry · Seed: escape route",
+        "Reinforcements are inbound, and the strike wing has to get back into the cloud.",
+        "Objectives: reach the edge of the bank before the reinforcements do, with the strike wing together.",
+        "Beats: the player flies the exit route Kei marked in A2-01, and a damaged wing member needs covering on the way out."
+      ]
+    },
+    {
+      "id": "A2-14",
+      "title": "Open Channel",
+      "paragraphs": [
+        "Recon · Chain · Fail: Retry · Seed: relay position",
+        "After the strike, a Compact relay carries an Ascendancy report and the player is the only one close enough to listen.",
+        "Objectives: hold position near the relay, record the report without being seen, and get out.",
+        "Beats: it is Ceren Valdane's report, calm and exact, and it describes what her squadron saw: the gear, the formation, the junior pilot who flew it.",
+        "Scene: Ceren: \"Two years of flying, perhaps three. They read the clouds better than my escorts read the sky. I would like to meet them.\"",
+        "Saves: the Ascendancy's picture of the player starts from what it actually saw.",
+        "Timed event: TE-1 The broker's last convoy",
+        "Can fire after A2-07 and before the Act 2 gate. Orla Fenn warns that Brannoch Dusk has booked the next outbound convoy."
+      ]
+    },
+    {
+      "id": "A2-TE1",
+      "title": "Last Convoy",
+      "paragraphs": [
+        "Chase then Parley · Timed · Window: flight time plus 6 minutes · Fail: Story · Seed: dock location, route",
+        "Objectives: race to the dock through an Ascendancy picket and reach Dusk before the lift.",
+        "Beats: at the dock the player has a short talk with Dusk, who will not name any seller but will agree to talk later.",
+        "Scene: Dusk, polished: \"I sell what I saw, not who showed me. But I do like being asked in person.\"",
+        "Success: the trail is strong and Dusk gives the time and channel in Act 3.",
+        "Missed: Dusk is gone, and Act 3 adds a recovery mission for his ledger. The Compact thinks less of the player.",
+        "Saves: TE-1 completed or missed."
+      ]
+    },
+    {
+      "id": "A2-O1",
+      "title": "Cargo Hop",
+      "paragraphs": [
+        "Escort · Optional · Fail: Retry · Seed: route",
+        "A small Compact convoy pays well for an escort across the high air.",
+        "Reward: Compact standing rises a step, and the convoy captain remembers the player's flying."
+      ]
+    },
+    {
+      "id": "A2-O2",
+      "title": "Kei's Errand",
+      "paragraphs": [
+        "Recover · Optional · Fail: Retry · Seed: where the shards drift",
+        "Kei needs facet shards from a drifting field of cloud, for reasons Kei will not explain.",
+        "Reward: Skyborn standing rises a step, and Kei shows the player a second quiet route."
+      ]
+    },
+    {
+      "id": "A2-O3",
+      "title": "Patrol Hunt",
+      "paragraphs": [
+        "Dogfight · Optional · Fail: Retry · Seed: patrol location",
+        "Hunt a lone Ascendancy patrol wing in open sky.",
+        "Reward: the Ascendancy sees more of the player, which Ceren's squadrons use. Strong players can ease the pressure by hiding their own strength, so a hunt is a trade-off."
+      ]
+    },
+    {
+      "id": "A2-O4",
+      "title": "Stranded Haulers",
+      "paragraphs": [
+        "Rescue · Optional · Fail: Retry · Seed: crash site",
+        "A Compact crew is down on the surface and a patrol is closing.",
+        "Reward: Compact standing rises a step."
+      ]
+    }
+  ]
+}

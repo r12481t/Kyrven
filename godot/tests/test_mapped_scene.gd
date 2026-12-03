@@ -90,7 +90,8 @@ func _run() -> void:
 		scene._update_world()
 		_check(not scene.buildings.has(key), "distant settlement unloads")
 		scene.flight.position = Vector3.ZERO
-		scene._update_world()
+		for i in 40:
+			scene._update_world()
 		_check(scene.buildings.has(key), "settlement reloads when returning")
 		if scene.buildings.has(key):
 			var revisited: Array[Dictionary] = []

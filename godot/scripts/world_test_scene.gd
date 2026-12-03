@@ -305,9 +305,10 @@ func _ground_at(position: Vector3) -> Dictionary:
 	return {"valid": true, "land": is_land, "point": surface.point, "normal": surface.normal, "up": up}
 
 func _is_landing_clear(point: Vector3, up: Vector3) -> bool:
-	# Do not land while any nearby candidate tile is still unknown, or if seed
-	# persistence failed. Both conditions could hide a building from the check.
-	if stream == null or not stream.pending.is_empty() or not seed_error.is_empty():
+	# Only the tiles touched by the footprint need to be ready. Requiring the
+	# entire nine-tile queue caused landing to abort when a tiny movement
+	# replanned distant tiles on a boundary.
+	if not _world_ready_at(point):
 		return false
 	# Check a conservative disk of terrain samples, not only its center. This
 	# is still a prototype approximation, not a physics swept-volume query.

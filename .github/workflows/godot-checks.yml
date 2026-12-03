@@ -157,6 +157,16 @@ jobs:
             while IFS= read -r line; do echo "::error::$line"; done < /tmp/long-flight.log
           fi
           exit "$result"
+      - name: Test long flight over draft mapped terrain
+        run: |
+          set +e
+          timeout 90s /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_long_mapped_flight.gd > /tmp/long-mapped.log 2>&1
+          result=$?
+          cat /tmp/long-mapped.log
+          if [ "$result" -ne 0 ]; then
+            while IFS= read -r line; do echo "::error::$line"; done < /tmp/long-mapped.log
+          fi
+          exit "$result"
       - name: Test polar streaming
         run: |
           set +e

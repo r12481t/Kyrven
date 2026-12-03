@@ -118,6 +118,16 @@ jobs:
             while IFS= read -r line; do echo "::error::$line"; done < /tmp/mapped.log
           fi
           exit "$result"
+      - name: Test polar streaming
+        run: |
+          set +e
+          timeout 60s /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_polar_scene.gd > /tmp/polar.log 2>&1
+          result=$?
+          cat /tmp/polar.log
+          if [ "$result" -ne 0 ]; then
+            while IFS= read -r line; do echo "::error::$line"; done < /tmp/polar.log
+          fi
+          exit "$result"
       - name: Exercise flight scene input
         run: |
           set +e

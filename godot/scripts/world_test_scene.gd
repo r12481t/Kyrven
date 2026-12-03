@@ -165,6 +165,8 @@ func _physics_process(delta: float) -> void:
 	if timer >= 0.25:
 		timer = 0.0
 		_update_world()
+	else:
+		_pump_world()
 	var ground: Dictionary = _ground_at(flight.position)
 	var altitude: float = (flight.position - ground.point).dot(ground.up) if ground.valid else 0.0
 	readout.text = readout.text.replace("Altitude %d" % base_altitude, "Altitude %d" % roundi(altitude))
@@ -221,6 +223,14 @@ func _update_world() -> void:
 			if not footprint_tiles.has(key):
 				footprint_tiles.append(key)
 	stream.plan(geo.latitude, geo.longitude, 2, footprint_tiles)
+	_pump_world()
+
+# Keep loading while a plan is stable, instead of waiting 250 ms per tile.
+# One synchronous tile can still hitch on slower hardware; this is not an
+# asynchronous streaming solution and needs real-device profiling.
+func _pump_world() -> void:
+	if stream == null:
+		return
 	stream.build_pending(1)
 	for key in buildings.keys():
 		if not stream.loaded.has(key):
@@ -330,7 +340,7 @@ func _ground_at(position: Vector3) -> Dictionary:
 		return {"valid": false}
 	var up := _surface_up(geo.latitude, geo.longitude)
 	var surface: Dictionary = TileMesh.sample_surface(geo.latitude, geo.longitude, origin_lat, origin_lon, origin_height, terrain)
-	var is_land: bool = terrain.sample(geo.latitude, geo.longitude).land if terrain != null else true
+	var is_land: bool = terrain.is_land(geo.latitude, geo.longitude) if terrain != null else true
 	return {"valid": true, "land": is_land, "point": surface.point, "normal": surface.normal, "up": up}
 
 func _is_landing_clear(point: Vector3, up: Vector3) -> bool:

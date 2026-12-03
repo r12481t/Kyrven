@@ -47,6 +47,12 @@ func height(latitude: float, longitude: float) -> float:
 	var regional := (0.5 + 0.5 * regional_noise.get_noise_3d(x, y, z)) * amplitude
 	return maxf(0.0, (80.0 + pixel.r * 1100.0 + regional + detail) * land_weight)
 
+# A ground query only needs the land flag. Avoid calculating four extra
+# height samples and a slope when the visible triangle already supplies its
+# collision normal.
+func is_land(latitude: float, longitude: float) -> bool:
+	return _sample(latitude, longitude).g >= 0.5
+
 func sample(latitude: float, longitude: float) -> Dictionary:
 	var pixel := _sample(latitude, longitude)
 	var offset := 100.0 / Geo.RADIUS_METERS

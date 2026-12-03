@@ -42,7 +42,7 @@ func _ready() -> void:
 		# Approximate location inferred from the illustrated map, not authored.
 		origin_lat = deg_to_rad(15.5)
 		origin_lon = deg_to_rad(-61.3)
-		origin_height = TileMesh.sample_surface(origin_lat, origin_lon, origin_lat, origin_lon, 0.0, terrain).point.y + 20.0
+		origin_height = TileMesh.sample_surface(origin_lat, origin_lon, origin_lat, origin_lon, 0.0, terrain).point.y + 200.0
 		# World tiles are kilometres wide; the flight-test camera's default
 		# far plane clips most of the nearby spherical surface.
 		var camera := craft.get_child(0) as Camera3D

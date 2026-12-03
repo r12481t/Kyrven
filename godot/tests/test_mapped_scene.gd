@@ -18,6 +18,7 @@ func _run() -> void:
 	var elapsed_ms := float(Time.get_ticks_usec() - start_us) / 1000.0
 	print("::notice::Sandbox tile-loading CPU time on CI: %.1f ms (not a mobile performance result)" % elapsed_ms)
 	_check(scene.stream.pending.is_empty() and scene.stream.loaded.size() >= 9, "nearby terrain tiles load")
+	scene.flight.position = Vector3(0, -180, 0)
 	scene.flight.velocity = Vector3.ZERO
 	scene._request_landing()
 	_check(scene.assist.active, "landing starts on the mapped test site: " + scene.status_message)
@@ -44,7 +45,7 @@ func _run() -> void:
 	_check(cloud_count == 36, "nearby cloud instances are populated")
 	_check(scene._sample_settlement_terrain(0.0, deg_to_rad(170.0)).land == false, "settlement sites reject ocean")
 	_check(scene._sample_settlement_terrain(scene.origin_lat, scene.origin_lon).land, "mapped spawn supports terrain site sampling")
-	_check(absf(scene._ground_at(Vector3.ZERO).point.y + 20.0) < 0.1, "terrain height matches spawn")
+	_check(absf(scene._ground_at(Vector3.ZERO).point.y + 200.0) < 0.1, "terrain height matches spawn")
 	var ground: Dictionary = scene._ground_at(Vector3.ZERO)
 	_check(ground.normal.dot(ground.up) > 0.5, "surface normal faces outward")
 	var key: Vector2i = scene.stream.loaded.keys()[0]

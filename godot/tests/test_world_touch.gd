@@ -6,7 +6,7 @@ func _run() -> void:
 	OS.set_environment("KYRVEN_FORCE_TOUCH", "1")
 	var scene = load("res://world_test.tscn").instantiate()
 	root.add_child(scene)
-	for i in 40:
+	for i in 200:
 		scene._update_world()
 	var left := _find_button(scene, "Roll left")
 	var right := _find_button(scene, "Roll right")
@@ -67,7 +67,7 @@ func _run() -> void:
 		scene._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
 		_check(scene.touch_pointers.is_empty() and scene.touch_captured.is_empty() and scene.touch_values.is_empty(), "focus loss clears all fingers")
 		scene._reset_flight()
-		for i in 40:
+		for i in 200:
 			scene._update_world()
 	var button := _find_landing(scene)
 	_check(button != null, "touch landing button exists")

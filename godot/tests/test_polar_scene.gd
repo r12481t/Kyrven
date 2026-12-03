@@ -17,10 +17,10 @@ func _run() -> void:
 	scene.stream.set_origin(scene.origin_lat, scene.origin_lon, scene.origin_height)
 	scene.cloud_field.set_origin(scene.origin_lat, scene.origin_lon, scene.origin_height)
 	var start_us := Time.get_ticks_usec()
-	for i in 220:
+	for i in 1200:
 		scene._update_world()
 	print("::notice::Polar sandbox tile-loading CPU time on CI: %.1f ms (not a mobile performance result)" % (float(Time.get_ticks_usec() - start_us) / 1000.0))
-	_check(scene.stream.pending.is_empty(), "polar footprint tiles eventually load")
+	_check(scene.stream.pending.is_empty() and scene.stream.active_job == null, "polar footprint tiles eventually load")
 	_check(scene.stream.loaded.size() > 9, "polar footprint accounts for convergent longitude cells")
 	_check(scene._world_ready_at(Vector3.ZERO), "flight footprint is ready near pole")
 	scene.queue_free()

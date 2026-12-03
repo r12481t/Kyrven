@@ -7,7 +7,7 @@ func _run() -> void:
 	OS.set_environment("KYRVEN_MAP_PROTOTYPE", "1")
 	var scene = load("res://world_test.tscn").instantiate()
 	root.add_child(scene)
-	for i in 50:
+	for i in 200:
 		scene._update_world()
 	# High test altitude avoids conflating terrain/building contact with the
 	# streaming and rebase test. No claim of actual atmosphere or turbo.

@@ -6,10 +6,10 @@ func _initialize() -> void:
 func _run() -> void:
 	var scene = load("res://world_test.tscn").instantiate()
 	root.add_child(scene)
-	_check(scene.stream.loaded.size() == 1, "initial terrain tile loaded")
-	var initial_tiles: int = scene.stream.loaded.size()
+	_check(scene.stream.active_job != null, "initial terrain build started")
+	var initial_rows: int = scene.stream.active_job.next_row
 	scene._physics_process(1.0 / 60.0)
-	_check(scene.stream.loaded.size() > initial_tiles, "streaming advances between 250 ms replans")
+	_check(scene.stream.active_job != null and scene.stream.active_job.next_row > initial_rows, "streaming advances between 250 ms replans")
 	_check(not scene._world_ready_at(Vector3.ZERO), "flight waits while footprint tiles are unknown")
 	_check(scene._ground_at(Vector3.ZERO).valid, "ground query works")
 	_check(scene._landing_path_clear(Vector3(0, 0, 0), Vector3(0, -14, 0)), "safe landing path clears terrain")
@@ -18,7 +18,7 @@ func _run() -> void:
 	scene.flight.velocity = Vector3.ZERO
 	scene._request_landing()
 	_check(not scene.assist.active, "landing waits for nearby tiles")
-	for i in 40:
+	for i in 200:
 		scene._update_world()
 	_check(scene._world_ready_at(Vector3.ZERO), "flight allowed when footprint tiles are ready")
 	var landing_key := InputEventKey.new()

@@ -7,7 +7,7 @@ func _run() -> void:
 	var scene = load("res://world_test.tscn").instantiate()
 	root.add_child(scene)
 	# Clear initial local streaming backlog before measuring travel.
-	for i in 50:
+	for i in 200:
 		scene._update_world()
 	scene.flight.position = Vector3(0, 100, 0)
 	scene.flight.throttle = 1.0

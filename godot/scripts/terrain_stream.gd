@@ -2,6 +2,7 @@ extends Node3D
 ## Opt-in experimental streaming manager. Not attached to the gameplay scene.
 ## Caller supplies aircraft geography and an origin, and must rebase as needed.
 const Tiles = preload("res://scripts/terrain_tiles.gd")
+const Geo = preload("res://scripts/planet_coordinates.gd")
 const TileMesh = preload("res://scripts/terrain_mesh.gd")
 var origin_lat := 0.0
 var origin_lon := 0.0
@@ -11,6 +12,8 @@ var pending: Array[Vector2i] = []
 var _desired := {}
 var material: Material
 var terrain = null
+var active_job = null
+var active_key := Vector2i(-1, -1)
 
 func set_origin(latitude: float, longitude: float, height: float = 0.0) -> void:
 	origin_lat = latitude
@@ -48,13 +51,16 @@ func plan(latitude: float, longitude: float, radius: int = 1, additional_centers
 	_desired.clear()
 	for key in desired:
 		_desired[key] = true
+	if active_job != null and not _desired.has(active_key):
+		active_job = null
+		active_key = Vector2i(-1, -1)
 	for key in loaded.keys():
 		if not _desired.has(key):
 			loaded[key].queue_free()
 			loaded.erase(key)
 	pending.clear()
 	for key in desired:
-		if not loaded.has(key):
+		if not loaded.has(key) and (active_job == null or key != active_key):
 			pending.append(key)
 
 # Bounded count per invocation, not a guaranteed time budget. Mesh creation is
@@ -73,9 +79,38 @@ func build_pending(max_tiles: int = 1) -> int:
 		built += 1
 	return built
 
+# Incremental CPU work is performed on the main thread in bounded row
+# batches. A frame budget and final mesh upload still need device profiling.
+func build_incremental(row_budget: int = 8) -> int:
+	if row_budget <= 0:
+		return 0
+	if active_job == null:
+		while not pending.is_empty():
+			var key: Vector2i = pending.pop_front()
+			if _desired.has(key) and not loaded.has(key):
+				active_key = key
+				active_job = TileMesh.BuildJob.new(key, origin_lat, origin_lon, origin_height, terrain)
+				break
+	if active_job == null or not active_job.advance(row_budget):
+		return 0
+	var instance := MeshInstance3D.new()
+	instance.mesh = active_job.result
+	instance.material_override = material
+	# If a frame rebase occurred mid-build, bring its original-frame vertices
+	# into the current frame without discarding completed work.
+	instance.basis = Geo.frame_rotation(active_job.origin_lat, active_job.origin_lon, origin_lat, origin_lon)
+	instance.position = Geo.to_local(active_job.origin_lat, active_job.origin_lon, active_job.origin_height, origin_lat, origin_lon, origin_height)
+	add_child(instance)
+	loaded[active_key] = instance
+	active_job = null
+	active_key = Vector2i(-1, -1)
+	return 1
+
 func _clear_tiles() -> void:
 	for instance in loaded.values():
 		instance.queue_free()
 	loaded.clear()
 	pending.clear()
 	_desired.clear()
+	active_job = null
+	active_key = Vector2i(-1, -1)

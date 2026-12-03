@@ -230,12 +230,12 @@ func _update_world() -> void:
 	_pump_world()
 
 # Keep loading while a plan is stable, instead of waiting 250 ms per tile.
-# One synchronous tile can still hitch on slower hardware; this is not an
-# asynchronous streaming solution and needs real-device profiling.
+# Work is spread over rows but remains on the main thread; mesh upload and
+# settlement generation can still hitch and need real-device profiling.
 func _pump_world() -> void:
 	if stream == null:
 		return
-	stream.build_pending(1)
+	stream.build_incremental(8)
 	for key in buildings.keys():
 		if not stream.loaded.has(key):
 			for item in buildings[key]:

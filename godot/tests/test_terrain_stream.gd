@@ -31,6 +31,31 @@ func _initialize() -> void:
 	var wv: PackedVector3Array = wrap.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 	for y in n + 1:
 		_check(ev[y * (n + 1) + n].distance_to(wv[y * (n + 1)]) < 0.001, "dateline seams match")
+	var job = MeshBuilder.BuildJob.new(tile, lat, lon, 0.0, null)
+	_check(not job.advance(4) and job.next_row == 4, "partial tile generation obeys row budget")
+	while not job.advance(4):
+		pass
+	_check(job.result.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] == vertices, "incremental and synchronous mesh vertices match")
+	_check(job.result.surface_get_arrays(0)[Mesh.ARRAY_INDEX] == indices, "incremental and synchronous mesh indices match")
+	var staged = Stream.new()
+	staged.set_origin(lat, lon)
+	staged.plan(lat, lon)
+	_check(staged.build_incremental(4) == 0 and staged.active_job.next_row == 4, "stream advances partial tile")
+	var new_origin_lat := deg_to_rad(0.01)
+	var new_origin_lon := deg_to_rad(0.02)
+	var frame: Basis = Geo.frame_rotation(lat, lon, new_origin_lat, new_origin_lon)
+	var offset: Vector3 = Geo.to_local(lat, lon, 0.0, new_origin_lat, new_origin_lon, 50.0)
+	staged.rebase(new_origin_lat, new_origin_lon, 50.0, frame, offset)
+	while staged.active_job != null:
+		staged.build_incremental(4)
+	var staged_node = staged.loaded[tile]
+	_check((staged_node.transform * vertices[0]).distance_to(offset) < 0.02, "partially built tile survives origin rebase")
+	staged.plan(lat, lon)
+	staged.build_incremental(4)
+	_check(staged.active_job != null, "next partial tile started")
+	staged.plan(lat, deg_to_rad(1.0))
+	_check(staged.active_job == null, "unwanted partial tile is canceled")
+	staged.free()
 	var stream = Stream.new()
 	stream.set_origin(lat, lon)
 	stream.plan(lat, lon)

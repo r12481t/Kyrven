@@ -5,11 +5,14 @@ const MAP_TEXTURE = preload("res://assets/world/map-prototype.png")
 const Geo = preload("res://scripts/planet_coordinates.gd")
 var image: Image = MAP_TEXTURE.get_image()
 var terrain_noise := FastNoiseLite.new()
+var regional_noise := FastNoiseLite.new()
 
 func _init() -> void:
 	# Fixed world detail, deliberately unrelated to settlement save seeds.
 	terrain_noise.seed = 19281
 	terrain_noise.frequency = 0.35
+	regional_noise.seed = 78131
+	regional_noise.frequency = 0.08
 
 # Bilinear interpolation with longitude wrap and latitude clamp.
 func _sample(latitude: float, longitude: float) -> Color:
@@ -32,8 +35,17 @@ func height(latitude: float, longitude: float) -> float:
 	if land_weight <= 0.0:
 		return 0.0
 	var scale := Geo.RADIUS_METERS / 1000.0
-	var detail := terrain_noise.get_noise_3d(scale * cos(latitude) * cos(longitude), scale * sin(latitude), scale * cos(latitude) * sin(longitude)) * 35.0
-	return maxf(0.0, (80.0 + pixel.r * 1100.0 + detail) * land_weight)
+	var x := scale * cos(latitude) * cos(longitude)
+	var y := scale * sin(latitude)
+	var z := scale * cos(latitude) * sin(longitude)
+	var detail := terrain_noise.get_noise_3d(x, y, z) * 35.0
+	# The illustration provides no height data. These broad, fixed landforms
+	# are explicitly provisional; photo-derived color is only a rough cue.
+	var green_or_rock := smoothstep(0.35, 0.62, pixel.b)
+	var pale_highlands := smoothstep(0.70, 0.94, pixel.b)
+	var amplitude := 120.0 + 220.0 * green_or_rock + 650.0 * pale_highlands
+	var regional := (0.5 + 0.5 * regional_noise.get_noise_3d(x, y, z)) * amplitude
+	return maxf(0.0, (80.0 + pixel.r * 1100.0 + regional + detail) * land_weight)
 
 func sample(latitude: float, longitude: float) -> Dictionary:
 	var pixel := _sample(latitude, longitude)

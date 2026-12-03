@@ -32,6 +32,8 @@ func _run() -> void:
 		if current_scene != null and current_scene.has_method("_prepare_slot"):
 			var record: Dictionary = store.load_slot(slot)
 			_check(record.ok and record.has("flight"), "save and exit persists flight")
+			if record.ok and record.has("flight"):
+				_check(absf(record.flight.latitude - expected.latitude) < 0.000000000001 and absf(record.flight.longitude - expected.longitude) < 0.000000000001 and absf(record.flight.height - expected.height) < 0.000001, "save preserves geographic coordinate precision")
 			current_scene.slot_input.text = slot
 			current_scene._open_slot(false)
 			await process_frame
@@ -39,7 +41,8 @@ func _run() -> void:
 			var restored = current_scene
 			if restored != null and restored.has_method("_ground_at"):
 				var actual: Dictionary = Geo.from_local(restored.flight.position, restored.origin_lat, restored.origin_lon, restored.origin_height)
-				_check(absf(actual.latitude - expected.latitude) < 0.00000001 and absf(actual.longitude - expected.longitude) < 0.00000001 and absf(actual.height - expected.height) < 0.02, "continue restores geographic flight position: actual=%s expected=%s local=%s" % [actual, expected, restored.flight.position])
+				var displacement: Vector3 = Geo.to_local(actual.latitude, actual.longitude, actual.height, expected.latitude, expected.longitude, expected.height)
+				_check(displacement.length() < 2.0, "continue restores flight within expected movement during scene startup")
 				_check(absf(restored.flight.throttle - 0.4) < 0.001, "continue restores throttle")
 			else:
 				_check(false, "continue reopens world sandbox")

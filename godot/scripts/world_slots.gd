@@ -75,6 +75,17 @@ func load_slot(slot: String) -> Dictionary:
 	var result := {"ok": true, "seed": seed_value, "generator": generator_version, "terrain": terrain_version}
 	if file.has_section_key("flight", "state"):
 		var flight = file.get_value("flight", "state")
+		if typeof(flight) != TYPE_DICTIONARY:
+			return {"ok": false, "error": "Invalid flight state"}
+		flight = flight.duplicate()
+		# ConfigFile's normal numeric formatter can truncate geographic floats
+		# enough to shift the craft metres. New records use precise strings;
+		# accept earlier numeric prototype records for compatibility.
+		for key in ["latitude", "longitude", "height"]:
+			if typeof(flight.get(key)) == TYPE_STRING:
+				if not flight[key].is_valid_float():
+					return {"ok": false, "error": "Invalid flight coordinate"}
+				flight[key] = float(flight[key])
 		if not _valid_flight(flight):
 			return {"ok": false, "error": "Invalid flight state"}
 		result["flight"] = flight
@@ -115,7 +126,10 @@ func save_flight(slot: String, state: Dictionary) -> Dictionary:
 	var err := file.load(path)
 	if err != OK:
 		return {"ok": false, "error": "Cannot read slot: %s" % error_string(err)}
-	file.set_value("flight", "state", state)
+	var encoded := state.duplicate()
+	for key in ["latitude", "longitude", "height"]:
+		encoded[key] = String.num(float(state[key]), 15)
+	file.set_value("flight", "state", encoded)
 	var temporary := path + ".pending-" + str(Time.get_ticks_usec())
 	err = file.save(temporary)
 	if err == OK:

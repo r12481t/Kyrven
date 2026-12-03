@@ -1,6 +1,7 @@
 extends SceneTree
 const Generator = preload("res://scripts/settlement_generator.gd")
 const Landing = preload("res://scripts/landing_assist.gd")
+const Geo = preload("res://scripts/planet_coordinates.gd")
 var failed := false
 
 func _initialize() -> void:
@@ -25,7 +26,7 @@ func _initialize() -> void:
 				_check(building.height == 42.0, "building follows terrain")
 				_check(building.has("variant"), "new settlements have building variants")
 				var first: Dictionary = a[0]
-				var spacing := Vector2((building.longitude - first.longitude) * 6370000.0, (building.latitude - first.latitude) * 6370000.0).length()
+				var spacing := Vector2((building.longitude - first.longitude) * Geo.RADIUS_METERS, (building.latitude - first.latitude) * Geo.RADIUS_METERS).length()
 				_check(spacing < 400.0, "new buildings cluster into a settlement")
 			var legacy: Array[Dictionary] = Generator.generate(1234, tile, ground, free, 2)
 			if not legacy.is_empty():

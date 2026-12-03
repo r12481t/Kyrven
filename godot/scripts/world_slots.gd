@@ -4,6 +4,7 @@ extends RefCounted
 const FORMAT_VERSION := 1
 const GENERATOR_VERSION := 3
 const TERRAIN_VERSION := 1
+const Geo = preload("res://scripts/planet_coordinates.gd")
 var directory := "user://world_slots"
 
 func _valid_slot(slot: String) -> bool:
@@ -108,7 +109,7 @@ func _valid_flight(state) -> bool:
 	# Reject positions inside the planet center and absurd/corrupt magnitudes
 	# that would overflow the coordinate calculations. This is a safety bound,
 	# not a gameplay limit for the user's future orbit/turbo design.
-	if float(state.height) <= -6370000.0 or float(state.height) > 1.0e12:
+	if float(state.height) <= -Geo.RADIUS_METERS or float(state.height) > 1.0e12:
 		return false
 	if float(state.throttle) < 0.0 or float(state.throttle) > 1.0:
 		return false

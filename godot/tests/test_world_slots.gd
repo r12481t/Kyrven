@@ -1,5 +1,6 @@
 extends SceneTree
 const Slots = preload("res://scripts/world_slots.gd")
+const Geo = preload("res://scripts/planet_coordinates.gd")
 var failed := false
 func _initialize() -> void:
 	var store = Slots.new()
@@ -9,7 +10,8 @@ func _initialize() -> void:
 	var path2: String = ProjectSettings.globalize_path(store.directory.path_join("beta.cfg"))
 	DirAccess.remove_absolute(path1)
 	DirAccess.remove_absolute(path2)
-	_check(not store.create("../bad", 1).ok, "invalid path rejected")
+	_check(not store.create("../bad", 1).ok, "invalid path rejected on create")
+	_check(store.load_slot("../bad").get("error") == "Invalid slot name", "invalid path rejected before load")
 	_check(store.create("alpha", 12345).ok and store.create("beta", 54321).ok, "create separate slots")
 	_check(store.load_slot("alpha").seed == 12345 and store.load_slot("beta").seed == 54321, "each slot persists its seed")
 	_check(not store.create("alpha", 7).ok and store.load_slot("alpha").seed == 12345, "existing slot not overwritten")
@@ -21,7 +23,7 @@ func _initialize() -> void:
 	invalid.latitude = NAN
 	_check(not store.save_flight("alpha", invalid).ok and store.load_slot("alpha").flight == flight, "invalid position cannot overwrite valid save")
 	invalid = flight.duplicate()
-	invalid.height = -6370000.0
+	invalid.height = -Geo.RADIUS_METERS
 	_check(not store.save_flight("alpha", invalid).ok, "planet-center position is rejected")
 	invalid.height = 1.0e100
 	_check(not store.save_flight("alpha", invalid).ok, "unrepresentable distance is rejected")

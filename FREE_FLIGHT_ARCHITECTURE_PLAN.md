@@ -2,7 +2,7 @@
 
 **Status:** Planning draft. The user has requested that work begin on free movement and game fundamentals; the prototype's controls and scope still need confirmation. Proposed architecture and milestones remain subject to review, and the current game remains the baseline until a replacement is approved.
 
-**Story update:** Read `story/Story_truth_source.txt`, `story/story_script.txt`, and `story/STORY_INTEGRATION_NOTES.md` alongside this plan. The supplied story fixes characters, beats, dialogue and outcomes; the seed places story content rather than changing those elements. Faction information-sharing, timed events, survivor consequences and the cloud-feasibility caveat are specified there. Where earlier general proposals below differ, resolve them with the author rather than silently overriding the story.
+**Story update:** The authoritative files are `story/kyrven-story-bible.docx`, `story/kyrven-campaign-script.docx`, and `story/track-b-missions-and-story.md`; see `story/STORY_INTEGRATION_NOTES.md` for implementation cautions. Earlier proposals in this plan do not override those sources.
 
 ## 1. Vision and agreed direction
 

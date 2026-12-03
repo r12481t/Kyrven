@@ -9,7 +9,7 @@ static func wrap_longitude(longitude: float) -> float:
 	return fposmod(longitude + PI, TAU) - PI
 
 # Output axes: X east, Y up, Z south (Godot forward is north).
-# Half-angle identities avoid subtracting two approximately 6,370,000 m radii.
+# Half-angle identities avoid subtracting two large planetary radii.
 static func to_local(lat: float, lon: float, height: float, origin_lat: float, origin_lon: float, origin_height: float = 0.0) -> Vector3:
 	var delta_lon := wrap_longitude(lon - origin_lon)
 	var delta_lat := lat - origin_lat

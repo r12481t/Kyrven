@@ -27,6 +27,7 @@ var stream: Node3D
 var cloud_field: Node3D
 var assist = Landing.new()
 var reserved = Reserved.new()
+var selected_slot := ""
 var world_seed := 0
 var world_generator_version := 1
 var seed_error := ""
@@ -59,6 +60,7 @@ func _ready() -> void:
 	spawn_height = origin_height
 	var seed_result: Dictionary
 	var slot: String = Engine.get_meta("kyrven_world_slot", OS.get_environment("KYRVEN_WORLD_SLOT"))
+	selected_slot = slot
 	if slot.is_empty():
 		seed_result = SeedStore.new().load_or_create()
 	else:
@@ -102,6 +104,8 @@ func _ready() -> void:
 		cloud_field.terrain = terrain
 		cloud_field.set_origin(origin_lat, origin_lon, origin_height)
 	_update_world()
+	if seed_result.ok and seed_result.has("flight"):
+		_restore_flight(seed_result.flight)
 	_build_world_controls()
 
 func _physics_process(delta: float) -> void:
@@ -500,14 +504,45 @@ func _reset_flight() -> void:
 	assist.cancel()
 	status_message = "L / B: land assist"
 
+# Restore the geographic frame first so the craft never needs a giant
+# planet-centered Vector3. The stored velocity and attitude are local to it.
+func _restore_flight(saved: Dictionary) -> void:
+	_rebase_to(saved.latitude, saved.longitude, saved.height)
+	flight.position = Vector3.ZERO
+	flight.orientation = saved.orientation
+	flight.velocity = saved.velocity
+	flight.throttle = saved.throttle
+	craft.position = flight.position
+	craft.quaternion = flight.orientation
+	_update_world()
+
+func _save_flight() -> Dictionary:
+	if selected_slot.is_empty():
+		return {"ok": true} # Legacy un-slotted sandbox does not persist flight.
+	var geo: Dictionary = Geo.from_local(flight.position, origin_lat, origin_lon, origin_height)
+	if not geo.ok:
+		return {"ok": false, "error": "Cannot determine flight location"}
+	var rotation: Basis = Geo.frame_rotation(origin_lat, origin_lon, geo.latitude, geo.longitude)
+	var state := {
+		"latitude": geo.latitude, "longitude": geo.longitude, "height": geo.height,
+		"velocity": rotation * flight.velocity,
+		"orientation": (rotation.get_rotation_quaternion() * flight.orientation).normalized(),
+		"throttle": flight.throttle
+	}
+	return WorldSlots.new().save_flight(selected_slot, state)
+
 func _return_to_menu() -> void:
+	var result: Dictionary = _save_flight()
+	if not result.ok:
+		status_message = "Save failed: " + str(result.error)
+		return
 	get_tree().change_scene_to_file("res://world_test_menu.tscn")
 
 func _build_world_controls() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	var menu_button := Button.new()
-	menu_button.text = "SAVE SLOTS"
+	menu_button.text = "SAVE & EXIT"
 	menu_button.position = Vector2(1040, 76 if _touch_enabled() else 16)
 	menu_button.custom_minimum_size = Vector2(170, 52)
 	menu_button.pressed.connect(_return_to_menu)

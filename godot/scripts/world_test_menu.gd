@@ -18,7 +18,7 @@ func _ready() -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	panel.add_child(title)
 	var description := Label.new()
-	description.text = "Use lowercase letters, numbers, hyphen or underscore.\nA slot saves its structure seed, not flight progress."
+	description.text = "Use lowercase letters, numbers, hyphen or underscore.\nA slot saves its structure seed and flight position.\nUse Save & Exit in flight to save."
 	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	panel.add_child(description)
 	slot_input = LineEdit.new()

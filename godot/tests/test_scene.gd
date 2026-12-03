@@ -10,6 +10,16 @@ func _run() -> void:
 		printerr("FAIL: original cockpit or cloud models missing")
 		quit(1)
 		return
+	var launch_button := _find_button(scene, "WORLD PROTOTYPE")
+	if launch_button == null:
+		printerr("FAIL: world prototype entry button missing")
+		quit(1)
+		return
+	var rect: Rect2 = launch_button.get_global_rect()
+	if rect.position.x < 0 or rect.end.x > 1280:
+		printerr("FAIL: world entry button outside viewport")
+		quit(1)
+		return
 	if not InputMap.has_action("flight_shift") or InputMap.action_get_events("flight_shift").is_empty():
 		printerr("FAIL: throttle keyboard binding missing")
 		quit(1)
@@ -47,3 +57,12 @@ func _run() -> void:
 	print("Flight scene input tests passed")
 	scene.queue_free()
 	quit(0)
+
+func _find_button(node: Node, caption: String) -> Button:
+	if node is Button and node.text == caption:
+		return node
+	for child in node.get_children():
+		var result := _find_button(child, caption)
+		if result != null:
+			return result
+	return null

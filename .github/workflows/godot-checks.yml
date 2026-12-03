@@ -8,6 +8,10 @@ on:
         description: 'Attempt the experimental x86_64 Android emulator smoke test'
         type: boolean
         default: false
+      software_emulator:
+        description: 'Use slow software emulation when KVM is unavailable'
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -323,7 +327,7 @@ jobs:
           test -s "$RUNNER_TEMP/kyrven-sandbox-emulator.apk"
           "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose "$RUNNER_TEMP/kyrven-sandbox-emulator.apk"
       - name: Enable KVM for emulator
-        if: github.event_name == 'workflow_dispatch' && inputs.run_emulator
+        if: github.event_name == 'workflow_dispatch' && inputs.run_emulator && !inputs.software_emulator
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
@@ -342,6 +346,7 @@ jobs:
           target: default
           arch: x86_64
           disable-animations: true
+          disable-linux-hw-accel: ${{ inputs.software_emulator }}
           script: bash godot/tools/android_install_check.sh
       - name: Annotate emulator screenshot
         if: github.event_name == 'workflow_dispatch' && inputs.run_emulator

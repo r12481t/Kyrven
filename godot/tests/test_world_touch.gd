@@ -62,8 +62,13 @@ func _run() -> void:
 		second.position = lift.get_global_rect().get_center()
 		scene._input(second)
 		_check(scene.touch_values.get("throttle") == 1.0 and scene.touch_values.get("lift") == 1.0, "two fingers control separate axes")
+		scene._physics_process(0.1)
+		_check(scene.flight.throttle > 0.0 and scene.flight.position.y > 0.0, "simultaneous touch axes reach flight model")
 		scene._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
 		_check(scene.touch_pointers.is_empty() and scene.touch_captured.is_empty() and scene.touch_values.is_empty(), "focus loss clears all fingers")
+		scene._reset_flight()
+		for i in 40:
+			scene._update_world()
 	var button := _find_landing(scene)
 	_check(button != null, "touch landing button exists")
 	if button != null:

@@ -8,7 +8,7 @@ func _capture() -> void:
 	var scene = load(scene_path).instantiate()
 	root.add_child(scene)
 	DisplayServer.window_set_size(Vector2i(1280, 720))
-	await create_timer(4.0 if OS.get_environment("KYRVEN_MAP_PROTOTYPE") == "1" else 2.0).timeout
+	await create_timer(10.0 if OS.get_environment("KYRVEN_MAP_PROTOTYPE") == "1" else 2.0).timeout
 	await process_frame
 	await RenderingServer.frame_post_draw
 	var image := root.get_texture().get_image()

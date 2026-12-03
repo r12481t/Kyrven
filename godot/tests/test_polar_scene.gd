@@ -16,7 +16,7 @@ func _run() -> void:
 	scene.flight.position = Vector3.ZERO
 	scene.stream.set_origin(scene.origin_lat, scene.origin_lon, scene.origin_height)
 	scene.cloud_field.set_origin(scene.origin_lat, scene.origin_lon, scene.origin_height)
-	for i in 120:
+	for i in 220:
 		scene._update_world()
 	_check(scene.stream.pending.is_empty(), "polar footprint tiles eventually load")
 	_check(scene.stream.loaded.size() > 9, "polar footprint accounts for convergent longitude cells")

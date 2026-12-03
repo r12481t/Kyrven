@@ -209,7 +209,7 @@ func _update_world() -> void:
 			var key: Vector2i = Tiles.tile_for(sample_geo.latitude, sample_geo.longitude)
 			if not footprint_tiles.has(key):
 				footprint_tiles.append(key)
-	stream.plan(geo.latitude, geo.longitude, 1, footprint_tiles)
+	stream.plan(geo.latitude, geo.longitude, 2, footprint_tiles)
 	stream.build_pending(1)
 	for key in buildings.keys():
 		if not stream.loaded.has(key):

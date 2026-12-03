@@ -458,7 +458,7 @@ func _resolve_terrain_sweep(previous: Vector3) -> void:
 	for step in range(1, steps + 1):
 		var candidate := previous.lerp(destination, float(step) / float(steps))
 		var ground: Dictionary = _ground_at(candidate)
-		if not ground.valid or (candidate - ground.point).dot(ground.up) < Landing.CLEARANCE:
+		if not ground.valid or (candidate - ground.point).dot(ground.normal) < Landing.CLEARANCE:
 			flight.position = last_safe
 			flight.velocity = Vector3.ZERO
 			flight.throttle = 0.0
@@ -471,12 +471,18 @@ func _keep_above_surface() -> void:
 	var ground: Dictionary = _ground_at(flight.position)
 	if not ground.valid:
 		return
-	var up: Vector3 = ground.up
-	var distance: float = (flight.position - ground.point).dot(up)
+	var normal: Vector3 = ground.normal
+	if normal.length_squared() < 0.5:
+		# Degenerate pole triangles cannot establish a trustworthy contact.
+		flight.velocity = Vector3.ZERO
+		flight.throttle = 0.0
+		status_message = "Terrain contact unavailable"
+		return
+	var distance: float = (flight.position - ground.point).dot(normal)
 	if distance < Landing.CLEARANCE:
-		flight.position += up * (Landing.CLEARANCE - distance)
-		if flight.velocity.dot(up) < 0.0:
-			flight.velocity -= up * flight.velocity.dot(up)
+		flight.position += normal * (Landing.CLEARANCE - distance)
+		if flight.velocity.dot(normal) < 0.0:
+			flight.velocity -= normal * flight.velocity.dot(normal)
 		craft.position = flight.position
 
 func _unhandled_key_input(event: InputEvent) -> void:

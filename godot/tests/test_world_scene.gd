@@ -70,6 +70,15 @@ func _run() -> void:
 	scene.flight.velocity = Vector3(0, -45, 0)
 	scene._resolve_terrain_sweep(Vector3(40, 0, 0))
 	_check(scene.flight.position.y >= -14.1 and scene.flight.velocity.length() < 0.001, "terrain sweep stops descent before ground")
+	# A craft-radius clearance must be measured perpendicular to sloped ground,
+	# not just vertically, or the craft sphere penetrates the visible surface.
+	scene.terrain = load("res://tests/sloped_test_terrain.gd").new()
+	scene.flight.position = Vector3(0, -14, 0)
+	scene.flight.velocity = Vector3(0, -1, 0)
+	scene._keep_above_surface()
+	var slope_ground: Dictionary = scene._ground_at(scene.flight.position)
+	_check((scene.flight.position - slope_ground.point).dot(slope_ground.normal) >= 5.99, "sloped contact preserves sphere clearance")
+	scene.terrain = null
 	scene.flight.position = Vector3(40, 0, -1000)
 	scene._resolve_terrain_sweep(Vector3(40, 0, 0))
 	_check(scene.flight.position == Vector3(40, 0, 0), "oversized terrain sweep fails closed")

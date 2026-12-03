@@ -3,6 +3,11 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      run_emulator:
+        description: 'Attempt the experimental x86_64 Android emulator smoke test'
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -278,8 +283,15 @@ jobs:
         run: |
           "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging "$RUNNER_TEMP/apk/kyrven-flight-test-arm64.apk" > /tmp/badging.txt
           echo "::notice::BADGING_BASE64=$(base64 -w 0 /tmp/badging.txt)"
+      - name: Upload test APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: kyrven-flight-test-${{ github.sha }}
+          path: ${{ runner.temp }}/apk/
+          if-no-files-found: error
+          retention-days: 14
       - name: Build x86_64 sandbox APK for emulator only
-        if: github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'workflow_dispatch' && inputs.run_emulator
         run: |
           sed -i 's@architectures/armeabi-v7a=true@architectures/armeabi-v7a=false@;s@architectures/x86_64=false@architectures/x86_64=true@' godot/export_presets.cfg
           sed -i 's@run/main_scene="res://flight_test.tscn"@run/main_scene="res://world_test_menu.tscn"@' godot/project.godot
@@ -289,13 +301,18 @@ jobs:
           test -s "$RUNNER_TEMP/kyrven-sandbox-emulator.apk"
           "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose "$RUNNER_TEMP/kyrven-sandbox-emulator.apk"
       - name: Enable KVM for emulator
-        if: github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'workflow_dispatch' && inputs.run_emulator
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+          if [ ! -r /dev/kvm ] || [ ! -w /dev/kvm ]; then
+            echo '::error::Runner has no accessible KVM device; emulator test cannot run'
+            exit 1
+          fi
+          echo "::notice::KVM device available: $(ls -l /dev/kvm)"
       - name: Launch sandbox on Android 14 emulator
-        if: github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'workflow_dispatch' && inputs.run_emulator
         timeout-minutes: 15
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -305,7 +322,7 @@ jobs:
           disable-animations: true
           script: bash godot/tools/android_install_check.sh
       - name: Annotate emulator screenshot
-        if: github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'workflow_dispatch' && inputs.run_emulator
         run: |
           /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tools/image_thumbnail.gd -- "$RUNNER_TEMP/sandbox-emulator.png" "$RUNNER_TEMP/sandbox-emulator.jpg"
           python3 - "$RUNNER_TEMP/sandbox-emulator.jpg" <<'PYTHON'
@@ -315,18 +332,11 @@ jobs:
               print('::notice::ANDROID_%04d:%s' % (i // 4000, data[i:i+4000]))
           PYTHON
       - name: Upload emulator screenshot
-        if: github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'workflow_dispatch' && inputs.run_emulator
         uses: actions/upload-artifact@v4
         with:
           name: sandbox-emulator-preview-${{ github.sha }}
           path: ${{ runner.temp }}/sandbox-emulator.png
-          if-no-files-found: error
-          retention-days: 14
-      - name: Upload test APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: kyrven-flight-test-${{ github.sha }}
-          path: ${{ runner.temp }}/apk/
           if-no-files-found: error
           retention-days: 14
       - name: Publish direct APK downloads as a pre-release

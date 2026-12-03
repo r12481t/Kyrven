@@ -18,6 +18,18 @@ func set_origin(latitude: float, longitude: float, height: float = 0.0) -> void:
 	origin_height = height
 	_clear_tiles()
 
+# Preserve already loaded geometry during a frame change. Existing meshes are
+# kept in their original local vertex frame, with their node transforms rebased;
+# new meshes use the new origin. This avoids a visible blank world at every
+# rebase. Repeated transforms are still single-precision and require profiling.
+func rebase(latitude: float, longitude: float, height: float, rotation: Basis, translation: Vector3) -> void:
+	for instance in loaded.values():
+		instance.position = rotation * instance.position + translation
+		instance.basis = rotation * instance.basis
+	origin_lat = latitude
+	origin_lon = longitude
+	origin_height = height
+
 # The radius is in tiles, not meters. Replans when the aircraft changes tile.
 # A caller can invoke this each frame; existing tiles are retained.
 func plan(latitude: float, longitude: float, radius: int = 1, additional_centers: Array[Vector2i] = []) -> void:

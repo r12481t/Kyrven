@@ -170,11 +170,12 @@ func _rebase_to_craft() -> void:
 func _rebase_to(latitude: float, longitude: float, height: float) -> void:
 	var rotation: Basis = Geo.frame_rotation(origin_lat, origin_lon, latitude, longitude)
 	var translation: Vector3 = Geo.to_local(origin_lat, origin_lon, origin_height, latitude, longitude, height)
-	# Tile meshes and generated structures are rebuilt in the new frame.
+	# Preserve streamed tiles and buildings rather than dropping collision data
+	# and forcing the aircraft to wait for its immediate surroundings to reload.
 	for list in buildings.values():
 		for item in list:
-			item.node.queue_free()
-	buildings.clear()
+			item.base = rotation * item.base + translation
+			item.up = (rotation * item.up).normalized()
 	for child in get_children():
 		if child is Node3D and child != craft and child != stream and child != cloud_field and not child.is_queued_for_deletion():
 			child.position = rotation * child.position + translation
@@ -189,7 +190,7 @@ func _rebase_to(latitude: float, longitude: float, height: float) -> void:
 	origin_lat = latitude
 	origin_lon = longitude
 	origin_height = height
-	stream.set_origin(latitude, longitude, height)
+	stream.rebase(latitude, longitude, height, rotation, translation)
 	if cloud_field != null:
 		cloud_field.set_origin(latitude, longitude, height)
 	_update_world()

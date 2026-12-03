@@ -56,7 +56,10 @@ func _run() -> void:
 	var before: Dictionary = Geo.from_local(scene.flight.position, scene.origin_lat, scene.origin_lon, scene.origin_height)
 	var previous_speed: float = scene.flight.velocity.length()
 	var gate_distance: float = scene.flight.position.distance_to(scene.course_positions[0])
+	var retained_tile: Vector2i = scene.stream.loaded.keys()[0]
+	var retained_node = scene.stream.loaded[retained_tile]
 	scene._rebase_to_craft()
+	_check(scene.stream.loaded.has(retained_tile) and scene.stream.loaded[retained_tile] == retained_node, "rebase retains nearby terrain mesh")
 	var after: Dictionary = Geo.from_local(scene.flight.position, scene.origin_lat, scene.origin_lon, scene.origin_height)
 	_check(scene.flight.position.length() < 0.1, "rebase moves craft near local origin")
 	_check(absf(before.latitude - after.latitude) < 0.00000001 and absf(before.longitude - after.longitude) < 0.00000001, "rebase preserves geographic location")

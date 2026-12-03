@@ -86,7 +86,7 @@ func _run() -> void:
 		var identities: Array[Dictionary] = []
 		for item in scene.buildings[key]:
 			identities.append({"latitude": item.latitude, "longitude": item.longitude, "height": item.height, "variant": item.variant})
-		scene.flight.position = Vector3(30000, 0, 0)
+		scene.flight.position = Vector3(100000, 0, 0)
 		scene._update_world()
 		_check(not scene.buildings.has(key), "distant settlement unloads")
 		scene.flight.position = Vector3.ZERO

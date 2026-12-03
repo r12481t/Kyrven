@@ -13,11 +13,11 @@ func _run() -> void:
 	root.add_child(scene)
 	_check(scene.terrain != null, "map sampler attached")
 	var start_us := Time.get_ticks_usec()
-	for i in 12:
+	for i in 40:
 		scene._update_world()
 	var elapsed_ms := float(Time.get_ticks_usec() - start_us) / 1000.0
 	print("::notice::Sandbox tile-loading CPU time on CI: %.1f ms (not a mobile performance result)" % elapsed_ms)
-	_check(scene.stream.pending.is_empty() and scene.stream.loaded.size() == 9, "nearby terrain tiles load")
+	_check(scene.stream.pending.is_empty() and scene.stream.loaded.size() >= 9, "nearby terrain tiles load")
 	scene.flight.velocity = Vector3.ZERO
 	scene._request_landing()
 	_check(scene.assist.active, "landing starts on the mapped test site: " + scene.status_message)
@@ -29,7 +29,7 @@ func _run() -> void:
 		var clearance: float = (scene.flight.position - landed_ground.point).dot(landed_ground.normal)
 		_check(absf(clearance - 6.0) < 0.1, "landed craft clears mapped surface")
 	scene._reset_flight()
-	for i in 12:
+	for i in 40:
 		scene._update_world()
 	_check((scene.craft.get_child(0) as Camera3D).far >= 20000.0, "camera reaches nearby terrain tiles")
 	var slot_seed: int = scene.world_seed

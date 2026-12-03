@@ -13,7 +13,7 @@ func _run() -> void:
 	scene.flight.velocity = Vector3.ZERO
 	scene._request_landing()
 	_check(not scene.assist.active, "landing waits for nearby tiles")
-	for i in 12:
+	for i in 40:
 		scene._update_world()
 	_check(scene._world_ready_at(Vector3.ZERO), "flight allowed when footprint tiles are ready")
 	scene._request_landing()

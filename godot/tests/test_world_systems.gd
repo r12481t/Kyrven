@@ -41,6 +41,10 @@ func _initialize() -> void:
 	var interrupted: Dictionary = assist.step(Vector3(0, 10, 0), 0.1, blocked)
 	_check(not interrupted.active and not interrupted.landed, "new obstruction aborts")
 	assist.request(Vector3(0, 10, 0), Vector3.ZERO, surface, clear)
+	var unsafe_path := func(_from: Vector3, _to: Vector3): return false
+	var path_result: Dictionary = assist.step(Vector3(0, 10, 0), 0.1, clear, unsafe_path)
+	_check(not path_result.active and not path_result.landed and path_result.position == Vector3(0, 10, 0), "unsafe terrain path aborts before movement")
+	assist.request(Vector3(0, 10, 0), Vector3.ZERO, surface, clear)
 	var position := Vector3(0, 10, 0)
 	for i in 100:
 		position = assist.step(position, 0.1, clear).position

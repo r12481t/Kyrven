@@ -123,7 +123,7 @@ func _physics_process(delta: float) -> void:
 		flight.velocity = Vector3.ZERO
 		flight.throttle = 0.0
 		if assist.active:
-			var result: Dictionary = assist.step(old_position, delta, _is_landing_clear)
+			var result: Dictionary = assist.step(old_position, delta, _is_landing_clear, _landing_path_clear)
 			if _first_building_hit(old_position, result.position) >= 0.0:
 				# The landing spot may be clear while the descent path intersects a
 				# structure. Stop and leave the pilot in control rather than land.
@@ -370,6 +370,22 @@ func _is_landing_clear(point: Vector3, up: Vector3) -> bool:
 			var horizontal := difference - up * difference.dot(up)
 			if horizontal.length() < float(item.radius) + SHIP_RADIUS:
 				return false
+	return true
+
+# During assisted descent, verify clearance along each movement segment, not
+# only at the destination. The collision sphere is checked against sampled
+# triangle normals; this remains an approximation, not exact swept physics.
+func _landing_path_clear(previous: Vector3, destination: Vector3) -> bool:
+	var steps := maxi(1, ceili(previous.distance_to(destination) / 2.0))
+	if steps > 128:
+		return false
+	for step in range(1, steps + 1):
+		var candidate := previous.lerp(destination, float(step) / float(steps))
+		var ground: Dictionary = _ground_at(candidate)
+		if not ground.valid or not ground.land:
+			return false
+		if (candidate - ground.point).dot(ground.normal) < Landing.CLEARANCE - 0.08:
+			return false
 	return true
 
 func _first_building_hit(previous: Vector3, destination: Vector3) -> float:

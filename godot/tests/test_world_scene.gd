@@ -12,6 +12,8 @@ func _run() -> void:
 	_check(scene.stream.loaded.size() > initial_tiles, "streaming advances between 250 ms replans")
 	_check(not scene._world_ready_at(Vector3.ZERO), "flight waits while footprint tiles are unknown")
 	_check(scene._ground_at(Vector3.ZERO).valid, "ground query works")
+	_check(scene._landing_path_clear(Vector3(0, 0, 0), Vector3(0, -14, 0)), "safe landing path clears terrain")
+	_check(not scene._landing_path_clear(Vector3(0, 0, 0), Vector3(0, -30, 0)), "landing path through ground is rejected")
 	_check(absf(scene._ground_at(Vector3.ZERO).point.y + 20.0) < 0.01, "surface starts below craft")
 	scene.flight.velocity = Vector3.ZERO
 	scene._request_landing()

@@ -39,7 +39,7 @@ func request(position: Vector3, velocity: Vector3, ground: Dictionary, obstacle_
 	return {"ok": true}
 
 # Caller must repeat obstacle checks during descent; if blocked, movement stops.
-func step(position: Vector3, delta: float, obstacle_check: Callable) -> Dictionary:
+func step(position: Vector3, delta: float, obstacle_check: Callable, path_check: Callable = Callable()) -> Dictionary:
 	if not active:
 		return {"position": position, "active": false, "landed": landed}
 	if not obstacle_check.call(target - normal * CLEARANCE, normal):
@@ -48,6 +48,9 @@ func step(position: Vector3, delta: float, obstacle_check: Callable) -> Dictiona
 	if not is_finite(delta) or delta <= 0.0:
 		return {"position": position, "active": true, "landed": false}
 	var next := position.move_toward(target, DESCENT_SPEED * minf(delta, 0.1))
+	if path_check.is_valid() and not path_check.call(position, next):
+		active = false
+		return {"position": position, "active": false, "landed": false, "reason": "Landing path intersects terrain"}
 	if next.distance_to(target) < 0.001:
 		next = target
 		active = false

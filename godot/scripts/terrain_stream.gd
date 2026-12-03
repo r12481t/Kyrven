@@ -20,9 +20,13 @@ func set_origin(latitude: float, longitude: float, height: float = 0.0) -> void:
 
 # The radius is in tiles, not meters. Replans when the aircraft changes tile.
 # A caller can invoke this each frame; existing tiles are retained.
-func plan(latitude: float, longitude: float, radius: int = 1) -> void:
+func plan(latitude: float, longitude: float, radius: int = 1, additional_centers: Array[Vector2i] = []) -> void:
 	var center: Vector2i = Tiles.tile_for(latitude, longitude)
 	var desired: Array[Vector2i] = Tiles.neighborhood(center, radius)
+	for extra in additional_centers:
+		for key in Tiles.neighborhood(extra, radius):
+			if not desired.has(key):
+				desired.append(key)
 	desired.sort_custom(func(a: Vector2i, b: Vector2i):
 		var ax := mini(posmod(a.x - center.x, Tiles.LON_COLUMNS), posmod(center.x - a.x, Tiles.LON_COLUMNS))
 		var bx := mini(posmod(b.x - center.x, Tiles.LON_COLUMNS), posmod(center.x - b.x, Tiles.LON_COLUMNS))

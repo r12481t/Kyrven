@@ -47,7 +47,8 @@ func _initialize() -> void:
 	_check(Tiles.tile_for(PI / 2.0, 0.0).y == Tiles.LAT_ROWS - 1, "north pole is in last row")
 	var neighbors: Array[Vector2i] = Tiles.neighborhood(Vector2i(0, 5), 1)
 	_check(neighbors.size() == 9 and neighbors.has(Vector2i(Tiles.LON_COLUMNS - 1, 5)), "tile neighborhood wraps")
-	_check(Tiles.neighborhood(Vector2i(0, 0), 1).size() == 6, "tile neighborhood clips at pole")
+	var polar: Array[Vector2i] = Tiles.neighborhood(Vector2i(0, 0), 1)
+	_check(polar.size() == 9 and polar.has(Vector2i(Tiles.LON_COLUMNS / 2, 0)), "tile neighborhood reflects across pole")
 	if not failed:
 		print("Planet coordinate and tile tests passed")
 	quit(1 if failed else 0)

@@ -52,9 +52,17 @@ static func cell_for(latitude: float, longitude: float) -> Vector2i:
 static func specifications(latitude: float, longitude: float) -> Array[Dictionary]:
 	var center := cell_for(latitude, longitude)
 	var specs: Array[Dictionary] = []
-	for row in range(maxi(0, center.y - 1), mini(LAT_ROWS - 1, center.y + 1) + 1):
+	for dy in range(-1, 2):
 		for dx in range(-1, 2):
-			var col := posmod(center.x + dx, LON_COLUMNS)
+			var row := center.y + dy
+			var col := center.x + dx
+			if row < 0:
+				row = -row - 1
+				col += LON_COLUMNS / 2
+			elif row >= LAT_ROWS:
+				row = 2 * LAT_ROWS - row - 1
+				col += LON_COLUMNS / 2
+			col = posmod(col, LON_COLUMNS)
 			var rng := RandomNumberGenerator.new()
 			rng.seed = 60391 ^ (col * 73856093) ^ (row * 19349663)
 			for n in CLOUDS_PER_CELL:

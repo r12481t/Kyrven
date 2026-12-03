@@ -18,6 +18,7 @@ var origin_lon := 0.0
 var origin_height := 20.0
 var terrain = null
 const SHIP_RADIUS := 6.0
+const READINESS_RADIUS := SHIP_RADIUS + 14.0
 const REBASE_DISTANCE := 2000.0
 var spawn_lat := 0.0
 var spawn_lon := 0.0
@@ -199,7 +200,14 @@ func _update_world() -> void:
 		return
 	if cloud_field != null:
 		cloud_field.update_field(geo.latitude, geo.longitude)
-	stream.plan(geo.latitude, geo.longitude, 1)
+	var footprint_tiles: Array[Vector2i] = []
+	for offset in _readiness_offsets():
+		var sample_geo: Dictionary = Geo.from_local(flight.position + offset, origin_lat, origin_lon, origin_height)
+		if sample_geo.ok:
+			var key: Vector2i = Tiles.tile_for(sample_geo.latitude, sample_geo.longitude)
+			if not footprint_tiles.has(key):
+				footprint_tiles.append(key)
+	stream.plan(geo.latitude, geo.longitude, 1, footprint_tiles)
 	stream.build_pending(1)
 	for key in buildings.keys():
 		if not stream.loaded.has(key):
@@ -214,10 +222,15 @@ func _update_world() -> void:
 # Require all tiles touched by the craft footprint to have generated their
 # structures. This is a fail-closed safeguard, not a substitute for profiling
 # streaming under real hardware and high-speed travel.
+func _readiness_offsets() -> Array[Vector3]:
+	var r := READINESS_RADIUS
+	var diagonal := r * 0.70710678118
+	return [Vector3.ZERO, Vector3(r, 0, 0), Vector3(-r, 0, 0), Vector3(0, 0, r), Vector3(0, 0, -r), Vector3(diagonal, 0, diagonal), Vector3(diagonal, 0, -diagonal), Vector3(-diagonal, 0, diagonal), Vector3(-diagonal, 0, -diagonal)]
+
 func _world_ready_at(position: Vector3) -> bool:
 	if stream == null or not seed_error.is_empty():
 		return false
-	for offset in [Vector3.ZERO, Vector3(SHIP_RADIUS, 0, 0), Vector3(-SHIP_RADIUS, 0, 0), Vector3(0, 0, SHIP_RADIUS), Vector3(0, 0, -SHIP_RADIUS)]:
+	for offset in _readiness_offsets():
 		var geo: Dictionary = Geo.from_local(position + offset, origin_lat, origin_lon, origin_height)
 		if not geo.ok:
 			return false

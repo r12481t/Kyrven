@@ -83,6 +83,20 @@ func _run() -> void:
 		for item in scene.buildings[key]:
 			regenerated.append(item.base)
 		_check(original == regenerated, "same slot seed reproduces settlement geometry")
+		var identities: Array[Dictionary] = []
+		for item in scene.buildings[key]:
+			identities.append({"latitude": item.latitude, "longitude": item.longitude, "height": item.height, "variant": item.variant})
+		scene.flight.position = Vector3(30000, 0, 0)
+		scene._update_world()
+		_check(not scene.buildings.has(key), "distant settlement unloads")
+		scene.flight.position = Vector3.ZERO
+		scene._update_world()
+		_check(scene.buildings.has(key), "settlement reloads when returning")
+		if scene.buildings.has(key):
+			var revisited: Array[Dictionary] = []
+			for item in scene.buildings[key]:
+				revisited.append({"latitude": item.latitude, "longitude": item.longitude, "height": item.height, "variant": item.variant})
+			_check(identities == revisited, "backtracking preserves seeded settlement identity")
 	var tile = scene.stream.loaded.values()[0]
 	var arrays: Array = tile.mesh.surface_get_arrays(0)
 	_check(arrays[Mesh.ARRAY_VERTEX].size() > 0, "mapped terrain mesh generated")

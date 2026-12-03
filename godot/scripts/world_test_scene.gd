@@ -277,7 +277,7 @@ func _build_settlement(key: Vector2i) -> void:
 		var frame := Basis.looking_at(Vector3.RIGHT if absf(up.dot(Vector3.FORWARD)) > 0.99 else Vector3.FORWARD, up)
 		node.basis = frame.rotated(up, spec.rotation)
 		add_child(node)
-		list.append({"node": node, "base": base, "radius": float(spec.radius), "height": collision_height, "up": up})
+		list.append({"node": node, "base": base, "radius": float(spec.radius), "height": collision_height, "up": up, "latitude": float(spec.latitude), "longitude": float(spec.longitude), "variant": variant})
 	buildings[key] = list
 
 # Settlement clearance is evaluated against the same triangles that render.

@@ -7,6 +7,7 @@ var flight = Flight.new()
 var touch_values := {}
 var touch_held := {}
 var touch_pointers := {}
+var touch_captured := {}
 var touch_regions: Array[Dictionary] = []
 var craft: Node3D
 var readout: Label
@@ -93,6 +94,7 @@ func _reset_flight() -> void:
 	touch_values.clear()
 	touch_held.clear()
 	touch_pointers.clear()
+	touch_captured.clear()
 
 # Keep the two directions independently so releasing one does not cancel the
 # other if both signals have been received. Screen touch IDs are tracked
@@ -122,11 +124,13 @@ func _input(event: InputEvent) -> void:
 			_update_touch_pointer(event.index, event.position)
 		else:
 			var prior: Dictionary = touch_pointers.get(event.index, {})
-			if not prior.is_empty():
+			if touch_captured.has(event.index):
+				touch_captured.erase(event.index)
 				touch_pointers.erase(event.index)
-				_refresh_touch_axis(prior.axis)
+				if not prior.is_empty():
+					_refresh_touch_axis(prior.axis)
 				get_viewport().set_input_as_handled()
-	elif event is InputEventScreenDrag and touch_pointers.has(event.index):
+	elif event is InputEventScreenDrag and touch_captured.has(event.index):
 		_update_touch_pointer(event.index, event.position)
 		get_viewport().set_input_as_handled()
 
@@ -141,6 +145,7 @@ func _update_touch_pointer(index: int, position: Vector2) -> void:
 		touch_pointers.erase(index)
 	else:
 		touch_pointers[index] = next
+		touch_captured[index] = true
 		get_viewport().set_input_as_handled()
 	if not prior.is_empty():
 		_refresh_touch_axis(prior.axis)
@@ -152,6 +157,7 @@ func _notification(what: int) -> void:
 		touch_held.clear()
 		touch_values.clear()
 		touch_pointers.clear()
+		touch_captured.clear()
 
 func _build_reference_world() -> void:
 	var sky_layer := CanvasLayer.new()

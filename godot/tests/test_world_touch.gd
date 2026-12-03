@@ -40,6 +40,19 @@ func _run() -> void:
 		second.pressed = false
 		scene._input(second)
 		_check(scene.touch_values.get("roll") == 0.0, "releasing both fingers clears roll")
+		first.pressed = true
+		first.position = left.get_global_rect().get_center()
+		scene._input(first)
+		var drag := InputEventScreenDrag.new()
+		drag.index = first.index
+		drag.position = Vector2(10, 10)
+		scene._input(drag)
+		_check(scene.touch_values.get("roll") == 0.0, "dragging off control releases its axis")
+		drag.position = right.get_global_rect().get_center()
+		scene._input(drag)
+		_check(scene.touch_values.get("roll") == 1.0, "dragging back onto control restores input")
+		first.pressed = false
+		scene._input(first)
 		var throttle := _find_button(scene, "More speed")
 		var lift := _find_button(scene, "Lift")
 		first.pressed = true
@@ -50,7 +63,7 @@ func _run() -> void:
 		scene._input(second)
 		_check(scene.touch_values.get("throttle") == 1.0 and scene.touch_values.get("lift") == 1.0, "two fingers control separate axes")
 		scene._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
-		_check(scene.touch_pointers.is_empty() and scene.touch_values.is_empty(), "focus loss clears all fingers")
+		_check(scene.touch_pointers.is_empty() and scene.touch_captured.is_empty() and scene.touch_values.is_empty(), "focus loss clears all fingers")
 	var button := _find_landing(scene)
 	_check(button != null, "touch landing button exists")
 	if button != null:

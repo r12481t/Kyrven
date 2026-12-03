@@ -13,10 +13,13 @@ func _run() -> void:
 	root.add_child(scene)
 	_check(scene.terrain != null, "map sampler attached")
 	var start_us := Time.get_ticks_usec()
+	var max_step_us := 0
 	for i in 200:
+		var step_start := Time.get_ticks_usec()
 		scene._update_world()
+		max_step_us = maxi(max_step_us, Time.get_ticks_usec() - step_start)
 	var elapsed_ms := float(Time.get_ticks_usec() - start_us) / 1000.0
-	print("::notice::Sandbox tile-loading CPU time on CI: %.1f ms (not a mobile performance result)" % elapsed_ms)
+	print("::notice::Sandbox streaming on CI: %.1f ms total, %.1f ms longest step (not a mobile performance result)" % [elapsed_ms, float(max_step_us) / 1000.0])
 	_check(scene.stream.pending.is_empty() and scene.stream.active_job == null and scene.stream.loaded.size() >= 9, "nearby terrain tiles load")
 	scene.flight.position = Vector3(0, -180, 0)
 	scene.flight.velocity = Vector3.ZERO

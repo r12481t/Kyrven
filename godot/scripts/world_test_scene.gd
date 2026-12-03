@@ -288,8 +288,10 @@ func _sample_settlement_terrain(latitude: float, longitude: float) -> Dictionary
 	var center: Dictionary = terrain.sample(latitude, longitude)
 	if not center.land:
 		return center
-	var reference: Dictionary = TileMesh.sample_surface(latitude, longitude, origin_lat, origin_lon, origin_height, terrain)
-	var up := _surface_up(latitude, longitude)
+	# Use a local frame anchored at the candidate itself. Placement must not
+	# change when the aircraft rebases to a different render origin.
+	var reference: Dictionary = TileMesh.sample_surface(latitude, longitude, latitude, longitude, 0.0, terrain)
+	var up := Vector3.UP
 	var maximum_slope := rad_to_deg(acos(clampf(reference.normal.dot(up), -1.0, 1.0)))
 	var dlat := 14.0 / Geo.RADIUS_METERS
 	var dlon := dlat / maxf(0.01, absf(cos(latitude)))
@@ -298,7 +300,7 @@ func _sample_settlement_terrain(latitude: float, longitude: float) -> Dictionary
 		var lon: float = longitude + offset.y
 		if not terrain.sample(lat, lon).land:
 			return {"land": false}
-		var surface: Dictionary = TileMesh.sample_surface(lat, lon, origin_lat, origin_lon, origin_height, terrain)
+		var surface: Dictionary = TileMesh.sample_surface(lat, lon, latitude, longitude, 0.0, terrain)
 		if absf((surface.point - reference.point).dot(up)) > 2.0:
 			return {"land": false}
 		maximum_slope = maxf(maximum_slope, rad_to_deg(acos(clampf(surface.normal.dot(up), -1.0, 1.0))))

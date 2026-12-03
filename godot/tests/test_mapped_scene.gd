@@ -45,6 +45,15 @@ func _run() -> void:
 	_check(cloud_count == 36, "nearby cloud instances are populated")
 	_check(scene._sample_settlement_terrain(0.0, deg_to_rad(170.0)).land == false, "settlement sites reject ocean")
 	_check(scene._sample_settlement_terrain(scene.origin_lat, scene.origin_lon).land, "mapped spawn supports terrain site sampling")
+	var site_lat: float = scene.origin_lat
+	var site_lon: float = scene.origin_lon
+	var original_site: Dictionary = scene._sample_settlement_terrain(site_lat, site_lon)
+	scene.origin_lat += deg_to_rad(0.01)
+	scene.origin_lon += deg_to_rad(0.01)
+	var reframed_site: Dictionary = scene._sample_settlement_terrain(site_lat, site_lon)
+	scene.origin_lat = site_lat
+	scene.origin_lon = site_lon
+	_check(original_site == reframed_site, "site suitability is independent of render origin")
 	_check(absf(scene._ground_at(Vector3.ZERO).point.y + 200.0) < 0.1, "terrain height matches spawn")
 	var ground: Dictionary = scene._ground_at(Vector3.ZERO)
 	_check(ground.normal.dot(ground.up) > 0.5, "surface normal faces outward")

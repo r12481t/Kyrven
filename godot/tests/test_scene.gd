@@ -10,6 +10,22 @@ func _run() -> void:
 		printerr("FAIL: original cockpit or cloud models missing")
 		quit(1)
 		return
+	var environment_node: WorldEnvironment
+	var sun: DirectionalLight3D
+	for child in scene.get_children():
+		if child is WorldEnvironment:
+			environment_node = child
+		elif child is DirectionalLight3D:
+			sun = child
+	if environment_node == null or sun == null or environment_node.environment.background_mode != Environment.BG_SKY:
+		printerr("FAIL: directional sky or sun missing")
+		quit(1)
+		return
+	var sky_material := environment_node.environment.sky.sky_material as ShaderMaterial
+	if sky_material == null or not (sky_material.get_shader_parameter("sun_direction") as Vector3).is_equal_approx(sun.basis.z.normalized()):
+		printerr("FAIL: sky sun and directional light disagree")
+		quit(1)
+		return
 	var launch_button := _find_button(scene, "WORLD PROTOTYPE")
 	if launch_button == null:
 		printerr("FAIL: world prototype entry button missing")

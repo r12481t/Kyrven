@@ -202,20 +202,14 @@ func _notification(what: int) -> void:
 		_reset_mobile_pointers()
 
 func _build_reference_world() -> void:
-	var sky_layer := CanvasLayer.new()
-	sky_layer.layer = -1
-	add_child(sky_layer)
-	var sky_rect := ColorRect.new()
-	sky_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	sky_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var sky_material := ShaderMaterial.new()
-	sky_material.shader = load("res://shaders/legacy_sky.gdshader")
-	sky_rect.material = sky_material
-	sky_layer.add_child(sky_rect)
 	var world := WorldEnvironment.new()
 	var env := Environment.new()
-	env.background_mode = Environment.BG_CANVAS
-	env.background_canvas_max_layer = -1
+	var sky := Sky.new()
+	var sky_material := ShaderMaterial.new()
+	sky_material.shader = load("res://shaders/legacy_sky.gdshader")
+	sky.sky_material = sky_material
+	env.background_mode = Environment.BG_SKY
+	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.7, 0.75, 0.85)
 	env.ambient_light_energy = 0.8
@@ -223,6 +217,8 @@ func _build_reference_world() -> void:
 	add_child(world)
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-45, -25, 0)
+	# Direction toward the light, opposite to the light rays (-basis.z).
+	sky_material.set_shader_parameter("sun_direction", sun.basis.z.normalized())
 	sun.light_color = Color(1.0, 0.76, 0.57)
 	sun.light_energy = 1.2
 	add_child(sun)
@@ -248,7 +244,7 @@ func _build_reference_world() -> void:
 
 func _build_clouds() -> void:
 	# Original cloud meshes from the HTML build, placed in world space for free flight.
-	# The sky and lighting here remain temporary until visual comparison is possible.
+	# The analytic sky is independent of the streamed cloud geometry.
 	var random := RandomNumberGenerator.new()
 	random.seed = 77
 	for i in 72:

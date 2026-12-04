@@ -41,8 +41,6 @@ jobs:
             while IFS= read -r line; do echo "::error::$line"; done < /tmp/detail.log
           fi
           exit "$result"
-      - name: Test ground proximity advisory
-        run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_ground_proximity.gd
       - name: Test planet foundation
         run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_planet.gd
       - name: Test planet coordinates and tile addressing
@@ -55,6 +53,16 @@ jobs:
           cat /tmp/terrain.log
           if [ "$result" -ne 0 ]; then
             while IFS= read -r line; do echo "::error::$line"; done < /tmp/terrain.log
+          fi
+          exit "$result"
+      - name: Test manual landing and crash behavior
+        run: |
+          set +e
+          timeout 45s /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_manual_landing.gd > /tmp/manual.log 2>&1
+          result=$?
+          cat /tmp/manual.log
+          if [ "$result" -ne 0 ]; then
+            while IFS= read -r line; do echo "::error::$line"; done < /tmp/manual.log
           fi
           exit "$result"
       - name: Test settlement and landing systems

@@ -1,6 +1,5 @@
 extends Node3D
 
-const Proximity = preload("res://scripts/ground_proximity.gd")
 const Flight = preload("res://scripts/flight_model.gd")
 const MobileVisual = preload("res://scripts/mobile_control_visual.gd")
 const Cockpit = preload("res://assets/lark-cockpit.glb")
@@ -21,9 +20,6 @@ var throttle_target := 0.0
 var throttle_pending := false
 var craft: Node3D
 var readout: Label
-var ground_hud: Label
-var ground_warning_audio: AudioStreamPlayer
-var ground_warning_timer := 0.0
 var course_nodes: Array[MeshInstance3D] = []
 var course_positions: Array[Vector3] = [Vector3(0, 0, -60), Vector3(12, 5, -125), Vector3(-10, 10, -190), Vector3(0, 0, -255)]
 var checkpoint := 0
@@ -59,8 +55,6 @@ func _physics_process(delta: float) -> void:
 	var objective := "Course complete! Reset to fly again." if checkpoint == course_positions.size() else "Fly through gate %d/%d · %dm away" % [checkpoint + 1, course_positions.size(), roundi(flight.position.distance_to(course_positions[checkpoint]))]
 	var instructions := "Left: pitch / yaw · Right: roll / lift · Slider: throttle" if _touch_enabled() else "W/S pitch · A/D roll · Q/E yaw\nShift/Ctrl throttle · Arrows strafe/lift · R reset"
 	readout.text = "FLIGHT TEST · SKY PORT IN PROGRESS\n%s   Time %.1fs\nSpeed %d   Throttle %d%%\n%s" % [objective, elapsed, roundi(flight.velocity.length()), roundi(flight.throttle * 100.0), instructions]
-	if get_script().resource_path == "res://scripts/flight_scene.gd":
-		_update_ground_hud({"valid": true, "point": Vector3(0, -20, 0), "up": Vector3.UP}, delta)
 
 func _read_controls() -> Dictionary:
 	var key = func(action: String) -> float: return Input.get_action_strength(action)
@@ -93,43 +87,6 @@ func _read_controls() -> Dictionary:
 		throttle_control.throttle = flight.throttle
 		throttle_control.queue_redraw()
 	return input
-
-# Advisory only: the surface directly below, not buildings or rising terrain.
-func _update_ground_hud(ground: Dictionary, delta: float, suppressed: bool = false) -> void:
-	if not is_instance_valid(ground_hud):
-		return
-	var result: Dictionary = Proximity.calculate(flight.position, flight.velocity, ground, suppressed)
-	if not result.valid:
-		ground_hud.text = "GROUND --\nV/S --"
-		ground_hud.modulate = Color.WHITE
-		ground_warning_timer = 0.0
-		return
-	ground_hud.text = "GROUND %d m\nV/S %+.0f m/s" % [roundi(result.height), result.vertical_speed]
-	if result.warning:
-		ground_hud.text += "\nGROUND!"
-		ground_hud.modulate = Color(1.0, 0.33, 0.25)
-		ground_warning_timer -= maxf(0.0, delta)
-		if ground_warning_timer <= 0.0:
-			ground_warning_audio.play()
-			ground_warning_timer = 0.85
-	else:
-		ground_hud.modulate = Color.WHITE
-		ground_warning_timer = 0.0
-
-func _make_ground_warning_sound() -> AudioStreamWAV:
-	var wav := AudioStreamWAV.new()
-	wav.format = AudioStreamWAV.FORMAT_16_BITS
-	wav.mix_rate = 22050
-	wav.stereo = false
-	var samples := PackedByteArray()
-	var count := 2646
-	samples.resize(count * 2)
-	for i in count:
-		var envelope := minf(1.0, minf(float(i) / 150.0, float(count - 1 - i) / 300.0))
-		var sample := roundi(sin(TAU * 720.0 * float(i) / 22050.0) * envelope * 14000.0)
-		samples.encode_s16(i * 2, sample)
-	wav.data = samples
-	return wav
 
 func _setup_input() -> void:
 	var bindings := {"s": KEY_S, "w": KEY_W, "d": KEY_D, "a": KEY_A, "e": KEY_E, "q": KEY_Q, "shift": KEY_SHIFT, "ctrl": KEY_CTRL, "right": KEY_RIGHT, "left": KEY_LEFT, "up": KEY_UP, "down": KEY_DOWN}
@@ -324,22 +281,6 @@ func _build_ui() -> void:
 	readout.position = Vector2(16, 12)
 	readout.add_theme_font_size_override("font_size", 18)
 	layer.add_child(readout)
-	ground_hud = Label.new()
-	ground_hud.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	ground_hud.offset_left = -160
-	ground_hud.offset_right = 160
-	ground_hud.offset_top = 75
-	ground_hud.offset_bottom = 145
-	ground_hud.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	ground_hud.add_theme_font_size_override("font_size", 25)
-	ground_hud.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
-	ground_hud.add_theme_constant_override("outline_size", 5)
-	ground_hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	layer.add_child(ground_hud)
-	ground_warning_audio = AudioStreamPlayer.new()
-	ground_warning_audio.stream = _make_ground_warning_sound()
-	ground_warning_audio.volume_db = -14.0
-	add_child(ground_warning_audio)
 	var world_button := Button.new()
 	world_button.text = "WORLD PROTOTYPE"
 	world_button.set_anchors_preset(Control.PRESET_TOP_RIGHT)

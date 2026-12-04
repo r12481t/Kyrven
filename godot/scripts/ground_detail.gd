@@ -2,8 +2,8 @@ extends Node3D
 ## Cosmetic, fixed-geography ground-scale cues. These have no collision and do
 ## not affect landing, terrain, campaign zones, or settlement seeds.
 const Geo = preload("res://scripts/planet_coordinates.gd")
-const CELL_RADIANS := 35.0 / Geo.RADIUS_METERS
-const GRID_RADIUS := 2
+const CELL_RADIANS := 45.0 / Geo.RADIUS_METERS
+const GRID_RADIUS := 3
 const SAMPLES_PER_CELL := 3
 var origin_lat := 0.0
 var origin_lon := 0.0

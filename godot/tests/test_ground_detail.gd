@@ -7,7 +7,7 @@ func _run() -> void:
 	var latitude := deg_to_rad(15.5)
 	var longitude := deg_to_rad(-61.3)
 	var a: Array[Dictionary] = Detail.candidates(latitude, longitude)
-	_check(a.size() == 75 and a == Detail.candidates(latitude, longitude), "ground detail deterministic and bounded")
+	_check(a.size() == 147 and a == Detail.candidates(latitude, longitude), "ground detail deterministic and bounded")
 	var adjacent: Array[Dictionary] = Detail.candidates(latitude + Detail.CELL_RADIANS * 1.1, longitude)
 	var common := 0
 	for candidate in a:
@@ -23,7 +23,7 @@ func _run() -> void:
 	var count := 0
 	for batch in scene.ground_detail.batches:
 		count += batch.instance_count
-	_check(count > 0 and count <= 75, "land populates bounded cosmetic instances")
+	_check(count > 0 and count <= 147, "land populates bounded cosmetic instances")
 	var before: Array[Dictionary] = Detail.candidates(scene.origin_lat, scene.origin_lon)
 	scene._rebase_to(scene.origin_lat + 0.00002, scene.origin_lon + 0.00002, scene.origin_height)
 	_check(before == Detail.candidates(latitude, longitude), "rebase does not alter geographic candidates")

@@ -22,6 +22,10 @@ var origin_height := 0.0
 var terrain = null
 var last_cells: Array[Vector2i] = [Vector2i(-1, -1), Vector2i(-1, -1), Vector2i(-1, -1)]
 var batches: Array = []
+# Keep departing instances alive until their fade finishes, including through
+# replans and rebases. Updating alpha does not change their geographic shape.
+const FADE_SECONDS := 1.25
+var instances: Array = [{}, {}, {}]
 
 func _ready() -> void:
 	for models in [MODELS, MID_MODELS, FAR_MODELS]:
@@ -31,6 +35,7 @@ func _ready() -> void:
 			var mesh_node := _find_mesh(instance)
 			var batch := MultiMesh.new()
 			batch.transform_format = MultiMesh.TRANSFORM_3D
+			batch.use_colors = true
 			if mesh_node != null:
 				batch.mesh = mesh_node.mesh
 			# A conservative box prevents whole batches dropping in and out
@@ -39,6 +44,14 @@ func _ready() -> void:
 			instance.free()
 			var display := MultiMeshInstance3D.new()
 			display.multimesh = batch
+			if batch.mesh != null:
+				var source_material := batch.mesh.surface_get_material(0)
+				if source_material is BaseMaterial3D:
+					var faded_material: BaseMaterial3D = source_material.duplicate()
+					faded_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+					faded_material.vertex_color_use_as_albedo = true
+					display.material_override = faded_material
+			display.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			add_child(display)
 			tier.append(batch)
 		batches.append(tier)
@@ -76,7 +89,7 @@ static func _append_cell(specs: Array[Dictionary], col: int, row: int) -> void:
 	for n in CLOUDS_PER_CELL:
 		var lat := -PI / 2.0 + PI * (float(row) + rng.randf()) / float(LAT_ROWS)
 		var lon := -PI + TAU * (float(col) + rng.randf()) / float(LON_COLUMNS)
-		specs.append({"latitude": lat, "longitude": lon, "model": rng.randi_range(0, MODELS.size() - 1), "height": LAYER_BASES[n] + rng.randf_range(-180.0, 180.0), "angle": rng.randf_range(0.0, TAU), "size": rng.randf_range(60.0, 145.0)})
+		specs.append({"id": "%d:%d:%d" % [col, row, n], "latitude": lat, "longitude": lon, "model": rng.randi_range(0, MODELS.size() - 1), "height": LAYER_BASES[n] + rng.randf_range(-180.0, 180.0), "angle": rng.randf_range(0.0, TAU), "size": rng.randf_range(60.0, 145.0)})
 
 static func specifications(latitude: float, longitude: float) -> Array[Dictionary]:
 	var center := cell_for(latitude, longitude)
@@ -113,18 +126,54 @@ func update_field(latitude: float, longitude: float) -> void:
 		if center == last_cells[tier]:
 			continue
 		last_cells[tier] = center
-		var transforms: Array = []
-		for i in MODELS.size():
-			transforms.append([])
+		var records: Dictionary = instances[tier]
+		for record in records.values():
+			record.target = 0.0
 		var specs: Array[Dictionary] = specifications(latitude, longitude) if tier == 0 else distant_specifications(center, tier)
 		for spec in specs:
+			var key: String = spec.id
+			if not records.has(key):
+				records[key] = {"spec": spec, "alpha": 0.0, "target": 1.0, "batch_index": -1}
+			else:
+				records[key].target = 1.0
+		_rebuild_tier(tier)
+
+func _rebuild_tier(tier: int) -> void:
+	var by_model: Array = []
+	for i in MODELS.size():
+		by_model.append([])
+	for record in instances[tier].values():
+		by_model[record.spec.model].append(record)
+	for i in MODELS.size():
+		var batch: MultiMesh = batches[tier][i]
+		batch.instance_count = by_model[i].size()
+		for index in by_model[i].size():
+			var record: Dictionary = by_model[i][index]
+			var spec: Dictionary = record.spec
+			record.batch_index = index
 			var land_height: float = terrain.height(spec.latitude, spec.longitude) if terrain != null else 0.0
 			var p: Vector3 = Geo.to_local(spec.latitude, spec.longitude, land_height + spec.height, origin_lat, origin_lon, origin_height)
 			var basis: Basis = Geo.frame_rotation(spec.latitude, spec.longitude, origin_lat, origin_lon) * Basis(Vector3.UP, spec.angle)
 			basis = basis * Basis(Vector3(spec.size * 1.4, 0, 0), Vector3(0, spec.size * 0.65, 0), Vector3(0, 0, spec.size * 1.15))
-			transforms[spec.model].append(Transform3D(basis, p))
-		for i in MODELS.size():
-			var batch: MultiMesh = batches[tier][i]
-			batch.instance_count = transforms[i].size()
-			for index in transforms[i].size():
-				batch.set_instance_transform(index, transforms[i][index])
+			batch.set_instance_transform(index, Transform3D(basis, p))
+			batch.set_instance_color(index, Color(1.0, 1.0, 1.0, record.alpha))
+
+func advance_fades(delta: float) -> void:
+	if delta <= 0.0 or not is_finite(delta) or batches.size() != 3:
+		return
+	for tier in range(3):
+		var records: Dictionary = instances[tier]
+		var expired: Array = []
+		for key in records:
+			var record: Dictionary = records[key]
+			var alpha: float = move_toward(record.alpha, record.target, delta / FADE_SECONDS)
+			if not is_equal_approx(alpha, record.alpha):
+				record.alpha = alpha
+				var batch: MultiMesh = batches[tier][record.spec.model]
+				batch.set_instance_color(record.batch_index, Color(1.0, 1.0, 1.0, alpha))
+			if record.target == 0.0 and alpha <= 0.0:
+				expired.append(key)
+		if not expired.is_empty():
+			for key in expired:
+				records.erase(key)
+			_rebuild_tier(tier)

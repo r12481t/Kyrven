@@ -10,6 +10,7 @@ const TileMesh = preload("res://scripts/terrain_mesh.gd")
 const Generator = preload("res://scripts/settlement_generator.gd")
 const Reserved = preload("res://scripts/reserved_areas.gd")
 const Landing = preload("res://scripts/landing_assist.gd")
+const ManualLanding = preload("res://scripts/manual_landing.gd")
 const ObstacleCollision = preload("res://scripts/obstacle_collision.gd")
 const DraftMap = preload("res://scripts/world_map_prototype.gd")
 const SeedStore = preload("res://scripts/world_seed.gd")
@@ -37,6 +38,8 @@ var buildings := {}
 var status_message := "L / B: land assist"
 var timer := 0.0
 var previous_landing_button := false
+var crashed := false
+var crash_panel: Control
 
 func _ready() -> void:
 	super._ready()
@@ -116,6 +119,10 @@ func _ready() -> void:
 	_build_world_controls()
 
 func _physics_process(delta: float) -> void:
+	if crashed:
+		return
+	if cloud_field != null:
+		cloud_field.advance_fades(delta)
 	var old_position: Vector3 = flight.position
 	var old_orientation: Quaternion = flight.orientation
 	var was_landing: bool = assist.active or assist.landed
@@ -169,7 +176,8 @@ func _physics_process(delta: float) -> void:
 				status_message = "L / B: land assist"
 			_resolve_building_collision(old_position)
 			_resolve_terrain_sweep(old_position)
-		_keep_above_surface()
+		if not crashed and not assist.landed:
+			_keep_above_surface()
 	var pressed := false
 	for id in Input.get_connected_joypads():
 		pressed = pressed or Input.is_joy_button_pressed(id, JOY_BUTTON_B)
@@ -184,8 +192,6 @@ func _physics_process(delta: float) -> void:
 		_update_world()
 	else:
 		_pump_world()
-	var ground: Dictionary = _ground_at(flight.position)
-	_update_ground_hud(ground, delta, assist.active or assist.landed)
 	readout.text += "\nWORLD SANDBOX · draft terrain · %s" % status_message
 
 # Reframe the local scene near the aircraft. Geographic latitude, longitude
@@ -483,14 +489,55 @@ func _resolve_terrain_sweep(previous: Vector3) -> void:
 	for step in range(1, steps + 1):
 		var candidate := previous.lerp(destination, float(step) / float(steps))
 		var ground: Dictionary = _ground_at(candidate)
-		if not ground.valid or (candidate - ground.point).dot(ground.normal) < Landing.CLEARANCE:
+		if not ground.valid:
 			flight.position = last_safe
 			flight.velocity = Vector3.ZERO
 			flight.throttle = 0.0
 			craft.position = last_safe
-			status_message = "Terrain contact"
+			status_message = "Terrain contact unavailable"
+			return
+		if (candidate - ground.point).dot(ground.normal) < Landing.CLEARANCE:
+			_handle_manual_contact(ground, last_safe)
 			return
 		last_safe = candidate
+
+# Conservative footprint validation: all sampled ground must be clear land,
+# with no surface steeper than the agreed 5 degrees.
+func _manual_site_clear(ground: Dictionary) -> bool:
+	if not ground.get("land", false) or not _is_landing_clear(ground.point, ground.normal):
+		return false
+	var up: Vector3 = ground.up
+	var east := up.cross(Vector3.FORWARD)
+	if east.length_squared() < 0.01:
+		east = up.cross(Vector3.RIGHT)
+	east = east.normalized()
+	var north := up.cross(east).normalized()
+	for offset in [Vector3.ZERO, east * SHIP_RADIUS, -east * SHIP_RADIUS, north * SHIP_RADIUS, -north * SHIP_RADIUS]:
+		var sample: Dictionary = _ground_at(ground.point + offset)
+		if not sample.get("valid", false) or not sample.get("land", false) or sample.normal.dot(sample.up) < cos(deg_to_rad(ManualLanding.MAX_SLOPE_DEGREES)):
+			return false
+	return true
+
+func _handle_manual_contact(ground: Dictionary, last_safe: Vector3) -> void:
+	var safe: bool = ManualLanding.safe(flight.velocity, flight.orientation, ground.up, ground.normal, _manual_site_clear(ground))
+	flight.velocity = Vector3.ZERO
+	flight.throttle = 0.0
+	if safe:
+		assist.cancel()
+		assist.landed = true
+		assist.normal = ground.normal.normalized()
+		assist.target = ground.point + assist.normal * Landing.CLEARANCE
+		flight.position = assist.target
+		_level_for_landing(0.0, true)
+		status_message = "Landed · increase throttle or lift to take off"
+	else:
+		flight.position = last_safe
+		assist.cancel()
+		crashed = true
+		status_message = "Crash · restart flight"
+		if is_instance_valid(crash_panel):
+			crash_panel.visible = true
+	craft.position = flight.position
 
 func _keep_above_surface() -> void:
 	var ground: Dictionary = _ground_at(flight.position)
@@ -519,6 +566,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			_return_to_menu()
 
 func _reset_flight() -> void:
+	crashed = false
+	if is_instance_valid(crash_panel):
+		crash_panel.visible = false
 	if stream != null:
 		_rebase_to(spawn_lat, spawn_lon, spawn_height)
 	super._reset_flight()
@@ -553,6 +603,9 @@ func _save_flight() -> Dictionary:
 	return WorldSlots.new().save_flight(selected_slot, state)
 
 func _return_to_menu() -> void:
+	if crashed:
+		status_message = "Restart flight before saving"
+		return
 	var result: Dictionary = _save_flight()
 	if not result.ok:
 		status_message = "Save failed: " + str(result.error)
@@ -562,6 +615,26 @@ func _return_to_menu() -> void:
 func _build_world_controls() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
+	crash_panel = PanelContainer.new()
+	crash_panel.set_anchors_preset(Control.PRESET_CENTER)
+	crash_panel.offset_left = -180
+	crash_panel.offset_top = -80
+	crash_panel.offset_right = 180
+	crash_panel.offset_bottom = 80
+	crash_panel.visible = false
+	layer.add_child(crash_panel)
+	var crash_contents := VBoxContainer.new()
+	crash_panel.add_child(crash_contents)
+	var crash_label := Label.new()
+	crash_label.text = "CRASHED"
+	crash_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	crash_label.add_theme_font_size_override("font_size", 30)
+	crash_contents.add_child(crash_label)
+	var restart := Button.new()
+	restart.text = "RESTART FLIGHT"
+	restart.custom_minimum_size = Vector2(300, 55)
+	restart.pressed.connect(_reset_flight)
+	crash_contents.add_child(restart)
 	var menu_button := Button.new()
 	menu_button.text = "SAVE & EXIT"
 	menu_button.position = Vector2(1040, 76 if _touch_enabled() else 16)

@@ -2,6 +2,8 @@ extends SceneTree
 const Clouds = preload("res://scripts/cloud_field.gd")
 var failed := false
 func _initialize() -> void:
+	call_deferred("_run")
+func _run() -> void:
 	var a: Array[Dictionary] = Clouds.specifications(0.1, PI - 0.000001)
 	var b: Array[Dictionary] = Clouds.specifications(0.1, PI - 0.000001)
 	_check(a.size() == 27 and a == b, "cloud placement is fixed and deterministic")
@@ -26,6 +28,26 @@ func _initialize() -> void:
 	var pole: Vector2i = Clouds.tier_center(Clouds.cell_for(PI / 2.0, PI), 2)
 	for spec in Clouds.distant_specifications(pole, 2):
 		_check(absf(spec.latitude) <= PI / 2.0 and absf(spec.longitude) <= PI, "distant tier reflects at pole")
+	var field = Clouds.new()
+	root.add_child(field)
+	field.set_origin(0.1, 0.2, 0.0)
+	field.update_field(0.1, 0.2)
+	var keys: Array = field.instances[0].keys()
+	var retained_id: String = keys[0]
+	_check(field.instances[0][retained_id].alpha == 0.0, "new cloud starts transparent")
+	field.advance_fades(Clouds.FADE_SECONDS * 0.5)
+	_check(absf(field.instances[0][retained_id].alpha - 0.5) < 0.001, "cloud fades in gradually")
+	field.advance_fades(Clouds.FADE_SECONDS)
+	_check(field.instances[0][retained_id].alpha == 1.0, "cloud reaches full opacity")
+	# Jump by several cells: old clouds remain while fading out rather than
+	# disappearing immediately; newly streamed clouds start transparent.
+	field.update_field(0.1 + deg_to_rad(0.02), 0.2)
+	_check(field.instances[0].has(retained_id) and field.instances[0][retained_id].target == 0.0, "departing cloud retained for fade")
+	field.advance_fades(Clouds.FADE_SECONDS * 0.5)
+	_check(absf(field.instances[0][retained_id].alpha - 0.5) < 0.001, "departing cloud fades gradually")
+	field.advance_fades(Clouds.FADE_SECONDS)
+	_check(not field.instances[0].has(retained_id), "fully faded cloud removed")
+	field.queue_free()
 	if not failed:
 		print("Cloud field tests passed")
 	quit(1 if failed else 0)

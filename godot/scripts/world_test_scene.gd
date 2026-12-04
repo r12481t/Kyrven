@@ -4,6 +4,7 @@ extends "res://scripts/flight_scene.gd"
 const Geo = preload("res://scripts/planet_coordinates.gd")
 const Stream = preload("res://scripts/terrain_stream.gd")
 const CloudField = preload("res://scripts/cloud_field.gd")
+const GroundDetail = preload("res://scripts/ground_detail.gd")
 const Tiles = preload("res://scripts/terrain_tiles.gd")
 const TileMesh = preload("res://scripts/terrain_mesh.gd")
 const Generator = preload("res://scripts/settlement_generator.gd")
@@ -25,6 +26,7 @@ var spawn_lon := 0.0
 var spawn_height := 20.0
 var stream: Node3D
 var cloud_field: Node3D
+var ground_detail: Node3D
 var assist = Landing.new()
 var reserved = Reserved.new()
 var selected_slot := ""
@@ -103,6 +105,11 @@ func _ready() -> void:
 		add_child(cloud_field)
 		cloud_field.terrain = terrain
 		cloud_field.set_origin(origin_lat, origin_lon, origin_height)
+		ground_detail = GroundDetail.new()
+		add_child(ground_detail)
+		ground_detail.terrain = terrain
+		ground_detail.sample_ground = _detail_ground_at
+		ground_detail.set_origin(origin_lat, origin_lon, origin_height)
 	_update_world()
 	if seed_result.ok and seed_result.has("flight"):
 		_restore_flight(seed_result.flight)
@@ -198,7 +205,7 @@ func _rebase_to(latitude: float, longitude: float, height: float) -> void:
 			item.base = rotation * item.base + translation
 			item.up = (rotation * item.up).normalized()
 	for child in get_children():
-		if child is Node3D and child != craft and child != stream and child != cloud_field and not child.is_queued_for_deletion():
+		if child is Node3D and child != craft and child != stream and child != cloud_field and child != ground_detail and not child.is_queued_for_deletion():
 			child.position = rotation * child.position + translation
 			child.basis = rotation * child.basis
 	for index in course_positions.size():
@@ -214,6 +221,8 @@ func _rebase_to(latitude: float, longitude: float, height: float) -> void:
 	stream.rebase(latitude, longitude, height, rotation, translation)
 	if cloud_field != null:
 		cloud_field.set_origin(latitude, longitude, height)
+	if ground_detail != null:
+		ground_detail.set_origin(latitude, longitude, height)
 	_update_world()
 
 func _update_world() -> void:
@@ -224,6 +233,8 @@ func _update_world() -> void:
 		return
 	if cloud_field != null:
 		cloud_field.update_field(geo.latitude, geo.longitude)
+	if ground_detail != null:
+		ground_detail.update_field(geo.latitude, geo.longitude)
 	var footprint_tiles: Array[Vector2i] = []
 	for offset in _readiness_offsets():
 		var sample_geo: Dictionary = Geo.from_local(flight.position + offset, origin_lat, origin_lon, origin_height)
@@ -342,6 +353,11 @@ func _sample_settlement_terrain(latitude: float, longitude: float) -> Dictionary
 func _surface_up(lat: float, lon: float) -> Vector3:
 	var dlon := Geo.wrap_longitude(lon - origin_lon)
 	return Vector3(cos(lat) * sin(dlon), sin(origin_lat) * sin(lat) + cos(origin_lat) * cos(lat) * cos(dlon), -(cos(origin_lat) * sin(lat) - sin(origin_lat) * cos(lat) * cos(dlon))).normalized()
+
+# Cosmetic details use the same visible triangle surface as the collision query.
+func _detail_ground_at(latitude: float, longitude: float) -> Dictionary:
+	var surface: Dictionary = TileMesh.sample_surface(latitude, longitude, origin_lat, origin_lon, origin_height, terrain)
+	return {"valid": true, "point": surface.point, "normal": surface.normal, "up": _surface_up(latitude, longitude)}
 
 func _ground_at(position: Vector3) -> Dictionary:
 	var geo: Dictionary = Geo.from_local(position, origin_lat, origin_lon, origin_height)

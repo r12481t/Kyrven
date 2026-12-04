@@ -39,17 +39,9 @@ func _initialize() -> void:
 	_check(not assist.request(Vector3(0, 10, 0), Vector3.ZERO, surface, blocked).ok, "obstructions reject landing")
 	_check(not assist.request(Vector3(0, 10, 0), Vector3(20, 0, 0), surface, clear).ok, "fast approach rejected")
 	_check(assist.request(Vector3(0, 10, 0), Vector3.ZERO, surface, clear).ok, "valid approach accepted")
-	var interrupted: Dictionary = assist.step(Vector3(0, 10, 0), 0.1, blocked)
-	_check(not interrupted.active and not interrupted.landed, "new obstruction aborts")
-	assist.request(Vector3(0, 10, 0), Vector3.ZERO, surface, clear)
-	var unsafe_path := func(_from: Vector3, _to: Vector3): return false
-	var path_result: Dictionary = assist.step(Vector3(0, 10, 0), 0.1, clear, unsafe_path)
-	_check(not path_result.active and not path_result.landed and path_result.position == Vector3(0, 10, 0), "unsafe terrain path aborts before movement")
-	assist.request(Vector3(0, 10, 0), Vector3.ZERO, surface, clear)
-	var position := Vector3(0, 10, 0)
-	for i in 100:
-		position = assist.step(position, 0.1, clear).position
-	_check(assist.landed and position.is_equal_approx(Vector3(0, 6, 0)), "assisted descent reaches ground clearance")
+	var controls: Dictionary = assist.controls(Vector3(1, 10, 0), Vector3(2, 0, 0), Vector3.UP)
+	_check(controls.assist_acceleration.x < 0.0 and controls.assist_acceleration.length() <= 6.0, "guidance applies bounded braking force")
+	_check(controls.lift <= 0.0 and assist.active and not assist.landed, "guidance requests descent without inventing contact")
 	assist.cancel()
 	_check(not assist.landed and not assist.active, "takeoff/cancel clears landing")
 	if not failed:

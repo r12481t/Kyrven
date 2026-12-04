@@ -45,7 +45,7 @@ func _ready() -> void:
 	_build_ui()
 
 func _physics_process(delta: float) -> void:
-	var axes := _read_controls()
+	var axes := _modify_flight_controls(_read_controls(), delta)
 	flight.world_up = _gravity_up()
 	flight.step(axes, delta)
 	throttle_pending = false
@@ -59,6 +59,9 @@ func _physics_process(delta: float) -> void:
 	var objective := "Course complete! Reset to fly again." if checkpoint == course_positions.size() else "Fly through gate %d/%d · %dm away" % [checkpoint + 1, course_positions.size(), roundi(flight.position.distance_to(course_positions[checkpoint]))]
 	var instructions := "Left: pitch / yaw · Right: roll / lift · Slider: throttle" if _touch_enabled() else "W/S pitch · A/D roll · Q/E yaw\nShift/Ctrl throttle · Arrows strafe/lift · R reset"
 	readout.text = "FLIGHT TEST · SKY PORT IN PROGRESS\n%s   Time %.1fs\nSpeed %d   Throttle %d%%\n%s" % [objective, elapsed, roundi(flight.velocity.length()), roundi(flight.throttle * 100.0), instructions]
+
+func _modify_flight_controls(controls: Dictionary, _delta: float) -> Dictionary:
+	return controls
 
 func _gravity_up() -> Vector3:
 	return Vector3.UP

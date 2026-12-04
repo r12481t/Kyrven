@@ -133,13 +133,17 @@ func _advance_stream_visuals(delta: float) -> void:
 func _gravity_up() -> Vector3:
 	return (flight.position + Vector3(0.0, Geo.RADIUS_METERS + origin_height, 0.0)).normalized()
 
+func _modify_flight_controls(controls: Dictionary, _delta: float) -> Dictionary:
+	if not assist.active:
+		return controls
+	return assist.controls(flight.position, flight.velocity, flight.orientation * Vector3.UP)
+
 func _physics_process(delta: float) -> void:
 	_advance_stream_visuals(delta)
 	if crashed:
 		return
 	var old_position: Vector3 = flight.position
 	var old_orientation: Quaternion = flight.orientation
-	var was_landing: bool = assist.active or assist.landed
 	var was_landed: bool = assist.landed
 	var input := _read_controls()
 	var takeoff: bool = input.lift > 0.15 or input.throttle > 0.15 or float(input.get("throttle_target", 0.0)) > 0.15
@@ -149,37 +153,28 @@ func _physics_process(delta: float) -> void:
 	elif assist.active and (absf(input.pitch) > 0.15 or absf(input.roll) > 0.15 or absf(input.yaw) > 0.15 or absf(input.strafe) > 0.15 or absf(input.lift) > 0.15 or absf(input.throttle) > 0.15 or input.has("throttle_target")):
 		assist.cancel()
 		status_message = "Landing cancelled by pilot"
-	was_landing = assist.active or assist.landed
+	if assist.active:
+		# Do not move into an obstructed target or approach corridor.
+		if _first_building_hit(old_position, assist.target) >= 0.0:
+			assist.cancel()
+			status_message = "Landing path obstructed"
+		elif not _is_landing_clear(assist.target - assist.normal * Landing.CLEARANCE, assist.normal):
+			assist.cancel()
+			status_message = "Landing area obstructed"
+		else:
+			_level_for_landing(delta, false)
 	super._physics_process(delta)
-	if was_landing:
+	if assist.landed and was_landed:
+		# Ground reaction keeps a landed vehicle fixed until takeoff is requested.
 		flight.position = old_position
 		flight.velocity = Vector3.ZERO
 		flight.throttle = 0.0
-		if assist.active:
-			var result: Dictionary = assist.step(old_position, delta, _is_landing_clear, _landing_path_clear)
-			if _first_building_hit(old_position, result.position) >= 0.0:
-				# The landing spot may be clear while the descent path intersects a
-				# structure. Stop and leave the pilot in control rather than land.
-				assist.cancel()
-				flight.position = old_position
-				status_message = "Landing path obstructed"
-			else:
-				flight.position = result.position
-				if result.active or (result.landed and not was_landed):
-					_level_for_landing(delta, result.landed)
-				if result.has("reason"):
-					status_message = result.reason
-				elif result.landed:
-					status_message = "Landed · increase throttle or lift to take off"
-		if assist.landed and was_landed:
-			# The camera is attached to the craft: a grounded craft cannot
-			# rotate, so neither the view nor roll can move independently.
-			flight.orientation = old_orientation
-			craft.quaternion = old_orientation
-		craft.position = flight.position
+		flight.orientation = old_orientation
+		craft.quaternion = old_orientation
+		craft.position = old_position
 	else:
-		# Never move into an area whose terrain/structure candidates have not
-		# loaded yet. Otherwise a fast aircraft can tunnel into unknown data.
+		# The same readiness and collision checks apply to assisted and manual
+		# flight. Only actual contact can declare a successful touchdown.
 		if flight.position.distance_squared_to(old_position) > 0.000001 and not _world_ready_at(flight.position):
 			flight.position = old_position
 			flight.velocity = Vector3.ZERO

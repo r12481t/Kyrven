@@ -39,8 +39,10 @@ func _run() -> void:
 	scene.flight.velocity = Vector3.ZERO
 	scene.flight.orientation = Quaternion(Vector3.RIGHT, 0.4)
 	scene._request_landing()
-	for i in 100:
+	for i in 300:
 		scene._physics_process(0.1)
+		if scene.assist.landed or scene.crashed:
+			break
 	_check(scene.assist.landed, "assisted landing completes")
 	_check((scene.flight.orientation * Vector3.UP).dot(Vector3.UP) > 0.999, "assisted landing levels craft")
 	_check(absf(scene.flight.position.y + 14.0) < 0.05, "craft remains above surface")

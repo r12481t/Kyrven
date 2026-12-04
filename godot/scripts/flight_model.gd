@@ -52,7 +52,13 @@ func step(controls: Dictionary, delta: float) -> void:
 	# Extra lateral/vertical damping approximates stabilisation, not a brake.
 	drag -= right * velocity.dot(right) * SIDE_DRAG
 	drag -= up * velocity.dot(up) * VERTICAL_DRAG
-	var acceleration := thrust + lift - up * GRAVITY + drag
+	# Landing guidance can request a bounded horizontal stabilisation force;
+	# it never teleports or directly sets velocity.
+	var requested = controls.get("assist_acceleration", Vector3.ZERO)
+	var assist_acceleration := Vector3.ZERO
+	if requested is Vector3 and requested.is_finite():
+		assist_acceleration = requested.limit_length(6.0)
+	var acceleration := thrust + lift - up * GRAVITY + drag + assist_acceleration
 	velocity += acceleration * dt
 	position += velocity * dt
 

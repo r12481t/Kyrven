@@ -1,11 +1,10 @@
 extends RefCounted
-## Local-frame landing assist controller. Suitable ground/obstacle information is
-## supplied by the caller; it must check the entire craft footprint. No physics
-## collisions or flight-scene integration are implied by this module.
+## Local-frame landing guidance. The world checks the footprint and collision;
+## this controller requests bounded acceleration, never moves the craft itself.
 const MAX_ALTITUDE := 30.0
 const MAX_SPEED := 12.0
-const MAX_SLOPE := 12.0
-const DESCENT_SPEED := 2.5
+const MAX_SLOPE := 5.0
+const DESCENT_SPEED := 1.0
 const CLEARANCE := 6.0  # Matches the prototype craft collision radius.
 var active := false
 var landed := false
@@ -38,24 +37,23 @@ func request(position: Vector3, velocity: Vector3, ground: Dictionary, obstacle_
 	active = true
 	return {"ok": true}
 
-# Caller must repeat obstacle checks during descent; if blocked, movement stops.
-func step(position: Vector3, delta: float, obstacle_check: Callable, path_check: Callable = Callable()) -> Dictionary:
+# Guidance uses velocity feedback and bounded thruster acceleration. It does
+# not determine touchdown or overwrite the craft's position/velocity.
+func controls(position: Vector3, velocity: Vector3, craft_up: Vector3) -> Dictionary:
 	if not active:
-		return {"position": position, "active": false, "landed": landed}
-	if not obstacle_check.call(target - normal * CLEARANCE, normal):
-		active = false
-		return {"position": position, "active": false, "landed": false, "reason": "Landing area obstructed"}
-	if not is_finite(delta) or delta <= 0.0:
-		return {"position": position, "active": true, "landed": false}
-	var next := position.move_toward(target, DESCENT_SPEED * minf(delta, 0.1))
-	if path_check.is_valid() and not path_check.call(position, next):
-		active = false
-		return {"position": position, "active": false, "landed": false, "reason": "Landing path intersects terrain"}
-	if next.distance_to(target) < 0.001:
-		next = target
-		active = false
-		landed = true
-	return {"position": next, "active": active, "landed": landed}
+		return {}
+	var offset := target - position
+	var horizontal_offset := offset - normal * offset.dot(normal)
+	var vertical_speed := velocity.dot(normal)
+	var horizontal_velocity := velocity - normal * vertical_speed
+	var desired_horizontal := (horizontal_offset * 0.7).limit_length(2.0)
+	var brake := ((desired_horizontal - horizontal_velocity) * 1.8).limit_length(6.0)
+	# Wait for the craft to level and reduce sideways motion before descending.
+	var aligned := craft_up.dot(normal) > cos(deg_to_rad(4.0)) and horizontal_velocity.length() < 2.0
+	var desired_vertical := -DESCENT_SPEED if aligned else 0.0
+	# Compensate the prototype's vertical damping while tracking descent speed.
+	var lift := clampf((desired_vertical - vertical_speed) * 0.45 + vertical_speed * 0.55 / 7.0, -1.0, 1.0)
+	return {"throttle_target": 0.0, "lift": lift, "assist_acceleration": brake}
 
 func cancel() -> void:
 	active = false

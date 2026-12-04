@@ -4,7 +4,7 @@ func _initialize() -> void:
 	call_deferred("_run")
 
 func _run() -> void:
-	var host := load("res://host.tscn").instantiate()
+	var host = load("res://host.tscn").instantiate()
 	root.add_child(host)
 	current_scene = host
 	host._launch_pack(OS.get_environment("KYRVEN_TEST_PACK"))

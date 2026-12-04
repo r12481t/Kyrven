@@ -21,7 +21,7 @@ jobs:
       - name: Import and export Android-compatible pack
         run: |
           /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --editor --import
-          /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --export-pack 'Android Flight Test' "$RUNNER_TEMP/kyrven-test.pck"
+          /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --export-pack 'Portable Test Pack' "$RUNNER_TEMP/kyrven-test.pck"
           sha256sum "$RUNNER_TEMP/kyrven-test.pck" > "$RUNNER_TEMP/kyrven-test.pck.sha256"
           printf '%s\n%s\n' "$GITHUB_REF_NAME" "$GITHUB_SHA" > "$RUNNER_TEMP/revision.txt"
       - uses: actions/upload-artifact@v4

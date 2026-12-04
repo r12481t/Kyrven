@@ -1,6 +1,11 @@
 name: Experimental test pack
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/test-pack.yml"
+      - "tester/**"
+      - "godot/export_presets.cfg"
 permissions:
   contents: read
 jobs:
@@ -21,7 +26,16 @@ jobs:
       - name: Import and export experimental pack
         run: |
           /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --editor --import
-          /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --export-pack 'Portable Test Pack' "$RUNNER_TEMP/kyrven-test.pck"
+          set +e
+          /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --verbose --headless --path godot --export-pack 'Portable Test Pack' "$RUNNER_TEMP/kyrven-test.pck" > /tmp/pack.log 2>&1
+          result=$?
+          cat /tmp/pack.log
+          if [ "$result" -ne 0 ]; then
+            echo "::error::Pack export exited $result"
+            while IFS= read -r line; do echo "::error::$line"; done < /tmp/pack.log
+            exit "$result"
+          fi
+          set -e
           sha256sum "$RUNNER_TEMP/kyrven-test.pck" > "$RUNNER_TEMP/kyrven-test.pck.sha256"
           printf '%s\n%s\n' "$GITHUB_REF_NAME" "$GITHUB_SHA" > "$RUNNER_TEMP/revision.txt"
       - uses: actions/upload-artifact@v4

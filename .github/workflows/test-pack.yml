@@ -38,6 +38,17 @@ jobs:
           set -e
           sha256sum "$RUNNER_TEMP/kyrven-test.pck" > "$RUNNER_TEMP/kyrven-test.pck.sha256"
           printf '%s\n%s\n' "$GITHUB_REF_NAME" "$GITHUB_SHA" > "$RUNNER_TEMP/revision.txt"
+      - name: Test host launching pack
+        run: |
+          set +e
+          KYRVEN_TEST_PACK="$RUNNER_TEMP/kyrven-test.pck" timeout 45s /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path tester --script res://test_host.gd > /tmp/host.log 2>&1
+          result=$?
+          cat /tmp/host.log
+          if [ "$result" -ne 0 ]; then
+            echo "::error::Host smoke test exited $result"
+            while IFS= read -r line; do echo "::error::$line"; done < /tmp/host.log
+            exit "$result"
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: kyrven-test-pack-${{ github.sha }}

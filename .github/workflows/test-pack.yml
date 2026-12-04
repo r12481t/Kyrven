@@ -10,6 +10,7 @@ permissions:
   contents: read
 jobs:
   pack:
+    if: github.actor == github.repository_owner
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -36,7 +37,7 @@ jobs:
             exit "$result"
           fi
           set -e
-          sha256sum "$RUNNER_TEMP/kyrven-test.pck" > "$RUNNER_TEMP/kyrven-test.pck.sha256"
+          (cd "$RUNNER_TEMP" && sha256sum kyrven-test.pck > kyrven-test.pck.sha256)
           printf '%s\n%s\n' "$GITHUB_REF_NAME" "$GITHUB_SHA" > "$RUNNER_TEMP/revision.txt"
       - name: Test host launching pack
         run: |
@@ -44,6 +45,7 @@ jobs:
           KYRVEN_TEST_PACK="$RUNNER_TEMP/kyrven-test.pck" timeout 45s /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path tester --script res://test_host.gd > /tmp/host.log 2>&1
           result=$?
           cat /tmp/host.log
+          if [ "$result" -eq 0 ] && grep -qE "SCRIPT ERROR|^ERROR:" /tmp/host.log; then result=1; fi
           if [ "$result" -ne 0 ]; then
             echo "::error::Host smoke test exited $result"
             while IFS= read -r line; do echo "::error::$line"; done < /tmp/host.log

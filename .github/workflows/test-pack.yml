@@ -2,10 +2,6 @@ name: Experimental test pack
 on:
   workflow_dispatch:
   push:
-    paths:
-      - ".github/workflows/test-pack.yml"
-      - "tester/**"
-      - "godot/export_presets.cfg"
 permissions:
   contents: read
 jobs:
@@ -117,4 +113,14 @@ jobs:
         with:
           name: experimental-android-host-and-pack-${{ github.sha }}
           path: ${{ runner.temp }}/tester/
+          retention-days: 14
+      - name: Prepare small Android pack artifact
+        run: |
+          mkdir -p "$RUNNER_TEMP/android-pack"
+          cp "$RUNNER_TEMP/tester/kyrven-android-test.pck" "$RUNNER_TEMP/tester/revision.txt" "$RUNNER_TEMP/android-pack/"
+          (cd "$RUNNER_TEMP/android-pack" && sha256sum kyrven-android-test.pck > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kyrven-android-pack-${{ github.sha }}
+          path: ${{ runner.temp }}/android-pack/
           retention-days: 14

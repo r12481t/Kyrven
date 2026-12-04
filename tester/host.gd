@@ -9,6 +9,8 @@ var github: Node
 var client_id_input: LineEdit
 var code_label: Label
 var build_list: ItemList
+var approved_builds: Array = []
+var downloading := false
 
 func _ready() -> void:
 	var layout := VBoxContainer.new()
@@ -50,6 +52,10 @@ func _ready() -> void:
 	build_list = ItemList.new()
 	build_list.custom_minimum_size = Vector2(0, 160)
 	layout.add_child(build_list)
+	var launch := Button.new()
+	launch.text = "Download and launch selected build"
+	launch.pressed.connect(_download_selected)
+	layout.add_child(launch)
 	var logout := Button.new()
 	logout.text = "Sign out"
 	logout.pressed.connect(func():
@@ -93,7 +99,19 @@ func _launch_pack(path: String) -> void:
 
 func _show_builds(builds: Array) -> void:
 	build_list.clear()
+	approved_builds = builds
 	for build in builds:
 		build_list.add_item("%s · %s · %s" % [build.branch, build.sha.left(10), build.created_at])
-	# Download and launch of selected builds will be added after authentication
-	# and artifact integrity handling have been validated.
+
+func _download_selected() -> void:
+	if downloading or pack_loaded:
+		return
+	var selected := build_list.get_selected_items()
+	if selected.is_empty() or selected[0] >= approved_builds.size():
+		status.text = "Select a build first."
+		return
+	downloading = true
+	var path: String = await github.download_build(approved_builds[selected[0]])
+	downloading = false
+	if not path.is_empty():
+		_launch_pack(path)

@@ -136,3 +136,166 @@ static func approved_builds(data: Dictionary) -> Array:
 			continue
 		builds.append({"branch": branch, "sha": sha, "id": id, "created_at": str(run.get("created_at", ""))})
 	return builds
+
+# Download a private Actions artifact without forwarding GitHub credentials to
+# the signed storage URL. Each session only accepts owner-triggered runs from
+# approved_builds; the pack itself still executes arbitrary trusted code.
+func download_build(build: Dictionary) -> String:
+	var generation := _generation
+	var run_id: int = int(build.get("id", 0))
+	var sha: String = str(build.get("sha", ""))
+	if run_id <= 0 or not _valid_sha(sha):
+		message.emit("Invalid build selection.")
+		return ""
+	message.emit("Finding the Android build artifact…")
+	var result: Dictionary = await _request(API + REPOSITORY + "/actions/runs/%d/artifacts?per_page=100" % run_id, HTTPClient.METHOD_GET, "", true)
+	if generation != _generation:
+		return ""
+	if not result.ok or result.status != 200 or not result.data.get("artifacts", []) is Array:
+		message.emit("Could not list this build's artifacts.")
+		return ""
+	var artifact_id := 0
+	for artifact in result.data.artifacts:
+		if artifact is Dictionary and artifact.get("name") == "kyrven-android-pack-" + sha and not artifact.get("expired", true):
+			artifact_id = int(artifact.get("id", 0))
+			break
+	if artifact_id <= 0:
+		message.emit("No Android pack is available for that build (it may have expired).")
+		return ""
+	var redirect: Dictionary = await _raw_request(API + REPOSITORY + "/actions/artifacts/%d/zip" % artifact_id, true)
+	if generation != _generation:
+		return ""
+	var location := ""
+	if redirect.ok and redirect.status == 302:
+		for header in redirect.headers:
+			var line: String = header
+			if line.to_lower().begins_with("location:"):
+				location = line.substr(9).strip_edges()
+				break
+	if not _safe_storage_url(location):
+		message.emit("GitHub returned an untrusted download address.")
+		return ""
+	message.emit("Downloading the selected build…")
+	var download: Dictionary = await _raw_request(location, false)
+	if generation != _generation:
+		return ""
+	if not download.ok or download.status != 200:
+		message.emit("Could not download the build.")
+		return ""
+	var bytes: PackedByteArray = download.body
+	if not _safe_archive(bytes):
+		message.emit("Build archive failed safety checks.")
+		return ""
+	var zip_path := "user://kyrven-download.zip"
+	var file := FileAccess.open(zip_path, FileAccess.WRITE)
+	if file == null:
+		message.emit("Could not save the download.")
+		return ""
+	file.store_buffer(bytes)
+	file.close()
+	var reader := ZIPReader.new()
+	if reader.open(zip_path) != OK:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(zip_path))
+		message.emit("Could not open the build archive.")
+		return ""
+	var files := reader.get_files()
+	if files.size() != 3 or not files.has("kyrven-android-test.pck") or not files.has("SHA256SUMS.txt") or not files.has("revision.txt"):
+		reader.close()
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(zip_path))
+		message.emit("Unexpected build archive contents.")
+		return ""
+	var revision := reader.read_file("revision.txt").get_string_from_utf8().split("\n")
+	var sums := reader.read_file("SHA256SUMS.txt").get_string_from_utf8().strip_edges()
+	var pack := reader.read_file("kyrven-android-test.pck")
+	reader.close()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(zip_path))
+	if revision.size() < 2 or revision[1] != sha or pack.is_empty():
+		message.emit("Build revision did not match the selected commit.")
+		return ""
+	var pack_path := "user://kyrven-downloaded.pck"
+	file = FileAccess.open(pack_path, FileAccess.WRITE)
+	if file == null:
+		message.emit("Could not save the test pack.")
+		return ""
+	file.store_buffer(pack)
+	file.close()
+	var expected := sums.split(" ", false)
+	if expected.size() != 2 or expected[1] != "kyrven-android-test.pck" or FileAccess.get_sha256(pack_path) != expected[0]:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(pack_path))
+		message.emit("The downloaded pack failed its checksum.")
+		return ""
+	message.emit("Build verified. Launching…")
+	return pack_path
+
+func _raw_request(url: String, authenticated: bool) -> Dictionary:
+	if (authenticated and not url.begins_with(API + REPOSITORY + "/actions/artifacts/")) or (not authenticated and not _safe_storage_url(url)):
+		return {"ok": false}
+	var request := HTTPRequest.new()
+	request.max_redirects = 0
+	request.timeout = 60.0
+	request.body_size_limit = 67108864
+	add_child(request)
+	var headers := PackedStringArray(["User-Agent: Kyrven-Test-Host"])
+	if authenticated:
+		if access_token.is_empty():
+			request.queue_free()
+			return {"ok": false}
+		headers.append("Authorization: Bearer " + access_token)
+		headers.append("Accept: application/vnd.github+json")
+	var err := request.request(url, headers)
+	if err != OK:
+		request.queue_free()
+		return {"ok": false}
+	var response: Array = await request.request_completed
+	request.queue_free()
+	return {"ok": response[0] == HTTPRequest.RESULT_SUCCESS, "status": response[1], "headers": response[2], "body": response[3]}
+
+static func _valid_sha(sha: String) -> bool:
+	var pattern := RegEx.new()
+	pattern.compile("^[0-9a-f]{40}$")
+	return pattern.search(sha) != null
+
+static func _safe_storage_url(url: String) -> bool:
+	var pattern := RegEx.new()
+	pattern.compile("^https://[a-zA-Z0-9-]+\\.blob\\.core\\.windows\\.net/")
+	return pattern.search(url) != null
+
+# Reject ZIP64, unexpected paths, duplicate files and large uncompressed data
+# before ZIPReader allocates it. This is not a sandbox for malicious game code.
+static func _safe_archive(bytes: PackedByteArray) -> bool:
+	if bytes.size() < 22 or bytes.size() > 67108864:
+		return false
+	var eocd := -1
+	for pos in range(bytes.size() - 22, maxi(-1, bytes.size() - 65558), -1):
+		if bytes.decode_u32(pos) == 0x06054b50 and pos + 22 + bytes.decode_u16(pos + 20) == bytes.size():
+			eocd = pos
+			break
+	if eocd < 0 or bytes.decode_u16(eocd + 4) != 0 or bytes.decode_u16(eocd + 6) != 0:
+		return false
+	if bytes.decode_u16(eocd + 8) != 3 or bytes.decode_u16(eocd + 10) != 3:
+		return false
+	var directory_size := bytes.decode_u32(eocd + 12)
+	var offset := bytes.decode_u32(eocd + 16)
+	if offset + directory_size != eocd:
+		return false
+	var seen := {}
+	var total := 0
+	for i in 3:
+		if offset + 46 > eocd or bytes.decode_u32(offset) != 0x02014b50:
+			return false
+		var uncompressed := bytes.decode_u32(offset + 24)
+		var name_size := bytes.decode_u16(offset + 28)
+		var extra_size := bytes.decode_u16(offset + 30)
+		var comment_size := bytes.decode_u16(offset + 32)
+		var end := offset + 46 + name_size + extra_size + comment_size
+		if end > eocd or uncompressed == 0xffffffff:
+			return false
+		var name := bytes.slice(offset + 46, offset + 46 + name_size).get_string_from_utf8()
+		if name not in ["kyrven-android-test.pck", "SHA256SUMS.txt", "revision.txt"] or seen.has(name):
+			return false
+		seen[name] = true
+		total += uncompressed
+		if total > 100 * 1024 * 1024 or (name != "kyrven-android-test.pck" and uncompressed > 4096):
+			return false
+		offset = end
+	return offset == eocd

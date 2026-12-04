@@ -5,6 +5,10 @@ extends Control
 var status: Label
 var picker: FileDialog
 var pack_loaded := false
+var github: Node
+var client_id_input: LineEdit
+var code_label: Label
+var build_list: ItemList
 
 func _ready() -> void:
 	var layout := VBoxContainer.new()
@@ -21,6 +25,40 @@ func _ready() -> void:
 	status.text = "Load a trusted Godot 4.4.1 test pack. Restart to switch builds."
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	layout.add_child(status)
+	github = load("res://github_client.gd").new()
+	add_child(github)
+	github.message.connect(func(text: String): status.text = text)
+	github.device_code_ready.connect(func(code: String): code_label.text = "Device code: " + code)
+	github.builds_ready.connect(_show_builds)
+	client_id_input = LineEdit.new()
+	client_id_input.placeholder_text = "GitHub App client ID (not a token)"
+	layout.add_child(client_id_input)
+	var sign_in := Button.new()
+	sign_in.text = "Sign in with GitHub"
+	sign_in.pressed.connect(func(): github.start_sign_in(client_id_input.text))
+	layout.add_child(sign_in)
+	code_label = Label.new()
+	layout.add_child(code_label)
+	var open_login := Button.new()
+	open_login.text = "Open GitHub device sign-in"
+	open_login.pressed.connect(func(): OS.shell_open("https://github.com/login/device"))
+	layout.add_child(open_login)
+	var refresh := Button.new()
+	refresh.text = "Refresh approved builds"
+	refresh.pressed.connect(func(): github.refresh_builds())
+	layout.add_child(refresh)
+	build_list = ItemList.new()
+	build_list.custom_minimum_size = Vector2(0, 160)
+	layout.add_child(build_list)
+	var logout := Button.new()
+	logout.text = "Sign out"
+	logout.pressed.connect(func():
+		github.sign_out()
+		build_list.clear()
+		code_label.text = ""
+		status.text = "Signed out."
+	)
+	layout.add_child(logout)
 	var button := Button.new()
 	button.text = "Select local test pack"
 	button.pressed.connect(_open_picker)
@@ -43,6 +81,7 @@ func _launch_pack(path: String) -> void:
 		status.text = "Could not load this pack. Check the engine version and file."
 		return
 	pack_loaded = true
+	github.sign_out()
 	# A failed pack cannot be unloaded safely. Do not load another in this process.
 	var packed := load("res://flight_test.tscn") as PackedScene
 	if packed == null:
@@ -51,3 +90,10 @@ func _launch_pack(path: String) -> void:
 	var result := get_tree().change_scene_to_packed(packed)
 	if result != OK:
 		status.text = "Unable to launch this build. Restart the host."
+
+func _show_builds(builds: Array) -> void:
+	build_list.clear()
+	for build in builds:
+		build_list.add_item("%s · %s · %s" % [build.branch, build.sha.left(10), build.created_at])
+	# Download and launch of selected builds will be added after authentication
+	# and artifact integrity handling have been validated.

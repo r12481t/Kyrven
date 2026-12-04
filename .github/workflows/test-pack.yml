@@ -39,6 +39,8 @@ jobs:
           set -e
           (cd "$RUNNER_TEMP" && sha256sum kyrven-test.pck > kyrven-test.pck.sha256)
           printf '%s\n%s\n' "$GITHUB_REF_NAME" "$GITHUB_SHA" > "$RUNNER_TEMP/revision.txt"
+      - name: Test GitHub build filtering
+        run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path tester --script res://test_github_client.gd
       - name: Test host launching pack
         run: |
           set +e

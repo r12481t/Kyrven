@@ -22,17 +22,32 @@ func _run() -> void:
 	var elapsed_ms := float(Time.get_ticks_usec() - start_us) / 1000.0
 	print("::notice::Sandbox streaming on CI: %.1f ms total, %.1f ms longest step (not a mobile performance result)" % [elapsed_ms, float(max_step_us) / 1000.0])
 	_check(scene.stream.pending.is_empty() and scene.stream.active_job == null and scene.stream.loaded.size() >= 9, "nearby terrain tiles load")
-	scene.flight.position = Vector3(0, -180, 0)
-	scene.flight.velocity = Vector3.ZERO
-	scene._request_landing()
-	_check(scene.assist.active, "landing starts on the mapped test site: " + scene.status_message)
-	for i in 100:
-		scene._physics_process(0.1)
-	_check(scene.assist.landed, "landing completes on the visible mapped terrain: status=%s active=%s pos=%s" % [scene.status_message, scene.assist.active, scene.flight.position])
-	if scene.assist.landed:
-		var landed_ground: Dictionary = scene._ground_at(scene.flight.position)
-		var clearance: float = (scene.flight.position - landed_ground.point).dot(landed_ground.normal)
-		_check(absf(clearance - 6.0) < 0.1, "landed craft clears mapped surface")
+	# Find a real clear mapped surface meeting the manual 5-degree limit;
+	# the former fixed test point can be steeper than the permitted touchdown.
+	var suitable_ground: Dictionary = {}
+	for x in range(-600, 601, 100):
+		for z in range(-600, 601, 100):
+			var candidate: Dictionary = scene._ground_at(Vector3(x, -180, z))
+			if candidate.get("valid", false) and candidate.get("land", false) and candidate.normal.dot(candidate.up) >= cos(deg_to_rad(5.0)) and scene._manual_site_clear(candidate):
+				suitable_ground = candidate
+				break
+		if not suitable_ground.is_empty():
+			break
+	_check(not suitable_ground.is_empty(), "found clear, gentle mapped landing site")
+	if not suitable_ground.is_empty():
+		scene.flight.position = suitable_ground.point + suitable_ground.normal * 16.0
+		scene.flight.velocity = Vector3.ZERO
+		scene._request_landing()
+		_check(scene.assist.active, "landing starts on the mapped test site: " + scene.status_message)
+		for i in 300:
+			scene._physics_process(0.1)
+			if scene.assist.landed or scene.crashed:
+				break
+		_check(scene.assist.landed, "landing completes on mapped terrain: status=%s active=%s pos=%s" % [scene.status_message, scene.assist.active, scene.flight.position])
+		if scene.assist.landed:
+			var landed_ground: Dictionary = scene._ground_at(scene.flight.position)
+			var clearance: float = (scene.flight.position - landed_ground.point).dot(landed_ground.normal)
+			_check(absf(clearance - 6.0) < 0.1, "landed craft clears mapped surface")
 	scene._reset_flight()
 	for i in 200:
 		scene._update_world()

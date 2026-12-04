@@ -11,6 +11,7 @@ const LON_COLUMNS := 180000
 # One faceted cluster in each of three altitude bands per cell.
 # Placement and terrain are fixed, independent of the settlement seed.
 const CLOUDS_PER_CELL := 3
+const NEAR_RADIUS := 3
 const LAYER_BASES := [900.0, 2200.0, 4200.0]
 # Approx. 0.7, 4.5 and 20 km at the equator, before horizon clipping.
 const STEPS := [1, 4, 12]
@@ -26,6 +27,7 @@ var batches: Array = []
 # replans and rebases. Updating alpha does not change their geographic shape.
 const FADE_SECONDS := 1.25
 var instances: Array = [{}, {}, {}]
+var fading: Array = [{}, {}, {}]
 
 func _ready() -> void:
 	for models in [MODELS, MID_MODELS, FAR_MODELS]:
@@ -48,8 +50,15 @@ func _ready() -> void:
 				var source_material := batch.mesh.surface_get_material(0)
 				if source_material is BaseMaterial3D:
 					var faded_material: BaseMaterial3D = source_material.duplicate()
-					faded_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+					# Alpha hash keeps depth testing/writes while transitioning,
+					# avoiding transparent cloud batches drawing through each other.
+					faded_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_HASH
 					faded_material.vertex_color_use_as_albedo = true
+					# Soften the faceted shell around the camera instead of clipping
+					# straight through giant opaque polygons; not volumetric fog.
+					faded_material.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER
+					faded_material.distance_fade_min_distance = 20.0
+					faded_material.distance_fade_max_distance = 100.0
 					display.material_override = faded_material
 			display.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			add_child(display)
@@ -94,8 +103,8 @@ static func _append_cell(specs: Array[Dictionary], col: int, row: int) -> void:
 static func specifications(latitude: float, longitude: float) -> Array[Dictionary]:
 	var center := cell_for(latitude, longitude)
 	var specs: Array[Dictionary] = []
-	for dy in range(-1, 2):
-		for dx in range(-1, 2):
+	for dy in range(-NEAR_RADIUS, NEAR_RADIUS + 1):
+		for dx in range(-NEAR_RADIUS, NEAR_RADIUS + 1):
 			_append_cell(specs, center.x + dx, center.y + dy)
 	return specs
 
@@ -127,15 +136,21 @@ func update_field(latitude: float, longitude: float) -> void:
 			continue
 		last_cells[tier] = center
 		var records: Dictionary = instances[tier]
+		var initial_near: bool = tier == 0 and records.is_empty()
 		for record in records.values():
 			record.target = 0.0
 		var specs: Array[Dictionary] = specifications(latitude, longitude) if tier == 0 else distant_specifications(center, tier)
 		for spec in specs:
 			var key: String = spec.id
 			if not records.has(key):
-				records[key] = {"spec": spec, "alpha": 0.0, "target": 1.0, "batch_index": -1}
+				records[key] = {"spec": spec, "alpha": 1.0 if initial_near else 0.0, "target": 1.0, "batch_index": -1}
 			else:
 				records[key].target = 1.0
+		var pending: Dictionary = fading[tier]
+		pending.clear()
+		for key in records:
+			if not is_equal_approx(records[key].alpha, records[key].target):
+				pending[key] = true
 		_rebuild_tier(tier)
 
 func _rebuild_tier(tier: int) -> void:
@@ -163,17 +178,21 @@ func advance_fades(delta: float) -> void:
 		return
 	for tier in range(3):
 		var records: Dictionary = instances[tier]
-		var expired: Array = []
-		for key in records:
+		var pending: Dictionary = fading[tier]
+		var finished: Array = []
+		var removed := false
+		for key in pending:
 			var record: Dictionary = records[key]
 			var alpha: float = move_toward(record.alpha, record.target, delta / FADE_SECONDS)
-			if not is_equal_approx(alpha, record.alpha):
-				record.alpha = alpha
-				var batch: MultiMesh = batches[tier][record.spec.model]
-				batch.set_instance_color(record.batch_index, Color(1.0, 1.0, 1.0, alpha))
-			if record.target == 0.0 and alpha <= 0.0:
-				expired.append(key)
-		if not expired.is_empty():
-			for key in expired:
-				records.erase(key)
+			record.alpha = alpha
+			var batch: MultiMesh = batches[tier][record.spec.model]
+			batch.set_instance_color(record.batch_index, Color(1.0, 1.0, 1.0, alpha))
+			if is_equal_approx(alpha, record.target):
+				finished.append(key)
+				if record.target == 0.0:
+					records.erase(key)
+					removed = true
+		for key in finished:
+			pending.erase(key)
+		if removed:
 			_rebuild_tier(tier)

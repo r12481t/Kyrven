@@ -136,7 +136,7 @@ func refresh_builds() -> void:
 		return
 	var builds := approved_builds(result.data)
 	builds_ready.emit(builds)
-	message.emit("%d approved builds found (latest 100 runs)." % builds.size())
+	message.emit("%d approved builds found. Latest selected; tap Download and launch." % builds.size())
 
 static func approved_builds(data: Dictionary) -> Array:
 	var builds: Array = []
@@ -157,6 +157,11 @@ static func approved_builds(data: Dictionary) -> Array:
 		if branch.is_empty() or sha_pattern.search(sha) == null or id <= 0:
 			continue
 		builds.append({"branch": branch, "sha": sha, "id": id, "created_at": str(run.get("created_at", ""))})
+	builds.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		if a.created_at == b.created_at:
+			return a.id > b.id
+		return a.created_at > b.created_at
+	)
 	return builds
 
 # Download a private Actions artifact without forwarding GitHub credentials to

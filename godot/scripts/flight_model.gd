@@ -1,6 +1,8 @@
 extends RefCounted
-## Device-independent arcade flight simulation. Godot forward is -Z.
-## Tuning is provisional; presentation, world, UI and device adapters are not implemented.
+## Provisional force-based VTOL flight. Godot forward is -Z.
+## Linear motion integrates thrust, gravity, assisted hover, wing lift and drag.
+## Rotation and terrain contact are still simplified; this is not a certified
+## aircraft or rigid-body simulation and all coefficients need playtesting.
 
 var position := Vector3.ZERO
 var orientation := Quaternion.IDENTITY
@@ -8,7 +10,15 @@ var velocity := Vector3.ZERO
 var throttle := 0.0
 var max_speed := 135.0
 var strafe_speed := 9.0
-var response := 4.0
+var world_up := Vector3.UP
+const GRAVITY := 9.81
+const FORWARD_ACCEL := 24.0
+const LINEAR_DRAG := 0.04
+const SIDE_DRAG := 0.20
+const VERTICAL_DRAG := 0.55
+const CONTROL_ACCEL := 7.0
+const WING_LIFT_COEFFICIENT := 0.0003
+const MAX_WING_ACCEL := 8.0
 
 func step(controls: Dictionary, delta: float) -> void:
 	if not is_finite(delta) or delta <= 0.0:
@@ -26,9 +36,24 @@ func step(controls: Dictionary, delta: float) -> void:
 		throttle = clampf(float(target), 0.0, 1.0)
 	else:
 		throttle = clampf(throttle + _axis(controls, "throttle") * 0.5 * dt, 0.0, 1.0)
-	var local_target := Vector3(_axis(controls, "strafe") * strafe_speed, _axis(controls, "lift") * strafe_speed, -throttle * max_speed)
-	var desired := orientation * local_target
-	velocity = velocity.lerp(desired, 1.0 - exp(-response * dt))
+	var up := world_up.normalized() if world_up.is_finite() and world_up.length_squared() > 0.5 else Vector3.UP
+	var forward: Vector3 = orientation * Vector3.FORWARD
+	var right: Vector3 = orientation * Vector3.RIGHT
+	var ship_up: Vector3 = orientation * Vector3.UP
+	var forward_speed := velocity.dot(forward)
+	# Wing lift is a bounded test approximation, not a full airfoil model.
+	var wing_accel := minf(MAX_WING_ACCEL, maxf(0.0, forward_speed) * maxf(0.0, forward_speed) * WING_LIFT_COEFFICIENT)
+	var hover_accel := maxf(0.0, GRAVITY - maxf(0.0, ship_up.dot(up)) * wing_accel)
+	var upward_control := _axis(controls, "lift") * CONTROL_ACCEL
+	var thrust := forward * (throttle * FORWARD_ACCEL) + right * (_axis(controls, "strafe") * CONTROL_ACCEL)
+	var lift := ship_up * (wing_accel + maxf(0.0, hover_accel + upward_control))
+	var drag_coefficient := maxf(0.0, (FORWARD_ACCEL - LINEAR_DRAG * max_speed) / (max_speed * max_speed))
+	var drag := -velocity * (LINEAR_DRAG + drag_coefficient * velocity.length())
+	# Extra lateral/vertical damping approximates stabilisation, not a brake.
+	drag -= right * velocity.dot(right) * SIDE_DRAG
+	drag -= up * velocity.dot(up) * VERTICAL_DRAG
+	var acceleration := thrust + lift - up * GRAVITY + drag
+	velocity += acceleration * dt
 	position += velocity * dt
 
 func _axis(controls: Dictionary, name: String) -> float:

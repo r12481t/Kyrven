@@ -24,6 +24,9 @@ var course_nodes: Array[MeshInstance3D] = []
 var course_positions: Array[Vector3] = [Vector3(0, 0, -60), Vector3(12, 5, -125), Vector3(-10, 10, -190), Vector3(0, 0, -255)]
 var checkpoint := 0
 var elapsed := 0.0
+var debug_panel: PanelContainer
+var debug_entry: LineEdit
+var debug_result: Label
 
 func _ready() -> void:
 	_setup_input()
@@ -43,6 +46,7 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	var axes := _read_controls()
+	flight.world_up = _gravity_up()
 	flight.step(axes, delta)
 	throttle_pending = false
 	craft.position = flight.position
@@ -55,6 +59,9 @@ func _physics_process(delta: float) -> void:
 	var objective := "Course complete! Reset to fly again." if checkpoint == course_positions.size() else "Fly through gate %d/%d · %dm away" % [checkpoint + 1, course_positions.size(), roundi(flight.position.distance_to(course_positions[checkpoint]))]
 	var instructions := "Left: pitch / yaw · Right: roll / lift · Slider: throttle" if _touch_enabled() else "W/S pitch · A/D roll · Q/E yaw\nShift/Ctrl throttle · Arrows strafe/lift · R reset"
 	readout.text = "FLIGHT TEST · SKY PORT IN PROGRESS\n%s   Time %.1fs\nSpeed %d   Throttle %d%%\n%s" % [objective, elapsed, roundi(flight.velocity.length()), roundi(flight.throttle * 100.0), instructions]
+
+func _gravity_up() -> Vector3:
+	return Vector3.UP
 
 func _read_controls() -> Dictionary:
 	var key = func(action: String) -> float: return Input.get_action_strength(action)
@@ -151,6 +158,8 @@ func _set_throttle(position: Vector2) -> void:
 	throttle_control.queue_redraw()
 
 func _input(event: InputEvent) -> void:
+	if is_instance_valid(debug_panel) and debug_panel.visible:
+		return
 	if not _touch_enabled():
 		return
 	if event is InputEventScreenTouch:
@@ -273,6 +282,7 @@ func _touch_enabled() -> bool:
 func _build_ui() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
+	_build_debug_ui(layer)
 	readout = Label.new()
 	readout.position = Vector2(16, 12)
 	readout.add_theme_font_size_override("font_size", 18)
@@ -337,3 +347,89 @@ func _build_ui() -> void:
 			layer.add_child(reset_button)
 		else:
 			reset_button.free()
+
+# Debug commands are deliberately limited and never evaluated as code.
+func execute_debug_command(command: String) -> String:
+	var words := command.strip_edges().to_lower().split(" ", false)
+	if words.is_empty():
+		return "Enter a command. Type help for the list."
+	match words[0]:
+		"help":
+			return "speed 50–600 | throttle 0–100 | stop | reset | help"
+		"speed":
+			if words.size() != 2 or not words[1].is_valid_float():
+				return "Usage: speed <50–600 m/s>"
+			var speed := float(words[1])
+			if not is_finite(speed) or speed < 50.0 or speed > 600.0:
+				return "Speed must be between 50 and 600 m/s."
+			flight.max_speed = speed
+			return "Full-throttle speed set to %.0f m/s for this session." % speed
+		"throttle":
+			if words.size() != 2 or not words[1].is_valid_float():
+				return "Usage: throttle <0–100 percent>"
+			var percent := float(words[1])
+			if not is_finite(percent) or percent < 0.0 or percent > 100.0:
+				return "Throttle must be between 0 and 100."
+			flight.throttle = percent / 100.0
+			return "Throttle set to %.0f%%." % percent
+		"stop":
+			if words.size() != 1:
+				return "Usage: stop"
+			flight.throttle = 0.0
+			flight.velocity = Vector3.ZERO
+			return "Debug stop: throttle and velocity set to zero."
+		"reset":
+			if words.size() != 1:
+				return "Usage: reset"
+			_reset_flight()
+			return "Flight reset; speed restored to default."
+	return "Unknown command. Type help for the list."
+
+func _submit_debug_command(text: String) -> void:
+	debug_result.text = execute_debug_command(text)
+	debug_entry.clear()
+
+func _build_debug_ui(layer: CanvasLayer) -> void:
+	var toggle := Button.new()
+	toggle.text = "DEBUG"
+	toggle.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	toggle.anchor_left = 0.5
+	toggle.anchor_right = 0.5
+	toggle.offset_left = -55
+	toggle.offset_right = 55
+	toggle.offset_top = 12
+	toggle.offset_bottom = 60
+	layer.add_child(toggle)
+	debug_panel = PanelContainer.new()
+	debug_panel.set_anchors_preset(Control.PRESET_CENTER)
+	debug_panel.offset_left = -300
+	debug_panel.offset_right = 300
+	debug_panel.offset_top = -145
+	debug_panel.offset_bottom = 145
+	debug_panel.visible = false
+	layer.add_child(debug_panel)
+	var box := VBoxContainer.new()
+	debug_panel.add_child(box)
+	var heading := Label.new()
+	heading.text = "DEBUG COMMANDS · test session only"
+	box.add_child(heading)
+	debug_result = Label.new()
+	debug_result.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	debug_result.text = "speed 50–600 | throttle 0–100 | stop | reset | help"
+	box.add_child(debug_result)
+	debug_entry = LineEdit.new()
+	debug_entry.placeholder_text = "Example: speed 300"
+	debug_entry.text_submitted.connect(_submit_debug_command)
+	box.add_child(debug_entry)
+	var run := Button.new()
+	run.text = "RUN COMMAND"
+	run.pressed.connect(func(): _submit_debug_command(debug_entry.text))
+	box.add_child(run)
+	var close := Button.new()
+	close.text = "CLOSE"
+	close.pressed.connect(func(): debug_panel.visible = false)
+	box.add_child(close)
+	toggle.pressed.connect(func():
+		_reset_mobile_pointers()
+		debug_panel.visible = not debug_panel.visible
+	)

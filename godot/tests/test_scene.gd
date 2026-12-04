@@ -26,6 +26,26 @@ func _run() -> void:
 		printerr("FAIL: sky sun and directional light disagree")
 		quit(1)
 		return
+	if "speed set" not in scene.execute_debug_command("speed 300").to_lower() or scene.flight.max_speed != 300.0:
+		printerr("FAIL: debug speed command")
+		quit(1)
+		return
+	scene.execute_debug_command("speed 999999")
+	if scene.flight.max_speed != 300.0:
+		printerr("FAIL: debug speed bounds")
+		quit(1)
+		return
+	scene.execute_debug_command("throttle 40")
+	if not is_equal_approx(scene.flight.throttle, 0.4):
+		printerr("FAIL: debug throttle command")
+		quit(1)
+		return
+	scene.execute_debug_command("stop")
+	if scene.flight.throttle != 0.0 or scene.flight.velocity != Vector3.ZERO:
+		printerr("FAIL: debug stop")
+		quit(1)
+		return
+	scene.execute_debug_command("reset")
 	var launch_button := _find_button(scene, "WORLD PROTOTYPE")
 	if launch_button == null:
 		printerr("FAIL: world prototype entry button missing")

@@ -24,8 +24,13 @@ func _ready() -> void:
 	layout.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(layout)
 	var title := Label.new()
-	title.text = "KYRVEN TEST HOST · EXPERIMENTAL"
+	title.text = "KYRVEN TEST HOST"
+	title.add_theme_font_size_override("font_size", 30)
 	layout.add_child(title)
+	var subtitle := Label.new()
+	subtitle.text = "Private branch builds · Experimental"
+	subtitle.add_theme_color_override("font_color", Color(0.70, 0.78, 0.9))
+	layout.add_child(subtitle)
 	status = Label.new()
 	status.text = "Load a trusted Godot 4.4.1 test pack. Restart to switch builds."
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -43,6 +48,8 @@ func _ready() -> void:
 	sign_in.pressed.connect(func(): github.start_sign_in(client_id_input.text))
 	layout.add_child(sign_in)
 	code_label = Label.new()
+	code_label.add_theme_font_size_override("font_size", 28)
+	code_label.add_theme_color_override("font_color", Color(1.0, 0.82, 0.50))
 	layout.add_child(code_label)
 	var open_login := Button.new()
 	open_login.text = "Open GitHub device sign-in"
@@ -106,6 +113,8 @@ func _show_builds(builds: Array) -> void:
 	approved_builds = builds
 	for build in builds:
 		build_list.add_item("%s · %s · %s" % [build.branch, build.sha.left(10), build.created_at])
+	if not builds.is_empty():
+		build_list.select(0)
 
 func _download_selected() -> void:
 	if downloading or pack_loaded:

@@ -12,9 +12,19 @@ func _initialize() -> void:
 	for i in 120:
 		craft.step({"throttle": -1}, 1.0 / 60.0)
 	_check(craft.throttle == 0.0, "throttle reaches zero")
+	var prior_speed: float = craft.velocity.length()
 	for i in 300:
 		craft.step({}, 1.0 / 60.0)
-	_check(craft.velocity.length() < 0.001, "ship can hover")
+	_check(craft.velocity.length() < prior_speed and craft.velocity.length() > 0.001, "drag slows craft without instantly cancelling inertia")
+	var hover = Flight.new()
+	for i in 120:
+		hover.step({}, 1.0 / 60.0)
+	_check(hover.velocity.length() < 0.001, "assisted hover balances gravity while level")
+	var falling = Flight.new()
+	falling.orientation = Quaternion(Vector3.FORWARD, PI / 2.0)
+	for i in 60:
+		falling.step({}, 1.0 / 60.0)
+	_check(falling.velocity.y < -1.0, "banked craft loses vertical support under gravity")
 	craft.step({"throttle_target": 0.73}, 0.1)
 	_check(absf(craft.throttle - 0.73) < 0.001, "absolute throttle slider sets level")
 	craft.step({}, 0.1)
@@ -30,7 +40,7 @@ func _initialize() -> void:
 	_check(absf(turning.orientation.length() - 1.0) < 0.0001, "orientation remains normalized")
 	var lateral = Flight.new()
 	lateral.step({"strafe": 1, "lift": 1}, 0.1)
-	_check(lateral.position.x > 0.0 and lateral.position.y > 0.0, "precision movement")
+	_check(lateral.position.x > 0.0 and lateral.position.y > 0.0, "independent thrusters accelerate the craft")
 	if not failed:
 		print("Godot flight simulation tests passed")
 	quit(1 if failed else 0)

@@ -129,6 +129,10 @@ func _advance_stream_visuals(delta: float) -> void:
 		stream.advance_fades(delta)
 	_advance_building_fades(delta)
 
+# Local gravity follows the rebased planet rather than a global flat plane.
+func _gravity_up() -> Vector3:
+	return (flight.position + Vector3(0.0, Geo.RADIUS_METERS + origin_height, 0.0)).normalized()
+
 func _physics_process(delta: float) -> void:
 	_advance_stream_visuals(delta)
 	if crashed:

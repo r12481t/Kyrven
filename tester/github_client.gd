@@ -39,15 +39,37 @@ func _request(url: String, method: HTTPClient.Method, body := "", authenticated 
 	var error := request.request(url, headers, method, body)
 	if error != OK:
 		request.queue_free()
-		return {"ok": false, "error": "Could not start request"}
+		return {"ok": false, "error": "Could not start network request", "network_result": HTTPRequest.RESULT_REQUEST_FAILED}
 	var response: Array = await request.request_completed
 	request.queue_free()
 	if response[0] != HTTPRequest.RESULT_SUCCESS:
-		return {"ok": false, "error": "Network request failed"}
+		return {"ok": false, "error": "Network request failed", "network_result": int(response[0])}
 	var parsed: Variant = JSON.parse_string(response[3].get_string_from_utf8())
 	if not parsed is Dictionary:
-		return {"ok": false, "error": "Invalid GitHub response"}
+		return {"ok": false, "error": "Invalid GitHub response", "status": int(response[1])}
 	return {"ok": true, "status": response[1], "data": parsed}
+
+static func _device_error(result: Dictionary) -> String:
+	# Display only fixed messages and numeric status, never response bodies,
+	# device codes, client IDs, signed URLs, or tokens.
+	var network_result: int = int(result.get("network_result", -1))
+	match network_result:
+		HTTPRequest.RESULT_CANT_RESOLVE:
+			return "Cannot find github.com (DNS). Check your internet connection."
+		HTTPRequest.RESULT_CANT_CONNECT, HTTPRequest.RESULT_CONNECTION_ERROR, HTTPRequest.RESULT_NO_RESPONSE:
+			return "Cannot connect to GitHub. Check internet access or try another network."
+		HTTPRequest.RESULT_TLS_HANDSHAKE_ERROR:
+			return "Secure connection to GitHub failed. Check your phone date and network."
+		HTTPRequest.RESULT_TIMEOUT:
+			return "GitHub request timed out. Check internet access or try another network."
+	var status: int = int(result.get("status", 0))
+	if status == 404:
+		return "GitHub returned 404. Check the Client ID and enable Device Flow in the GitHub App settings."
+	if status == 403 or status == 429:
+		return "GitHub refused the request (HTTP %d). Try again later and check App settings." % status
+	if status > 0:
+		return "GitHub returned HTTP %d. Check the Client ID and Device Flow setting." % status
+	return "Could not start the network request. Check internet access and try again."
 
 func start_sign_in(client_id: String) -> void:
 	sign_out()
@@ -63,7 +85,7 @@ func start_sign_in(client_id: String) -> void:
 	if generation != _generation:
 		return
 	if not result.ok or result.status != 200:
-		message.emit("Could not start GitHub sign-in. Check the client ID and network.")
+		message.emit(_device_error(result))
 		return
 	var data: Dictionary = result.data
 	var device_code: String = str(data.get("device_code", ""))
@@ -71,7 +93,7 @@ func start_sign_in(client_id: String) -> void:
 	var duration := clampi(int(data.get("expires_in", 0)), 0, 1800)
 	var interval := clampi(int(data.get("interval", 5)), 5, 60)
 	if device_code.is_empty() or user_code.is_empty() or duration == 0:
-		message.emit("GitHub returned an invalid device code.")
+		message.emit("GitHub did not return a device code. Check that Device Flow is enabled for this app.")
 		return
 	device_code_ready.emit(user_code)
 	message.emit("Open github.com/login/device and enter the displayed code.")

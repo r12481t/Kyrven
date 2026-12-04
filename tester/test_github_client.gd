@@ -3,6 +3,10 @@ extends SceneTree
 const Client = preload("res://github_client.gd")
 
 func _initialize() -> void:
+	if "DNS" not in Client._device_error({"network_result": HTTPRequest.RESULT_CANT_RESOLVE}) or "404" not in Client._device_error({"status": 404}) or "timed out" not in Client._device_error({"network_result": HTTPRequest.RESULT_TIMEOUT}):
+		printerr("FAIL: safe device sign-in diagnostics")
+		quit(1)
+		return
 	var sha := "a".repeat(40)
 	var values := Client.approved_builds({"workflow_runs": [
 		{"actor": {"login": "r12481t"}, "conclusion": "success", "head_branch": "test", "head_sha": sha, "id": 42},

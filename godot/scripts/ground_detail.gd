@@ -90,7 +90,7 @@ func update_field(latitude: float, longitude: float) -> void:
 		var frame: Basis = Geo.frame_rotation(spec.latitude, spec.longitude, origin_lat, origin_lon) * Basis(Vector3.UP, spec.angle)
 		var size: float = spec.size
 		var scale := Vector3(size, size * (0.45 if kind == 0 else 0.85), size * 0.8)
-		var basis := frame.scaled_local(scale)
+		var basis: Basis = frame * Basis(Vector3(scale.x, 0, 0), Vector3(0, scale.y, 0), Vector3(0, 0, scale.z))
 		transforms[kind].append(Transform3D(basis, ground.point + up * (scale.y * 0.35)))
 		var tint := base_color.lerp(Color(0.48, 0.46, 0.40), 0.52) if kind == 0 else base_color.lerp(Color(0.13, 0.22, 0.10), 0.55)
 		colors[kind].append(tint)

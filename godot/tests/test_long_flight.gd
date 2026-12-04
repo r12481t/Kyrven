@@ -9,6 +9,7 @@ func _run() -> void:
 	# Clear initial local streaming backlog before measuring travel.
 	for i in 200:
 		scene._update_world()
+	scene._advance_stream_visuals(1.1)
 	scene.flight.position = Vector3(0, 100, 0)
 	scene.flight.throttle = 1.0
 	var initial: Dictionary = Geo.from_local(scene.flight.position, scene.origin_lat, scene.origin_lon, scene.origin_height)

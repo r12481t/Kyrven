@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode diffuse_burley, specular_disabled;
+uniform float stream_fade : hint_range(0.0, 1.0) = 1.0;
 
 // Fixed geographic detail gives the terrain scale cues while retaining the
 // provisional biome colors. This is not authored terrain or an elevation map.
@@ -27,4 +28,5 @@ void fragment() {
 	float modulation = mix(0.83, 1.14, patch) * mix(1.0, mix(0.87, 1.12, fine), detail_visible);
 	ALBEDO = COLOR.rgb * mix(1.0, modulation, land);
 	ROUGHNESS = 1.0;
+	ALPHA = stream_fade;
 }

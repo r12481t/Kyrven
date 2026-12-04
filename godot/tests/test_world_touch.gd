@@ -8,6 +8,7 @@ func _run() -> void:
 	root.add_child(scene)
 	for i in 200:
 		scene._update_world()
+	scene._advance_stream_visuals(1.1)
 	await process_frame
 	var zone: Rect2 = scene.touch_zone.get_global_rect()
 	var right: Rect2 = scene.right_stick_control.get_global_rect()
@@ -58,6 +59,7 @@ func _run() -> void:
 	scene._reset_flight()
 	for i in 200:
 		scene._update_world()
+	scene._advance_stream_visuals(1.1)
 	var button := _find_button(scene, "LAND / CANCEL")
 	_check(button != null, "touch landing button exists")
 	if button != null:

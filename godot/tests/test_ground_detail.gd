@@ -24,6 +24,20 @@ func _run() -> void:
 	for batch in scene.ground_detail.batches:
 		count += batch.instance_count
 	_check(count > 0 and count <= 147, "land populates bounded cosmetic instances")
+	var records: Dictionary = scene.ground_detail.instances
+	if not records.is_empty():
+		var detail_id = records.keys()[0]
+		_check(records[detail_id].alpha == 0.0, "new ground detail starts transparent")
+		scene.ground_detail.advance_fades(0.5)
+		_check(absf(records[detail_id].alpha - 0.5) < 0.001, "ground detail fades in")
+		scene.ground_detail.advance_fades(0.5)
+		var next_lat: float = scene.origin_lat + Detail.CELL_RADIANS * 8.0
+		scene.ground_detail.update_field(next_lat, scene.origin_lon)
+		_check(records.has(detail_id) and records[detail_id].target == 0.0, "departing detail remains for fade")
+		scene.ground_detail.advance_fades(0.5)
+		_check(absf(records[detail_id].alpha - 0.5) < 0.001, "departing detail fades out")
+		scene.ground_detail.advance_fades(1.0)
+		_check(not records.has(detail_id), "fully faded detail removed")
 	var before: Array[Dictionary] = Detail.candidates(scene.origin_lat, scene.origin_lon)
 	scene._rebase_to(scene.origin_lat + 0.00002, scene.origin_lon + 0.00002, scene.origin_height)
 	_check(before == Detail.candidates(latitude, longitude), "rebase does not alter geographic candidates")

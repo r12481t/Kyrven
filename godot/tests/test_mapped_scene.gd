@@ -18,6 +18,7 @@ func _run() -> void:
 		var step_start := Time.get_ticks_usec()
 		scene._update_world()
 		max_step_us = maxi(max_step_us, Time.get_ticks_usec() - step_start)
+	scene._advance_stream_visuals(1.1)
 	var elapsed_ms := float(Time.get_ticks_usec() - start_us) / 1000.0
 	print("::notice::Sandbox streaming on CI: %.1f ms total, %.1f ms longest step (not a mobile performance result)" % [elapsed_ms, float(max_step_us) / 1000.0])
 	_check(scene.stream.pending.is_empty() and scene.stream.active_job == null and scene.stream.loaded.size() >= 9, "nearby terrain tiles load")
@@ -35,6 +36,7 @@ func _run() -> void:
 	scene._reset_flight()
 	for i in 200:
 		scene._update_world()
+	scene._advance_stream_visuals(1.1)
 	_check((scene.craft.get_child(0) as Camera3D).far >= 20000.0, "camera reaches nearby terrain tiles")
 	var slot_seed: int = scene.world_seed
 	var slots = load("res://scripts/world_slots.gd").new()

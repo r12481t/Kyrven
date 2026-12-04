@@ -9,6 +9,7 @@ func _run() -> void:
 	root.add_child(scene)
 	for i in 200:
 		scene._update_world()
+	scene._advance_stream_visuals(1.1)
 	# High test altitude avoids conflating terrain/building contact with the
 	# streaming and rebase test. No claim of actual atmosphere or turbo.
 	scene.flight.position = Vector3(0, 4000, 0)

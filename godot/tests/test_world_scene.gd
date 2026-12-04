@@ -20,6 +20,7 @@ func _run() -> void:
 	_check(not scene.assist.active, "landing waits for nearby tiles")
 	for i in 200:
 		scene._update_world()
+	scene._advance_stream_visuals(1.1)
 	_check(scene._world_ready_at(Vector3.ZERO), "flight allowed when footprint tiles are ready")
 	var landing_key := InputEventKey.new()
 	landing_key.physical_keycode = KEY_L

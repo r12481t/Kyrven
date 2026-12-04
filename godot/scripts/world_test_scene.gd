@@ -35,6 +35,8 @@ var world_seed := 0
 var world_generator_version := 1
 var seed_error := ""
 var buildings := {}
+var fading_buildings := {}
+const BUILDING_FADE_SECONDS := 1.0
 var status_message := "L / B: land assist"
 var timer := 0.0
 var previous_landing_button := false
@@ -118,11 +120,19 @@ func _ready() -> void:
 		_restore_flight(seed_result.flight)
 	_build_world_controls()
 
-func _physics_process(delta: float) -> void:
-	if crashed:
-		return
+func _advance_stream_visuals(delta: float) -> void:
 	if cloud_field != null:
 		cloud_field.advance_fades(delta)
+	if ground_detail != null:
+		ground_detail.advance_fades(delta)
+	if stream != null:
+		stream.advance_fades(delta)
+	_advance_building_fades(delta)
+
+func _physics_process(delta: float) -> void:
+	_advance_stream_visuals(delta)
+	if crashed:
+		return
 	var old_position: Vector3 = flight.position
 	var old_orientation: Quaternion = flight.orientation
 	var was_landing: bool = assist.active or assist.landed
@@ -206,7 +216,7 @@ func _rebase_to(latitude: float, longitude: float, height: float) -> void:
 	var translation: Vector3 = Geo.to_local(origin_lat, origin_lon, origin_height, latitude, longitude, height)
 	# Preserve streamed tiles and buildings rather than dropping collision data
 	# and forcing the aircraft to wait for its immediate surroundings to reload.
-	for list in buildings.values():
+	for list in buildings.values() + fading_buildings.values():
 		for item in list:
 			item.base = rotation * item.base + translation
 			item.up = (rotation * item.up).normalized()
@@ -260,13 +270,16 @@ func _pump_world() -> void:
 	stream.build_incremental(8)
 	for key in buildings.keys():
 		if not stream.loaded.has(key):
-			for item in buildings[key]:
-				item.node.queue_free()
+			fading_buildings[key] = buildings[key]
 			buildings.erase(key)
 	if seed_error.is_empty():
 		for key in stream.loaded:
 			if not buildings.has(key):
-				_build_settlement(key)
+				if fading_buildings.has(key):
+					buildings[key] = fading_buildings[key]
+					fading_buildings.erase(key)
+				else:
+					_build_settlement(key)
 
 # Require all tiles touched by the craft footprint to have generated their
 # structures. This is a fail-closed safeguard, not a substitute for profiling
@@ -287,6 +300,13 @@ func _world_ready_at(position: Vector3) -> bool:
 		var key: Vector2i = Tiles.tile_for(geo.latitude, geo.longitude)
 		if not stream.loaded.has(key) or not buildings.has(key):
 			return false
+		# Do not let the craft encounter solid ground or buildings that are
+		# still invisible during their initial visual fade.
+		if float(stream.visuals.get(key, 0.0)) < 0.99:
+			return false
+		for item in buildings[key]:
+			if float(item.get("alpha", 1.0)) < 0.99:
+				return false
 	return true
 
 func _build_settlement(key: Vector2i) -> void:
@@ -298,7 +318,8 @@ func _build_settlement(key: Vector2i) -> void:
 	for spec in generated:
 		var node := Node3D.new()
 		var material := StandardMaterial3D.new()
-		material.albedo_color = Color(0.48, 0.42, 0.37)
+		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		material.albedo_color = Color(0.48, 0.42, 0.37, 0.0)
 		var height: float = spec.building_height
 		var body := MeshInstance3D.new()
 		var body_mesh := BoxMesh.new()
@@ -327,8 +348,36 @@ func _build_settlement(key: Vector2i) -> void:
 		var frame := Basis.looking_at(Vector3.RIGHT if absf(up.dot(Vector3.FORWARD)) > 0.99 else Vector3.FORWARD, up)
 		node.basis = frame.rotated(up, spec.rotation)
 		add_child(node)
-		list.append({"node": node, "base": base, "radius": float(spec.radius), "height": collision_height, "up": up, "latitude": float(spec.latitude), "longitude": float(spec.longitude), "variant": variant})
+		list.append({"node": node, "base": base, "radius": float(spec.radius), "height": collision_height, "up": up, "latitude": float(spec.latitude), "longitude": float(spec.longitude), "variant": variant, "material": material, "alpha": 0.0})
 	buildings[key] = list
+
+# Visual fade is independent of collision membership: buildings become
+# collision-active immediately, and cease to be active once their tile retires.
+func _advance_building_fades(delta: float) -> void:
+	if delta <= 0.0 or not is_finite(delta):
+		return
+	for key in buildings:
+		for item in buildings[key]:
+			_set_building_opacity(item, 1.0, delta)
+	for key in fading_buildings.keys():
+		var finished := true
+		for item in fading_buildings[key]:
+			_set_building_opacity(item, 0.0, delta)
+			if float(item.get("alpha", 0.0)) > 0.0:
+				finished = false
+		if finished:
+			for item in fading_buildings[key]:
+				item.node.queue_free()
+			fading_buildings.erase(key)
+
+func _set_building_opacity(item: Dictionary, target: float, delta: float) -> void:
+	var alpha: float = move_toward(float(item.get("alpha", 1.0)), target, delta / BUILDING_FADE_SECONDS)
+	item.alpha = alpha
+	var material = item.get("material")
+	if material is BaseMaterial3D:
+		var color: Color = material.albedo_color
+		color.a = alpha
+		material.albedo_color = color
 
 # Settlement clearance is evaluated against the same triangles that render.
 # Four nearby samples conservatively cover the largest prototype footprint.

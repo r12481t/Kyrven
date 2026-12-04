@@ -8,6 +8,11 @@ var origin_lat := 0.0
 var origin_lon := 0.0
 var origin_height := 0.0
 var loaded := {}
+# Retired tiles no longer count as collision-ready but remain visible until
+# their fade completes. A replan can revive them without a visual jump.
+var retiring := {}
+var visuals := {}
+const FADE_SECONDS := 1.0
 var pending: Array[Vector2i] = []
 var _desired := {}
 var material: Material
@@ -26,7 +31,7 @@ func set_origin(latitude: float, longitude: float, height: float = 0.0) -> void:
 # new meshes use the new origin. This avoids a visible blank world at every
 # rebase. Repeated transforms are still single-precision and require profiling.
 func rebase(latitude: float, longitude: float, height: float, rotation: Basis, translation: Vector3) -> void:
-	for instance in loaded.values():
+	for instance in loaded.values() + retiring.values():
 		instance.position = rotation * instance.position + translation
 		instance.basis = rotation * instance.basis
 	origin_lat = latitude
@@ -56,8 +61,12 @@ func plan(latitude: float, longitude: float, radius: int = 1, additional_centers
 		active_key = Vector2i(-1, -1)
 	for key in loaded.keys():
 		if not _desired.has(key):
-			loaded[key].queue_free()
+			retiring[key] = loaded[key]
 			loaded.erase(key)
+	for key in desired:
+		if retiring.has(key):
+			loaded[key] = retiring[key]
+			retiring.erase(key)
 	pending.clear()
 	for key in desired:
 		if not loaded.has(key) and (active_job == null or key != active_key):
@@ -73,9 +82,8 @@ func build_pending(max_tiles: int = 1) -> int:
 			continue
 		var instance := MeshInstance3D.new()
 		instance.mesh = TileMesh.build(key, origin_lat, origin_lon, origin_height, terrain)
-		instance.material_override = material
 		add_child(instance)
-		loaded[key] = instance
+		_register_tile(key, instance)
 		built += 1
 	return built
 
@@ -95,21 +103,56 @@ func build_incremental(row_budget: int = 8) -> int:
 		return 0
 	var instance := MeshInstance3D.new()
 	instance.mesh = active_job.result
-	instance.material_override = material
 	# If a frame rebase occurred mid-build, bring its original-frame vertices
 	# into the current frame without discarding completed work.
 	instance.basis = Geo.frame_rotation(active_job.origin_lat, active_job.origin_lon, origin_lat, origin_lon)
 	instance.position = Geo.to_local(active_job.origin_lat, active_job.origin_lon, active_job.origin_height, origin_lat, origin_lon, origin_height)
 	add_child(instance)
-	loaded[active_key] = instance
+	_register_tile(active_key, instance)
 	active_job = null
 	active_key = Vector2i(-1, -1)
 	return 1
 
+# Give each tile a separate opacity without changing the shared biome shader.
+func _register_tile(key: Vector2i, instance: MeshInstance3D) -> void:
+	var local_material: Material = material.duplicate() if material != null else StandardMaterial3D.new()
+	if local_material is ShaderMaterial:
+		local_material.set_shader_parameter("stream_fade", 0.0)
+	elif local_material is BaseMaterial3D:
+		local_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		var color: Color = local_material.albedo_color
+		color.a = 0.0
+		local_material.albedo_color = color
+	instance.material_override = local_material
+	loaded[key] = instance
+	visuals[key] = 0.0
+
+func advance_fades(delta: float) -> void:
+	if not is_finite(delta) or delta <= 0.0:
+		return
+	for key in visuals.keys():
+		var target := 1.0 if loaded.has(key) else 0.0
+		var alpha: float = move_toward(visuals[key], target, delta / FADE_SECONDS)
+		visuals[key] = alpha
+		var node: MeshInstance3D = loaded[key] if loaded.has(key) else retiring[key]
+		var local_material: Material = node.material_override
+		if local_material is ShaderMaterial:
+			local_material.set_shader_parameter("stream_fade", alpha)
+		elif local_material is BaseMaterial3D:
+			var color: Color = local_material.albedo_color
+			color.a = alpha
+			local_material.albedo_color = color
+		if target == 0.0 and alpha <= 0.0:
+			node.queue_free()
+			retiring.erase(key)
+			visuals.erase(key)
+
 func _clear_tiles() -> void:
-	for instance in loaded.values():
+	for instance in loaded.values() + retiring.values():
 		instance.queue_free()
 	loaded.clear()
+	retiring.clear()
+	visuals.clear()
 	pending.clear()
 	_desired.clear()
 	active_job = null

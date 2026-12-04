@@ -17,6 +17,7 @@ func _run() -> void:
 	root.add_child(scene)
 	for i in 200:
 		scene._update_world()
+	scene._advance_stream_visuals(1.1)
 	for key in scene.buildings:
 		for item in scene.buildings[key]:
 			item.node.queue_free()

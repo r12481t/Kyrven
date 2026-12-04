@@ -40,12 +40,13 @@ func _run() -> void:
 	var slots = load("res://scripts/world_slots.gd").new()
 	_check(slots.load_slot("ci_map_sandbox").seed == slot_seed, "sandbox uses persisted slot seed")
 	_check(scene._ground_at(Vector3.ZERO).valid, "test spawn is on mapped land")
-	_check(scene.cloud_field != null and scene.cloud_field.batches.size() == 6, "original faceted clouds are streamed")
-	var cloud_count := 0
-	for batch in scene.cloud_field.batches:
-		_check(batch.mesh != null, "original cloud mesh available")
-		cloud_count += batch.instance_count
-	_check(cloud_count == 36, "nearby cloud instances are populated")
+	_check(scene.cloud_field != null and scene.cloud_field.batches.size() == 3, "three faceted cloud detail tiers are streamed")
+	for tier in range(3):
+		var cloud_count := 0
+		for batch in scene.cloud_field.batches[tier]:
+			_check(batch.mesh != null, "cloud tier mesh available")
+			cloud_count += batch.instance_count
+		_check(cloud_count == 36 if tier == 0 else cloud_count > 0, "cloud tier instances are populated")
 	_check(scene._sample_settlement_terrain(0.0, deg_to_rad(170.0)).land == false, "settlement sites reject ocean")
 	_check(scene._sample_settlement_terrain(scene.origin_lat, scene.origin_lon).land, "mapped spawn supports terrain site sampling")
 	var site_lat: float = scene.origin_lat

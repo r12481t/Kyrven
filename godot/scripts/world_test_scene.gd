@@ -145,6 +145,7 @@ func _physics_process(delta: float) -> void:
 	var old_position: Vector3 = flight.position
 	var old_orientation: Quaternion = flight.orientation
 	var was_landed: bool = assist.landed
+	var blocked_approach := false
 	var input := _read_controls()
 	var takeoff: bool = input.lift > 0.15 or input.throttle > 0.15 or float(input.get("throttle_target", 0.0)) > 0.15
 	if assist.landed and takeoff:
@@ -157,6 +158,7 @@ func _physics_process(delta: float) -> void:
 		# Do not move into an obstructed target or approach corridor.
 		if _first_building_hit(old_position, assist.target) >= 0.0:
 			assist.cancel()
+			blocked_approach = true
 			status_message = "Landing path obstructed"
 		elif not _is_landing_clear(assist.target - assist.normal * Landing.CLEARANCE, assist.normal):
 			assist.cancel()
@@ -164,7 +166,13 @@ func _physics_process(delta: float) -> void:
 		else:
 			_level_for_landing(delta, false)
 	super._physics_process(delta)
-	if assist.landed and was_landed:
+	if blocked_approach:
+		# Fail closed if an obstacle is already in the approach corridor.
+		flight.position = old_position
+		flight.velocity = Vector3.ZERO
+		flight.throttle = 0.0
+		craft.position = old_position
+	elif assist.landed and was_landed:
 		# Ground reaction keeps a landed vehicle fixed until takeoff is requested.
 		flight.position = old_position
 		flight.velocity = Vector3.ZERO

@@ -38,7 +38,10 @@ func _run() -> void:
 	scene.flight.position = Vector3.ZERO
 	scene.flight.velocity = Vector3.ZERO
 	scene.flight.orientation = Quaternion(Vector3.RIGHT, 0.4)
+	scene.flight.velocity = Vector3(1.0, 0.0, 0.0)
 	scene._request_landing()
+	scene._physics_process(0.1)
+	_check(scene.flight.velocity.length() > 0.1, "assist does not instantly erase real velocity")
 	for i in 300:
 		scene._physics_process(0.1)
 		if scene.assist.landed or scene.crashed:

@@ -31,9 +31,19 @@ jobs:
         run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --editor --import
       - name: Smoke test reusable host and game pack
         run: |
-          /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path tester --editor --import
-          /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --export-pack 'Android Flight Test' /tmp/kyrven-test.pck
-          KYRVEN_TEST_PACK=/tmp/kyrven-test.pck timeout 45s /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path tester --script res://test_host.gd
+          set +e
+          (
+            set -e
+            /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path tester --editor --import
+            /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --export-pack 'Android Flight Test' /tmp/kyrven-test.pck
+            KYRVEN_TEST_PACK=/tmp/kyrven-test.pck timeout 45s /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path tester --script res://test_host.gd
+          ) > /tmp/host.log 2>&1
+          result=$?
+          cat /tmp/host.log
+          if [ "$result" -ne 0 ]; then
+            while IFS= read -r line; do echo "::error::$line"; done < /tmp/host.log
+          fi
+          exit "$result"
       - name: Test free-flight foundation
         run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_flight.gd
       - name: Test visual streaming fades

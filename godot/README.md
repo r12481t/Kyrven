@@ -2,7 +2,7 @@
 
 The default Godot 4.4.1 scene is the earlier free-flight test: original cockpit and cloud meshes, a temporary course and sky work in progress, with no enemies. Keyboard, controller and touch mappings need physical-device testing and tuning.
 
-GitHub Actions tests branches containing the workflow and exports debug Android APKs. Push builds publish direct ARM64 and ARMv7 APKs in a per-commit pre-release; PRs also retain a ZIP artifact. Builds use temporary debug signing keys, so installing a different build may require uninstalling the previous one. These are **not finished-game releases**. No phone installation or playtesting is established.
+GitHub Actions tests branches containing the workflow and exports debug Android APKs. Push builds publish direct ARM64 and ARMv7 APKs in a per-commit pre-release; PRs also retain a ZIP artifact. Builds use a stable, intentionally public debug-only signing key. Builds signed with this key can update each other, but switching from an older temporary-key build requires one uninstall (which can erase saves). Anyone can sign an APK with this public key: do not trust these builds with sensitive data and never use this key for production. These are **not finished-game releases**. No phone installation or playtesting is established.
 
 ## World sandbox (incomplete and separate from default game)
 

@@ -375,6 +375,7 @@ func _set_building_opacity(item: Dictionary, target: float, delta: float) -> voi
 	item.alpha = alpha
 	var material = item.get("material")
 	if material is BaseMaterial3D:
+		material.transparency = BaseMaterial3D.TRANSPARENCY_DISABLED if alpha >= 1.0 else BaseMaterial3D.TRANSPARENCY_ALPHA
 		var color: Color = material.albedo_color
 		color.a = alpha
 		material.albedo_color = color

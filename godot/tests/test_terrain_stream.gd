@@ -57,6 +57,7 @@ func _initialize() -> void:
 	_check(staged.active_job == null, "unwanted partial tile is canceled")
 	staged.free()
 	var stream = Stream.new()
+	stream.material = StandardMaterial3D.new()
 	stream.set_origin(lat, lon)
 	stream.plan(lat, lon)
 	_check(stream.pending.size() == 9 and stream.pending[0] == tile, "plan prioritizes center")
@@ -67,6 +68,7 @@ func _initialize() -> void:
 	_check(absf(stream.visuals[tile] - 0.5) < 0.001, "terrain gradually fades in")
 	stream.advance_fades(0.5)
 	_check(absf(stream.visuals[tile] - 1.0) < 0.001, "terrain becomes fully visible")
+	_check(kept.material_override == stream.material, "fully visible terrain uses opaque material")
 	var original_vertex: Vector3 = kept.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX][0]
 	var new_lat := deg_to_rad(0.01)
 	var new_lon := deg_to_rad(0.02)
@@ -90,6 +92,7 @@ func _initialize() -> void:
 	_check(stream.retiring.has(tile), "retired terrain remains visible during fade out")
 	stream.advance_fades(0.5)
 	_check(absf(stream.visuals[tile] - 0.5) < 0.001, "terrain fades out gradually")
+	_check(kept.material_override != stream.material, "fading terrain uses a separate transparent material")
 	stream.plan(lat, lon)
 	_check(stream.loaded[tile] == kept and absf(stream.visuals[tile] - 0.5) < 0.001, "returning revives fading terrain without a pop")
 	stream.plan(lat, deg_to_rad(1.0))

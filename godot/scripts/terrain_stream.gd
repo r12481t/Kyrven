@@ -4,6 +4,7 @@ extends Node3D
 const Tiles = preload("res://scripts/terrain_tiles.gd")
 const Geo = preload("res://scripts/planet_coordinates.gd")
 const TileMesh = preload("res://scripts/terrain_mesh.gd")
+const FadeShader = preload("res://shaders/terrain_stream_fade.gdshader")
 var origin_lat := 0.0
 var origin_lon := 0.0
 var origin_height := 0.0
@@ -12,6 +13,7 @@ var loaded := {}
 # their fade completes. A replan can revive them without a visual jump.
 var retiring := {}
 var visuals := {}
+var fade_materials := {}
 const FADE_SECONDS := 1.0
 var pending: Array[Vector2i] = []
 var _desired := {}
@@ -117,6 +119,7 @@ func build_incremental(row_budget: int = 8) -> int:
 func _register_tile(key: Vector2i, instance: MeshInstance3D) -> void:
 	var local_material: Material = material.duplicate() if material != null else StandardMaterial3D.new()
 	if local_material is ShaderMaterial:
+		local_material.shader = FadeShader
 		local_material.set_shader_parameter("stream_fade", 0.0)
 	elif local_material is BaseMaterial3D:
 		local_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -126,6 +129,7 @@ func _register_tile(key: Vector2i, instance: MeshInstance3D) -> void:
 	instance.material_override = local_material
 	loaded[key] = instance
 	visuals[key] = 0.0
+	fade_materials[key] = local_material
 
 func advance_fades(delta: float) -> void:
 	if not is_finite(delta) or delta <= 0.0:
@@ -135,7 +139,10 @@ func advance_fades(delta: float) -> void:
 		var alpha: float = move_toward(visuals[key], target, delta / FADE_SECONDS)
 		visuals[key] = alpha
 		var node: MeshInstance3D = loaded[key] if loaded.has(key) else retiring[key]
-		var local_material: Material = node.material_override
+		var local_material: Material = fade_materials[key]
+		# Fully visible terrain goes back to the original opaque material so
+		# it writes depth normally; use the fade material only in transition.
+		node.material_override = material if alpha >= 1.0 else local_material
 		if local_material is ShaderMaterial:
 			local_material.set_shader_parameter("stream_fade", alpha)
 		elif local_material is BaseMaterial3D:
@@ -146,6 +153,7 @@ func advance_fades(delta: float) -> void:
 			node.queue_free()
 			retiring.erase(key)
 			visuals.erase(key)
+			fade_materials.erase(key)
 
 func _clear_tiles() -> void:
 	for instance in loaded.values() + retiring.values():
@@ -153,6 +161,7 @@ func _clear_tiles() -> void:
 	loaded.clear()
 	retiring.clear()
 	visuals.clear()
+	fade_materials.clear()
 	pending.clear()
 	_desired.clear()
 	active_job = null

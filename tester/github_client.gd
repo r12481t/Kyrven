@@ -54,7 +54,7 @@ func start_sign_in(client_id: String) -> void:
 	var generation := _generation
 	client_id = client_id.strip_edges()
 	var regex := RegEx.new()
-	regex.compile("^[A-Za-z0-9_]{8,100}$")
+	regex.compile("^[A-Za-z0-9_.-]{8,100}$")
 	if regex.search(client_id) == null:
 		message.emit("Enter the GitHub App client ID (not a secret or token).")
 		return
@@ -248,7 +248,11 @@ func _raw_request(url: String, authenticated: bool) -> Dictionary:
 		return {"ok": false}
 	var response: Array = await request.request_completed
 	request.queue_free()
-	return {"ok": response[0] == HTTPRequest.RESULT_SUCCESS, "status": response[1], "headers": response[2], "body": response[3]}
+	return {"ok": _raw_response_ok(int(response[0]), int(response[1]), authenticated), "status": response[1], "headers": response[2], "body": response[3]}
+
+static func _raw_response_ok(result: int, status: int, authenticated: bool) -> bool:
+	# With max_redirects=0 Godot returns REDIRECT_LIMIT_REACHED for a 302.
+	return result == HTTPRequest.RESULT_SUCCESS or (authenticated and status == 302 and result == HTTPRequest.RESULT_REDIRECT_LIMIT_REACHED)
 
 static func _valid_sha(sha: String) -> bool:
 	var pattern := RegEx.new()

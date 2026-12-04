@@ -22,6 +22,10 @@ func _initialize() -> void:
 		printerr("FAIL: artifact storage host validation")
 		quit(1)
 		return
+	if not Client._raw_response_ok(HTTPRequest.RESULT_REDIRECT_LIMIT_REACHED, 302, true) or Client._raw_response_ok(HTTPRequest.RESULT_REDIRECT_LIMIT_REACHED, 302, false):
+		printerr("FAIL: secure redirect handling")
+		quit(1)
+		return
 	var zip := ZIPPacker.new()
 	var path := "user://test-archive.zip"
 	if zip.open(path) != OK:

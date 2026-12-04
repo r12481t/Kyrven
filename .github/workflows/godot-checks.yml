@@ -32,7 +32,15 @@ jobs:
       - name: Test free-flight foundation
         run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_flight.gd
       - name: Test ground detail placement
-        run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_ground_detail.gd
+        run: |
+          set +e
+          timeout 45s /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_ground_detail.gd > /tmp/detail.log 2>&1
+          result=$?
+          cat /tmp/detail.log
+          if [ "$result" -ne 0 ]; then
+            while IFS= read -r line; do echo "::error::$line"; done < /tmp/detail.log
+          fi
+          exit "$result"
       - name: Test ground proximity advisory
         run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_ground_proximity.gd
       - name: Test planet foundation

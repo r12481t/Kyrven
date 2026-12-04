@@ -111,6 +111,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	var old_position: Vector3 = flight.position
 	var was_landing: bool = assist.active or assist.landed
+	var was_landed: bool = assist.landed
 	var input := _read_controls()
 	var takeoff: bool = input.lift > 0.15 or input.throttle > 0.15 or float(input.get("throttle_target", 0.0)) > 0.15
 	if assist.landed and takeoff:
@@ -136,8 +137,11 @@ func _physics_process(delta: float) -> void:
 				status_message = "Landing path obstructed"
 			else:
 				flight.position = result.position
-				if result.active or result.landed:
+				if result.active or (result.landed and not was_landed):
 					_level_for_landing(delta, result.landed)
+				elif result.landed and (flight.orientation * Vector3.FORWARD).dot(assist.normal) < 0.0:
+					# Keep the view at or above the landing surface; allow looking up.
+					_level_for_landing(delta, true)
 				if result.has("reason"):
 					status_message = result.reason
 				elif result.landed:

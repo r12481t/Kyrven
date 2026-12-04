@@ -3,7 +3,6 @@ extends Control
 var kind := "stick"
 var value := Vector2.ZERO
 var throttle := 0.0
-var precision := false
 
 func _draw() -> void:
 	if kind == "stick":

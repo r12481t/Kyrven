@@ -6,17 +6,16 @@ const Cockpit = preload("res://assets/lark-cockpit.glb")
 const CLOUD_MODELS = [preload("res://assets/cloud-101.glb"), preload("res://assets/cloud-202.glb"), preload("res://assets/cloud-303.glb"), preload("res://assets/cloud-404.glb"), preload("res://assets/cloud-505.glb"), preload("res://assets/cloud-606.glb")]
 var flight = Flight.new()
 var touch_values := {}
-var touch_held := {}
-var touch_pointers := {}
-var touch_captured := {}
-var touch_regions: Array[Dictionary] = []
 var stick_control: Control
+var right_stick_control: Control
+var touch_zone: Control
 var throttle_control: Control
-var precision_button: Button
 var stick_pointer := -1
+var right_stick_pointer := -1
 var throttle_pointer := -1
 var stick_vector := Vector2.ZERO
-var precision_mode := false
+var right_stick_vector := Vector2.ZERO
+var stick_origin := Vector2.ZERO
 var throttle_target := 0.0
 var throttle_pending := false
 var craft: Node3D
@@ -53,7 +52,7 @@ func _physics_process(delta: float) -> void:
 			course_nodes[checkpoint].visible = false
 			checkpoint += 1
 	var objective := "Course complete! Reset to fly again." if checkpoint == course_positions.size() else "Fly through gate %d/%d · %dm away" % [checkpoint + 1, course_positions.size(), roundi(flight.position.distance_to(course_positions[checkpoint]))]
-	var instructions := "Left stick: fly · Right: yaw / throttle · PRECISION: strafe / lift" if _touch_enabled() else "W/S pitch · A/D roll · Q/E yaw\nShift/Ctrl throttle · Arrows strafe/lift · R reset"
+	var instructions := "Left: pitch / yaw · Right: roll / lift · Slider: throttle" if _touch_enabled() else "W/S pitch · A/D roll · Q/E yaw\nShift/Ctrl throttle · Arrows strafe/lift · R reset"
 	readout.text = "FLIGHT TEST · SKY PORT IN PROGRESS\n%s   Time %.1fs\nSpeed %d   Throttle %d%%   Altitude %d\n%s" % [objective, elapsed, roundi(flight.velocity.length()), roundi(flight.throttle * 100.0), roundi(flight.position.y), instructions]
 
 func _read_controls() -> Dictionary:
@@ -77,12 +76,10 @@ func _read_controls() -> Dictionary:
 		input.strafe += (1.0 if Input.is_joy_button_pressed(id, JOY_BUTTON_RIGHT_SHOULDER) else 0.0) - (1.0 if Input.is_joy_button_pressed(id, JOY_BUTTON_LEFT_SHOULDER) else 0.0)
 	for axis in touch_values:
 		input[axis] += touch_values[axis]
-	if precision_mode:
-		input.strafe += stick_vector.x
-		input.lift -= stick_vector.y
-	else:
-		input.roll += stick_vector.x
-		input.pitch += stick_vector.y
+	input.yaw += stick_vector.x
+	input.pitch += stick_vector.y
+	input.roll += right_stick_vector.x
+	input.lift -= right_stick_vector.y
 	if throttle_pointer >= 0 or throttle_pending:
 		input["throttle_target"] = throttle_target
 	if is_instance_valid(throttle_control):
@@ -114,27 +111,36 @@ func _reset_flight() -> void:
 	for gate in course_nodes:
 		gate.visible = true
 	touch_values.clear()
-	touch_held.clear()
-	touch_pointers.clear()
-	touch_captured.clear()
 	_reset_mobile_pointers()
 
 func _reset_mobile_pointers() -> void:
 	stick_pointer = -1
+	right_stick_pointer = -1
 	throttle_pointer = -1
 	throttle_pending = false
 	stick_vector = Vector2.ZERO
+	right_stick_vector = Vector2.ZERO
 	if is_instance_valid(stick_control):
-		stick_control.value = stick_vector
-		stick_control.queue_redraw()
+		stick_control.value = Vector2.ZERO
+		stick_control.visible = false
+	if is_instance_valid(right_stick_control):
+		right_stick_control.value = Vector2.ZERO
+		right_stick_control.queue_redraw()
 
 func _set_stick(position: Vector2) -> void:
-	var rect := stick_control.get_global_rect()
-	var radius := minf(rect.size.x, rect.size.y) * 0.44
-	var raw := ((position - rect.get_center()) / radius).limit_length(1.0)
+	var radius := minf(stick_control.size.x, stick_control.size.y) * 0.44
+	var raw := ((position - stick_origin) / radius).limit_length(1.0)
 	stick_vector = Vector2.ZERO if raw.length() < 0.12 else raw
 	stick_control.value = stick_vector
 	stick_control.queue_redraw()
+
+func _set_right_stick(position: Vector2) -> void:
+	var rect := right_stick_control.get_global_rect()
+	var radius := minf(rect.size.x, rect.size.y) * 0.44
+	var raw := ((position - rect.get_center()) / radius).limit_length(1.0)
+	right_stick_vector = Vector2.ZERO if raw.length() < 0.12 else raw
+	right_stick_control.value = right_stick_vector
+	right_stick_control.queue_redraw()
 
 func _set_throttle(position: Vector2) -> void:
 	var rect := throttle_control.get_global_rect()
@@ -143,97 +149,55 @@ func _set_throttle(position: Vector2) -> void:
 	throttle_control.throttle = throttle_target
 	throttle_control.queue_redraw()
 
-func _toggle_precision() -> void:
-	precision_mode = not precision_mode
-	precision_button.text = "PRECISION: ON" if precision_mode else "PRECISION: OFF"
-
-# Keep the two directions independently so releasing one does not cancel the
-# other if both signals have been received. Screen touch IDs are tracked
-# independently below; physical-device multitouch still requires validation.
-func _set_touch_direction(axis: String, direction: float, pressed: bool) -> void:
-	var key := axis + ("+" if direction > 0.0 else "-")
-	if pressed:
-		touch_held[key] = true
-	else:
-		touch_held.erase(key)
-	_refresh_touch_axis(axis)
-
-func _refresh_touch_axis(axis: String) -> void:
-	var positive := touch_held.has(axis + "+")
-	var negative := touch_held.has(axis + "-")
-	for spec in touch_pointers.values():
-		if spec.axis == axis:
-			positive = positive or spec.value > 0.0
-			negative = negative or spec.value < 0.0
-	touch_values[axis] = (1.0 if positive else 0.0) - (1.0 if negative else 0.0)
-
 func _input(event: InputEvent) -> void:
 	if not _touch_enabled():
 		return
 	if event is InputEventScreenTouch:
 		if event.pressed:
-			if is_instance_valid(stick_control) and stick_pointer < 0 and stick_control.get_global_rect().has_point(event.position):
-				stick_pointer = event.index
-				_set_stick(event.position)
-				get_viewport().set_input_as_handled()
-			elif is_instance_valid(throttle_control) and throttle_pointer < 0 and throttle_control.get_global_rect().has_point(event.position):
+			if is_instance_valid(throttle_control) and throttle_pointer < 0 and throttle_control.get_global_rect().has_point(event.position):
 				throttle_pointer = event.index
 				_set_throttle(event.position)
 				get_viewport().set_input_as_handled()
-			else:
-				_update_touch_pointer(event.index, event.position)
+			elif is_instance_valid(right_stick_control) and right_stick_pointer < 0 and right_stick_control.get_global_rect().has_point(event.position):
+				right_stick_pointer = event.index
+				_set_right_stick(event.position)
+				get_viewport().set_input_as_handled()
+			elif is_instance_valid(touch_zone) and stick_pointer < 0 and touch_zone.get_global_rect().has_point(event.position):
+				stick_pointer = event.index
+				stick_origin = event.position
+				stick_control.position = event.position - stick_control.size * 0.5
+				stick_control.visible = true
+				_set_stick(event.position)
+				get_viewport().set_input_as_handled()
 		else:
 			if event.index == stick_pointer:
 				stick_pointer = -1
 				stick_vector = Vector2.ZERO
-				stick_control.value = stick_vector
-				stick_control.queue_redraw()
+				stick_control.visible = false
+				get_viewport().set_input_as_handled()
+			elif event.index == right_stick_pointer:
+				right_stick_pointer = -1
+				right_stick_vector = Vector2.ZERO
+				right_stick_control.value = Vector2.ZERO
+				right_stick_control.queue_redraw()
 				get_viewport().set_input_as_handled()
 			elif event.index == throttle_pointer:
 				throttle_pointer = -1
-				get_viewport().set_input_as_handled()
-			elif touch_captured.has(event.index):
-				var prior: Dictionary = touch_pointers.get(event.index, {})
-				touch_captured.erase(event.index)
-				touch_pointers.erase(event.index)
-				if not prior.is_empty():
-					_refresh_touch_axis(prior.axis)
 				get_viewport().set_input_as_handled()
 	elif event is InputEventScreenDrag:
 		if event.index == stick_pointer:
 			_set_stick(event.position)
 			get_viewport().set_input_as_handled()
+		elif event.index == right_stick_pointer:
+			_set_right_stick(event.position)
+			get_viewport().set_input_as_handled()
 		elif event.index == throttle_pointer:
 			_set_throttle(event.position)
 			get_viewport().set_input_as_handled()
-		elif touch_captured.has(event.index):
-			_update_touch_pointer(event.index, event.position)
-			get_viewport().set_input_as_handled()
-
-func _update_touch_pointer(index: int, position: Vector2) -> void:
-	var prior: Dictionary = touch_pointers.get(index, {})
-	var next: Dictionary = {}
-	for region in touch_regions:
-		if is_instance_valid(region.button) and region.button.is_visible_in_tree() and region.button.get_global_rect().has_point(position):
-			next = region
-			break
-	if next.is_empty():
-		touch_pointers.erase(index)
-	else:
-		touch_pointers[index] = next
-		touch_captured[index] = true
-		get_viewport().set_input_as_handled()
-	if not prior.is_empty():
-		_refresh_touch_axis(prior.axis)
-	if not next.is_empty():
-		_refresh_touch_axis(next.axis)
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
-		touch_held.clear()
 		touch_values.clear()
-		touch_pointers.clear()
-		touch_captured.clear()
 		_reset_mobile_pointers()
 
 func _build_reference_world() -> void:
@@ -332,15 +296,29 @@ func _build_ui() -> void:
 		world_button.free()
 	# Touch controls remain at the edges, leaving the cockpit center clear.
 	if _touch_enabled():
+		touch_zone = Control.new()
+		touch_zone.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+		touch_zone.offset_left = 80
+		touch_zone.offset_top = -490
+		touch_zone.offset_right = 520
+		touch_zone.offset_bottom = -70
+		touch_zone.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		layer.add_child(touch_zone)
 		stick_control = MobileVisual.new()
 		stick_control.kind = "stick"
-		stick_control.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-		stick_control.offset_left = 30
-		stick_control.offset_top = -250
-		stick_control.offset_right = 240
-		stick_control.offset_bottom = -40
+		stick_control.size = Vector2(210, 210)
+		stick_control.visible = false
 		stick_control.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		layer.add_child(stick_control)
+		right_stick_control = MobileVisual.new()
+		right_stick_control.kind = "stick"
+		right_stick_control.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+		right_stick_control.offset_left = -350
+		right_stick_control.offset_top = -270
+		right_stick_control.offset_right = -140
+		right_stick_control.offset_bottom = -60
+		right_stick_control.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		layer.add_child(right_stick_control)
 		throttle_control = MobileVisual.new()
 		throttle_control.kind = "throttle"
 		throttle_control.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
@@ -350,30 +328,6 @@ func _build_ui() -> void:
 		throttle_control.offset_bottom = -115
 		throttle_control.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		layer.add_child(throttle_control)
-		for spec in [["YAW ◀", -1.0, -290], ["YAW ▶", 1.0, -195]]:
-			var button := Button.new()
-			button.text = spec[0]
-			button.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-			button.offset_left = spec[2]
-			button.offset_top = -95
-			button.offset_right = spec[2] + 85
-			button.offset_bottom = -30
-			layer.add_child(button)
-			var value: float = spec[1]
-			touch_regions.append({"button": button, "axis": "yaw", "value": value})
-			if DisplayServer.is_touchscreen_available():
-				button.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			button.button_down.connect(func(): _set_touch_direction("yaw", value, true))
-			button.button_up.connect(func(): _set_touch_direction("yaw", value, false))
-		precision_button = Button.new()
-		precision_button.text = "PRECISION: OFF"
-		precision_button.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-		precision_button.offset_left = 38
-		precision_button.offset_top = -315
-		precision_button.offset_right = 228
-		precision_button.offset_bottom = -263
-		precision_button.pressed.connect(_toggle_precision)
-		layer.add_child(precision_button)
 		var reset_button := Button.new()
 		reset_button.text = "RESET"
 		reset_button.set_anchors_preset(Control.PRESET_TOP_RIGHT)

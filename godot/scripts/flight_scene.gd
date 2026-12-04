@@ -34,6 +34,7 @@ func _ready() -> void:
 	camera.current = true
 	camera.fov = 57.0
 	camera.near = 0.05
+	camera.far = 25000.0
 	craft.add_child(camera)
 	var cockpit = Cockpit.instantiate()
 	cockpit.position = Vector3(0, -1.55, -4.75)
@@ -250,11 +251,11 @@ func _build_clouds() -> void:
 	# The sky and lighting here remain temporary until visual comparison is possible.
 	var random := RandomNumberGenerator.new()
 	random.seed = 77
-	for i in 36:
+	for i in 72:
 		var cloud = CLOUD_MODELS[i % CLOUD_MODELS.size()].instantiate()
 		var side := -1.0 if i % 2 == 0 else 1.0
-		cloud.position = Vector3(side * random.randf_range(32.0, 170.0), random.randf_range(-38.0, -17.0) if i % 3 != 0 else random.randf_range(18.0, 42.0), random.randf_range(-300.0, 80.0))
-		var size := random.randf_range(3.2, 8.4)
+		cloud.position = Vector3(side * random.randf_range(180.0, 3500.0), [900.0, 2200.0, 4200.0][i % 3] + random.randf_range(-180.0, 180.0), random.randf_range(-4500.0, 4500.0))
+		var size := random.randf_range(60.0, 145.0)
 		cloud.scale = Vector3(size * 1.4, size * 0.65, size * 1.15)
 		cloud.rotation.y = random.randf_range(0.0, TAU)
 		cloud.add_to_group("reference_cloud")

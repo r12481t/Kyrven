@@ -110,6 +110,7 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	var old_position: Vector3 = flight.position
+	var old_orientation: Quaternion = flight.orientation
 	var was_landing: bool = assist.active or assist.landed
 	var was_landed: bool = assist.landed
 	var input := _read_controls()
@@ -143,9 +144,11 @@ func _physics_process(delta: float) -> void:
 					status_message = result.reason
 				elif result.landed:
 					status_message = "Landed · increase throttle or lift to take off"
-		if assist.landed and (flight.orientation * Vector3.FORWARD).dot(assist.normal) < 0.0:
-			# Keep the view at or above the landing surface; allow looking up.
-			_level_for_landing(delta, true)
+		if assist.landed and was_landed:
+			# The camera is attached to the craft: a grounded craft cannot
+			# rotate, so neither the view nor roll can move independently.
+			flight.orientation = old_orientation
+			craft.quaternion = old_orientation
 		craft.position = flight.position
 	else:
 		# Never move into an area whose terrain/structure candidates have not

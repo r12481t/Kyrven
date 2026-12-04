@@ -8,9 +8,9 @@ func _draw() -> void:
 	if kind == "stick":
 		var center := size * 0.5
 		var radius := minf(size.x, size.y) * 0.44
-		draw_circle(center, radius, Color(0.05, 0.10, 0.15, 0.55))
-		draw_arc(center, radius, 0.0, TAU, 48, Color(0.8, 0.9, 1.0, 0.65), 2.0, true)
-		draw_circle(center + value * radius, radius * 0.28, Color(0.75, 0.9, 1.0, 0.78))
+		draw_circle(center, radius, Color(0.05, 0.10, 0.15, 0.12))
+		draw_arc(center, radius, 0.0, TAU, 48, Color(0.8, 0.9, 1.0, 0.30), 2.0, true)
+		draw_circle(center + value * radius, radius * 0.28, Color(0.75, 0.9, 1.0, 0.34))
 	else:
 		var track := Rect2(size.x * 0.36, 12.0, size.x * 0.28, size.y - 24.0)
 		draw_rect(track, Color(0.05, 0.10, 0.15, 0.7))

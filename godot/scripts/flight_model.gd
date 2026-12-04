@@ -6,7 +6,7 @@ var position := Vector3.ZERO
 var orientation := Quaternion.IDENTITY
 var velocity := Vector3.ZERO
 var throttle := 0.0
-var max_speed := 45.0
+var max_speed := 135.0
 var strafe_speed := 9.0
 var response := 4.0
 

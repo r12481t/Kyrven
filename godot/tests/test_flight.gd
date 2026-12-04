@@ -5,6 +5,7 @@ var failed := false
 
 func _initialize() -> void:
 	var craft = Flight.new()
+	_check(craft.max_speed == 135.0, "prototype full throttle is three times its prior 45 m/s")
 	for i in 60:
 		craft.step({"throttle": 1}, 1.0 / 60.0)
 	_check(craft.throttle > 0.0 and craft.position.z < 0.0, "throttle moves forward")

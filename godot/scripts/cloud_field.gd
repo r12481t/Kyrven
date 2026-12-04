@@ -8,7 +8,10 @@ const MID_MODELS = [preload("res://assets/cloud-101-mid.glb"), preload("res://as
 const FAR_MODELS = [preload("res://assets/cloud-101-far.glb"), preload("res://assets/cloud-202-far.glb"), preload("res://assets/cloud-303-far.glb"), preload("res://assets/cloud-404-far.glb"), preload("res://assets/cloud-505-far.glb"), preload("res://assets/cloud-606-far.glb")]
 const LAT_ROWS := 90000
 const LON_COLUMNS := 180000
-const CLOUDS_PER_CELL := 4
+# One faceted cluster in each of three altitude bands per cell.
+# Placement and terrain are fixed, independent of the settlement seed.
+const CLOUDS_PER_CELL := 3
+const LAYER_BASES := [900.0, 2200.0, 4200.0]
 # Approx. 0.7, 4.5 and 20 km at the equator, before horizon clipping.
 const STEPS := [1, 4, 12]
 const RADII := [1, 20, 96]
@@ -30,6 +33,9 @@ func _ready() -> void:
 			batch.transform_format = MultiMesh.TRANSFORM_3D
 			if mesh_node != null:
 				batch.mesh = mesh_node.mesh
+			# A conservative box prevents whole batches dropping in and out
+			# when rotating the camera across large geographic instances.
+			batch.custom_aabb = AABB(Vector3(-40000, -15000, -40000), Vector3(80000, 30000, 80000))
 			instance.free()
 			var display := MultiMeshInstance3D.new()
 			display.multimesh = batch
@@ -70,7 +76,7 @@ static func _append_cell(specs: Array[Dictionary], col: int, row: int) -> void:
 	for n in CLOUDS_PER_CELL:
 		var lat := -PI / 2.0 + PI * (float(row) + rng.randf()) / float(LAT_ROWS)
 		var lon := -PI + TAU * (float(col) + rng.randf()) / float(LON_COLUMNS)
-		specs.append({"latitude": lat, "longitude": lon, "model": rng.randi_range(0, MODELS.size() - 1), "height": rng.randf_range(70.0, 170.0), "angle": rng.randf_range(0.0, TAU), "size": rng.randf_range(3.2, 8.4)})
+		specs.append({"latitude": lat, "longitude": lon, "model": rng.randi_range(0, MODELS.size() - 1), "height": LAYER_BASES[n] + rng.randf_range(-180.0, 180.0), "angle": rng.randf_range(0.0, TAU), "size": rng.randf_range(60.0, 145.0)})
 
 static func specifications(latitude: float, longitude: float) -> Array[Dictionary]:
 	var center := cell_for(latitude, longitude)

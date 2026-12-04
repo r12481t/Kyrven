@@ -65,22 +65,26 @@ func _run() -> void:
 		_check(scene.assist.active, "touch landing starts assist")
 		button.pressed.emit()
 		_check(not scene.assist.active, "touch landing cancels assist")
-	# Simulate a landed state: down pitch is bounded by the local surface,
-	# looking upward is allowed, and taking off restores free downward pitch.
+	# On the ground the view and craft are locked together in all axes.
+	# Taking off restores free rotation.
 	scene.assist.landed = true
 	scene.assist.normal = Vector3.UP
 	scene.flight.orientation = Quaternion.IDENTITY
 	scene.touch_values["pitch"] = -1.0
+	scene.touch_values["yaw"] = 1.0
+	scene.touch_values["roll"] = 1.0
 	scene._physics_process(0.1)
-	_check((scene.flight.orientation * Vector3.FORWARD).dot(Vector3.UP) >= -0.0001, "landed view cannot pitch below surface")
+	_check(scene.flight.orientation.is_equal_approx(Quaternion.IDENTITY), "landed craft cannot rotate on any axis")
+	_check(scene.craft.quaternion.is_equal_approx(scene.flight.orientation), "landed camera mount follows craft orientation")
 	scene.touch_values["pitch"] = 1.0
 	scene._physics_process(0.1)
-	_check((scene.flight.orientation * Vector3.FORWARD).dot(Vector3.UP) > 0.01, "landed view can look upward")
-	scene.flight.orientation = Quaternion.IDENTITY
+	_check(scene.flight.orientation.is_equal_approx(Quaternion.IDENTITY), "landed craft cannot look upward independently")
 	scene.touch_values["pitch"] = -1.0
 	scene.touch_values["lift"] = 1.0
 	scene._physics_process(0.1)
-	_check(not scene.assist.landed and (scene.flight.orientation * Vector3.FORWARD).dot(Vector3.UP) < -0.01, "takeoff restores downward pitch")
+	_check(not scene.assist.landed and not scene.flight.orientation.is_equal_approx(Quaternion.IDENTITY), "takeoff restores free aircraft rotation")
+	scene._physics_process(0.1)
+	_check(scene.craft.quaternion.is_equal_approx(scene.flight.orientation), "camera mount follows aircraft after takeoff")
 	scene.queue_free()
 	OS.unset_environment("KYRVEN_FORCE_TOUCH")
 	if not failed:

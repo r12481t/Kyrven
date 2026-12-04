@@ -139,13 +139,13 @@ func _physics_process(delta: float) -> void:
 				flight.position = result.position
 				if result.active or (result.landed and not was_landed):
 					_level_for_landing(delta, result.landed)
-				elif result.landed and (flight.orientation * Vector3.FORWARD).dot(assist.normal) < 0.0:
-					# Keep the view at or above the landing surface; allow looking up.
-					_level_for_landing(delta, true)
 				if result.has("reason"):
 					status_message = result.reason
 				elif result.landed:
 					status_message = "Landed · increase throttle or lift to take off"
+		if assist.landed and (flight.orientation * Vector3.FORWARD).dot(assist.normal) < 0.0:
+			# Keep the view at or above the landing surface; allow looking up.
+			_level_for_landing(delta, true)
 		craft.position = flight.position
 	else:
 		# Never move into an area whose terrain/structure candidates have not

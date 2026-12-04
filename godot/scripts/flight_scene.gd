@@ -1,6 +1,7 @@
 extends Node3D
 
 const Flight = preload("res://scripts/flight_model.gd")
+const MobileVisual = preload("res://scripts/mobile_control_visual.gd")
 const Cockpit = preload("res://assets/lark-cockpit.glb")
 const CLOUD_MODELS = [preload("res://assets/cloud-101.glb"), preload("res://assets/cloud-202.glb"), preload("res://assets/cloud-303.glb"), preload("res://assets/cloud-404.glb"), preload("res://assets/cloud-505.glb"), preload("res://assets/cloud-606.glb")]
 var flight = Flight.new()
@@ -9,6 +10,15 @@ var touch_held := {}
 var touch_pointers := {}
 var touch_captured := {}
 var touch_regions: Array[Dictionary] = []
+var stick_control: Control
+var throttle_control: Control
+var precision_button: Button
+var stick_pointer := -1
+var throttle_pointer := -1
+var stick_vector := Vector2.ZERO
+var precision_mode := false
+var throttle_target := 0.0
+var throttle_pending := false
 var craft: Node3D
 var readout: Label
 var course_nodes: Array[MeshInstance3D] = []
@@ -34,6 +44,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	var axes := _read_controls()
 	flight.step(axes, delta)
+	throttle_pending = false
 	craft.position = flight.position
 	craft.quaternion = flight.orientation
 	if checkpoint < course_positions.size():
@@ -42,7 +53,7 @@ func _physics_process(delta: float) -> void:
 			course_nodes[checkpoint].visible = false
 			checkpoint += 1
 	var objective := "Course complete! Reset to fly again." if checkpoint == course_positions.size() else "Fly through gate %d/%d · %dm away" % [checkpoint + 1, course_positions.size(), roundi(flight.position.distance_to(course_positions[checkpoint]))]
-	var instructions := "Hold More speed to fly · Reset to restart" if _touch_enabled() else "W/S pitch · A/D roll · Q/E yaw\nShift/Ctrl throttle · Arrows strafe/lift · R reset"
+	var instructions := "Left stick: fly · Right: yaw / throttle · PRECISION: strafe / lift" if _touch_enabled() else "W/S pitch · A/D roll · Q/E yaw\nShift/Ctrl throttle · Arrows strafe/lift · R reset"
 	readout.text = "FLIGHT TEST · SKY PORT IN PROGRESS\n%s   Time %.1fs\nSpeed %d   Throttle %d%%   Altitude %d\n%s" % [objective, elapsed, roundi(flight.velocity.length()), roundi(flight.throttle * 100.0), roundi(flight.position.y), instructions]
 
 func _read_controls() -> Dictionary:
@@ -66,6 +77,17 @@ func _read_controls() -> Dictionary:
 		input.strafe += (1.0 if Input.is_joy_button_pressed(id, JOY_BUTTON_RIGHT_SHOULDER) else 0.0) - (1.0 if Input.is_joy_button_pressed(id, JOY_BUTTON_LEFT_SHOULDER) else 0.0)
 	for axis in touch_values:
 		input[axis] += touch_values[axis]
+	if precision_mode:
+		input.strafe += stick_vector.x
+		input.lift -= stick_vector.y
+	else:
+		input.roll += stick_vector.x
+		input.pitch += stick_vector.y
+	if throttle_pointer >= 0 or throttle_pending:
+		input["throttle_target"] = throttle_target
+	if is_instance_valid(throttle_control):
+		throttle_control.throttle = flight.throttle
+		throttle_control.queue_redraw()
 	return input
 
 func _setup_input() -> void:
@@ -95,6 +117,35 @@ func _reset_flight() -> void:
 	touch_held.clear()
 	touch_pointers.clear()
 	touch_captured.clear()
+	_reset_mobile_pointers()
+
+func _reset_mobile_pointers() -> void:
+	stick_pointer = -1
+	throttle_pointer = -1
+	throttle_pending = false
+	stick_vector = Vector2.ZERO
+	if is_instance_valid(stick_control):
+		stick_control.value = stick_vector
+		stick_control.queue_redraw()
+
+func _set_stick(position: Vector2) -> void:
+	var rect := stick_control.get_global_rect()
+	var radius := minf(rect.size.x, rect.size.y) * 0.44
+	var raw := ((position - rect.get_center()) / radius).limit_length(1.0)
+	stick_vector = Vector2.ZERO if raw.length() < 0.12 else raw
+	stick_control.value = stick_vector
+	stick_control.queue_redraw()
+
+func _set_throttle(position: Vector2) -> void:
+	var rect := throttle_control.get_global_rect()
+	throttle_pending = true
+	throttle_target = clampf(1.0 - (position.y - rect.position.y - 12.0) / maxf(1.0, rect.size.y - 24.0), 0.0, 1.0)
+	throttle_control.throttle = throttle_target
+	throttle_control.queue_redraw()
+
+func _toggle_precision() -> void:
+	precision_mode = not precision_mode
+	precision_button.text = "PRECISION: ON" if precision_mode else "PRECISION: OFF"
 
 # Keep the two directions independently so releasing one does not cancel the
 # other if both signals have been received. Screen touch IDs are tracked
@@ -121,18 +172,43 @@ func _input(event: InputEvent) -> void:
 		return
 	if event is InputEventScreenTouch:
 		if event.pressed:
-			_update_touch_pointer(event.index, event.position)
+			if is_instance_valid(stick_control) and stick_pointer < 0 and stick_control.get_global_rect().has_point(event.position):
+				stick_pointer = event.index
+				_set_stick(event.position)
+				get_viewport().set_input_as_handled()
+			elif is_instance_valid(throttle_control) and throttle_pointer < 0 and throttle_control.get_global_rect().has_point(event.position):
+				throttle_pointer = event.index
+				_set_throttle(event.position)
+				get_viewport().set_input_as_handled()
+			else:
+				_update_touch_pointer(event.index, event.position)
 		else:
-			var prior: Dictionary = touch_pointers.get(event.index, {})
-			if touch_captured.has(event.index):
+			if event.index == stick_pointer:
+				stick_pointer = -1
+				stick_vector = Vector2.ZERO
+				stick_control.value = stick_vector
+				stick_control.queue_redraw()
+				get_viewport().set_input_as_handled()
+			elif event.index == throttle_pointer:
+				throttle_pointer = -1
+				get_viewport().set_input_as_handled()
+			elif touch_captured.has(event.index):
+				var prior: Dictionary = touch_pointers.get(event.index, {})
 				touch_captured.erase(event.index)
 				touch_pointers.erase(event.index)
 				if not prior.is_empty():
 					_refresh_touch_axis(prior.axis)
 				get_viewport().set_input_as_handled()
-	elif event is InputEventScreenDrag and touch_captured.has(event.index):
-		_update_touch_pointer(event.index, event.position)
-		get_viewport().set_input_as_handled()
+	elif event is InputEventScreenDrag:
+		if event.index == stick_pointer:
+			_set_stick(event.position)
+			get_viewport().set_input_as_handled()
+		elif event.index == throttle_pointer:
+			_set_throttle(event.position)
+			get_viewport().set_input_as_handled()
+		elif touch_captured.has(event.index):
+			_update_touch_pointer(event.index, event.position)
+			get_viewport().set_input_as_handled()
 
 func _update_touch_pointer(index: int, position: Vector2) -> void:
 	var prior: Dictionary = touch_pointers.get(index, {})
@@ -158,6 +234,7 @@ func _notification(what: int) -> void:
 		touch_values.clear()
 		touch_pointers.clear()
 		touch_captured.clear()
+		_reset_mobile_pointers()
 
 func _build_reference_world() -> void:
 	var sky_layer := CanvasLayer.new()
@@ -253,34 +330,59 @@ func _build_ui() -> void:
 		layer.add_child(world_button)
 	else:
 		world_button.free()
-	# Explicit touch controls, shown only on touchscreen devices.
+	# Touch controls remain at the edges, leaving the cockpit center clear.
 	if _touch_enabled():
-		var controls := GridContainer.new()
-		controls.columns = 4
-		controls.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-		controls.offset_top = -225
-		controls.offset_left = 12
-		controls.offset_right = -12
-		controls.offset_bottom = -12
-		layer.add_child(controls)
-		for spec in [["Pitch up", "pitch", 1.0], ["Pitch down", "pitch", -1.0], ["Roll left", "roll", -1.0], ["Roll right", "roll", 1.0], ["Yaw left", "yaw", -1.0], ["Yaw right", "yaw", 1.0], ["More speed", "throttle", 1.0], ["Less speed", "throttle", -1.0], ["Strafe left", "strafe", -1.0], ["Strafe right", "strafe", 1.0], ["Lift", "lift", 1.0], ["Down", "lift", -1.0]]:
+		stick_control = MobileVisual.new()
+		stick_control.kind = "stick"
+		stick_control.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+		stick_control.offset_left = 30
+		stick_control.offset_top = -250
+		stick_control.offset_right = 240
+		stick_control.offset_bottom = -40
+		stick_control.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		layer.add_child(stick_control)
+		throttle_control = MobileVisual.new()
+		throttle_control.kind = "throttle"
+		throttle_control.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+		throttle_control.offset_left = -105
+		throttle_control.offset_top = -330
+		throttle_control.offset_right = -35
+		throttle_control.offset_bottom = -115
+		throttle_control.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		layer.add_child(throttle_control)
+		for spec in [["YAW ◀", -1.0, -290], ["YAW ▶", 1.0, -195]]:
 			var button := Button.new()
 			button.text = spec[0]
-			button.custom_minimum_size = Vector2(100, 48)
-			button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			controls.add_child(button)
-			var axis: String = spec[1]
-			var value: float = spec[2]
-			touch_regions.append({"button": button, "axis": axis, "value": value})
-			# On actual touchscreens, screen touch IDs drive these controls. Ignore
-			# emulated mouse events to avoid duplicate/stuck direction signals.
+			button.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+			button.offset_left = spec[2]
+			button.offset_top = -95
+			button.offset_right = spec[2] + 85
+			button.offset_bottom = -30
+			layer.add_child(button)
+			var value: float = spec[1]
+			touch_regions.append({"button": button, "axis": "yaw", "value": value})
 			if DisplayServer.is_touchscreen_available():
 				button.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			button.button_down.connect(func(): _set_touch_direction(axis, value, true))
-			button.button_up.connect(func(): _set_touch_direction(axis, value, false))
-
+			button.button_down.connect(func(): _set_touch_direction("yaw", value, true))
+			button.button_up.connect(func(): _set_touch_direction("yaw", value, false))
+		precision_button = Button.new()
+		precision_button.text = "PRECISION: OFF"
+		precision_button.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+		precision_button.offset_left = 38
+		precision_button.offset_top = -315
+		precision_button.offset_right = 228
+		precision_button.offset_bottom = -263
+		precision_button.pressed.connect(_toggle_precision)
+		layer.add_child(precision_button)
 		var reset_button := Button.new()
-		reset_button.text = "RESET FLIGHT"
-		reset_button.custom_minimum_size = Vector2(100, 48)
-		controls.add_child(reset_button)
+		reset_button.text = "RESET"
+		reset_button.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+		reset_button.offset_left = -340
+		reset_button.offset_top = 12
+		reset_button.offset_right = -240
+		reset_button.offset_bottom = 60
 		reset_button.pressed.connect(_reset_flight)
+		if get_script().resource_path == "res://scripts/flight_scene.gd":
+			layer.add_child(reset_button)
+		else:
+			reset_button.free()

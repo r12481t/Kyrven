@@ -112,11 +112,11 @@ func _physics_process(delta: float) -> void:
 	var old_position: Vector3 = flight.position
 	var was_landing: bool = assist.active or assist.landed
 	var input := _read_controls()
-	var takeoff: bool = input.lift > 0.15 or input.throttle > 0.15
+	var takeoff: bool = input.lift > 0.15 or input.throttle > 0.15 or float(input.get("throttle_target", 0.0)) > 0.15
 	if assist.landed and takeoff:
 		assist.cancel()
 		status_message = "Takeoff"
-	elif assist.active and (absf(input.pitch) > 0.15 or absf(input.roll) > 0.15 or absf(input.yaw) > 0.15 or absf(input.strafe) > 0.15 or absf(input.lift) > 0.15 or absf(input.throttle) > 0.15):
+	elif assist.active and (absf(input.pitch) > 0.15 or absf(input.roll) > 0.15 or absf(input.yaw) > 0.15 or absf(input.strafe) > 0.15 or absf(input.lift) > 0.15 or absf(input.throttle) > 0.15 or input.has("throttle_target")):
 		assist.cancel()
 		status_message = "Landing cancelled by pilot"
 	was_landing = assist.active or assist.landed

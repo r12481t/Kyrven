@@ -14,6 +14,12 @@ func _initialize() -> void:
 	for i in 300:
 		craft.step({}, 1.0 / 60.0)
 	_check(craft.velocity.length() < 0.001, "ship can hover")
+	craft.step({"throttle_target": 0.73}, 0.1)
+	_check(absf(craft.throttle - 0.73) < 0.001, "absolute throttle slider sets level")
+	craft.step({}, 0.1)
+	_check(absf(craft.throttle - 0.73) < 0.001, "absolute throttle remains after release")
+	craft.step({"throttle_target": NAN}, 0.1)
+	_check(is_finite(craft.throttle), "invalid absolute throttle ignored")
 	var turning = Flight.new()
 	for i in 120:
 		turning.step({"yaw": 1}, 1.0 / 60.0)

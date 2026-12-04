@@ -21,7 +21,11 @@ func step(controls: Dictionary, delta: float) -> void:
 	var angular := Vector3(pitch * 1.1, -yaw * 0.8, -roll * 1.5)
 	if angular.length_squared() > 0.0:
 		orientation = (orientation * Quaternion(angular.normalized(), angular.length() * dt)).normalized()
-	throttle = clampf(throttle + _axis(controls, "throttle") * 0.5 * dt, 0.0, 1.0)
+	var target = controls.get("throttle_target", null)
+	if (typeof(target) == TYPE_FLOAT or typeof(target) == TYPE_INT) and is_finite(float(target)):
+		throttle = clampf(float(target), 0.0, 1.0)
+	else:
+		throttle = clampf(throttle + _axis(controls, "throttle") * 0.5 * dt, 0.0, 1.0)
 	var local_target := Vector3(_axis(controls, "strafe") * strafe_speed, _axis(controls, "lift") * strafe_speed, -throttle * max_speed)
 	var desired := orientation * local_target
 	velocity = velocity.lerp(desired, 1.0 - exp(-response * dt))

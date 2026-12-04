@@ -18,7 +18,7 @@ jobs:
           unzip -q /tmp/host-templates.zip -d /tmp/host-templates
           mkdir -p "$HOME/.local/share/godot/export_templates/4.4.1.stable"
           cp -a /tmp/host-templates/templates/. "$HOME/.local/share/godot/export_templates/4.4.1.stable/"
-      - name: Import and export Android-compatible pack
+      - name: Import and export experimental pack
         run: |
           /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --editor --import
           /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --export-pack 'Portable Test Pack' "$RUNNER_TEMP/kyrven-test.pck"

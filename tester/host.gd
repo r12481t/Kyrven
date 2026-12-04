@@ -1,5 +1,5 @@
 extends Control
-## Local pack loading proof of concept, not the authenticated branch browser.
+## Experimental branch build browser and local pack loader.
 ## Loading a pack runs its scripts with this app's privileges: trusted builds only.
 
 var status: Label
@@ -13,13 +13,16 @@ var approved_builds: Array = []
 var downloading := false
 
 func _ready() -> void:
+	var margin := MarginContainer.new()
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	for side in ["left", "right", "top", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 18)
+	add_child(margin)
+	var scroll := ScrollContainer.new()
+	margin.add_child(scroll)
 	var layout := VBoxContainer.new()
-	layout.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	layout.offset_left = -300
-	layout.offset_top = -120
-	layout.offset_right = 300
-	layout.offset_bottom = 120
-	add_child(layout)
+	layout.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(layout)
 	var title := Label.new()
 	title.text = "KYRVEN TEST HOST · EXPERIMENTAL"
 	layout.add_child(title)
@@ -83,11 +86,12 @@ func _launch_pack(path: String) -> void:
 	if pack_loaded:
 		status.text = "Restart the host before loading a different pack."
 		return
+	# Clear login state before mounting any executable game resources.
+	github.sign_out()
 	if not ProjectSettings.load_resource_pack(path, false):
 		status.text = "Could not load this pack. Check the engine version and file."
 		return
 	pack_loaded = true
-	github.sign_out()
 	# A failed pack cannot be unloaded safely. Do not load another in this process.
 	var packed := load("res://flight_test.tscn") as PackedScene
 	if packed == null:

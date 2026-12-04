@@ -1,6 +1,6 @@
 # Experimental reusable test host
 
-This is an unfinished test host, not a production testing solution. A reusable Android app can sign in with GitHub's device flow, list successful owner-triggered test-pack runs, and attempt to download and load the Android pack for a selected revision. An experimental local pack picker is also available. Real GitHub sign-in, downloads, Android file access and phone launches have not yet been validated end to end. Only install and run trusted test builds: their scripts execute with the host app's privileges.
+This is an unfinished test host, not a production testing solution. A reusable Android app can sign in with GitHub's device flow, list successful owner-triggered test-pack runs, and attempt to download and load the Android pack for a selected revision. An experimental local pack picker is also available. An automated private-artifact download test passes using the workflow identity, but actual GitHub App sign-in, collaborator permissions, Android file access and phone launches have not yet been validated end to end. Only install and run trusted test builds: their scripts execute with the host app's privileges.
 
 ## Private access setup (not yet provisioned)
 
@@ -12,6 +12,6 @@ The host checks the run actor and commit, limits download/archive sizes, checks 
 
 ## Limitations
 
-Host and pack must use compatible Godot and native plugin versions. A pack cannot change the installed Android package, native code, plugins, permissions, engine, or initial project configuration; those require a host update or separate installed app. Resource collisions, project settings, relaunch/switching, save isolation, rendering, touch behavior, GitHub permissions and Android storage/network behavior still need actual device validation. Restart the host before switching packs. The host APK uses the public debug-only signing key: do not treat it as a trusted production update or use it with sensitive data.
+Host and pack must use compatible Godot and native plugin versions. A pack cannot change the installed Android package, native code, plugins, permissions, engine, or initial project configuration; those require a host update or separate installed app. Resource collisions, project settings, relaunch/switching, save isolation, rendering, touch behavior, GitHub permissions and Android storage/network behavior still need actual device validation. Restart the host before switching packs. The experimental host APK uses a new, private, short-lived signing key for each CI run. It cannot update an earlier build in place, so changing builds requires uninstalling the old host and may erase its local data. A securely managed stable release key and a trusted distribution process are still required before real tester credentials or production use.
 
 Both portable and Android-targeted packs have launched in headless Linux smoke tests, and an Android host APK was exported and signature-checked. Wider QA features such as build requests, crash reports, performance monitoring and feedback are not implemented. This project does not claim full production fidelity or unlimited capabilities.

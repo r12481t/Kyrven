@@ -93,14 +93,18 @@ jobs:
           unzip -q /tmp/templates.zip -d /tmp/templates
           mkdir -p "$HOME/.local/share/godot/export_templates/4.4.1.stable" "$HOME/.config/godot" "$RUNNER_TEMP/tester"
           cp -a /tmp/templates/templates/. "$HOME/.local/share/godot/export_templates/4.4.1.stable/"
+          # A fresh key per CI run: unlike the game's public debug key it is
+          # not shared, but these prototypes cannot update each other in place.
+          host_password="$(openssl rand -hex 24)"
+          keytool -genkeypair -keystore "$RUNNER_TEMP/host-test.p12" -storetype PKCS12 -storepass "$host_password" -keypass "$host_password" -alias kyrventester -keyalg RSA -keysize 2048 -validity 30 -dname "CN=Kyrven Experimental Test Host" >/dev/null 2>&1
           cat > "$HOME/.config/godot/editor_settings-4.4.tres" <<SETTINGS
           [gd_resource type="EditorSettings" format=3]
           [resource]
           export/android/java_sdk_path = "$JAVA_HOME"
           export/android/android_sdk_path = "$ANDROID_HOME"
-          export/android/debug_keystore = "$GITHUB_WORKSPACE/.github/test-signing/public-debug.p12"
-          export/android/debug_keystore_user = "androiddebugkey"
-          export/android/debug_keystore_pass = "android"
+          export/android/debug_keystore = "$RUNNER_TEMP/host-test.p12"
+          export/android/debug_keystore_user = "kyrventester"
+          export/android/debug_keystore_pass = "$host_password"
           SETTINGS
       - name: Export Android host and pack
         run: |

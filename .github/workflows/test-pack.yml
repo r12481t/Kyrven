@@ -4,6 +4,7 @@ on:
   push:
 permissions:
   contents: read
+  actions: read
 jobs:
   pack:
     if: github.actor == github.repository_owner
@@ -37,6 +38,19 @@ jobs:
           printf '%s\n%s\n' "$GITHUB_REF_NAME" "$GITHUB_SHA" > "$RUNNER_TEMP/revision.txt"
       - name: Test GitHub build filtering
         run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path tester --script res://test_github_client.gd
+      - name: Integration test private artifact download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set +e
+          timeout 90s /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path tester --script res://test_github_download.gd > /tmp/download.log 2>&1
+          result=$?
+          cat /tmp/download.log
+          if [ "$result" -ne 0 ]; then
+            echo "::error::Private artifact integration test exited $result"
+            tail -20 /tmp/download.log | while IFS= read -r line; do echo "::error::$line"; done
+            exit "$result"
+          fi
       - name: Test host launching pack
         run: |
           set +e

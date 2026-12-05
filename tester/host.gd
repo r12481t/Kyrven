@@ -556,6 +556,7 @@ func _run_backup(metadata: Dictionary) -> void:
 	recovery_status.text = "Encrypting and updating your recovery file… Keep the app open."
 	_update_actions()
 	var native := recovery_native
+	var generation: int = github._generation
 	var thread := Thread.new()
 	_recovery_thread = thread
 	var task := func():
@@ -573,6 +574,11 @@ func _run_backup(metadata: Dictionary) -> void:
 	var success: bool = thread.wait_to_finish()
 	_recovery_thread = null
 	recovery_busy = false
+	if generation != github._generation or not signed_in:
+		recovery_dirty = false
+		recovery_status.text = "Session changed during backup; the recovery file may no longer be valid."
+		_update_actions()
+		return
 	if _backup_again:
 		_schedule_backup()
 		return

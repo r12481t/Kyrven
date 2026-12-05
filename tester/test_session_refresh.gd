@@ -9,6 +9,17 @@ class FakeClient extends Client:
 		calls += 1
 		return reply
 
+class DelayedClient extends Client:
+	signal respond
+	var calls := 0
+	func _request(_url: String, _method: HTTPClient.Method, _body := "", _authenticated := false) -> Dictionary:
+		calls += 1
+		await respond
+		return {"ok": true, "status": 200, "data": {"access_token": "new-access", "refresh_token": "new-refresh", "expires_in": 3600}}
+
+func _attempt(client: Node, output: Dictionary, name: String) -> void:
+	output[name] = await client._ensure_access()
+
 func _initialize() -> void:
 	call_deferred("_run")
 
@@ -41,6 +52,34 @@ func _run() -> void:
 	client.sign_out()
 	if not client.access_token.is_empty() or not client._refresh_token.is_empty() or not client._client_id.is_empty():
 		printerr("FAIL: sign-out left session credentials in the client")
+		quit(1)
+		return
+	var concurrent = DelayedClient.new()
+	root.add_child(concurrent)
+	concurrent.access_token = "test-access"
+	concurrent._refresh_token = "test-refresh"
+	concurrent._client_id = "test-client"
+	concurrent._expires_at = 1
+	var output := {}
+	_attempt(concurrent, output, "first")
+	_attempt(concurrent, output, "second")
+	if concurrent.calls != 1:
+		printerr("FAIL: concurrent requests must share a refresh")
+		quit(1)
+		return
+	concurrent.respond.emit()
+	await process_frame
+	if not output.get("first", false) or not output.get("second", false) or concurrent.calls != 1:
+		printerr("FAIL: shared refresh did not resume all waiters")
+		quit(1)
+		return
+	concurrent._expires_at = 1
+	_attempt(concurrent, output, "cancelled")
+	concurrent.sign_out()
+	concurrent.respond.emit()
+	await process_frame
+	if output.get("cancelled", true) or not concurrent.access_token.is_empty() or not concurrent._refresh_token.is_empty():
+		printerr("FAIL: sign-out must not be undone by a pending refresh")
 		quit(1)
 		return
 	print("In-memory session refresh tests passed")

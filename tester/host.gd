@@ -39,13 +39,19 @@ func _ready() -> void:
 	add_child(github)
 	github.message.connect(func(text: String): status.text = text)
 	github.device_code_ready.connect(func(code: String): code_label.text = "Device code: " + code)
+	github.authorized.connect(func(): code_label.text = "")
 	github.builds_ready.connect(_show_builds)
 	client_id_input = LineEdit.new()
 	client_id_input.placeholder_text = "GitHub App client ID (not a token)"
 	layout.add_child(client_id_input)
 	var sign_in := Button.new()
 	sign_in.text = "Sign in with GitHub"
-	sign_in.pressed.connect(func(): github.start_sign_in(client_id_input.text))
+	sign_in.pressed.connect(func():
+		code_label.text = ""
+		build_list.clear()
+		approved_builds.clear()
+		github.start_sign_in(client_id_input.text)
+	)
 	layout.add_child(sign_in)
 	code_label = Label.new()
 	code_label.add_theme_font_size_override("font_size", 28)
@@ -71,6 +77,7 @@ func _ready() -> void:
 	logout.pressed.connect(func():
 		github.sign_out()
 		build_list.clear()
+		approved_builds.clear()
 		code_label.text = ""
 		status.text = "Signed out."
 	)

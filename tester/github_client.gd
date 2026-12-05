@@ -19,6 +19,7 @@ var _client_id := ""
 var _expires_at := 0
 var _refreshing := false
 var _generation := 0
+var _refresh_issue := ""
 # The host may inject an authenticated, encrypted store implementing
 # read_session(), write_session(Dictionary) -> bool, and clear_session().
 # No plain-file fallback is permitted.
@@ -35,6 +36,7 @@ func sign_out(forget_saved := false) -> bool:
 	_client_id = ""
 	_expires_at = 0
 	_expires_unix = 0
+	_refresh_issue = ""
 	return forgotten
 
 func _request(url: String, method: HTTPClient.Method, body := "", authenticated := false) -> Dictionary:
@@ -218,6 +220,7 @@ func _ensure_access() -> bool:
 		access_token = ""
 		return false
 	_refreshing = true
+	_refresh_issue = ""
 	var payload := "client_id=" + _client_id.uri_encode() + "&grant_type=refresh_token&refresh_token=" + _refresh_token.uri_encode()
 	var result: Dictionary = await _request(LOGIN + "/oauth/access_token", HTTPClient.METHOD_POST, payload)
 	var success := false
@@ -234,12 +237,18 @@ func _ensure_access() -> bool:
 				success = true
 				session_rotated.emit()
 		if not success:
-			# A failed rotation can have consumed the old refresh token. Do not
-			# silently retry it or assume it remains valid.
-			access_token = ""
-			_refresh_token = ""
-			if session_store != null:
-				session_store.clear_session()
+			# Failures before any connection/request was made cannot have consumed
+			# the refresh token. Preserve the session for an offline retry. A
+			# timeout or other ambiguous failure can have rotated it remotely.
+			var network_result := int(result.get("network_result", -1))
+			if not result.ok and network_result in [HTTPRequest.RESULT_CANT_RESOLVE, HTTPRequest.RESULT_CANT_CONNECT, HTTPRequest.RESULT_TLS_HANDSHAKE_ERROR, HTTPRequest.RESULT_REQUEST_FAILED]:
+				_refresh_issue = "offline"
+			else:
+				_refresh_issue = "invalid"
+				access_token = ""
+				_refresh_token = ""
+				if session_store != null:
+					session_store.clear_session()
 	_refreshing = false
 	refresh_completed.emit()
 	return success
@@ -261,11 +270,18 @@ func restore_recovery(record: Dictionary) -> bool:
 	refresh_builds()
 	return true
 
+func _report_access_failure(generation: int) -> void:
+	if generation != _generation:
+		return
+	if _refresh_issue == "offline":
+		message.emit("Cannot reach GitHub. Your saved login is kept; reconnect and retry.")
+	else:
+		session_expired.emit()
+
 func refresh_builds() -> void:
 	var generation := _generation
 	if not await _ensure_access():
-		if generation == _generation:
-			session_expired.emit()
+		_report_access_failure(generation)
 		return
 	if generation != _generation:
 		return
@@ -320,8 +336,7 @@ func _download_artifact(build: Dictionary, launcher: bool) -> String:
 	var artifact_prefix := "kyrven-host-update-" if launcher else "kyrven-android-pack-"
 	var generation := _generation
 	if not await _ensure_access():
-		if generation == _generation:
-			session_expired.emit()
+		_report_access_failure(generation)
 		return ""
 	if generation != _generation:
 		return ""

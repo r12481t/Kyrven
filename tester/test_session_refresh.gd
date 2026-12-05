@@ -140,6 +140,11 @@ func _run() -> void:
 	store.fail_write = false
 	saved._save_session()
 	saved._expires_at = 1
+	saved.reply = {"ok": false, "network_result": HTTPRequest.RESULT_CANT_RESOLVE}
+	if await saved._ensure_access() or store.record.is_empty() or saved._refresh_issue != "offline" or saved._refresh_token.is_empty():
+		printerr("FAIL: offline refresh must preserve saved session for retry")
+		quit(1)
+		return
 	saved.reply = {"ok": false}
 	if await saved._ensure_access() or not store.record.is_empty():
 		printerr("FAIL: ambiguous refresh must discard saved stale credentials")

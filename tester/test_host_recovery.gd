@@ -5,6 +5,7 @@ const Store = preload("res://android_session_store.gd")
 class FakeNative extends RefCounted:
 	var local := ""
 	var external := ""
+	var fail_write := false
 	func saveSession(value: String) -> bool:
 		local = value
 		return true
@@ -14,6 +15,8 @@ class FakeNative extends RefCounted:
 		local = ""
 		return true
 	func writeRecovery(_uri: String, value: String) -> bool:
+		if fail_write:
+			return false
 		external = value
 		return true
 	func readRecovery(_uri: String) -> String:
@@ -64,6 +67,23 @@ func _run() -> void:
 		quit(1)
 		return
 	var first := native.external
+	native.fail_write = true
+	host._schedule_backup()
+	while host.recovery_busy:
+		await create_timer(0.1).timeout
+	if not host.recovery_dirty or not host.launch_button.disabled or native.external != first:
+		printerr("FAIL: failed provider update must block launch and warn")
+		quit(1)
+		return
+	native.fail_write = false
+	host._schedule_backup()
+	while host.recovery_busy:
+		await create_timer(0.1).timeout
+	if host.recovery_dirty or native.external == first:
+		printerr("FAIL: retry recovery update")
+		quit(1)
+		return
+	first = native.external
 	host._sign_out()
 	if not native.local.is_empty():
 		printerr("FAIL: sign out must remove local session")

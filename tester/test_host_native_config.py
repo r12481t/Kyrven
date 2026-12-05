@@ -17,6 +17,7 @@ class TemplateConfigurationTest(unittest.TestCase):
             self.assertEqual(manifest.read_text().count('org.godotengine.plugin.v2.KyrvenSecureSession'), 1)
             self.assertEqual(manifest.read_text().count('android.permission.REQUEST_INSTALL_PACKAGES'), 1)
             self.assertEqual(manifest.read_text().count('${applicationId}.kyrven-updates'), 1)
+            self.assertIn('SecureSessionPlugin$UpdateProvider', manifest.read_text())
             self.assertIn('launcher-updates/', (root / 'res/xml/kyrven_update_paths.xml').read_text())
             self.assertEqual((root / 'src/org/kyrven/testhost/SecureSessionPlugin.java').read_text(), 'fixture')
 

@@ -25,7 +25,7 @@ def configure(build: Path, source: Path) -> None:
         text = text.replace(needle, '    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />\n' + needle, 1)
         manifest.write_text(text, encoding='utf-8')
     if '${applicationId}.kyrven-updates' not in text:
-        provider = ('        <provider android:name="androidx.core.content.FileProvider" '
+        provider = ('        <provider android:name="org.kyrven.testhost.SecureSessionPlugin$UpdateProvider" '
                     'android:authorities="${applicationId}.kyrven-updates" android:exported="false" '
                     'android:grantUriPermissions="true">\n'
                     '            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" '

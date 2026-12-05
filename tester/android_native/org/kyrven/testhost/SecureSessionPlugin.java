@@ -45,6 +45,10 @@ public final class SecureSessionPlugin extends GodotPlugin {
     private static final int CREATE_RECOVERY = 26131;
     private static final int OPEN_RECOVERY = 26132;
 
+    // Godot already uses FileProvider; a distinct subclass avoids manifest
+    // merger conflicts with its provider and keeps our shared path restricted.
+    public static final class UpdateProvider extends FileProvider { }
+
     public SecureSessionPlugin(Godot godot) { super(godot); }
     @Override public String getPluginName() { return "KyrvenSecureSession"; }
 

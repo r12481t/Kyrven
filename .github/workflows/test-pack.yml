@@ -196,7 +196,8 @@ jobs:
           cat /tmp/android-host.log
           if [ "$result" -ne 0 ]; then
             echo "::error::Android host export/smoke test exited $result"
-            echo "::error::HOST_LOG_B64=$(tail -100 /tmp/android-host.log | base64 -w0)"
+            echo "::error::HOST_LOG_B64=$(grep -A20 -E 'Manifest FAILED|FAILURE: Build failed|error: ' /tmp/android-host.log | head -45 | base64 -w0)"
+            echo "::error::HOST_TAIL_B64=$(tail -15 /tmp/android-host.log | base64 -w0)"
             exit "$result"
           fi
       - uses: actions/upload-artifact@v4

@@ -1,6 +1,7 @@
 extends SceneTree
 
 const Client = preload("res://github_client.gd")
+const AndroidStore = preload("res://android_session_store.gd")
 
 class FakeClient extends Client:
 	var calls := 0
@@ -8,6 +9,17 @@ class FakeClient extends Client:
 	func _request(_url: String, _method: HTTPClient.Method, _body := "", _authenticated := false) -> Dictionary:
 		calls += 1
 		return reply
+
+class FakeNative extends RefCounted:
+	var data := ""
+	func saveSession(value: String) -> bool:
+		data = value
+		return true
+	func readSession() -> String:
+		return data
+	func clearSession() -> bool:
+		data = ""
+		return true
 
 class FakeStore extends RefCounted:
 	var record := {}
@@ -65,6 +77,17 @@ func _run() -> void:
 	client.sign_out()
 	if not client.access_token.is_empty() or not client._refresh_token.is_empty() or not client._client_id.is_empty():
 		printerr("FAIL: sign-out left session credentials in the client")
+		quit(1)
+		return
+	var native := FakeNative.new()
+	var adapter := AndroidStore.new(native)
+	if not adapter.write_session({"version": 1}) or adapter.read_session().get("version") != 1 or not adapter.clear_session() or not adapter.read_session().is_empty():
+		printerr("FAIL: native storage adapter")
+		quit(1)
+		return
+	native.data = "not valid json"
+	if not adapter.read_session().is_empty():
+		printerr("FAIL: native storage must reject malformed records")
 		quit(1)
 		return
 	var store := FakeStore.new()

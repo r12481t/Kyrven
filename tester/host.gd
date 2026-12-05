@@ -27,6 +27,7 @@ var columns: GridContainer
 var approved_builds: Array = []
 var downloading := false
 var signed_in := false
+var persistence_failed := false
 var settings_path := "user://test_host_settings.cfg"
 
 func _ready() -> void:
@@ -138,7 +139,7 @@ func _ready() -> void:
 	signout_button.visible = false
 	signout_button.pressed.connect(_sign_out)
 	account_content.add_child(signout_button)
-	account_content.add_child(_label("The client ID stays on this device. Sign-in is not saved after restart.", 15, MUTED, true))
+	account_content.add_child(_label("Sign-in is saved only when secure device storage is available.", 15, MUTED, true))
 
 	var builds_card := _card()
 	columns.add_child(builds_card)
@@ -176,6 +177,8 @@ func _ready() -> void:
 
 	github = load("res://github_client.gd").new()
 	add_child(github)
+	if Engine.has_singleton("KyrvenSecureSession"):
+		github.session_store = load("res://android_session_store.gd").new(Engine.get_singleton("KyrvenSecureSession"))
 	github.message.connect(func(text: String): status.text = text)
 	github.device_code_ready.connect(func(code: String):
 		code_label.text = code
@@ -191,10 +194,14 @@ func _ready() -> void:
 		client_id_input.visible = false
 		client_id_label.visible = false
 		account_title.text = "GitHub connected"
-		account_hint.text = "Your session is ready. Choose a build to launch."
+		account_hint.text = "Could not save login securely; it may not survive restart." if persistence_failed else "Your session is ready. Choose a build to launch."
 		_update_actions()
 	)
 	github.builds_ready.connect(_show_builds)
+	github.persistence_error.connect(func():
+		persistence_failed = true
+		account_hint.text = "Could not save login securely. This session may not survive restart."
+	)
 	github.session_expired.connect(func():
 		_sign_out()
 		status.text = "Sign-in expired or could not be refreshed. Sign in again."
@@ -202,6 +209,10 @@ func _ready() -> void:
 	resized.connect(_update_columns)
 	_update_columns()
 	_update_actions()
+	if github.restore_saved_session():
+		github.authorized.emit()
+		status.text = "Restoring saved session and checking builds…"
+		github.refresh_builds()
 
 func _update_columns() -> void:
 	if is_instance_valid(columns):
@@ -277,6 +288,7 @@ func _load_client_id() -> void:
 		client_id_input.text = value
 
 func _start_sign_in() -> void:
+	persistence_failed = false
 	signed_in = false
 	code_label.text = ""
 	code_area.visible = false
@@ -292,7 +304,7 @@ func _start_sign_in() -> void:
 	github.start_sign_in(client_id_input.text)
 
 func _sign_out() -> void:
-	github.sign_out()
+	github.sign_out(true)
 	signed_in = false
 	build_list.clear()
 	approved_builds.clear()

@@ -18,11 +18,13 @@ saved and verified your own backup.
 2. Open [the repository Actions secrets page](https://github.com/r12481t/Kyrven/settings/secrets/actions), then tap **New repository secret**. Set the name to `KYRVEN_HOST_KEYSTORE_PASSWORD`
    and the value to your new password. Save the same password in your password
    manager. It is never sent to this chat.
-3. Open [the signing trigger on the working branch](https://github.com/r12481t/Kyrven/blob/arena/637bd429-kyrven/tester/SIGNING_TRIGGER.txt) and use the pencil/edit button. Replace `NOT ARMED` with exactly `GENERATE ONCE`
-   and commit the change **to that same branch**. This owner push starts the
-   **Phone signing-key setup** workflow. Do not re-run it or create another key.
-   The main host build may fail temporarily because only one of the two secrets
-   has been supplied; that's expected until step 5 is complete.
+3. Tell the assistant **"password saved"**, without sharing the password. The
+   assistant can arm the signing trigger and push the change to the working
+   branch, starting **Phone signing-key setup**. Alternatively, edit [the trigger
+   on the working branch](https://github.com/r12481t/Kyrven/blob/arena/637bd429-kyrven/tester/SIGNING_TRIGGER.txt), replace `NOT ARMED` with exactly
+   `GENERATE ONCE`, and commit to that same branch. Do not re-run the workflow or
+   create another key. The main host build may fail temporarily because only one
+   of the two secrets has been supplied; that's expected until step 5 is complete.
 4. Open [Actions](https://github.com/r12481t/Kyrven/actions), choose **Phone signing-key setup**, select the run created by your edit, and wait for it to succeed. Download `kyrven-private-signing-backup`
    from the run's artifacts. Android's Files app can unzip it. Save
    `kyrven-host.p12` in a private, independently backed-up location; keep it

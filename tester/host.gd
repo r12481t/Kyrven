@@ -36,6 +36,11 @@ var import_recovery_button: Button
 var retry_recovery_button: Button
 var recovery_native: Object
 var recovery_busy := false
+var launcher_busy := false
+var launcher_checked := false
+var launcher_update_path := ""
+var launcher_status: Label
+var launcher_install_button: Button
 var recovery_dirty := false
 var _backup_again := false
 var _recovery_thread: Thread
@@ -173,12 +178,21 @@ func _ready() -> void:
 	launch_button.pressed.connect(_download_selected)
 	builds_content.add_child(launch_button)
 	refresh_button = _button("REFRESH BUILDS")
-	refresh_button.pressed.connect(func(): github.refresh_builds())
+	refresh_button.pressed.connect(func():
+		launcher_checked = false
+		github.refresh_builds()
+	)
 	builds_content.add_child(refresh_button)
 	var local_button := _button("OPEN A LOCAL TEST PACK")
 	local_button.pressed.connect(_open_picker)
 	builds_content.add_child(local_button)
 	builds_content.add_child(_label("Only run builds you trust. Restart the host to switch builds.", 15, MUTED, true))
+	launcher_status = _label("Launcher updates are checked when connected.", 15, MUTED, true)
+	builds_content.add_child(launcher_status)
+	launcher_install_button = _button("INSTALL LAUNCHER UPDATE")
+	launcher_install_button.pressed.connect(_install_launcher_update)
+	launcher_install_button.visible = false
+	builds_content.add_child(launcher_install_button)
 
 	var recovery_card := _card()
 	columns.add_child(recovery_card)
@@ -336,6 +350,7 @@ func _load_client_id() -> void:
 
 func _start_sign_in() -> void:
 	persistence_failed = false
+	launcher_checked = false
 	signed_in = false
 	code_label.text = ""
 	code_area.visible = false
@@ -354,6 +369,9 @@ func _sign_out() -> void:
 	var forgotten: bool = github.sign_out(true)
 	recovery_dirty = false
 	_backup_again = false
+	launcher_checked = false
+	launcher_update_path = ""
+	launcher_install_button.visible = false
 	recovery_phrase.clear()
 	recovery_confirm.clear()
 	signed_in = false
@@ -373,19 +391,20 @@ func _sign_out() -> void:
 func _update_actions() -> void:
 	if not is_instance_valid(launch_button) or not is_instance_valid(refresh_button):
 		return
-	refresh_button.disabled = not signed_in or downloading or recovery_busy
-	launch_button.disabled = not signed_in or downloading or recovery_busy or recovery_dirty or build_list.get_selected_items().is_empty()
-	create_recovery_button.disabled = not signed_in or recovery_native == null or downloading or recovery_busy
-	import_recovery_button.disabled = signed_in or recovery_native == null or downloading or recovery_busy
+	refresh_button.disabled = not signed_in or downloading or recovery_busy or launcher_busy
+	launch_button.disabled = not signed_in or downloading or recovery_busy or recovery_dirty or launcher_busy or build_list.get_selected_items().is_empty()
+	create_recovery_button.disabled = not signed_in or recovery_native == null or downloading or recovery_busy or launcher_busy
+	import_recovery_button.disabled = signed_in or recovery_native == null or downloading or recovery_busy or launcher_busy
 	retry_recovery_button.disabled = not signed_in or not recovery_dirty or recovery_busy
-	signout_button.disabled = recovery_busy
+	signout_button.disabled = recovery_busy or launcher_busy
+	launcher_install_button.disabled = launcher_busy or recovery_busy or recovery_dirty or launcher_update_path.is_empty()
 
 func _open_picker() -> void:
 	picker.popup_centered_ratio(0.85)
 
 func _launch_pack(path: String) -> void:
-	if recovery_busy or recovery_dirty:
-		status.text = "Update your recovery file before launching."
+	if recovery_busy or recovery_dirty or launcher_busy:
+		status.text = "Finish the current update before launching."
 		return
 	if pack_loaded:
 		status.text = "Restart the host before loading a different pack."
@@ -414,9 +433,10 @@ func _show_builds(builds: Array) -> void:
 	if not builds.is_empty():
 		build_list.select(0)
 	_update_actions()
+	_maybe_check_launcher_update()
 
 func _download_selected() -> void:
-	if downloading or pack_loaded or not signed_in:
+	if downloading or launcher_busy or recovery_busy or recovery_dirty or pack_loaded or not signed_in:
 		return
 	var selected := build_list.get_selected_items()
 	if selected.is_empty() or selected[0] >= approved_builds.size():
@@ -548,4 +568,78 @@ func _run_backup(metadata: Dictionary) -> void:
 		return
 	recovery_dirty = not success
 	recovery_status.text = "Recovery file updated. Keep it and your phrase safe." if success else "Recovery update failed. The file may be unusable or out of date; tap retry or choose another location."
+	_update_actions()
+	if success:
+		if not launcher_update_path.is_empty():
+			_install_launcher_update()
+		else:
+			_maybe_check_launcher_update()
+
+static func _newer_launcher_build(builds: Array, installed: int) -> Dictionary:
+	if installed <= 0:
+		return {}
+	var newest: Dictionary = {}
+	for build in builds:
+		var number := int(build.get("run_number", 0))
+		if number > 0 and number < 2100000000 and number + 1 > installed and (newest.is_empty() or number > int(newest.run_number)):
+			newest = build
+	return newest
+
+func _maybe_check_launcher_update() -> void:
+	if launcher_checked or launcher_busy or recovery_busy or recovery_dirty or not signed_in or recovery_native == null:
+		return
+	var installed: int = int(recovery_native.installedVersion())
+	var candidate := _newer_launcher_build(approved_builds, installed)
+	if candidate.is_empty():
+		launcher_checked = true
+		launcher_status.text = "Launcher is up to date." if installed > 0 else "Unable to check the installed launcher version."
+		return
+	launcher_checked = true
+	launcher_busy = true
+	launcher_status.text = "Checking for a launcher update…"
+	_update_actions()
+	var path: String = await github.download_launcher_update(candidate)
+	launcher_busy = false
+	if not signed_in:
+		_update_actions()
+		return
+	if path.is_empty():
+		launcher_status.text = "No compatible launcher update available. Game builds remain available."
+		_update_actions()
+		return
+	launcher_update_path = path
+	launcher_install_button.visible = true
+	launcher_status.text = "A launcher update is ready. Android will ask you to approve installation."
+	_update_actions()
+	_install_launcher_update()
+
+func _install_launcher_update() -> void:
+	if launcher_update_path.is_empty() or recovery_busy or recovery_dirty or launcher_busy:
+		return
+	launcher_busy = true
+	_update_actions()
+	launcher_status.text = "Checking launcher signature and opening Android installer…"
+	var native := recovery_native
+	var path := ProjectSettings.globalize_path(launcher_update_path)
+	var thread := Thread.new()
+	if thread.start(func(): return native.installLauncherUpdate(path)) != OK:
+		launcher_busy = false
+		launcher_status.text = "Could not start the installer. Try again."
+		_update_actions()
+		return
+	while thread.is_alive():
+		await get_tree().create_timer(0.15).timeout
+	var result: String = thread.wait_to_finish()
+	launcher_busy = false
+	match result:
+		"installer_opened":
+			launcher_status.text = "Approve the update in Android's installer. Your app data is retained by an in-place update."
+		"permission_required":
+			launcher_status.text = "Allow installs from this app in Android settings, return here, then tap Install launcher update."
+		"wrong_signer":
+			launcher_status.text = "This update has a different signing key. It cannot be installed over this launcher."
+		"not_newer":
+			launcher_status.text = "The downloaded launcher is not newer than the installed version."
+		_:
+			launcher_status.text = "Android could not open the launcher update. Try again."
 	_update_actions()

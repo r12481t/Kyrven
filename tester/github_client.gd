@@ -298,7 +298,7 @@ static func approved_builds(data: Dictionary) -> Array:
 		sha_pattern.compile("^[0-9a-f]{40}$")
 		if branch.is_empty() or sha_pattern.search(sha) == null or id <= 0:
 			continue
-		builds.append({"branch": branch, "sha": sha, "id": id, "created_at": str(run.get("created_at", ""))})
+		builds.append({"branch": branch, "sha": sha, "id": id, "run_number": int(run.get("run_number", 0)), "created_at": str(run.get("created_at", ""))})
 	builds.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		if a.created_at == b.created_at:
 			return a.id > b.id
@@ -310,6 +310,14 @@ static func approved_builds(data: Dictionary) -> Array:
 # the signed storage URL. Each session only accepts owner-triggered runs from
 # approved_builds; the pack itself still executes arbitrary trusted code.
 func download_build(build: Dictionary) -> String:
+	return await _download_artifact(build, false)
+
+func download_launcher_update(build: Dictionary) -> String:
+	return await _download_artifact(build, true)
+
+func _download_artifact(build: Dictionary, launcher: bool) -> String:
+	var main_file := "kyrven-test-host-arm64.apk" if launcher else "kyrven-android-test.pck"
+	var artifact_prefix := "kyrven-host-update-" if launcher else "kyrven-android-pack-"
 	var generation := _generation
 	if not await _ensure_access():
 		if generation == _generation:
@@ -322,7 +330,7 @@ func download_build(build: Dictionary) -> String:
 	if run_id <= 0 or not _valid_sha(sha):
 		message.emit("Invalid build selection.")
 		return ""
-	message.emit("Finding the Android build artifact…")
+	message.emit("Finding the launcher update…" if launcher else "Finding the Android build artifact…")
 	var result: Dictionary = await _request(API + REPOSITORY + "/actions/runs/%d/artifacts?per_page=100" % run_id, HTTPClient.METHOD_GET, "", true)
 	if generation != _generation:
 		return ""
@@ -331,11 +339,11 @@ func download_build(build: Dictionary) -> String:
 		return ""
 	var artifact_id := 0
 	for artifact in result.data.artifacts:
-		if artifact is Dictionary and artifact.get("name") == "kyrven-android-pack-" + sha and not artifact.get("expired", true):
+		if artifact is Dictionary and artifact.get("name") == artifact_prefix + sha and not artifact.get("expired", true):
 			artifact_id = int(artifact.get("id", 0))
 			break
 	if artifact_id <= 0:
-		message.emit("No Android pack is available for that build (it may have expired).")
+		message.emit("No stable-signed launcher update is available for that build." if launcher else "No Android pack is available for that build (it may have expired).")
 		return ""
 	var redirect: Dictionary = await _raw_request(API + REPOSITORY + "/actions/artifacts/%d/zip" % artifact_id, true)
 	if generation != _generation:
@@ -350,7 +358,7 @@ func download_build(build: Dictionary) -> String:
 	if not _safe_storage_url(location):
 		message.emit("GitHub returned an untrusted download address.")
 		return ""
-	message.emit("Downloading the selected build…")
+	message.emit("Downloading launcher update…" if launcher else "Downloading the selected build…")
 	var download: Dictionary = await _raw_request(location, false)
 	if generation != _generation:
 		return ""
@@ -358,10 +366,10 @@ func download_build(build: Dictionary) -> String:
 		message.emit("Could not download the build.")
 		return ""
 	var bytes: PackedByteArray = download.body
-	if not _safe_archive(bytes):
+	if not _safe_archive(bytes, main_file):
 		message.emit("Build archive failed safety checks.")
 		return ""
-	var zip_path := "user://kyrven-download.zip"
+	var zip_path := "user://kyrven-host-download.zip" if launcher else "user://kyrven-download.zip"
 	var file := FileAccess.open(zip_path, FileAccess.WRITE)
 	if file == null:
 		message.emit("Could not save the download.")
@@ -374,20 +382,20 @@ func download_build(build: Dictionary) -> String:
 		message.emit("Could not open the build archive.")
 		return ""
 	var files := reader.get_files()
-	if files.size() != 3 or not files.has("kyrven-android-test.pck") or not files.has("SHA256SUMS.txt") or not files.has("revision.txt"):
+	if files.size() != 3 or not files.has(main_file) or not files.has("SHA256SUMS.txt") or not files.has("revision.txt"):
 		reader.close()
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(zip_path))
 		message.emit("Unexpected build archive contents.")
 		return ""
 	var revision := reader.read_file("revision.txt").get_string_from_utf8().split("\n")
 	var sums := reader.read_file("SHA256SUMS.txt").get_string_from_utf8().strip_edges()
-	var pack := reader.read_file("kyrven-android-test.pck")
+	var pack := reader.read_file(main_file)
 	reader.close()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(zip_path))
 	if revision.size() < 2 or revision[1] != sha or pack.is_empty():
 		message.emit("Build revision did not match the selected commit.")
 		return ""
-	var pack_path := "user://kyrven-downloaded.pck"
+	var pack_path := "user://kyrven-host-update.apk" if launcher else "user://kyrven-downloaded.pck"
 	file = FileAccess.open(pack_path, FileAccess.WRITE)
 	if file == null:
 		message.emit("Could not save the test pack.")
@@ -395,11 +403,11 @@ func download_build(build: Dictionary) -> String:
 	file.store_buffer(pack)
 	file.close()
 	var expected := sums.split(" ", false)
-	if expected.size() != 2 or expected[1] != "kyrven-android-test.pck" or FileAccess.get_sha256(pack_path) != expected[0]:
+	if expected.size() != 2 or expected[1] != main_file or FileAccess.get_sha256(pack_path) != expected[0]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(pack_path))
 		message.emit("The downloaded pack failed its checksum.")
 		return ""
-	message.emit("Build verified. Launching…")
+	message.emit("Launcher update downloaded and verified." if launcher else "Build verified. Launching…")
 	return pack_path
 
 func _raw_request(url: String, authenticated: bool) -> Dictionary:
@@ -441,7 +449,9 @@ static func _safe_storage_url(url: String) -> bool:
 
 # Reject ZIP64, unexpected paths, duplicate files and large uncompressed data
 # before ZIPReader allocates it. This is not a sandbox for malicious game code.
-static func _safe_archive(bytes: PackedByteArray) -> bool:
+static func _safe_archive(bytes: PackedByteArray, main_file := "kyrven-android-test.pck") -> bool:
+	if main_file not in ["kyrven-android-test.pck", "kyrven-test-host-arm64.apk"]:
+		return false
 	if bytes.size() < 22 or bytes.size() > 67108864:
 		return false
 	var eocd := -1
@@ -470,11 +480,11 @@ static func _safe_archive(bytes: PackedByteArray) -> bool:
 		if end > eocd or uncompressed == 0xffffffff:
 			return false
 		var name := bytes.slice(offset + 46, offset + 46 + name_size).get_string_from_utf8()
-		if name not in ["kyrven-android-test.pck", "SHA256SUMS.txt", "revision.txt"] or seen.has(name):
+		if name not in [main_file, "SHA256SUMS.txt", "revision.txt"] or seen.has(name):
 			return false
 		seen[name] = true
 		total += uncompressed
-		if total > 100 * 1024 * 1024 or (name != "kyrven-android-test.pck" and uncompressed > 4096):
+		if total > 100 * 1024 * 1024 or (name != main_file and uncompressed > 4096):
 			return false
 		offset = end
 	return offset == eocd

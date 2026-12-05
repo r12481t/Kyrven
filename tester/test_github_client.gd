@@ -43,8 +43,22 @@ func _initialize() -> void:
 	zip.close()
 	var bytes := FileAccess.get_file_as_bytes(path)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
-	if not Client._safe_archive(bytes) or Client._safe_archive(PackedByteArray([1, 2, 3])):
+	if not Client._safe_archive(bytes) or Client._safe_archive(bytes, "kyrven-test-host-arm64.apk") or Client._safe_archive(PackedByteArray([1, 2, 3])):
 		printerr("FAIL: archive validation")
+		quit(1)
+		return
+	if zip.open(path) != OK:
+		quit(1)
+		return
+	for name in ["kyrven-test-host-arm64.apk", "SHA256SUMS.txt", "revision.txt"]:
+		zip.start_file(name)
+		zip.write_file("sample".to_utf8_buffer())
+		zip.close_file()
+	zip.close()
+	bytes = FileAccess.get_file_as_bytes(path)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	if not Client._safe_archive(bytes, "kyrven-test-host-arm64.apk") or Client._safe_archive(bytes):
+		printerr("FAIL: launcher update archive validation")
 		quit(1)
 		return
 	print("GitHub build filtering and archive checks passed")

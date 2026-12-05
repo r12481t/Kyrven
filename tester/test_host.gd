@@ -5,6 +5,11 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var host = load("res://host.tscn").instantiate()
+	var candidate: Dictionary = host._newer_launcher_build([{"run_number": 3}, {"run_number": 8}, {"run_number": 4}], 5)
+	if candidate.get("run_number") != 8 or not host._newer_launcher_build([{"run_number": 3}], 4).is_empty() or not host._newer_launcher_build([{"run_number": 2100000000}], 1).is_empty():
+		printerr("FAIL: launcher version selection")
+		quit(1)
+		return
 	host.settings_path = "user://test-host-ci.cfg"
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(host.settings_path))
 	root.add_child(host)

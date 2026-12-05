@@ -140,7 +140,9 @@ jobs:
           aar=$(find "$RUNNER_TEMP/android-source" -type f -path '*/libs/debug/*.aar' | head -n 1)
           test -n "$aar"
           unzip -p "$aar" classes.jar > "$RUNNER_TEMP/godot-java/classes.jar"
-          javac -source 17 -target 17 -cp "$ANDROID_HOME/platforms/android-34/android.jar:$RUNNER_TEMP/godot-java/classes.jar" -d "$RUNNER_TEMP/native-classes" tester/android_native/org/kyrven/testhost/SecureSessionPlugin.java
+          wget -q https://dl.google.com/dl/android/maven2/androidx/core/core/1.12.0/core-1.12.0.aar -O "$RUNNER_TEMP/androidx-core.aar"
+          unzip -p "$RUNNER_TEMP/androidx-core.aar" classes.jar > "$RUNNER_TEMP/godot-java/androidx-core.jar"
+          javac -source 17 -target 17 -cp "$ANDROID_HOME/platforms/android-34/android.jar:$RUNNER_TEMP/godot-java/classes.jar:$RUNNER_TEMP/godot-java/androidx-core.jar" -d "$RUNNER_TEMP/native-classes" tester/android_native/org/kyrven/testhost/SecureSessionPlugin.java
       - name: Prepare Android host update version and native bridge
         run: |
           python3 tester/test_host_native_config.py
@@ -189,4 +191,22 @@ jobs:
         with:
           name: kyrven-android-pack-${{ github.sha }}
           path: ${{ runner.temp }}/android-pack/
+          retention-days: 14
+
+      - name: Prepare stable launcher update
+        id: launcher_update
+        run: |
+          if grep -q '^Repository-provided stable' "$RUNNER_TEMP/tester/signing-mode.txt"; then
+            mkdir -p "$RUNNER_TEMP/launcher-update"
+            cp "$RUNNER_TEMP/tester/kyrven-test-host-arm64.apk" "$RUNNER_TEMP/tester/revision.txt" "$RUNNER_TEMP/launcher-update/"
+            (cd "$RUNNER_TEMP/launcher-update" && sha256sum kyrven-test-host-arm64.apk > SHA256SUMS.txt)
+            echo 'available=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'Disposable signing key: no in-app launcher update published.'
+          fi
+      - uses: actions/upload-artifact@v4
+        if: steps.launcher_update.outputs.available == 'true'
+        with:
+          name: kyrven-host-update-${{ github.sha }}
+          path: ${{ runner.temp }}/launcher-update/
           retention-days: 14

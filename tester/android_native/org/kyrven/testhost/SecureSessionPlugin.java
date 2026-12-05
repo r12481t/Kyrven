@@ -2,12 +2,18 @@ package org.kyrven.testhost;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
+import android.content.pm.Signature;
+import android.os.Build;
+import android.provider.Settings;
 import android.net.Uri;
 import android.util.Base64;
 import android.security.keystore.KeyGenParameterSpec;
 import android.security.keystore.KeyProperties;
 import android.util.AtomicFile;
 
+import androidx.core.content.FileProvider;
 import org.godotengine.godot.Godot;
 import org.godotengine.godot.plugin.GodotPlugin;
 import org.godotengine.godot.plugin.UsedByGodot;
@@ -22,6 +28,7 @@ import java.io.OutputStream;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.TreeSet;
 import java.security.KeyStore;
 import java.util.Arrays;
 import javax.crypto.Cipher;
@@ -224,6 +231,78 @@ public final class SecureSessionPlugin extends GodotPlugin {
                 return Base64.encodeToString(bytes.toByteArray(), Base64.NO_WRAP);
             }
         } catch (Exception ignored) { return ""; }
+    }
+
+    @UsedByGodot
+    public long installedVersion() {
+        try {
+            Activity activity = getActivity();
+            if (activity == null) return 0;
+            PackageInfo info = activity.getPackageManager().getPackageInfo(activity.getPackageName(), 0);
+            return Build.VERSION.SDK_INT >= 28 ? info.getLongVersionCode() : info.versionCode;
+        } catch (Exception ignored) { return 0; }
+    }
+
+    private static Set<String> signerSet(PackageInfo info) throws Exception {
+        Signature[] signatures = Build.VERSION.SDK_INT >= 28
+                ? (info.signingInfo == null ? null : info.signingInfo.getApkContentsSigners())
+                : info.signatures;
+        Set<String> result = new TreeSet<>();
+        if (signatures == null) return result;
+        for (Signature signature : signatures) {
+            byte[] digest = java.security.MessageDigest.getInstance("SHA-256").digest(signature.toByteArray());
+            result.add(Base64.encodeToString(digest, Base64.NO_WRAP));
+        }
+        return result;
+    }
+
+    // Only accept a newer APK from our own private files directory with the
+    // same package and signer. Android's installer additionally verifies the
+    // APK signature and requires explicit user confirmation.
+    @UsedByGodot
+    public String installLauncherUpdate(String inputPath) {
+        try {
+            Activity activity = getActivity();
+            if (activity == null) return "unavailable";
+            File input = new File(inputPath).getCanonicalFile();
+            String allowed = activity.getFilesDir().getCanonicalPath() + File.separator;
+            if (!input.getPath().startsWith(allowed) || !input.isFile() || input.length() <= 0 || input.length() > 150L * 1024 * 1024)
+                return "invalid";
+            PackageManager pm = activity.getPackageManager();
+            int flags = Build.VERSION.SDK_INT >= 28 ? PackageManager.GET_SIGNING_CERTIFICATES : PackageManager.GET_SIGNATURES;
+            PackageInfo installed = pm.getPackageInfo(activity.getPackageName(), flags);
+            PackageInfo candidate = pm.getPackageArchiveInfo(input.getPath(), flags);
+            if (candidate == null || !activity.getPackageName().equals(candidate.packageName)) return "invalid";
+            long version = Build.VERSION.SDK_INT >= 28 ? candidate.getLongVersionCode() : candidate.versionCode;
+            if (version <= installedVersion()) return "not_newer";
+            Set<String> installedSigners = signerSet(installed);
+            if (installedSigners.isEmpty() || !installedSigners.equals(signerSet(candidate))) return "wrong_signer";
+            if (Build.VERSION.SDK_INT >= 26 && !pm.canRequestPackageInstalls()) {
+                Intent settings = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                        Uri.parse("package:" + activity.getPackageName()));
+                activity.runOnUiThread(() -> {
+                    try { activity.startActivity(settings); } catch (Exception ignored) { }
+                });
+                return "permission_required";
+            }
+            File updates = new File(activity.getCacheDir(), "launcher-updates");
+            if (!updates.isDirectory() && !updates.mkdirs()) return "unavailable";
+            File staged = new File(updates, "launcher-update.apk");
+            try (FileInputStream in = new FileInputStream(input); FileOutputStream out = new FileOutputStream(staged)) {
+                byte[] buffer = new byte[65536];
+                int count;
+                while ((count = in.read(buffer)) != -1) out.write(buffer, 0, count);
+                out.getFD().sync();
+            }
+            Uri uri = FileProvider.getUriForFile(activity, activity.getPackageName() + ".kyrven-updates", staged);
+            Intent install = new Intent(Intent.ACTION_VIEW);
+            install.setDataAndType(uri, "application/vnd.android.package-archive");
+            install.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            activity.runOnUiThread(() -> {
+                try { activity.startActivity(install); } catch (Exception ignored) { }
+            });
+            return "installer_opened";
+        } catch (Exception ignored) { return "unavailable"; }
     }
 
     @UsedByGodot

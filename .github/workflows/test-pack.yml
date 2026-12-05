@@ -69,6 +69,17 @@ jobs:
             while IFS= read -r line; do echo "::error::$line"; done < /tmp/session.log
           fi
           exit "$result"
+      - name: Test launcher artifact download
+        run: |
+          set +e
+          timeout 60s /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path tester --script res://test_launcher_download.gd > /tmp/launcher-update.log 2>&1
+          result=$?
+          cat /tmp/launcher-update.log
+          if [ "$result" -eq 0 ] && grep -qE "SCRIPT ERROR|^ERROR:" /tmp/launcher-update.log; then result=1; fi
+          if [ "$result" -ne 0 ]; then
+            while IFS= read -r line; do echo "::error::$line"; done < /tmp/launcher-update.log
+          fi
+          exit "$result"
       - name: Integration test private artifact download
         env:
           GH_TOKEN: ${{ github.token }}

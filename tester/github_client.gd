@@ -235,6 +235,8 @@ func _ensure_access() -> bool:
 			# silently retry it or assume it remains valid.
 			access_token = ""
 			_refresh_token = ""
+			if session_store != null:
+				session_store.clear_session()
 	_refreshing = false
 	refresh_completed.emit()
 	return success

@@ -98,6 +98,17 @@ func _run() -> void:
 		return
 	store.fail_write = false
 	saved._save_session()
+	saved._expires_at = 1
+	saved.reply = {"ok": false}
+	if await saved._ensure_access() or not store.record.is_empty():
+		printerr("FAIL: ambiguous refresh must discard saved stale credentials")
+		quit(1)
+		return
+	saved._client_id = "test-client"
+	saved.access_token = "saved-access"
+	saved._refresh_token = "saved-refresh"
+	saved._set_expiry({"expires_in": 3600})
+	saved._save_session()
 	saved.sign_out(true)
 	if not store.record.is_empty():
 		printerr("FAIL: explicit sign out must forget saved credentials")

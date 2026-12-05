@@ -12,6 +12,26 @@ func _run() -> void:
 		return
 	host.settings_path = "user://test-host-ci.cfg"
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(host.settings_path))
+	host.cache_settings_path = "user://test-pack-cache.cfg"
+	var cache_path := "user://kyrven-downloaded.pck"
+	var cached_file := FileAccess.open(cache_path, FileAccess.WRITE)
+	cached_file.store_buffer("test cache".to_utf8_buffer())
+	cached_file.close()
+	var cached_build := {"id": 123, "sha": "a".repeat(40)}
+	host._remember_pack(cached_build, cache_path)
+	if host._cached_pack(cached_build) != cache_path or not host._cached_pack({"id": 124, "sha": "a".repeat(40)}).is_empty():
+		printerr("FAIL: cached pack revision check")
+		quit(1)
+		return
+	cached_file = FileAccess.open(cache_path, FileAccess.WRITE)
+	cached_file.store_buffer("tampered".to_utf8_buffer())
+	cached_file.close()
+	if not host._cached_pack(cached_build).is_empty():
+		printerr("FAIL: cached pack checksum")
+		quit(1)
+		return
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(cache_path))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(host.cache_settings_path))
 	root.add_child(host)
 	current_scene = host
 	if not host.launch_button.disabled or not host.refresh_button.disabled or host.code_area.visible:

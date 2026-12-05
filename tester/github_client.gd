@@ -407,7 +407,7 @@ func _download_artifact(build: Dictionary, launcher: bool) -> String:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(pack_path))
 		message.emit("The downloaded pack failed its checksum.")
 		return ""
-	message.emit("Launcher update downloaded and verified." if launcher else "Build verified. Launching…")
+	message.emit("Launcher update downloaded and verified." if launcher else "Game build downloaded and verified.")
 	return pack_path
 
 func _raw_request(url: String, authenticated: bool) -> Dictionary:

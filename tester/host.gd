@@ -41,6 +41,8 @@ var launcher_checked := false
 var launcher_update_path := ""
 var launcher_status: Label
 var launcher_install_button: Button
+var _prefetch_attempted := false
+var cache_settings_path := "user://kyrven-pack-cache.cfg"
 var recovery_dirty := false
 var _backup_again := false
 var _recovery_thread: Thread
@@ -180,6 +182,7 @@ func _ready() -> void:
 	refresh_button = _button("REFRESH BUILDS")
 	refresh_button.pressed.connect(func():
 		launcher_checked = false
+		_prefetch_attempted = false
 		github.refresh_builds()
 	)
 	builds_content.add_child(refresh_button)
@@ -351,6 +354,7 @@ func _load_client_id() -> void:
 func _start_sign_in() -> void:
 	persistence_failed = false
 	launcher_checked = false
+	_prefetch_attempted = false
 	signed_in = false
 	code_label.text = ""
 	code_area.visible = false
@@ -370,6 +374,7 @@ func _sign_out() -> void:
 	recovery_dirty = false
 	_backup_again = false
 	launcher_checked = false
+	_prefetch_attempted = false
 	launcher_update_path = ""
 	launcher_install_button.visible = false
 	recovery_phrase.clear()
@@ -444,7 +449,12 @@ func _download_selected() -> void:
 		return
 	downloading = true
 	_update_actions()
-	var path: String = await github.download_build(approved_builds[selected[0]])
+	var selected_build: Dictionary = approved_builds[selected[0]]
+	var path := _cached_pack(selected_build)
+	if path.is_empty():
+		path = await github.download_build(selected_build)
+		if not path.is_empty():
+			_remember_pack(selected_build, path)
 	downloading = false
 	_update_actions()
 	if not path.is_empty():
@@ -593,6 +603,7 @@ func _maybe_check_launcher_update() -> void:
 	if candidate.is_empty():
 		launcher_checked = true
 		launcher_status.text = "Launcher is up to date." if installed > 0 else "Unable to check the installed launcher version."
+		_maybe_prefetch_latest()
 		return
 	launcher_checked = true
 	launcher_busy = true
@@ -606,6 +617,7 @@ func _maybe_check_launcher_update() -> void:
 	if path.is_empty():
 		launcher_status.text = "No compatible launcher update available. Game builds remain available."
 		_update_actions()
+		_maybe_prefetch_latest()
 		return
 	launcher_update_path = path
 	launcher_install_button.visible = true
@@ -642,4 +654,42 @@ func _install_launcher_update() -> void:
 			launcher_status.text = "The downloaded launcher is not newer than the installed version."
 		_:
 			launcher_status.text = "Android could not open the launcher update. Try again."
+	_update_actions()
+
+func _cached_pack(build: Dictionary) -> String:
+	var config := ConfigFile.new()
+	var path := "user://kyrven-downloaded.pck"
+	if config.load(cache_settings_path) != OK or not FileAccess.file_exists(path):
+		return ""
+	if int(config.get_value("pack", "run_id", 0)) != int(build.get("id", 0)) or str(config.get_value("pack", "revision", "")) != str(build.get("sha", "")):
+		return ""
+	var expected: String = str(config.get_value("pack", "sha256", ""))
+	if expected.length() != 64 or FileAccess.get_sha256(path) != expected:
+		return ""
+	return path
+
+func _remember_pack(build: Dictionary, path: String) -> void:
+	var hash := FileAccess.get_sha256(path)
+	if hash.length() != 64:
+		return
+	var config := ConfigFile.new()
+	config.set_value("pack", "run_id", int(build.get("id", 0)))
+	config.set_value("pack", "revision", str(build.get("sha", "")))
+	config.set_value("pack", "sha256", hash)
+	config.save(cache_settings_path)
+
+func _maybe_prefetch_latest() -> void:
+	if _prefetch_attempted or downloading or launcher_busy or recovery_busy or recovery_dirty or not signed_in or recovery_native == null or approved_builds.is_empty():
+		return
+	_prefetch_attempted = true
+	var latest: Dictionary = approved_builds[0]
+	if not _cached_pack(latest).is_empty():
+		return
+	downloading = true
+	_update_actions()
+	var path: String = await github.download_build(latest)
+	downloading = false
+	if signed_in and not path.is_empty():
+		_remember_pack(latest, path)
+		status.text = "Latest game build is ready. Tap Download & Launch to play."
 	_update_actions()

@@ -240,6 +240,9 @@ func _ready() -> void:
 		recovery_native = Engine.get_singleton("KyrvenSecureSession")
 		github.session_store = load("res://android_session_store.gd").new(recovery_native)
 		recovery_native.recoveryDocumentSelected.connect(_recovery_document_selected)
+		recovery_native.launcherInstallerFailed.connect(func():
+			launcher_status.text = "Android could not open the installer or installation settings."
+		)
 	github.message.connect(func(text: String): status.text = text)
 	github.device_code_ready.connect(func(code: String):
 		code_label.text = code

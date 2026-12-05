@@ -25,7 +25,6 @@ import java.io.FileInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.TreeSet;
@@ -144,8 +143,10 @@ public final class SecureSessionPlugin extends GodotPlugin {
     }
 
     @Override public Set<SignalInfo> getPluginSignals() {
-        return new HashSet<>(Collections.singletonList(
-                new SignalInfo("recoveryDocumentSelected", String.class, String.class)));
+        Set<SignalInfo> signals = new HashSet<>();
+        signals.add(new SignalInfo("recoveryDocumentSelected", String.class, String.class));
+        signals.add(new SignalInfo("launcherInstallerFailed"));
+        return signals;
     }
 
     @UsedByGodot
@@ -285,7 +286,8 @@ public final class SecureSessionPlugin extends GodotPlugin {
                 Intent settings = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
                         Uri.parse("package:" + activity.getPackageName()));
                 activity.runOnUiThread(() -> {
-                    try { activity.startActivity(settings); } catch (Exception ignored) { }
+                    try { activity.startActivity(settings); }
+                    catch (Exception ignored) { emitSignal("launcherInstallerFailed"); }
                 });
                 return "permission_required";
             }
@@ -303,7 +305,8 @@ public final class SecureSessionPlugin extends GodotPlugin {
             install.setDataAndType(uri, "application/vnd.android.package-archive");
             install.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             activity.runOnUiThread(() -> {
-                try { activity.startActivity(install); } catch (Exception ignored) { }
+                try { activity.startActivity(install); }
+                catch (Exception ignored) { emitSignal("launcherInstallerFailed"); }
             });
             return "installer_opened";
         } catch (Exception ignored) { return "unavailable"; }

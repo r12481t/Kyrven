@@ -304,7 +304,7 @@ func _start_sign_in() -> void:
 	github.start_sign_in(client_id_input.text)
 
 func _sign_out() -> void:
-	github.sign_out(true)
+	var forgotten: bool = github.sign_out(true)
 	signed_in = false
 	build_list.clear()
 	approved_builds.clear()
@@ -316,7 +316,7 @@ func _sign_out() -> void:
 	client_id_label.visible = true
 	account_title.text = "Connect to GitHub"
 	account_hint.text = "Enter your GitHub App client ID, then sign in with a device code."
-	status.text = "Signed out."
+	status.text = "Signed out." if forgotten else "Signed out of this session, but secure storage could not be cleared."
 	_update_actions()
 
 func _update_actions() -> void:

@@ -31,8 +31,9 @@ class FakeStore extends RefCounted:
 		return true
 	func read_session() -> Dictionary:
 		return record.duplicate(true)
-	func clear_session() -> void:
+	func clear_session() -> bool:
 		record = {}
+		return true
 
 class DelayedClient extends Client:
 	signal respond

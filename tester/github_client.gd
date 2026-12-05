@@ -24,15 +24,17 @@ var _generation := 0
 var session_store: RefCounted
 var _expires_unix := 0
 
-func sign_out(forget_saved := false) -> void:
+func sign_out(forget_saved := false) -> bool:
+	var forgotten := true
 	if forget_saved and session_store != null:
-		session_store.clear_session()
+		forgotten = bool(session_store.clear_session())
 	_generation += 1
 	access_token = ""
 	_refresh_token = ""
 	_client_id = ""
 	_expires_at = 0
 	_expires_unix = 0
+	return forgotten
 
 func _request(url: String, method: HTTPClient.Method, body := "", authenticated := false) -> Dictionary:
 	# Never follow redirects with an Authorization header, and only send it to

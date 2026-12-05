@@ -141,8 +141,15 @@ jobs:
           test -n "$aar"
           unzip -p "$aar" classes.jar > "$RUNNER_TEMP/godot-java/classes.jar"
           javac -source 17 -target 17 -cp "$ANDROID_HOME/platforms/android-34/android.jar:$RUNNER_TEMP/godot-java/classes.jar" -d "$RUNNER_TEMP/native-classes" tester/android_native/org/kyrven/testhost/SecureSessionPlugin.java
-      - name: Prepare Android host update version
+      - name: Prepare Android host update version and native bridge
         run: |
+          python3 tester/test_host_native_config.py
+          mkdir -p tester/android/build
+          unzip -q "$HOME/.local/share/godot/export_templates/4.4.1.stable/android_source.zip" -d tester/android/build
+          printf '4.4.1.stable\n' > tester/android/.build_version
+          touch tester/android/build/.gdignore
+          chmod +x tester/android/build/gradlew
+          python3 tester/configure_host_native.py tester/android/build tester/android_native/org/kyrven/testhost/SecureSessionPlugin.java
           python3 tester/test_host_version.py
           python3 tester/configure_host_version.py tester/export_presets.cfg "$GITHUB_RUN_NUMBER"
       - name: Export Android host and pack

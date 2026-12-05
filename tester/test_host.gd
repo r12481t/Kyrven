@@ -7,9 +7,44 @@ func _run() -> void:
 	var host = load("res://host.tscn").instantiate()
 	root.add_child(host)
 	current_scene = host
+	if not host.launch_button.disabled or not host.refresh_button.disabled or host.code_area.visible:
+		printerr("FAIL: unauthenticated host controls")
+		quit(1)
+		return
+	host.github.device_code_ready.emit("TEST-CODE")
+	if not host.code_area.visible or host.code_label.text != "TEST-CODE":
+		printerr("FAIL: device code display")
+		quit(1)
+		return
+	host.github.authorized.emit()
+	if host.code_area.visible or not host.code_label.text.is_empty() or not host.signed_in or host.refresh_button.disabled:
+		printerr("FAIL: authenticated host controls")
+		quit(1)
+		return
 	host._show_builds([{"branch": "latest", "sha": "a".repeat(40), "created_at": "2026-01-01"}, {"branch": "older", "sha": "b".repeat(40), "created_at": "2025-01-01"}])
+	if host.launch_button.disabled:
+		printerr("FAIL: selected authenticated build should be launchable")
+		quit(1)
+		return
 	if host.build_list.get_selected_items() != PackedInt32Array([0]):
 		printerr("FAIL: latest build not selected")
+		quit(1)
+		return
+	host._sign_out()
+	if host.signed_in or not host.launch_button.disabled or not host.refresh_button.disabled or not host.approved_builds.is_empty():
+		printerr("FAIL: sign-out should clear build UI")
+		quit(1)
+		return
+	host.size.x = 700
+	host._update_columns()
+	if host.columns.columns != 1:
+		printerr("FAIL: narrow layout should use one column")
+		quit(1)
+		return
+	host.size.x = 1280
+	host._update_columns()
+	if host.columns.columns != 2:
+		printerr("FAIL: wide layout should use two columns")
 		quit(1)
 		return
 	host._launch_pack(OS.get_environment("KYRVEN_TEST_PACK"))

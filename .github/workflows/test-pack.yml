@@ -73,6 +73,21 @@ jobs:
             while IFS= read -r line; do echo "::error::$line"; done < /tmp/host.log
             exit "$result"
           fi
+      - name: Capture test host UI
+        run: |
+          LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s '-screen 0 1280x720x24' /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --path tester --rendering-method gl_compatibility --script res://capture_host.gd
+          test -s /tmp/kyrven-host-preview.jpg
+          python3 - <<'PYTHON'
+          import base64
+          data = base64.b64encode(open('/tmp/kyrven-host-preview.jpg','rb').read()).decode()
+          for i in range(0, len(data), 4000):
+              print('::notice::HOSTPREVIEW_%04d:%s' % (i // 4000, data[i:i+4000]))
+          PYTHON
+      - uses: actions/upload-artifact@v4
+        with:
+          name: test-host-preview-${{ github.sha }}
+          path: /tmp/kyrven-host-preview.jpg
+          retention-days: 14
       - uses: actions/upload-artifact@v4
         with:
           name: kyrven-test-pack-${{ github.sha }}

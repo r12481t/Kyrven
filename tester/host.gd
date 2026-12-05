@@ -27,6 +27,7 @@ var columns: GridContainer
 var approved_builds: Array = []
 var downloading := false
 var signed_in := false
+var settings_path := "user://test_host_settings.cfg"
 
 func _ready() -> void:
 	var background := ColorRect.new()
@@ -117,6 +118,7 @@ func _ready() -> void:
 	client_id_input.add_theme_stylebox_override("normal", _box(BG, BORDER, 8, 12))
 	client_id_input.add_theme_stylebox_override("focus", _box(BG, ACCENT, 8, 12))
 	account_content.add_child(client_id_input)
+	_load_client_id()
 	sign_in_button = _button("SIGN IN WITH GITHUB", true)
 	sign_in_button.pressed.connect(_start_sign_in)
 	client_id_input.text_submitted.connect(func(_text: String): _start_sign_in())
@@ -136,7 +138,7 @@ func _ready() -> void:
 	signout_button.visible = false
 	signout_button.pressed.connect(_sign_out)
 	account_content.add_child(signout_button)
-	account_content.add_child(_label("This is an experimental, in-memory session. Sign-in is not saved after restart.", 13, MUTED, true))
+	account_content.add_child(_label("The client ID stays on this device. Sign-in is not saved after restart.", 13, MUTED, true))
 
 	var builds_card := _card()
 	columns.add_child(builds_card)
@@ -180,6 +182,7 @@ func _ready() -> void:
 		code_area.visible = true
 	)
 	github.authorized.connect(func():
+		_remember_client_id(github._client_id)
 		signed_in = true
 		code_label.text = ""
 		code_area.visible = false
@@ -251,6 +254,23 @@ func _card_content(card: PanelContainer) -> VBoxContainer:
 	box.add_theme_constant_override("separation", 10)
 	card.add_child(box)
 	return box
+
+# Only the public client ID is saved, and only after successful authentication.
+# Never store a token, device code, client secret or other credential here.
+func _remember_client_id(client_id: String) -> void:
+	if client_id.is_empty():
+		return
+	var config := ConfigFile.new()
+	config.set_value("github_app", "client_id", client_id)
+	config.save(settings_path)
+
+func _load_client_id() -> void:
+	var config := ConfigFile.new()
+	if config.load(settings_path) != OK:
+		return
+	var value = config.get_value("github_app", "client_id", "")
+	if value is String and value.length() <= 100:
+		client_id_input.text = value
 
 func _start_sign_in() -> void:
 	signed_in = false

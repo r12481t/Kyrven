@@ -5,6 +5,8 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var host = load("res://host.tscn").instantiate()
+	host.settings_path = "user://test-host-ci.cfg"
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(host.settings_path))
 	root.add_child(host)
 	current_scene = host
 	if not host.launch_button.disabled or not host.refresh_button.disabled or host.code_area.visible:
@@ -16,7 +18,14 @@ func _run() -> void:
 		printerr("FAIL: device code display")
 		quit(1)
 		return
+	host.github._client_id = "public-test-client-id"
 	host.github.authorized.emit()
+	var remembered := ConfigFile.new()
+	if remembered.load(host.settings_path) != OK or remembered.get_value("github_app", "client_id", "") != "public-test-client-id" or remembered.get_section_keys("github_app").size() != 1:
+		printerr("FAIL: only public client ID should be remembered")
+		quit(1)
+		return
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(host.settings_path))
 	if host.code_area.visible or not host.code_label.text.is_empty() or not host.signed_in or host.refresh_button.disabled or host.client_id_input.visible:
 		printerr("FAIL: authenticated host controls")
 		quit(1)

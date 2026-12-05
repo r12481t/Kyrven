@@ -95,6 +95,9 @@ jobs:
         run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platform-tools' 'build-tools;34.0.0' 'platforms;android-34'
       - name: Install Godot and templates
+        env:
+          HOST_KEYSTORE_B64: ${{ secrets.KYRVEN_HOST_KEYSTORE_B64 }}
+          HOST_KEYSTORE_PASSWORD: ${{ secrets.KYRVEN_HOST_KEYSTORE_PASSWORD }}
         run: |
           wget -q https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_linux.x86_64.zip -O /tmp/godot.zip
           unzip -q /tmp/godot.zip -d /tmp/godot
@@ -103,10 +106,22 @@ jobs:
           unzip -q /tmp/templates.zip -d /tmp/templates
           mkdir -p "$HOME/.local/share/godot/export_templates/4.4.1.stable" "$HOME/.config/godot" "$RUNNER_TEMP/tester"
           cp -a /tmp/templates/templates/. "$HOME/.local/share/godot/export_templates/4.4.1.stable/"
-          # A fresh key per CI run: unlike the game's public debug key it is
-          # not shared, but these prototypes cannot update each other in place.
-          host_password="$(openssl rand -hex 24)"
-          keytool -genkeypair -keystore "$RUNNER_TEMP/host-test.p12" -storetype PKCS12 -storepass "$host_password" -keypass "$host_password" -alias kyrventester -keyalg RSA -keysize 2048 -validity 30 -dname "CN=Kyrven Experimental Test Host" >/dev/null 2>&1
+          # Stable host signing is opt-in via repository Actions secrets.
+          # With neither secret, use a disposable key for experimental builds.
+          if [ -n "$HOST_KEYSTORE_B64" ] && [ -n "$HOST_KEYSTORE_PASSWORD" ]; then
+            printf '%s' "$HOST_KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/host-test.p12"
+            host_password="$HOST_KEYSTORE_PASSWORD"
+            echo "Repository-provided stable test-host signing key" > "$RUNNER_TEMP/tester/signing-mode.txt"
+          elif [ -z "$HOST_KEYSTORE_B64" ] && [ -z "$HOST_KEYSTORE_PASSWORD" ]; then
+            host_password="$(openssl rand -hex 24)"
+            keytool -genkeypair -keystore "$RUNNER_TEMP/host-test.p12" -storetype PKCS12 -storepass "$host_password" -keypass "$host_password" -alias kyrventester -keyalg RSA -keysize 2048 -validity 30 -dname "CN=Kyrven Experimental Test Host" >/dev/null 2>&1
+            echo "Disposable signing key; uninstall required before switching host builds" > "$RUNNER_TEMP/tester/signing-mode.txt"
+          else
+            echo "::error::Configure both test-host signing secrets or neither."
+            exit 1
+          fi
+          # Validate the configured key without printing credentials.
+          keytool -list -keystore "$RUNNER_TEMP/host-test.p12" -storetype PKCS12 -storepass "$host_password" -alias kyrventester >/dev/null
           cat > "$HOME/.config/godot/editor_settings-4.4.tres" <<SETTINGS
           [gd_resource type="EditorSettings" format=3]
           [resource]

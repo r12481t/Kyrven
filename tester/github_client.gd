@@ -1,11 +1,12 @@
 extends Node
-## GitHub App device sign-in. Tokens remain in memory only; no shared secret.
+## GitHub App device sign-in. Persistence requires an explicitly supplied secure store.
 signal message(text: String)
 signal device_code_ready(code: String)
 signal builds_ready(builds: Array)
 signal authorized
 signal refresh_completed
 signal session_expired
+signal persistence_error
 
 const API := "https://api.github.com"
 const REPOSITORY := "/repos/r12481t/Kyrven"
@@ -17,13 +18,21 @@ var _client_id := ""
 var _expires_at := 0
 var _refreshing := false
 var _generation := 0
+# The host may inject an authenticated, encrypted store implementing
+# read_session(), write_session(Dictionary) -> bool, and clear_session().
+# No plain-file fallback is permitted.
+var session_store: RefCounted
+var _expires_unix := 0
 
-func sign_out() -> void:
+func sign_out(forget_saved := false) -> void:
+	if forget_saved and session_store != null:
+		session_store.clear_session()
 	_generation += 1
 	access_token = ""
 	_refresh_token = ""
 	_client_id = ""
 	_expires_at = 0
+	_expires_unix = 0
 
 func _request(url: String, method: HTTPClient.Method, body := "", authenticated := false) -> Dictionary:
 	# Never follow redirects with an Authorization header, and only send it to
@@ -125,6 +134,7 @@ func start_sign_in(client_id: String) -> void:
 			_refresh_token = str(data.get("refresh_token", ""))
 			_client_id = client_id
 			_set_expiry(data)
+			_save_session()
 			message.emit("Signed in. Loading approved builds…")
 			authorized.emit()
 			refresh_builds()
@@ -138,10 +148,58 @@ func start_sign_in(client_id: String) -> void:
 	message.emit("The device code expired. Try again.")
 
 # GitHub App device-flow tokens can be refreshed without a client secret.
-# Only live memory is used; neither token is saved or included in logs.
+# Expiry is tracked against monotonic time while running and wall time only
+# for restart recovery. A restart with a changed clock can cause a token to be
+# treated as expired early; GitHub remains the authority on validity.
 func _set_expiry(data: Dictionary) -> void:
 	var seconds := int(data.get("expires_in", 0))
-	_expires_at = Time.get_ticks_msec() + clampi(seconds - 60, 0, 86400) * 1000 if seconds > 0 else 0
+	var usable := clampi(seconds - 60, 0, 86400)
+	_expires_at = Time.get_ticks_msec() + usable * 1000 if seconds > 0 else 0
+	_expires_unix = int(Time.get_unix_time_from_system()) + usable if seconds > 0 else 0
+
+func _save_session() -> bool:
+	if session_store == null:
+		return false
+	if _client_id.is_empty() or access_token.is_empty():
+		return false
+	var record := {"version": 1, "client_id": _client_id, "access_token": access_token,
+		"refresh_token": _refresh_token, "expires_unix": _expires_unix}
+	if not session_store.write_session(record):
+		# An older saved refresh token may have been invalidated by rotation.
+		session_store.clear_session()
+		persistence_error.emit()
+		return false
+	return true
+
+# Restore locally without contacting GitHub. On the next API request, an
+# expired token is refreshed through the normal serialized rotation path.
+func restore_saved_session() -> bool:
+	if session_store == null:
+		return false
+	var record: Variant = session_store.read_session()
+	if not record is Dictionary or record.get("version") != 1:
+		return false
+	if not record.get("client_id") is String or not record.get("access_token") is String or not record.get("refresh_token") is String:
+		return false
+	var expiry = record.get("expires_unix")
+	if not (expiry is int or expiry is float) or expiry < 0:
+		return false
+	if record.client_id.is_empty() or record.access_token.is_empty():
+		return false
+	sign_out()
+	_client_id = record.client_id
+	access_token = record.access_token
+	_refresh_token = record.refresh_token
+	_expires_unix = int(expiry)
+	if _expires_unix == 0:
+		_expires_at = 0
+	else:
+		var remaining := clampi(_expires_unix - int(Time.get_unix_time_from_system()), 0, 86400)
+		_expires_at = Time.get_ticks_msec() + remaining * 1000
+		# Tick zero is reserved for a token with no expiry.
+		if _expires_at == 0:
+			_expires_at = 1
+	return true
 
 func _ensure_access() -> bool:
 	var generation := _generation
@@ -170,6 +228,7 @@ func _ensure_access() -> bool:
 				access_token = new_access
 				_refresh_token = new_refresh
 				_set_expiry(data)
+				_save_session()
 				success = true
 		if not success:
 			# A failed rotation can have consumed the old refresh token. Do not

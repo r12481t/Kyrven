@@ -9,6 +9,19 @@ class FakeClient extends Client:
 		calls += 1
 		return reply
 
+class FakeStore extends RefCounted:
+	var record := {}
+	var fail_write := false
+	func write_session(value: Dictionary) -> bool:
+		if fail_write:
+			return false
+		record = value.duplicate(true)
+		return true
+	func read_session() -> Dictionary:
+		return record.duplicate(true)
+	func clear_session() -> void:
+		record = {}
+
 class DelayedClient extends Client:
 	signal respond
 	var calls := 0
@@ -52,6 +65,42 @@ func _run() -> void:
 	client.sign_out()
 	if not client.access_token.is_empty() or not client._refresh_token.is_empty() or not client._client_id.is_empty():
 		printerr("FAIL: sign-out left session credentials in the client")
+		quit(1)
+		return
+	var store := FakeStore.new()
+	var saved = FakeClient.new()
+	root.add_child(saved)
+	saved.session_store = store
+	saved._client_id = "test-client"
+	saved.access_token = "saved-access"
+	saved._refresh_token = "saved-refresh"
+	saved._set_expiry({"expires_in": 3600})
+	if not saved._save_session():
+		printerr("FAIL: save session")
+		quit(1)
+		return
+	saved.sign_out()
+	if not saved.restore_saved_session() or saved.access_token != "saved-access" or not await saved._ensure_access():
+		printerr("FAIL: restore session without signing in")
+		quit(1)
+		return
+	saved._expires_at = 1
+	saved.reply = {"ok": true, "status": 200, "data": {"access_token": "new-access", "refresh_token": "new-refresh", "expires_in": 3600}}
+	if not await saved._ensure_access() or store.record.get("refresh_token") != "new-refresh":
+		printerr("FAIL: rotation must update saved credentials")
+		quit(1)
+		return
+	saved._expires_at = 1
+	store.fail_write = true
+	if not await saved._ensure_access() or not store.record.is_empty():
+		printerr("FAIL: failed rotation persistence must discard stale saved credentials")
+		quit(1)
+		return
+	store.fail_write = false
+	saved._save_session()
+	saved.sign_out(true)
+	if not store.record.is_empty():
+		printerr("FAIL: explicit sign out must forget saved credentials")
 		quit(1)
 		return
 	var concurrent = DelayedClient.new()

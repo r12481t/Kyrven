@@ -531,7 +531,7 @@ func _recovery_document_selected(mode: String, uri: String) -> void:
 		recovery_status.text = "Checking the recovered session with GitHub…"
 		if not await github.restore_recovery(result.record):
 			recovery_busy = false
-			recovery_status.text = "GitHub could not restore this session. It may have expired or been revoked. Sign in again."
+			recovery_status.text = "Cannot reach GitHub. Reconnect and retry; the recovery file was not changed." if github._refresh_issue == "offline" else "GitHub could not restore this session. It may have expired or been revoked. Sign in again."
 			_update_actions()
 			return
 		if not github.session_store.set_recovery(uri, phrase):

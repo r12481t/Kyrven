@@ -273,6 +273,16 @@ func _ready() -> void:
 		_sign_out()
 		status.text = "Sign-in expired or could not be refreshed. Sign in again."
 	)
+	var update_timer := Timer.new()
+	update_timer.wait_time = 300.0
+	update_timer.autostart = true
+	update_timer.timeout.connect(func():
+		if signed_in and not downloading and not launcher_busy and not recovery_busy and not recovery_dirty and launcher_update_path.is_empty():
+			launcher_checked = false
+			_prefetch_attempted = false
+			github.refresh_builds()
+	)
+	add_child(update_timer)
 	resized.connect(_update_columns)
 	_update_columns()
 	_update_actions()

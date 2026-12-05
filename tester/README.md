@@ -34,7 +34,7 @@ A pack runs in the same process and with the same Android permissions as the hos
 
 ## Experimental launcher self-update
 
-On a successful sign-in, the launcher checks the latest successful owner-triggered runs for a newer version. When a stable-signed update artifact is available, it attempts to download the APK from GitHub, check its archive, revision and hash, and ask Android to install it. Native code checks package name, version and signing certificate; Android independently verifies the package signature. Android requires user approval and may first require permission to install from this app. This flow has **not yet been tested end-to-end on a phone**.
+On sign-in and periodically while the launcher is open, it checks the latest successful owner-triggered runs for a newer version. It does not run a background updater while the game is running or the app is closed. When a stable-signed update artifact is available, it attempts to download the APK from GitHub, check its archive, revision and hash, and ask Android to install it. Native code checks package name, version and signing certificate; Android independently verifies the package signature. Android requires user approval and may first require permission to install from this app. This flow has **not yet been tested end-to-end on a phone**.
 
 Updates are only published when the owner supplies the stable signing secrets above. Disposable-key APKs cannot update each other; moving from one to the stable key requires uninstalling once, which erases app-local data. Artifacts expire after 14 days, and network access and valid GitHub authorization are required. The launcher is still the authority for package installation, not the downloaded game pack.
 

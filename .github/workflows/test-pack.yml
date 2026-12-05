@@ -38,6 +38,16 @@ jobs:
           printf '%s\n%s\n' "$GITHUB_REF_NAME" "$GITHUB_SHA" > "$RUNNER_TEMP/revision.txt"
       - name: Test GitHub build filtering
         run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path tester --script res://test_github_client.gd
+      - name: Test in-memory session refresh
+        run: |
+          set +e
+          timeout 30s /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path tester --script res://test_session_refresh.gd > /tmp/session.log 2>&1
+          result=$?
+          cat /tmp/session.log
+          if [ "$result" -ne 0 ]; then
+            while IFS= read -r line; do echo "::error::$line"; done < /tmp/session.log
+          fi
+          exit "$result"
       - name: Integration test private artifact download
         env:
           GH_TOKEN: ${{ github.token }}

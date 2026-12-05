@@ -4,17 +4,25 @@ signal message(text: String)
 signal device_code_ready(code: String)
 signal builds_ready(builds: Array)
 signal authorized
+signal refresh_completed
 
 const API := "https://api.github.com"
 const REPOSITORY := "/repos/r12481t/Kyrven"
 const LOGIN := "https://github.com/login"
 const OWNER := "r12481t"
 var access_token := ""
+var _refresh_token := ""
+var _client_id := ""
+var _expires_at := 0
+var _refreshing := false
 var _generation := 0
 
 func sign_out() -> void:
 	_generation += 1
 	access_token = ""
+	_refresh_token = ""
+	_client_id = ""
+	_expires_at = 0
 
 func _request(url: String, method: HTTPClient.Method, body := "", authenticated := false) -> Dictionary:
 	# Never follow redirects with an Authorization header, and only send it to
@@ -113,6 +121,9 @@ func start_sign_in(client_id: String) -> void:
 		var token: String = str(data.get("access_token", ""))
 		if not token.is_empty():
 			access_token = token
+			_refresh_token = str(data.get("refresh_token", ""))
+			_client_id = client_id
+			_set_expiry(data)
 			message.emit("Signed in. Loading approved builds…")
 			authorized.emit()
 			refresh_builds()
@@ -125,8 +136,57 @@ func start_sign_in(client_id: String) -> void:
 			return
 	message.emit("The device code expired. Try again.")
 
+# GitHub App device-flow tokens can be refreshed without a client secret.
+# Only live memory is used; neither token is saved or included in logs.
+func _set_expiry(data: Dictionary) -> void:
+	var seconds := int(data.get("expires_in", 0))
+	_expires_at = Time.get_ticks_msec() + clampi(seconds - 60, 0, 86400) * 1000 if seconds > 0 else 0
+
+func _ensure_access() -> bool:
+	var generation := _generation
+	if access_token.is_empty():
+		return false
+	# Zero represents a token whose expiry was not provided (e.g. an Actions
+	# integration test); it is never persisted across application restarts.
+	if _expires_at == 0 or Time.get_ticks_msec() < _expires_at:
+		return true
+	if _refreshing:
+		await refresh_completed
+		return generation == _generation and not access_token.is_empty() and (_expires_at == 0 or Time.get_ticks_msec() < _expires_at)
+	if _refresh_token.is_empty() or _client_id.is_empty():
+		access_token = ""
+		return false
+	_refreshing = true
+	var payload := "client_id=" + _client_id.uri_encode() + "&grant_type=refresh_token&refresh_token=" + _refresh_token.uri_encode()
+	var result: Dictionary = await _request(LOGIN + "/oauth/access_token", HTTPClient.METHOD_POST, payload)
+	var success := false
+	if generation == _generation:
+		if result.ok and result.status == 200:
+			var data: Dictionary = result.data
+			var new_access: String = str(data.get("access_token", ""))
+			var new_refresh: String = str(data.get("refresh_token", ""))
+			if not new_access.is_empty() and not new_refresh.is_empty():
+				access_token = new_access
+				_refresh_token = new_refresh
+				_set_expiry(data)
+				success = true
+		if not success:
+			# A failed rotation can have consumed the old refresh token. Do not
+			# silently retry it or assume it remains valid.
+			access_token = ""
+			_refresh_token = ""
+	_refreshing = false
+	refresh_completed.emit()
+	return success
+
 func refresh_builds() -> void:
 	var generation := _generation
+	if not await _ensure_access():
+		if generation == _generation:
+			message.emit("Sign-in expired or could not be refreshed. Sign in again.")
+		return
+	if generation != _generation:
+		return
 	var url := API + REPOSITORY + "/actions/workflows/test-pack.yml/runs?status=success&per_page=100"
 	var result: Dictionary = await _request(url, HTTPClient.METHOD_GET, "", true)
 	if generation != _generation:
@@ -169,6 +229,12 @@ static func approved_builds(data: Dictionary) -> Array:
 # approved_builds; the pack itself still executes arbitrary trusted code.
 func download_build(build: Dictionary) -> String:
 	var generation := _generation
+	if not await _ensure_access():
+		if generation == _generation:
+			message.emit("Sign-in expired or could not be refreshed. Sign in again.")
+		return ""
+	if generation != _generation:
+		return ""
 	var run_id: int = int(build.get("id", 0))
 	var sha: String = str(build.get("sha", ""))
 	if run_id <= 0 or not _valid_sha(sha):

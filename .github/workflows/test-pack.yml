@@ -48,6 +48,17 @@ jobs:
             while IFS= read -r line; do echo "::error::$line"; done < /tmp/vault.log
           fi
           exit "$result"
+      - name: Test recovery flow with simulated provider
+        run: |
+          set +e
+          timeout 180s /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path tester --script res://test_host_recovery.gd > /tmp/recovery.log 2>&1
+          result=$?
+          cat /tmp/recovery.log
+          if [ "$result" -eq 0 ] && grep -qE "SCRIPT ERROR|^ERROR:" /tmp/recovery.log; then result=1; fi
+          if [ "$result" -ne 0 ]; then
+            while IFS= read -r line; do echo "::error::$line"; done < /tmp/recovery.log
+          fi
+          exit "$result"
       - name: Test in-memory session refresh
         run: |
           set +e

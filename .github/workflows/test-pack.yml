@@ -154,6 +154,7 @@ jobs:
           mkdir -p "$HOME/.local/share/godot/export_templates/4.4.1.stable" "$HOME/.config/godot" "$RUNNER_TEMP/tester"
           cp -a /tmp/templates/templates/. "$HOME/.local/share/godot/export_templates/4.4.1.stable/"
           bash tester/test_android_signing.sh
+          bash tester/test_phone_signing.sh
           bash tester/configure_android_signing.sh
       - name: Compile experimental Android secure storage
         run: |

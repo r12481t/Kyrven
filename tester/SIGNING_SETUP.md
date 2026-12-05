@@ -1,5 +1,7 @@
 # Setting up the permanent Android launcher signing key
 
+**Phone-only setup:** See [PHONE_SIGNING_SETUP.md](PHONE_SIGNING_SETUP.md) for the owner-triggered GitHub Actions process. The instructions below are the alternative for a trusted computer.
+
 The owner should do this **on a trusted computer**, outside the repository.
 The key is what lets Android accept an update over the existing launcher. Keep
 an independent, access-controlled backup of the keystore **and password**:

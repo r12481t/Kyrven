@@ -133,6 +133,14 @@ jobs:
           cp -a /tmp/templates/templates/. "$HOME/.local/share/godot/export_templates/4.4.1.stable/"
           bash tester/test_android_signing.sh
           bash tester/configure_android_signing.sh
+      - name: Compile experimental Android secure storage
+        run: |
+          mkdir -p "$RUNNER_TEMP/android-source" "$RUNNER_TEMP/godot-java" "$RUNNER_TEMP/native-classes"
+          unzip -q "$HOME/.local/share/godot/export_templates/4.4.1.stable/android_source.zip" -d "$RUNNER_TEMP/android-source"
+          aar=$(find "$RUNNER_TEMP/android-source" -type f -path '*/libs/debug/*.aar' | head -n 1)
+          test -n "$aar"
+          unzip -p "$aar" classes.jar > "$RUNNER_TEMP/godot-java/classes.jar"
+          javac -source 17 -target 17 -cp "$ANDROID_HOME/platforms/android-34/android.jar:$RUNNER_TEMP/godot-java/classes.jar" -d "$RUNNER_TEMP/native-classes" tester/android_native/org/kyrven/testhost/SecureSessionPlugin.java
       - name: Prepare Android host update version
         run: |
           python3 tester/test_host_version.py

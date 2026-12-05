@@ -86,6 +86,23 @@ func _run() -> void:
 		printerr("FAIL: native storage adapter")
 		quit(1)
 		return
+	adapter.write_session({"version": 1})
+	if not adapter.set_recovery("content://provider/document/1", "strong recovery phrase"):
+		printerr("FAIL: configure encrypted recovery metadata")
+		quit(1)
+		return
+	var again := AndroidStore.new(native)
+	if again.read_session().get("version") != 1 or again.recovery().get("uri") != "content://provider/document/1":
+		printerr("FAIL: restore recovery metadata")
+		quit(1)
+		return
+	again.write_session({"version": 1, "access_token": "rotated"})
+	var after_rotate := AndroidStore.new(native)
+	after_rotate.read_session()
+	if after_rotate.recovery().get("phrase") != "strong recovery phrase":
+		printerr("FAIL: token rotation must retain recovery metadata")
+		quit(1)
+		return
 	native.data = "not valid json"
 	if not adapter.read_session().is_empty():
 		printerr("FAIL: native storage must reject malformed records")
@@ -136,6 +153,13 @@ func _run() -> void:
 	saved.sign_out(true)
 	if not store.record.is_empty():
 		printerr("FAIL: explicit sign out must forget saved credentials")
+		quit(1)
+		return
+	var recovered = FakeClient.new()
+	root.add_child(recovered)
+	recovered.reply = {"ok": true, "status": 200, "data": {"access_token": "recovered-access", "refresh_token": "recovered-refresh", "expires_in": 3600}}
+	if not await recovered.restore_recovery({"client_id": "test-client", "refresh_token": "old-refresh"}) or recovered._refresh_token != "recovered-refresh":
+		printerr("FAIL: restore recovery and rotate refresh token")
 		quit(1)
 		return
 	var concurrent = DelayedClient.new()

@@ -2,6 +2,7 @@ extends Control
 ## Experimental branch build browser and local pack loader.
 ## Loading a pack runs its scripts with this app's privileges: trusted builds only.
 
+const SessionVault = preload("res://session_vault.gd")
 const INK := Color(0.91, 0.93, 0.96)
 const MUTED := Color(0.62, 0.67, 0.74)
 const ACCENT := Color(0.96, 0.68, 0.40)
@@ -27,6 +28,17 @@ var columns: GridContainer
 var approved_builds: Array = []
 var downloading := false
 var signed_in := false
+var recovery_phrase: LineEdit
+var recovery_confirm: LineEdit
+var recovery_status: Label
+var create_recovery_button: Button
+var import_recovery_button: Button
+var retry_recovery_button: Button
+var recovery_native: Object
+var recovery_busy := false
+var recovery_dirty := false
+var _backup_again := false
+var _recovery_thread: Thread
 var persistence_failed := false
 var settings_path := "user://test_host_settings.cfg"
 
@@ -168,6 +180,36 @@ func _ready() -> void:
 	builds_content.add_child(local_button)
 	builds_content.add_child(_label("Only run builds you trust. Restart the host to switch builds.", 15, MUTED, true))
 
+	var recovery_card := _card()
+	columns.add_child(recovery_card)
+	var recovery_content := _card_content(recovery_card)
+	recovery_content.add_child(_label("03   REINSTALL RECOVERY", 12, ACCENT))
+	recovery_content.add_child(_label("Encrypted recovery file", 23, INK))
+	recovery_content.add_child(_label("Choose a file outside the app. Keep the recovery phrase safe and separate from the file.", 16, MUTED, true))
+	recovery_phrase = LineEdit.new()
+	recovery_phrase.secret = true
+	recovery_phrase.placeholder_text = "Recovery phrase · at least 16 characters"
+	recovery_phrase.custom_minimum_size.y = 48
+	recovery_phrase.add_theme_font_size_override("font_size", 17)
+	recovery_content.add_child(recovery_phrase)
+	recovery_confirm = LineEdit.new()
+	recovery_confirm.secret = true
+	recovery_confirm.placeholder_text = "Repeat phrase when creating a backup"
+	recovery_confirm.custom_minimum_size.y = 48
+	recovery_confirm.add_theme_font_size_override("font_size", 17)
+	recovery_content.add_child(recovery_confirm)
+	create_recovery_button = _button("CREATE RECOVERY FILE")
+	create_recovery_button.pressed.connect(_choose_recovery_create)
+	recovery_content.add_child(create_recovery_button)
+	import_recovery_button = _button("RESTORE RECOVERY FILE")
+	import_recovery_button.pressed.connect(_choose_recovery_open)
+	recovery_content.add_child(import_recovery_button)
+	retry_recovery_button = _button("RETRY BACKUP UPDATE")
+	retry_recovery_button.pressed.connect(_schedule_backup)
+	recovery_content.add_child(retry_recovery_button)
+	recovery_status = _label("Recovery is optional. A backup can become invalid if GitHub revokes the session or an update fails.", 15, MUTED, true)
+	recovery_content.add_child(recovery_status)
+
 	picker = FileDialog.new()
 	picker.access = FileDialog.ACCESS_FILESYSTEM
 	picker.file_mode = FileDialog.FILE_MODE_OPEN_FILE
@@ -178,7 +220,9 @@ func _ready() -> void:
 	github = load("res://github_client.gd").new()
 	add_child(github)
 	if Engine.has_singleton("KyrvenSecureSession"):
-		github.session_store = load("res://android_session_store.gd").new(Engine.get_singleton("KyrvenSecureSession"))
+		recovery_native = Engine.get_singleton("KyrvenSecureSession")
+		github.session_store = load("res://android_session_store.gd").new(recovery_native)
+		recovery_native.recoveryDocumentSelected.connect(_recovery_document_selected)
 	github.message.connect(func(text: String): status.text = text)
 	github.device_code_ready.connect(func(code: String):
 		code_label.text = code
@@ -198,6 +242,7 @@ func _ready() -> void:
 		_update_actions()
 	)
 	github.builds_ready.connect(_show_builds)
+	github.session_rotated.connect(_schedule_backup)
 	github.persistence_error.connect(func():
 		persistence_failed = true
 		account_hint.text = "Could not save login securely. This session may not survive restart."
@@ -211,6 +256,8 @@ func _ready() -> void:
 	_update_actions()
 	if github.restore_saved_session():
 		github.authorized.emit()
+		if not github.session_store.recovery().is_empty():
+			_schedule_backup()
 		status.text = "Restoring saved session and checking builds…"
 		github.refresh_builds()
 
@@ -305,6 +352,10 @@ func _start_sign_in() -> void:
 
 func _sign_out() -> void:
 	var forgotten: bool = github.sign_out(true)
+	recovery_dirty = false
+	_backup_again = false
+	recovery_phrase.clear()
+	recovery_confirm.clear()
 	signed_in = false
 	build_list.clear()
 	approved_builds.clear()
@@ -322,13 +373,20 @@ func _sign_out() -> void:
 func _update_actions() -> void:
 	if not is_instance_valid(launch_button) or not is_instance_valid(refresh_button):
 		return
-	refresh_button.disabled = not signed_in or downloading
-	launch_button.disabled = not signed_in or downloading or build_list.get_selected_items().is_empty()
+	refresh_button.disabled = not signed_in or downloading or recovery_busy
+	launch_button.disabled = not signed_in or downloading or recovery_busy or recovery_dirty or build_list.get_selected_items().is_empty()
+	create_recovery_button.disabled = not signed_in or recovery_native == null or downloading or recovery_busy
+	import_recovery_button.disabled = signed_in or recovery_native == null or downloading or recovery_busy
+	retry_recovery_button.disabled = not signed_in or not recovery_dirty or recovery_busy
+	signout_button.disabled = recovery_busy
 
 func _open_picker() -> void:
 	picker.popup_centered_ratio(0.85)
 
 func _launch_pack(path: String) -> void:
+	if recovery_busy or recovery_dirty:
+		status.text = "Update your recovery file before launching."
+		return
 	if pack_loaded:
 		status.text = "Restart the host before loading a different pack."
 		return
@@ -370,4 +428,124 @@ func _download_selected() -> void:
 	downloading = false
 	_update_actions()
 	if not path.is_empty():
-		_launch_pack(path)
+		if recovery_busy or recovery_dirty:
+			status.text = "Build downloaded. Update the recovery file before launching."
+		else:
+			_launch_pack(path)
+
+func _choose_recovery_create() -> void:
+	if recovery_phrase.text.length() < 16 or recovery_phrase.text.length() > 256 or recovery_phrase.text != recovery_confirm.text:
+		recovery_status.text = "Enter the same recovery phrase twice; use at least 16 characters."
+		return
+	if github._refresh_token.is_empty():
+		recovery_status.text = "This GitHub session has no refresh token and cannot use a recovery file."
+		return
+	if not recovery_native.selectRecoveryDocument(true):
+		recovery_status.text = "Could not open the Android file picker."
+
+func _choose_recovery_open() -> void:
+	if recovery_phrase.text.length() < 16 or recovery_phrase.text.length() > 256:
+		recovery_status.text = "Enter your recovery phrase before selecting your file."
+		return
+	if not recovery_native.selectRecoveryDocument(false):
+		recovery_status.text = "Could not open the Android file picker."
+
+func _recovery_document_selected(mode: String, uri: String) -> void:
+	if uri.is_empty():
+		recovery_status.text = "No writable recovery file selected, or its provider does not support persistent access."
+		return
+	var phrase := recovery_phrase.text
+	if mode == "create":
+		if not signed_in or not github.session_store.set_recovery(uri, phrase):
+			recovery_status.text = "Could not securely configure recovery. Try again."
+			return
+		recovery_phrase.clear()
+		recovery_confirm.clear()
+		_schedule_backup()
+	elif mode == "open" and not signed_in:
+		recovery_busy = true
+		_update_actions()
+		recovery_status.text = "Reading and unlocking the recovery file…"
+		var native := recovery_native
+		var thread := Thread.new()
+		var task := func():
+			var encoded: String = native.readRecovery(uri)
+			if encoded.is_empty():
+				return {"ok": false}
+			return SessionVault.open(phrase, Marshalls.base64_to_raw(encoded))
+		if thread.start(task) != OK:
+			recovery_busy = false
+			recovery_status.text = "Could not start recovery."
+			_update_actions()
+			return
+		while thread.is_alive():
+			await get_tree().create_timer(0.15).timeout
+		var result: Dictionary = thread.wait_to_finish()
+		if not result.get("ok", false):
+			recovery_busy = false
+			recovery_status.text = "Could not unlock the recovery file. Check the phrase and file."
+			_update_actions()
+			return
+		recovery_status.text = "Checking the recovered session with GitHub…"
+		if not await github.restore_recovery(result.record):
+			recovery_busy = false
+			recovery_status.text = "GitHub could not restore this session. It may have expired or been revoked. Sign in again."
+			_update_actions()
+			return
+		if not github.session_store.set_recovery(uri, phrase):
+			recovery_busy = false
+			recovery_status.text = "Signed in, but recovery could not be saved. The old file may no longer work."
+			_update_actions()
+			return
+		recovery_phrase.clear()
+		recovery_confirm.clear()
+		recovery_busy = false
+		_schedule_backup()
+
+func _schedule_backup() -> void:
+	if github.session_store == null or recovery_native == null:
+		return
+	var metadata: Dictionary = github.session_store.recovery()
+	if metadata.is_empty():
+		return
+	recovery_dirty = true
+	if recovery_busy:
+		_backup_again = true
+		_update_actions()
+		return
+	_run_backup(metadata)
+
+func _run_backup(metadata: Dictionary) -> void:
+	var record := {"client_id": github._client_id, "refresh_token": github._refresh_token}
+	if record.client_id.is_empty() or record.refresh_token.is_empty():
+		recovery_status.text = "Cannot update the recovery file without a refresh token."
+		_update_actions()
+		return
+	recovery_busy = true
+	_backup_again = false
+	recovery_status.text = "Encrypting and updating your recovery file… Keep the app open."
+	_update_actions()
+	var native := recovery_native
+	var thread := Thread.new()
+	_recovery_thread = thread
+	var task := func():
+		var sealed: Dictionary = SessionVault.seal(metadata.phrase, record)
+		if not sealed.get("ok", false):
+			return false
+		return native.writeRecovery(metadata.uri, Marshalls.raw_to_base64(sealed.bytes))
+	if thread.start(task) != OK:
+		recovery_busy = false
+		recovery_status.text = "Could not start the recovery backup. Tap retry."
+		_update_actions()
+		return
+	while thread.is_alive():
+		await get_tree().create_timer(0.15).timeout
+	var success: bool = thread.wait_to_finish()
+	_recovery_thread = null
+	recovery_busy = false
+	if _backup_again:
+		_schedule_backup()
+		return
+	recovery_dirty = not success
+	recovery_status.text = "Recovery file updated. Keep it and your phrase safe." if success else "Recovery update failed. The file may be unusable or out of date; tap retry or choose another location."
+	_update_actions()

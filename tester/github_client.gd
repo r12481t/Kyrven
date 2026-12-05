@@ -7,6 +7,7 @@ signal authorized
 signal refresh_completed
 signal session_expired
 signal persistence_error
+signal session_rotated
 
 const API := "https://api.github.com"
 const REPOSITORY := "/repos/r12481t/Kyrven"
@@ -205,11 +206,10 @@ func restore_saved_session() -> bool:
 
 func _ensure_access() -> bool:
 	var generation := _generation
-	if access_token.is_empty():
+	if access_token.is_empty() and _refresh_token.is_empty():
 		return false
-	# Zero represents a token whose expiry was not provided (e.g. an Actions
-	# integration test); it is never persisted across application restarts.
-	if _expires_at == 0 or Time.get_ticks_msec() < _expires_at:
+	# Zero means the access token has no supplied expiry.
+	if not access_token.is_empty() and (_expires_at == 0 or Time.get_ticks_msec() < _expires_at):
 		return true
 	if _refreshing:
 		await refresh_completed
@@ -232,6 +232,7 @@ func _ensure_access() -> bool:
 				_set_expiry(data)
 				_save_session()
 				success = true
+				session_rotated.emit()
 		if not success:
 			# A failed rotation can have consumed the old refresh token. Do not
 			# silently retry it or assume it remains valid.
@@ -242,6 +243,23 @@ func _ensure_access() -> bool:
 	_refreshing = false
 	refresh_completed.emit()
 	return success
+
+# Called only after an authenticated recovery envelope has been opened.
+func restore_recovery(record: Dictionary) -> bool:
+	if not record.get("client_id") is String or not record.get("refresh_token") is String:
+		return false
+	if record.client_id.is_empty() or record.refresh_token.is_empty():
+		return false
+	sign_out()
+	var generation := _generation
+	_client_id = record.client_id
+	_refresh_token = record.refresh_token
+	_expires_at = 1
+	if not await _ensure_access() or generation != _generation:
+		return false
+	authorized.emit()
+	refresh_builds()
+	return true
 
 func refresh_builds() -> void:
 	var generation := _generation

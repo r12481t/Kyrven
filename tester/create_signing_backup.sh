@@ -16,8 +16,12 @@ if [ -n "${HOST_KEYSTORE_B64:-}" ]; then
   exit 1
 fi
 unset HOST_KEYSTORE_B64
-if [ -z "${KYRVEN_SIGNING_PASSWORD:-}" ] || [ "${#KYRVEN_SIGNING_PASSWORD}" -lt 24 ]; then
-  echo '::error::The signing password secret is missing or shorter than 24 characters.' >&2
+if [ -z "${KYRVEN_SIGNING_PASSWORD:-}" ]; then
+  echo '::error::The repository Actions signing password secret is missing or empty.' >&2
+  exit 1
+fi
+if [ "${#KYRVEN_SIGNING_PASSWORD}" -lt 24 ]; then
+  echo '::error::The repository Actions signing password is shorter than 24 characters.' >&2
   exit 1
 fi
 case "$KYRVEN_SIGNING_PASSWORD" in

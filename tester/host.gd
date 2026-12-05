@@ -39,6 +39,7 @@ var recovery_busy := false
 var launcher_busy := false
 var launcher_checked := false
 var launcher_update_path := ""
+var launcher_install_failed := false
 var launcher_status: Label
 var launcher_install_button: Button
 var _prefetch_attempted := false
@@ -241,6 +242,7 @@ func _ready() -> void:
 		github.session_store = load("res://android_session_store.gd").new(recovery_native)
 		recovery_native.recoveryDocumentSelected.connect(_recovery_document_selected)
 		recovery_native.launcherInstallerFailed.connect(func():
+			launcher_install_failed = true
 			launcher_status.text = "Android could not open the installer or installation settings."
 		)
 	github.message.connect(func(text: String): status.text = text)
@@ -638,6 +640,7 @@ func _install_launcher_update() -> void:
 	if launcher_update_path.is_empty() or recovery_busy or recovery_dirty or launcher_busy:
 		return
 	launcher_busy = true
+	launcher_install_failed = false
 	_update_actions()
 	launcher_status.text = "Checking launcher signature and opening Android installer…"
 	var native := recovery_native
@@ -652,6 +655,10 @@ func _install_launcher_update() -> void:
 		await get_tree().create_timer(0.15).timeout
 	var result: String = thread.wait_to_finish()
 	launcher_busy = false
+	if launcher_install_failed:
+		launcher_status.text = "Android could not open the installer or installation settings."
+		_update_actions()
+		return
 	match result:
 		"installer_opened":
 			launcher_status.text = "Approve the update in Android's installer. Your app data is retained by an in-place update."

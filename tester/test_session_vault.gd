@@ -5,9 +5,9 @@ func _initialize() -> void:
 	call_deferred("_run")
 
 func _run() -> void:
-	var pass := "password".to_utf8_buffer()
+	var password_bytes := "password".to_utf8_buffer()
 	var salt := "salt".to_utf8_buffer()
-	if Vault._pbkdf2(pass, salt, 1).hex_encode() != "120fb6cffcf8b32c43e7225256c4f837a86548c92ccc35480805987cb70be17b" or Vault._pbkdf2(pass, salt, 2).hex_encode() != "ae4d0c95af6b46d32d0adff928f06dd02a303f8ef3c251dfd6e2d85a95474c43":
+	if Vault._pbkdf2(password_bytes, salt, 1).hex_encode() != "120fb6cffcf8b32c43e7225256c4f837a86548c92ccc35480805987cb70be17b" or Vault._pbkdf2(password_bytes, salt, 2).hex_encode() != "ae4d0c95af6b46d32d0adff928f06dd02a303f8ef3c251dfd6e2d85a95474c43":
 		printerr("FAIL: PBKDF2-SHA256 known vectors")
 		quit(1)
 		return

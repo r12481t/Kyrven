@@ -17,7 +17,7 @@ func _run() -> void:
 		quit(1)
 		return
 	host.github.authorized.emit()
-	if host.code_area.visible or not host.code_label.text.is_empty() or not host.signed_in or host.refresh_button.disabled:
+	if host.code_area.visible or not host.code_label.text.is_empty() or not host.signed_in or host.refresh_button.disabled or host.client_id_input.visible:
 		printerr("FAIL: authenticated host controls")
 		quit(1)
 		return
@@ -31,7 +31,7 @@ func _run() -> void:
 		quit(1)
 		return
 	host._sign_out()
-	if host.signed_in or not host.launch_button.disabled or not host.refresh_button.disabled or not host.approved_builds.is_empty():
+	if host.signed_in or not host.launch_button.disabled or not host.refresh_button.disabled or not host.approved_builds.is_empty() or not host.client_id_input.visible:
 		printerr("FAIL: sign-out should clear build UI")
 		quit(1)
 		return

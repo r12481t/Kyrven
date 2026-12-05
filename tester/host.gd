@@ -13,6 +13,9 @@ var picker: FileDialog
 var pack_loaded := false
 var github: Node
 var client_id_input: LineEdit
+var client_id_label: Label
+var account_title: Label
+var account_hint: Label
 var code_label: Label
 var code_area: VBoxContainer
 var build_list: ItemList
@@ -98,9 +101,12 @@ func _ready() -> void:
 	columns.add_child(account)
 	var account_content := _card_content(account)
 	account_content.add_child(_label("01   CONNECTION", 12, ACCENT))
-	account_content.add_child(_label("Connect to GitHub", 23, INK))
-	account_content.add_child(_label("Enter your GitHub App client ID, then sign in with a device code.", 15, MUTED, true))
-	account_content.add_child(_label("CLIENT ID", 12, MUTED))
+	account_title = _label("Connect to GitHub", 23, INK)
+	account_content.add_child(account_title)
+	account_hint = _label("Enter your GitHub App client ID, then sign in with a device code.", 15, MUTED, true)
+	account_content.add_child(account_hint)
+	client_id_label = _label("CLIENT ID", 12, MUTED)
+	account_content.add_child(client_id_label)
 	client_id_input = LineEdit.new()
 	client_id_input.placeholder_text = "GitHub App client ID"
 	client_id_input.custom_minimum_size.y = 48
@@ -139,7 +145,7 @@ func _ready() -> void:
 	builds_content.add_child(_label("Ready to test", 23, INK))
 	builds_content.add_child(_label("The latest available owner-built revision is selected automatically.", 15, MUTED, true))
 	build_list = ItemList.new()
-	build_list.custom_minimum_size = Vector2(0, 174)
+	build_list.custom_minimum_size = Vector2(0, 138)
 	build_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	build_list.add_theme_font_size_override("font_size", 15)
 	build_list.add_theme_color_override("font_color", INK)
@@ -179,6 +185,10 @@ func _ready() -> void:
 		code_area.visible = false
 		signout_button.visible = true
 		sign_in_button.visible = false
+		client_id_input.visible = false
+		client_id_label.visible = false
+		account_title.text = "GitHub connected"
+		account_hint.text = "Your session is ready. Choose a build to launch."
 		_update_actions()
 	)
 	github.builds_ready.connect(_show_builds)
@@ -250,6 +260,10 @@ func _start_sign_in() -> void:
 	approved_builds.clear()
 	signout_button.visible = false
 	sign_in_button.visible = true
+	client_id_input.visible = true
+	client_id_label.visible = true
+	account_title.text = "Connect to GitHub"
+	account_hint.text = "Enter your GitHub App client ID, then sign in with a device code."
 	_update_actions()
 	github.start_sign_in(client_id_input.text)
 
@@ -262,6 +276,10 @@ func _sign_out() -> void:
 	code_area.visible = false
 	signout_button.visible = false
 	sign_in_button.visible = true
+	client_id_input.visible = true
+	client_id_label.visible = true
+	account_title.text = "Connect to GitHub"
+	account_hint.text = "Enter your GitHub App client ID, then sign in with a device code."
 	status.text = "Signed out."
 	_update_actions()
 

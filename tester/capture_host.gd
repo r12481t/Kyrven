@@ -13,7 +13,7 @@ func _capture() -> void:
 		{"branch": "main", "sha": "a".repeat(40), "created_at": "2026-01-15"},
 		{"branch": "cloud-visuals", "sha": "b".repeat(40), "created_at": "2026-01-14"}
 	])
-	host.status.text = "2 trusted test builds found. Latest selected."
+	host.status.text = "2 owner-built revisions found. Latest selected."
 	await create_timer(2.0).timeout
 	await process_frame
 	await RenderingServer.frame_post_draw

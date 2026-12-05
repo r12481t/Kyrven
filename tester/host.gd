@@ -78,7 +78,7 @@ func _ready() -> void:
 	var intro := VBoxContainer.new()
 	intro.add_theme_constant_override("separation", 4)
 	intro.add_child(_label("Your builds, ready to fly.", 30, INK))
-	intro.add_child(_label("Connect your GitHub account and launch a trusted test build.", 16, MUTED, true))
+	intro.add_child(_label("Connect your GitHub account and launch a trusted test build.", 17, MUTED, true))
 	layout.add_child(intro)
 
 	var status_box := PanelContainer.new()
@@ -88,7 +88,7 @@ func _ready() -> void:
 	var status_title := _label("STATUS", 12, ACCENT)
 	status_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	status_row.add_child(status_title)
-	status = _label("Sign in to see available builds.", 15, INK, true)
+	status = _label("Sign in to see available builds.", 17, INK, true)
 	status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	status_row.add_child(status)
 	status_box.add_child(status_row)
@@ -104,7 +104,7 @@ func _ready() -> void:
 	account_content.add_child(_label("01   CONNECTION", 12, ACCENT))
 	account_title = _label("Connect to GitHub", 23, INK)
 	account_content.add_child(account_title)
-	account_hint = _label("Enter your GitHub App client ID, then sign in with a device code.", 15, MUTED, true)
+	account_hint = _label("Enter your GitHub App client ID, then sign in with a device code.", 17, MUTED, true)
 	account_content.add_child(account_hint)
 	client_id_label = _label("CLIENT ID", 12, MUTED)
 	account_content.add_child(client_id_label)
@@ -112,7 +112,7 @@ func _ready() -> void:
 	client_id_input.placeholder_text = "GitHub App client ID"
 	client_id_input.custom_minimum_size.y = 48
 	client_id_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	client_id_input.add_theme_font_size_override("font_size", 17)
+	client_id_input.add_theme_font_size_override("font_size", 18)
 	client_id_input.add_theme_color_override("font_color", INK)
 	client_id_input.add_theme_color_override("font_placeholder_color", MUTED)
 	client_id_input.add_theme_stylebox_override("normal", _box(BG, BORDER, 8, 12))
@@ -138,18 +138,18 @@ func _ready() -> void:
 	signout_button.visible = false
 	signout_button.pressed.connect(_sign_out)
 	account_content.add_child(signout_button)
-	account_content.add_child(_label("The client ID stays on this device. Sign-in is not saved after restart.", 13, MUTED, true))
+	account_content.add_child(_label("The client ID stays on this device. Sign-in is not saved after restart.", 15, MUTED, true))
 
 	var builds_card := _card()
 	columns.add_child(builds_card)
 	var builds_content := _card_content(builds_card)
 	builds_content.add_child(_label("02   SELECT A BUILD", 12, ACCENT))
 	builds_content.add_child(_label("Ready to test", 23, INK))
-	builds_content.add_child(_label("The latest available owner-built revision is selected automatically.", 15, MUTED, true))
+	builds_content.add_child(_label("The latest available owner-built revision is selected automatically.", 17, MUTED, true))
 	build_list = ItemList.new()
 	build_list.custom_minimum_size = Vector2(0, 138)
 	build_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	build_list.add_theme_font_size_override("font_size", 15)
+	build_list.add_theme_font_size_override("font_size", 16)
 	build_list.add_theme_color_override("font_color", INK)
 	build_list.add_theme_color_override("font_selected_color", INK)
 	build_list.add_theme_stylebox_override("panel", _box(BG, BORDER, 8, 8))
@@ -165,7 +165,7 @@ func _ready() -> void:
 	var local_button := _button("OPEN A LOCAL TEST PACK")
 	local_button.pressed.connect(_open_picker)
 	builds_content.add_child(local_button)
-	builds_content.add_child(_label("Only run builds you trust. Restart the host to switch builds.", 13, MUTED, true))
+	builds_content.add_child(_label("Only run builds you trust. Restart the host to switch builds.", 15, MUTED, true))
 
 	picker = FileDialog.new()
 	picker.access = FileDialog.ACCESS_FILESYSTEM
@@ -229,7 +229,7 @@ func _button(text: String, primary: bool = false) -> Button:
 	button.text = text
 	button.custom_minimum_size.y = 48
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	button.add_theme_font_size_override("font_size", 14)
+	button.add_theme_font_size_override("font_size", 16)
 	var normal := ACCENT if primary else Color(0.13, 0.15, 0.19)
 	var foreground := BG if primary else INK
 	button.add_theme_color_override("font_color", foreground)

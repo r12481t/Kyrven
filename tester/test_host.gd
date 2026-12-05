@@ -39,7 +39,11 @@ func _run() -> void:
 		printerr("FAIL: latest build not selected")
 		quit(1)
 		return
-	host._sign_out()
+	host.github.session_expired.emit()
+	if "expired" not in host.status.text:
+		printerr("FAIL: expired session should explain how to recover")
+		quit(1)
+		return
 	if host.signed_in or not host.launch_button.disabled or not host.refresh_button.disabled or not host.approved_builds.is_empty() or not host.client_id_input.visible:
 		printerr("FAIL: sign-out should clear build UI")
 		quit(1)

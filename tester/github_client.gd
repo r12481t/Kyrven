@@ -5,6 +5,7 @@ signal device_code_ready(code: String)
 signal builds_ready(builds: Array)
 signal authorized
 signal refresh_completed
+signal session_expired
 
 const API := "https://api.github.com"
 const REPOSITORY := "/repos/r12481t/Kyrven"
@@ -183,7 +184,7 @@ func refresh_builds() -> void:
 	var generation := _generation
 	if not await _ensure_access():
 		if generation == _generation:
-			message.emit("Sign-in expired or could not be refreshed. Sign in again.")
+			session_expired.emit()
 		return
 	if generation != _generation:
 		return
@@ -231,7 +232,7 @@ func download_build(build: Dictionary) -> String:
 	var generation := _generation
 	if not await _ensure_access():
 		if generation == _generation:
-			message.emit("Sign-in expired or could not be refreshed. Sign in again.")
+			session_expired.emit()
 		return ""
 	if generation != _generation:
 		return ""

@@ -195,6 +195,10 @@ func _ready() -> void:
 		_update_actions()
 	)
 	github.builds_ready.connect(_show_builds)
+	github.session_expired.connect(func():
+		_sign_out()
+		status.text = "Sign-in expired or could not be refreshed. Sign in again."
+	)
 	resized.connect(_update_columns)
 	_update_columns()
 	_update_actions()

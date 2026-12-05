@@ -188,6 +188,9 @@ jobs:
             "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose "$RUNNER_TEMP/tester/kyrven-test-host-arm64.apk"
             "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging "$RUNNER_TEMP/tester/kyrven-test-host-arm64.apk" | grep -F "versionCode='$((GITHUB_RUN_NUMBER + 1))'"
             "$ANDROID_HOME/build-tools/34.0.0/aapt" dump permissions "$RUNNER_TEMP/tester/kyrven-test-host-arm64.apk" | grep -F 'android.permission.INTERNET' 
+            "$ANDROID_HOME/build-tools/34.0.0/aapt" dump permissions "$RUNNER_TEMP/tester/kyrven-test-host-arm64.apk" | grep -F 'android.permission.REQUEST_INSTALL_PACKAGES'
+            "$ANDROID_HOME/build-tools/34.0.0/aapt" dump xmltree "$RUNNER_TEMP/tester/kyrven-test-host-arm64.apk" AndroidManifest.xml | grep -F 'org.godotengine.plugin.v2.KyrvenSecureSession'
+            "$ANDROID_HOME/build-tools/34.0.0/aapt" dump xmltree "$RUNNER_TEMP/tester/kyrven-test-host-arm64.apk" AndroidManifest.xml | grep -F 'SecureSessionPlugin$UpdateProvider'
             KYRVEN_TEST_PACK="$RUNNER_TEMP/tester/kyrven-android-test.pck" timeout 45s /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path tester --script res://test_host.gd
             (cd "$RUNNER_TEMP/tester" && sha256sum *.apk *.pck > SHA256SUMS.txt)
             printf '%s\n%s\n' "$GITHUB_REF_NAME" "$GITHUB_SHA" > "$RUNNER_TEMP/tester/revision.txt"

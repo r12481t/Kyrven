@@ -8,6 +8,8 @@ A repository administrator must create a GitHub App with device flow enabled, in
 
 The test-pack workflow runs for pushes by the repository owner and supports owner-triggered manual dispatch; it builds a pack and publishes private Actions artifacts for 14 days. A workflow must exist on the repository default branch for GitHub's manual dispatch UI, and the selected ref must contain compatible workflow and game files. The list currently shows up to 100 recent successful owner-triggered runs, not every repository branch. Selecting an older run without the Android pack artifact reports that it is unavailable. GitHub's branch permissions remain the real security boundary: a collaborator who can change workflows or code can affect what an owner builds.
 
+After connection, the Android host attempts to prefetch and verify the newest game pack; the tester still taps to launch it or selects another build. The cache is checked against its stored hash before reuse.
+
 The host checks the run actor and commit, limits download/archive sizes, checks the artifact filename, revision and SHA-256, and never forwards the GitHub bearer token to the signed Azure storage download. These checks detect common mistakes and corruption, not a malicious authorized build or compromised GitHub account. Game scripts are not sandboxed; signed storage URLs and tokens must not be logged. Each download uses an in-memory token. The experimental Android bridge also stores an encrypted session in app-private, non-backed-up storage; the public client ID is saved separately. Desktop/headless runs have no secure-storage fallback.
 
 ## Limitations

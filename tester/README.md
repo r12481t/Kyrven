@@ -18,6 +18,8 @@ Both portable and Android-targeted packs have launched in headless Linux smoke t
 
 ## Optional stable signing (not yet configured)
 
+Owner setup instructions: [SIGNING_SETUP.md](SIGNING_SETUP.md).
+
 The Android-host job can use a privately managed PKCS#12 key supplied through the repository's encrypted Actions secrets named `KYRVEN_HOST_KEYSTORE_B64` and `KYRVEN_HOST_KEYSTORE_PASSWORD`. The key alias must be `kyrventester`, and the key and store password must match. If neither secret is present, the job continues to use a new disposable key per run; if only one is present, it fails instead of silently changing keys. The artifact includes a non-secret `signing-mode.txt` indicating which mode was used. Creating and safeguarding a key and an independent offline recovery backup is an owner decision; never paste key material or passwords into chat or source control. An existing installation signed with a different key must be uninstalled before switching, which may erase data. Stable signing enables compatible in-place host updates but **does not** preserve app data or credentials across uninstall.
 
 ## Login persistence investigation

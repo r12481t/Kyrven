@@ -374,8 +374,8 @@ func _start_sign_in() -> void:
 	_update_actions()
 	github.start_sign_in(client_id_input.text)
 
-func _sign_out() -> void:
-	var forgotten: bool = github.sign_out(true)
+func _sign_out(forget_saved := true) -> void:
+	var forgotten: bool = github.sign_out(forget_saved)
 	recovery_dirty = false
 	_backup_again = false
 	launcher_checked = false
@@ -422,7 +422,14 @@ func _launch_pack(path: String) -> void:
 	# Clear login state before mounting any executable game resources.
 	github.sign_out()
 	if not ProjectSettings.load_resource_pack(path, false):
-		_sign_out()
+		# A bad pack must not delete a valid saved login.
+		if github.restore_saved_session():
+			github.authorized.emit()
+			if not github.session_store.recovery().is_empty():
+				_schedule_backup()
+			github.refresh_builds()
+		else:
+			_sign_out(false)
 		status.text = "Could not load this pack. Check the engine version and file."
 		return
 	pack_loaded = true

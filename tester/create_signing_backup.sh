@@ -12,21 +12,21 @@ if [ "$(cat "$trigger")" != 'GENERATE ONCE' ]; then
   exit 0
 fi
 if [ -n "${HOST_KEYSTORE_B64:-}" ]; then
-  echo 'A signing-key secret is already configured. Refusing to replace it.' >&2
+  echo '::error::A signing-key secret is already configured. Refusing to replace it.' >&2
   exit 1
 fi
 unset HOST_KEYSTORE_B64
 if [ -z "${KYRVEN_SIGNING_PASSWORD:-}" ] || [ "${#KYRVEN_SIGNING_PASSWORD}" -lt 24 ]; then
-  echo 'Set the signing password secret to a strong password of at least 24 characters first.' >&2
+  echo '::error::The signing password secret is missing or shorter than 24 characters.' >&2
   exit 1
 fi
 case "$KYRVEN_SIGNING_PASSWORD" in
-  *$'\n'*|*$'\r'*) echo 'The signing password must be a single line.' >&2; exit 1 ;;
+  *$'\n'*|*$'\r'*) echo '::error::The signing password must be a single line.' >&2; exit 1 ;;
 esac
 umask 077
 mkdir -p "$output"
 if [ -e "$output/kyrven-host.p12" ] || [ -e "$output/signing-key-base64.txt" ]; then
-  echo 'Backup destination is not empty. Refusing to overwrite a key.' >&2
+  echo '::error::Backup destination is not empty. Refusing to overwrite a key.' >&2
   exit 1
 fi
 export KYRVEN_SIGNING_PASSWORD
@@ -34,11 +34,14 @@ if ! keytool -genkeypair -storetype PKCS12 -keystore "$output/kyrven-host.p12" \
   -storepass:env KYRVEN_SIGNING_PASSWORD -keypass:env KYRVEN_SIGNING_PASSWORD \
   -alias kyrventester -keyalg RSA -keysize 3072 -validity 10000 \
   -dname 'CN=Kyrven Test Host' >/dev/null 2>&1; then
-  echo 'Key generation failed. No backup will be published.' >&2
+  echo '::error::Key generation failed. No backup will be published.' >&2
   exit 1
 fi
-keytool -list -keystore "$output/kyrven-host.p12" -storetype PKCS12 \
-  -storepass:env KYRVEN_SIGNING_PASSWORD -alias kyrventester >/dev/null 2>&1
+if ! keytool -list -keystore "$output/kyrven-host.p12" -storetype PKCS12 \
+  -storepass:env KYRVEN_SIGNING_PASSWORD -alias kyrventester >/dev/null 2>&1; then
+  echo '::error::Generated signing key could not be verified; no backup was published.' >&2
+  exit 1
+fi
 base64 < "$output/kyrven-host.p12" | tr -d '\n' > "$output/signing-key-base64.txt"
 printf '\n' >> "$output/signing-key-base64.txt"
 # The artifact contains the password-protected PKCS#12 and the same bytes as

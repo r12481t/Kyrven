@@ -30,7 +30,15 @@ jobs:
       - name: Import project
         run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --editor --import
       - name: Test free-flight foundation
-        run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_flight.gd
+        run: |
+          set +e
+          /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_flight.gd > /tmp/flight.log 2>&1
+          result=$?
+          cat /tmp/flight.log
+          if [ "$result" -ne 0 ]; then
+            while IFS= read -r line; do echo "::error::$line"; done < /tmp/flight.log
+          fi
+          exit "$result"
       - name: Test visual streaming fades
         run: |
           set +e

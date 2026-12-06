@@ -92,5 +92,24 @@ func _run() -> void:
 		printerr("FAIL: host did not launch the game pack")
 		quit(1)
 		return
-	print("Reusable host launched the exported game pack")
+	if not ResourceLoader.exists("res://cloud_lab.tscn"):
+		printerr("FAIL: exported pack does not contain cloud lab")
+		quit(1)
+		return
+	current_scene.execute_debug_command("cloudlab")
+	await process_frame
+	await process_frame
+	if current_scene == null or current_scene.scene_file_path != "res://cloud_lab.tscn":
+		printerr("FAIL: cloud lab did not open from exported game")
+		quit(1)
+		return
+	var bar: HBoxContainer = current_scene.hud.get_child(0)
+	(bar.get_child(3) as Button).pressed.emit()
+	await process_frame
+	await process_frame
+	if current_scene == null or not ("flight" in current_scene):
+		printerr("FAIL: cloud lab did not return to flight")
+		quit(1)
+		return
+	print("Reusable host launched the exported game pack and cloud lab")
 	quit(0)

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Kyrven signing password helper</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #0c1119; color: #edf0f6; }
+    body { max-width: 540px; margin: auto; padding: 24px 18px 48px; line-height: 1.5; }
+    .tag { color: #f3ad69; font-size: 13px; font-weight: 700; letter-spacing: .12em; }
+    h1 { font-size: 26px; margin: 10px 0; line-height: 1.2; }
+    p { color: #bec6d2; }
+    .card { background: #151e2b; border: 1px solid #2a3647; border-radius: 14px; padding: 18px; margin: 22px 0; }
+    button { width: 100%; min-height: 52px; border: 0; border-radius: 9px; font: inherit; font-weight: 700; cursor: pointer; margin-top: 10px; }
+    #generate { background: #f3ad69; color: #161a20; }
+    #copy { background: #2c394b; color: #fff; }
+    button:disabled { opacity: .45; cursor: default; }
+    input { width: 100%; box-sizing: border-box; background: #0c1119; color: #fff; border: 1px solid #3b4a5d; border-radius: 8px; font: 18px ui-monospace, monospace; padding: 14px 10px; margin-top: 10px; }
+    .note { color: #f5c496; }
+    #status { min-height: 1.5em; color: #d6dce4; }
+    li { margin-bottom: 12px; color: #d7dce6; }
+  </style>
+</head>
+<body>
+  <div class="tag">KYRVEN · PHONE SETUP</div>
+  <h1>Create your signing password</h1>
+  <p>Generate a random 32-character password on your phone. This page does not send or store it.</p>
+  <div class="card">
+    <button id="generate" type="button">GENERATE PASSWORD</button>
+    <label for="password">Your password</label>
+    <input id="password" type="text" readonly autocomplete="off" spellcheck="false" placeholder="Tap Generate password">
+    <button id="copy" type="button" disabled>COPY PASSWORD</button>
+    <p id="status" role="status" aria-live="polite"></p>
+  </div>
+  <p class="note"><strong>Important:</strong> Save this password in your password manager before closing the page. Do not send it in chat or take a screenshot.</p>
+  <ol>
+    <li>Tap <strong>Generate password</strong>, then <strong>Copy password</strong>.</li>
+    <li>In your password manager, create an entry called <strong>Kyrven signing key</strong>, paste the password, and save it.</li>
+    <li>Return to GitHub Actions secrets and update <strong>KYRVEN_HOST_KEYSTORE_PASSWORD</strong> with the same password. Paste it into the secret’s value, not its name.</li>
+    <li>After saving, return to the chat and say <strong>ready</strong>. You can replace your clipboard contents afterwards by copying ordinary text.</li>
+  </ol>
+  <script>
+    (() => {
+      'use strict';
+      const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+      const generate = document.getElementById('generate');
+      const copy = document.getElementById('copy');
+      const password = document.getElementById('password');
+      const status = document.getElementById('status');
+      generate.addEventListener('click', () => {
+        if (!window.crypto || !window.crypto.getRandomValues) {
+          status.textContent = 'Secure random generation is unavailable in this browser. Please do not use this page.';
+          return;
+        }
+        if (password.value && !window.confirm('Generate a different password? Make sure you have saved the current one if you need it.')) return;
+        let result = '';
+        const bytes = new Uint8Array(64);
+        while (result.length < 32) {
+          window.crypto.getRandomValues(bytes);
+          for (const byte of bytes) {
+            if (byte < 248) result += alphabet[byte % alphabet.length];
+            if (result.length === 32) break;
+          }
+        }
+        password.value = result;
+        bytes.fill(0);
+        copy.disabled = false;
+        status.textContent = 'Generated on this device. Save it before leaving this page.';
+      });
+      copy.addEventListener('click', async () => {
+        try {
+          if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error('Clipboard unavailable');
+          await navigator.clipboard.writeText(password.value);
+          status.textContent = 'Copied. Paste it into your password manager and save it.';
+        } catch (_) {
+          password.focus();
+          password.select();
+          password.setSelectionRange(0, password.value.length);
+          status.textContent = 'Select the password above and use your phone’s Copy command.';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

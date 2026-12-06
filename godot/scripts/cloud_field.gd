@@ -37,6 +37,12 @@ const STREAM_RADIUS := 48
 var instances: Array = [{}, {}, {}]
 var fading: Array = [{}, {}, {}]
 var initial_field_created := false
+# CPU-side diagnostics, not GPU timings. Candidate planning only changes
+# when the aligned geographic grid changes; there is no camera-relative spawn.
+var candidate_scans := 0
+var rebuild_count := 0
+var last_update_usec := 0
+var max_update_usec := 0
 
 func _ready() -> void:
 	for models in [MODELS, MID_MODELS, FAR_MODELS]:
@@ -150,6 +156,8 @@ func update_field(latitude: float, longitude: float) -> void:
 	if cell == last_cells[0]:
 		return
 	last_cells[0] = cell
+	var started := Time.get_ticks_usec()
+	var changed := false
 	# One consistent mesh per cloud, rather than separate near/mid/far
 	# samples that previously appeared or changed shape above the aircraft.
 	var records: Dictionary = instances[0]
@@ -160,6 +168,7 @@ func update_field(latitude: float, longitude: float) -> void:
 		for spec in specifications(latitude, longitude):
 			records[spec.id] = {"spec": spec, "alpha": 1.0, "target": 1.0, "batch_index": -1}
 		initial_field_created = true
+		changed = true
 	for key in records:
 		var record: Dictionary = records[key]
 		var spec: Dictionary = record.spec
@@ -170,22 +179,33 @@ func update_field(latitude: float, longitude: float) -> void:
 		else:
 			pending.erase(key)
 	var center := tier_center(cell, 1)
-	var specs: Array[Dictionary] = []
-	for dy in range(-STREAM_RADIUS, STREAM_RADIUS + 1, STREAM_STEP):
-		for dx in range(-STREAM_RADIUS, STREAM_RADIUS + 1, STREAM_STEP):
-			_append_cell(specs, center.x + dx, center.y + dy)
-	for spec in specs:
-		var key: String = spec.id
-		if records.has(key):
-			continue
-		var distance := horizontal_distance(latitude, longitude, spec.latitude, spec.longitude)
-		if distance < LOAD_MIN_DISTANCE or distance > LOAD_MAX_DISTANCE:
-			continue
-		records[key] = {"spec": spec, "alpha": 0.0, "target": 1.0, "batch_index": -1}
-		pending[key] = true
-	_rebuild_tier(0)
+	# Reusing an aligned grid avoids regenerating thousands of deterministic
+	# candidate records every 200 m. A new cloud still must pass the distance
+	# gate using the actual player location when the next grid is examined.
+	if center != last_cells[1]:
+		last_cells[1] = center
+		candidate_scans += 1
+		var specs: Array[Dictionary] = []
+		for dy in range(-STREAM_RADIUS, STREAM_RADIUS + 1, STREAM_STEP):
+			for dx in range(-STREAM_RADIUS, STREAM_RADIUS + 1, STREAM_STEP):
+				_append_cell(specs, center.x + dx, center.y + dy)
+		for spec in specs:
+			var key: String = spec.id
+			if records.has(key):
+				continue
+			var distance := horizontal_distance(latitude, longitude, spec.latitude, spec.longitude)
+			if distance < LOAD_MIN_DISTANCE or distance > LOAD_MAX_DISTANCE:
+				continue
+			records[key] = {"spec": spec, "alpha": 0.0, "target": 1.0, "batch_index": -1}
+			pending[key] = true
+			changed = true
+	if changed:
+		_rebuild_tier(0)
+	last_update_usec = Time.get_ticks_usec() - started
+	max_update_usec = maxi(max_update_usec, last_update_usec)
 
 func _rebuild_tier(tier: int) -> void:
+	rebuild_count += 1
 	var by_model: Array = []
 	for i in MODELS.size():
 		by_model.append([])
@@ -198,7 +218,9 @@ func _rebuild_tier(tier: int) -> void:
 			var record: Dictionary = by_model[i][index]
 			var spec: Dictionary = record.spec
 			record.batch_index = index
-			var land_height: float = terrain.height(spec.latitude, spec.longitude) if terrain != null else 0.0
+			if not record.has("land_height"):
+				record.land_height = terrain.height(spec.latitude, spec.longitude) if terrain != null else 0.0
+			var land_height: float = record.land_height
 			var p: Vector3 = Geo.to_local(spec.latitude, spec.longitude, land_height + spec.height, origin_lat, origin_lon, origin_height)
 			var basis: Basis = Geo.frame_rotation(spec.latitude, spec.longitude, origin_lat, origin_lon) * Basis(Vector3.UP, spec.angle)
 			basis = basis * Basis(Vector3(spec.size * 1.4, 0, 0), Vector3(0, spec.size * 0.65, 0), Vector3(0, 0, spec.size * 1.15))

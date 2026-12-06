@@ -381,7 +381,7 @@ func execute_debug_command(command: String) -> String:
 		return "Enter a command. Type help for the list."
 	match words[0]:
 		"help":
-			return "speed 50–600 | acceleration 2–100 | throttle 0–100 | stop | reset | help"
+			return "speed 50–600 | acceleration 2–100 | throttle 0–100 | clouds stats/hide/show | stop | reset | help"
 		"speed":
 			if words.size() != 2 or not words[1].is_valid_float():
 				return "Usage: speed <50–600 m/s>"
@@ -398,6 +398,19 @@ func execute_debug_command(command: String) -> String:
 				return "Acceleration must be between 2 and 100 m/s²."
 			flight.forward_acceleration = value
 			return "Forward thrust acceleration set to %.1f m/s² for this session." % value
+		"clouds":
+			if words.size() != 2 or words[1] not in ["stats", "hide", "show"]:
+				return "Usage: clouds <stats|hide|show>"
+			var field := get_node_or_null("CloudField")
+			if field == null:
+				return "Cloud diagnostics are available in the mapped world."
+			if words[1] == "hide":
+				field.visible = false
+				return "Cloud drawing hidden; planning remains active. Use clouds show to restore."
+			if words[1] == "show":
+				field.visible = true
+				return "Cloud drawing restored."
+			return "FPS %d | Clouds %d | scan %d | rebuild %d | last/peak CPU %.2f/%.2f ms (not GPU time)" % [Engine.get_frames_per_second(), field.instances[0].size(), field.candidate_scans, field.rebuild_count, field.last_update_usec / 1000.0, field.max_update_usec / 1000.0]
 		"throttle":
 			if words.size() != 2 or not words[1].is_valid_float():
 				return "Usage: throttle <0–100 percent>"
@@ -449,7 +462,7 @@ func _build_debug_ui(layer: CanvasLayer) -> void:
 	box.add_child(heading)
 	debug_result = Label.new()
 	debug_result.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	debug_result.text = "speed 50–600 | acceleration 2–100 | throttle 0–100 | stop | reset | help"
+	debug_result.text = "speed 50–600 | acceleration 2–100 | throttle 0–100 | clouds stats/hide/show | stop | reset | help"
 	box.add_child(debug_result)
 	debug_entry = LineEdit.new()
 	debug_entry.placeholder_text = "Example: speed 300"

@@ -107,6 +107,7 @@ func _ready() -> void:
 	stream.set_origin(origin_lat, origin_lon, origin_height)
 	if terrain != null:
 		cloud_field = CloudField.new()
+		cloud_field.name = "CloudField"
 		add_child(cloud_field)
 		cloud_field.terrain = terrain
 		cloud_field.set_origin(origin_lat, origin_lon, origin_height)

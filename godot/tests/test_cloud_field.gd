@@ -47,6 +47,15 @@ func _run() -> void:
 	var material: BaseMaterial3D = field.get_child(0).material_override
 	_check(material.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_HASH, "cloud transitions use depth-writing alpha hash")
 	field.advance_fades(Clouds.FADE_SECONDS)
+	# Moving between cells in the same aligned region should not rebuild all
+	# clouds or regenerate the full set of distant candidates.
+	var prior_cell: Vector2i = Clouds.cell_for(0.1, 0.2)
+	var neighbor_row: int = prior_cell.y + (1 if prior_cell.y % Clouds.STREAM_STEP < Clouds.STREAM_STEP - 1 else -1)
+	var neighbor_lat: float = -PI / 2.0 + PI * (float(neighbor_row) + 0.5) / float(Clouds.LAT_ROWS)
+	var scans: int = field.candidate_scans
+	var rebuilds: int = field.rebuild_count
+	field.update_field(neighbor_lat, 0.2)
+	_check(field.candidate_scans == scans and field.rebuild_count == rebuilds, "stable coarse grid reuses candidate and mesh data")
 	# Fly directly toward a pre-existing cloud. It remains visible and fixed;
 	# newly loaded clouds must all be far from the current aircraft position.
 	var retained_id := ""

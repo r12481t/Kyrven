@@ -57,6 +57,9 @@ func _run() -> void:
 	var slots = load("res://scripts/world_slots.gd").new()
 	_check(slots.load_slot("ci_map_sandbox").seed == slot_seed, "sandbox uses persisted slot seed")
 	_check(scene._ground_at(Vector3.ZERO).valid, "test spawn is on mapped land")
+	_check("cloud drawing hidden" in scene.execute_debug_command("clouds hide").to_lower() and not scene.cloud_field.visible, "cloud render isolation command hides draws")
+	_check("cpu" in scene.execute_debug_command("clouds stats").to_lower(), "cloud diagnostics identify CPU rather than GPU time")
+	_check("restored" in scene.execute_debug_command("clouds show").to_lower() and scene.cloud_field.visible, "cloud render isolation command restores draws")
 	_check(scene.cloud_field != null and scene.cloud_field.batches.size() == 3, "three faceted cloud detail tiers are streamed")
 	for tier in range(3):
 		var cloud_count := 0

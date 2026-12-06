@@ -14,3 +14,9 @@ The panel blocks touch flight controls while open but does not pause the flight 
 The **HOVER** button is off by default. At low speed it commands limited ship-aligned lift to hold altitude; the lift stick commands ascent or descent. Hover assist fades out between 70 and 140 m/s and cannot guarantee hover when steeply tilted or at its thrust limits. Landing guidance takes priority.
 
 This flight test uses provisional 1.5 g gravity (14.715 m/s²), not a final statement about Kyrven. At full throttle near sea level, initial forward thrust is 35 m/s² before drag; the 0–100 m/s time varies with altitude and orientation.
+
+### Cloud performance comparison
+
+In the mapped world, `clouds stats` reports overall FPS and cloud planning counts plus the last and peak CPU time spent in a planning update. These numbers are **not GPU timings**, do not include cloud fade work or rendering, and FPS includes the whole game. The peak resets when the scene is restarted.
+
+To isolate drawing cost on a phone, compare the same location, camera direction and speed for a while with `clouds show` and `clouds hide`. Hidden clouds still run placement and streaming; this is an A/B test, not a quality setting. Turn them back on with `clouds show`. Thermal state and other world systems can affect either result. Use a GPU profiler on a real device for actual GPU timings.

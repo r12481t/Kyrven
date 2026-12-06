@@ -51,6 +51,27 @@ func _initialize() -> void:
 	fast.velocity = Vector3.FORWARD * 600.0
 	fast.step({"throttle_target": 1.0}, 0.1)
 	_check(absf(fast.velocity.length() - 600.0) < 0.1, "full throttle approaches configured level-flight speed without a hard clamp")
+	var near_stall = Flight.new()
+	near_stall.velocity = Vector3(0.0, -20.0, -70.0)
+	var deep_stall = Flight.new()
+	deep_stall.velocity = Vector3(0.0, -70.0, -70.0)
+	var before_near: Vector3 = near_stall.velocity
+	var before_deep: Vector3 = deep_stall.velocity
+	near_stall.step({}, 0.1)
+	deep_stall.step({}, 0.1)
+	var near_lift_direction: Vector3 = Vector3.RIGHT.cross(before_near.normalized()).normalized()
+	var deep_lift_direction: Vector3 = Vector3.RIGHT.cross(before_deep.normalized()).normalized()
+	var near_lift: float = ((near_stall.velocity - before_near) / 0.1 + Vector3.UP * 9.81).dot(near_lift_direction)
+	var deep_lift: float = ((deep_stall.velocity - before_deep) / 0.1 + Vector3.UP * 9.81).dot(deep_lift_direction)
+	_check(deep_lift < near_lift * 0.6, "excess angle of attack reduces wing lift")
+	var fast_hover = Flight.new()
+	var fast_manual = Flight.new()
+	fast_hover.velocity = Vector3.FORWARD * 200.0
+	fast_manual.velocity = fast_hover.velocity
+	fast_hover.set_hover_assist(true)
+	fast_hover.step({"lift": 0.5}, 0.1)
+	fast_manual.step({"lift": 0.5}, 0.1)
+	_check(fast_hover.velocity.is_equal_approx(fast_manual.velocity), "hover assist yields to fighter flight at high speed")
 	var falling = Flight.new()
 	falling.orientation = Quaternion(Vector3.FORWARD, PI / 2.0)
 	for i in 60:

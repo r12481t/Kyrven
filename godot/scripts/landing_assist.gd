@@ -53,8 +53,8 @@ func controls(position: Vector3, velocity: Vector3, craft_up: Vector3) -> Dictio
 	var desired_vertical := -DESCENT_SPEED if aligned else 0.0
 	# Explicitly command enough vertical thrust to counter gravity, then track
 	# the desired descent rate. Ground contact is still resolved by physics.
-	var lift := clampf((9.81 + (desired_vertical - vertical_speed) * 2.0 + vertical_speed * 0.38) / 20.0, -1.0, 1.0)
-	return {"throttle_target": 0.0, "lift": lift, "assist_acceleration": brake}
+	var lift := clampf((9.81 + (desired_vertical - vertical_speed) * 2.0) / 20.0, -1.0, 1.0)
+	return {"throttle_target": 0.0, "lift": lift, "assist_acceleration": brake, "landing_guidance": true}
 
 func cancel() -> void:
 	active = false

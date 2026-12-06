@@ -27,6 +27,7 @@ var elapsed := 0.0
 var debug_panel: PanelContainer
 var debug_entry: LineEdit
 var debug_result: Label
+var hover_button: Button
 
 func _ready() -> void:
 	_setup_input()
@@ -47,6 +48,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	var axes := _modify_flight_controls(_read_controls(), delta)
 	flight.world_up = _gravity_up()
+	flight.altitude = _flight_altitude()
 	flight.step(axes, delta)
 	throttle_pending = false
 	craft.position = flight.position
@@ -65,6 +67,9 @@ func _modify_flight_controls(controls: Dictionary, _delta: float) -> Dictionary:
 
 func _gravity_up() -> Vector3:
 	return Vector3.UP
+
+func _flight_altitude() -> float:
+	return flight.position.y
 
 func _read_controls() -> Dictionary:
 	var key = func(action: String) -> float: return Input.get_action_strength(action)
@@ -117,6 +122,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 func _reset_flight() -> void:
 	flight = Flight.new()
+	if is_instance_valid(hover_button):
+		hover_button.set_pressed_no_signal(false)
+		hover_button.text = "HOVER: OFF"
 	checkpoint = 0
 	elapsed = 0.0
 	for gate in course_nodes:
@@ -286,6 +294,21 @@ func _build_ui() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	_build_debug_ui(layer)
+	hover_button = Button.new()
+	hover_button.text = "HOVER: OFF"
+	hover_button.toggle_mode = true
+	hover_button.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	hover_button.anchor_left = 0.5
+	hover_button.anchor_right = 0.5
+	hover_button.offset_left = -70
+	hover_button.offset_right = 70
+	hover_button.offset_top = 70
+	hover_button.offset_bottom = 118
+	hover_button.toggled.connect(func(enabled: bool):
+		flight.set_hover_assist(enabled)
+		hover_button.text = "HOVER: ON" if enabled else "HOVER: OFF"
+	)
+	layer.add_child(hover_button)
 	readout = Label.new()
 	readout.position = Vector2(16, 12)
 	readout.add_theme_font_size_override("font_size", 18)

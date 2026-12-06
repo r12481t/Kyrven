@@ -5,7 +5,7 @@ var failed := false
 
 func _initialize() -> void:
 	var craft = Flight.new()
-	_check(craft.max_speed == 135.0, "prototype full throttle is three times its prior 45 m/s")
+	_check(craft.max_speed == 600.0, "fighter prototype targets 600 m/s sea-level equilibrium")
 	for i in 60:
 		craft.step({"throttle": 1}, 1.0 / 60.0)
 	_check(craft.throttle > 0.0 and craft.position.z < 0.0, "throttle moves forward")
@@ -24,6 +24,32 @@ func _initialize() -> void:
 	for i in 60:
 		powered_lift.step({"lift": 1.0}, 1.0 / 60.0)
 	_check(powered_lift.velocity.y > 1.0, "pilot lift thrust can overcome gravity")
+	var assisted_hover = Flight.new()
+	assisted_hover.set_hover_assist(true)
+	for i in 600:
+		assisted_hover.altitude = assisted_hover.position.y
+		assisted_hover.step({}, 1.0 / 60.0)
+	_check(absf(assisted_hover.position.y) < 1.0 and absf(assisted_hover.velocity.y) < 0.5, "hover assist holds altitude under gravity")
+	assisted_hover.set_hover_assist(false)
+	for i in 60:
+		assisted_hover.step({}, 1.0 / 60.0)
+	_check(assisted_hover.velocity.y < -1.0, "switching hover assist off restores free fall")
+	var trimmed = Flight.new()
+	trimmed.velocity = Vector3.FORWARD * 100.0
+	trimmed.step({}, 0.1)
+	_check(absf(trimmed.velocity.y) < 0.1, "wing trim balances gravity in level flight at speed")
+	var thin_air = Flight.new()
+	thin_air.altitude = 20000.0
+	thin_air.velocity = Vector3.FORWARD * 30.0
+	thin_air.step({}, 0.1)
+	var dense_air = Flight.new()
+	dense_air.velocity = Vector3.FORWARD * 30.0
+	dense_air.step({}, 0.1)
+	_check(thin_air.velocity.y < dense_air.velocity.y, "thin air produces less lift at equal airspeed")
+	var fast = Flight.new()
+	fast.velocity = Vector3.FORWARD * 600.0
+	fast.step({"throttle_target": 1.0}, 0.1)
+	_check(absf(fast.velocity.length() - 600.0) < 0.1, "full throttle approaches configured level-flight speed without a hard clamp")
 	var falling = Flight.new()
 	falling.orientation = Quaternion(Vector3.FORWARD, PI / 2.0)
 	for i in 60:
@@ -36,6 +62,8 @@ func _initialize() -> void:
 	craft.step({"throttle_target": NAN}, 0.1)
 	_check(is_finite(craft.throttle), "invalid absolute throttle ignored")
 	var turning = Flight.new()
+	turning.step({"yaw": 1}, 1.0 / 60.0)
+	_check(absf(turning.angular_velocity.y) < 0.2, "angular rates build progressively")
 	for i in 120:
 		turning.step({"yaw": 1}, 1.0 / 60.0)
 	_check((turning.orientation * Vector3.FORWARD).x > 0.5, "yaw turns right")

@@ -133,6 +133,10 @@ func _advance_stream_visuals(delta: float) -> void:
 func _gravity_up() -> Vector3:
 	return (flight.position + Vector3(0.0, Geo.RADIUS_METERS + origin_height, 0.0)).normalized()
 
+func _flight_altitude() -> float:
+	var geo: Dictionary = Geo.from_local(flight.position, origin_lat, origin_lon, origin_height)
+	return float(geo.height) if geo.ok else origin_height
+
 func _modify_flight_controls(controls: Dictionary, _delta: float) -> Dictionary:
 	if not assist.active:
 		return controls
@@ -178,6 +182,7 @@ func _physics_process(delta: float) -> void:
 		flight.velocity = Vector3.ZERO
 		flight.throttle = 0.0
 		flight.orientation = old_orientation
+		flight.angular_velocity = Vector3.ZERO
 		craft.quaternion = old_orientation
 		craft.position = old_position
 	else:

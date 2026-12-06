@@ -10,6 +10,14 @@ func _run() -> void:
 		scene._update_world()
 	scene._advance_stream_visuals(1.1)
 	await process_frame
+	var hover: Button = _find_button(scene, "HOVER: OFF")
+	_check(hover != null and not scene.flight.hover_assist, "hover toggle is visible and off by default")
+	if hover != null:
+		hover.pressed.emit()
+		hover.set_pressed(true)
+		_check(scene.flight.hover_assist and hover.text == "HOVER: ON", "hover toggle enables assist")
+		hover.set_pressed(false)
+		_check(not scene.flight.hover_assist, "hover toggle disables assist")
 	var zone: Rect2 = scene.touch_zone.get_global_rect()
 	var right: Rect2 = scene.right_stick_control.get_global_rect()
 	var slider: Rect2 = scene.throttle_control.get_global_rect()

@@ -13,7 +13,6 @@ func _run() -> void:
 	var hover: Button = _find_button(scene, "HOVER: OFF")
 	_check(hover != null and not scene.flight.hover_assist, "hover toggle is visible and off by default")
 	if hover != null:
-		hover.pressed.emit()
 		hover.set_pressed(true)
 		_check(scene.flight.hover_assist and hover.text == "HOVER: ON", "hover toggle enables assist")
 		hover.set_pressed(false)

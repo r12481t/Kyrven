@@ -12,10 +12,11 @@ func _initialize() -> void:
 	for i in 120:
 		craft.step({"throttle": -1}, 1.0 / 60.0)
 	_check(craft.throttle == 0.0, "throttle reaches zero")
-	var prior_speed: float = absf(craft.velocity.z)
+	var glide = Flight.new()
+	glide.velocity = Vector3.FORWARD * 100.0
 	for i in 300:
-		craft.step({}, 1.0 / 60.0)
-	_check(absf(craft.velocity.z) < prior_speed and absf(craft.velocity.z) > 0.001, "drag slows forward motion without instantly cancelling inertia")
+		glide.step({}, 1.0 / 60.0)
+	_check(glide.velocity.length() < 100.0 and glide.velocity.length() > 1.0, "drag slows level gliding without instantly cancelling inertia")
 	var falling_level = Flight.new()
 	for i in 60:
 		falling_level.step({}, 1.0 / 60.0)

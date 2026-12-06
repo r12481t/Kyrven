@@ -358,7 +358,7 @@ func execute_debug_command(command: String) -> String:
 		return "Enter a command. Type help for the list."
 	match words[0]:
 		"help":
-			return "speed 50–600 | throttle 0–100 | stop | reset | help"
+			return "speed 50–600 | acceleration 2–100 | throttle 0–100 | stop | reset | help"
 		"speed":
 			if words.size() != 2 or not words[1].is_valid_float():
 				return "Usage: speed <50–600 m/s>"
@@ -367,6 +367,14 @@ func execute_debug_command(command: String) -> String:
 				return "Speed must be between 50 and 600 m/s."
 			flight.max_speed = speed
 			return "Full-throttle speed set to %.0f m/s for this session." % speed
+		"acceleration":
+			if words.size() != 2 or not words[1].is_valid_float():
+				return "Usage: acceleration <2–100 m/s²>"
+			var value := float(words[1])
+			if not is_finite(value) or value < 2.0 or value > 100.0:
+				return "Acceleration must be between 2 and 100 m/s²."
+			flight.forward_acceleration = value
+			return "Forward thrust acceleration set to %.1f m/s² for this session." % value
 		"throttle":
 			if words.size() != 2 or not words[1].is_valid_float():
 				return "Usage: throttle <0–100 percent>"
@@ -385,7 +393,7 @@ func execute_debug_command(command: String) -> String:
 			if words.size() != 1:
 				return "Usage: reset"
 			_reset_flight()
-			return "Flight reset; speed restored to default."
+			return "Flight reset; speed and acceleration restored to defaults."
 	return "Unknown command. Type help for the list."
 
 func _submit_debug_command(text: String) -> void:
@@ -418,7 +426,7 @@ func _build_debug_ui(layer: CanvasLayer) -> void:
 	box.add_child(heading)
 	debug_result = Label.new()
 	debug_result.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	debug_result.text = "speed 50–600 | throttle 0–100 | stop | reset | help"
+	debug_result.text = "speed 50–600 | acceleration 2–100 | throttle 0–100 | stop | reset | help"
 	box.add_child(debug_result)
 	debug_entry = LineEdit.new()
 	debug_entry.placeholder_text = "Example: speed 300"

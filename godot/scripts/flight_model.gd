@@ -1,6 +1,6 @@
 extends RefCounted
 ## Provisional force-based VTOL flight. Godot forward is -Z.
-## Linear motion integrates thrust, gravity, assisted hover, wing lift and drag.
+## Linear motion integrates thrust, gravity, pilot lift thrust, wing lift and drag.
 ## Rotation and terrain contact are still simplified; this is not a certified
 ## aircraft or rigid-body simulation and all coefficients need playtesting.
 
@@ -12,13 +12,15 @@ var max_speed := 135.0
 var strafe_speed := 9.0
 var world_up := Vector3.UP
 const GRAVITY := 9.81
-const FORWARD_ACCEL := 24.0
+var forward_acceleration := 24.0
 const LINEAR_DRAG := 0.04
-const SIDE_DRAG := 0.20
-const VERTICAL_DRAG := 0.55
+const SIDE_DRAG := 0.45
+const VERTICAL_DRAG := 0.08
+const AIRFRAME_VERTICAL_DRAG := 0.30
+const LIFT_ACCEL := 20.0
 const CONTROL_ACCEL := 7.0
-const WING_LIFT_COEFFICIENT := 0.0003
-const MAX_WING_ACCEL := 8.0
+const WING_LIFT_COEFFICIENT := 0.0008
+const MAX_WING_ACCEL := 14.0
 
 func step(controls: Dictionary, delta: float) -> void:
 	if not is_finite(delta) or delta <= 0.0:
@@ -43,14 +45,19 @@ func step(controls: Dictionary, delta: float) -> void:
 	var forward_speed := velocity.dot(forward)
 	# Wing lift is a bounded test approximation, not a full airfoil model.
 	var wing_accel := minf(MAX_WING_ACCEL, maxf(0.0, forward_speed) * maxf(0.0, forward_speed) * WING_LIFT_COEFFICIENT)
-	var hover_accel := maxf(0.0, GRAVITY - maxf(0.0, ship_up.dot(up)) * wing_accel)
-	var upward_control := _axis(controls, "lift") * CONTROL_ACCEL
-	var thrust := forward * (throttle * FORWARD_ACCEL) + right * (_axis(controls, "strafe") * CONTROL_ACCEL)
-	var lift := ship_up * (wing_accel + maxf(0.0, hover_accel + upward_control))
-	var drag_coefficient := maxf(0.0, (FORWARD_ACCEL - LINEAR_DRAG * max_speed) / (max_speed * max_speed))
-	var drag := -velocity * (LINEAR_DRAG + drag_coefficient * velocity.length())
-	# Extra lateral/vertical damping approximates stabilisation, not a brake.
+	# Gravity always acts toward the planet. Lift is applied only when the
+	# pilot requests it (or the landing controller explicitly commands it).
+	var upward_control := _axis(controls, "lift") * LIFT_ACCEL
+	var thrust := forward * (throttle * forward_acceleration) + right * (_axis(controls, "strafe") * CONTROL_ACCEL)
+	var lift := ship_up * (wing_accel + upward_control)
+	# Preserve the configured level-flight terminal speed as thrust changes.
+	var linear_drag := minf(LINEAR_DRAG, forward_acceleration / (2.0 * max_speed))
+	var drag_coefficient := maxf(0.0, (forward_acceleration - linear_drag * max_speed) / (max_speed * max_speed))
+	var drag := -velocity * (linear_drag + drag_coefficient * velocity.length())
+	# Aerodynamic damping acts in the ship frame, turning the flight path
+	# gradually toward the view while retaining momentum instead of snapping.
 	drag -= right * velocity.dot(right) * SIDE_DRAG
+	drag -= ship_up * velocity.dot(ship_up) * AIRFRAME_VERTICAL_DRAG
 	drag -= up * velocity.dot(up) * VERTICAL_DRAG
 	# Landing guidance can request a bounded horizontal stabilisation force;
 	# it never teleports or directly sets velocity.

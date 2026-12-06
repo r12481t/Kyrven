@@ -41,7 +41,7 @@ func _initialize() -> void:
 	_check(assist.request(Vector3(0, 10, 0), Vector3.ZERO, surface, clear).ok, "valid approach accepted")
 	var controls: Dictionary = assist.controls(Vector3(1, 10, 0), Vector3(2, 0, 0), Vector3.UP)
 	_check(controls.assist_acceleration.x < 0.0 and controls.assist_acceleration.length() <= 6.0, "guidance applies bounded braking force")
-	_check(controls.lift <= 0.0 and assist.active and not assist.landed, "guidance requests descent without inventing contact")
+	_check(controls.lift > 0.0 and controls.lift < 1.0 and assist.active and not assist.landed, "guidance requests descent without inventing contact")
 	assist.cancel()
 	_check(not assist.landed and not assist.active, "takeoff/cancel clears landing")
 	if not failed:

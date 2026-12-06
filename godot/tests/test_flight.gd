@@ -12,14 +12,18 @@ func _initialize() -> void:
 	for i in 120:
 		craft.step({"throttle": -1}, 1.0 / 60.0)
 	_check(craft.throttle == 0.0, "throttle reaches zero")
-	var prior_speed: float = craft.velocity.length()
+	var prior_speed: float = absf(craft.velocity.z)
 	for i in 300:
 		craft.step({}, 1.0 / 60.0)
-	_check(craft.velocity.length() < prior_speed and craft.velocity.length() > 0.001, "drag slows craft without instantly cancelling inertia")
-	var hover = Flight.new()
-	for i in 120:
-		hover.step({}, 1.0 / 60.0)
-	_check(hover.velocity.length() < 0.001, "assisted hover balances gravity while level")
+	_check(absf(craft.velocity.z) < prior_speed and absf(craft.velocity.z) > 0.001, "drag slows forward motion without instantly cancelling inertia")
+	var falling_level = Flight.new()
+	for i in 60:
+		falling_level.step({}, 1.0 / 60.0)
+	_check(falling_level.velocity.y < -1.0, "gravity pulls an unpowered level craft down")
+	var powered_lift = Flight.new()
+	for i in 60:
+		powered_lift.step({"lift": 1.0}, 1.0 / 60.0)
+	_check(powered_lift.velocity.y > 1.0, "pilot lift thrust can overcome gravity")
 	var falling = Flight.new()
 	falling.orientation = Quaternion(Vector3.FORWARD, PI / 2.0)
 	for i in 60:
@@ -38,6 +42,18 @@ func _initialize() -> void:
 	for i in 5000:
 		turning.step({"pitch": 0.4, "roll": 0.6, "yaw": 0.3}, 1.0 / 60.0)
 	_check(absf(turning.orientation.length() - 1.0) < 0.0001, "orientation remains normalized")
+	var low_thrust = Flight.new()
+	var high_thrust = Flight.new()
+	low_thrust.forward_acceleration = 10.0
+	high_thrust.forward_acceleration = 40.0
+	low_thrust.step({"throttle_target": 1.0}, 0.1)
+	high_thrust.step({"throttle_target": 1.0}, 0.1)
+	_check(high_thrust.velocity.z < low_thrust.velocity.z, "acceleration setting changes forward thrust")
+	var facing = Flight.new()
+	facing.orientation = Quaternion(Vector3.UP, -PI / 2.0)
+	facing.velocity = Vector3.FORWARD * 30.0
+	facing.step({"throttle_target": 1.0}, 0.1)
+	_check(facing.velocity.x > 0.0 and facing.velocity.z < 0.0, "thrust follows the camera while retaining momentum")
 	var lateral = Flight.new()
 	lateral.step({"strafe": 1, "lift": 1}, 0.1)
 	_check(lateral.position.x > 0.0 and lateral.position.y > 0.0, "independent thrusters accelerate the craft")

@@ -36,6 +36,7 @@ const STREAM_STEP := 4
 const STREAM_RADIUS := 48
 var instances: Array = [{}, {}, {}]
 var fading: Array = [{}, {}, {}]
+var initial_field_created := false
 
 func _ready() -> void:
 	for models in [MODELS, MID_MODELS, FAR_MODELS]:
@@ -153,6 +154,12 @@ func update_field(latitude: float, longitude: float) -> void:
 	# samples that previously appeared or changed shape above the aircraft.
 	var records: Dictionary = instances[0]
 	var pending: Dictionary = fading[0]
+	# Initial field is allowed nearby and overhead; only later additions must
+	# be distant. It is installed fully visible, before the first rendered frame.
+	if not initial_field_created:
+		for spec in specifications(latitude, longitude):
+			records[spec.id] = {"spec": spec, "alpha": 1.0, "target": 1.0, "batch_index": -1}
+		initial_field_created = true
 	for key in records:
 		var record: Dictionary = records[key]
 		var spec: Dictionary = record.spec

@@ -35,6 +35,16 @@ func _run() -> void:
 		printerr("FAIL: debug speed bounds")
 		quit(1)
 		return
+	scene.execute_debug_command("acceleration 40")
+	if scene.flight.forward_acceleration != 40.0:
+		printerr("FAIL: debug acceleration command")
+		quit(1)
+		return
+	scene.execute_debug_command("acceleration 999999")
+	if scene.flight.forward_acceleration != 40.0:
+		printerr("FAIL: debug acceleration bounds")
+		quit(1)
+		return
 	scene.execute_debug_command("throttle 40")
 	if not is_equal_approx(scene.flight.throttle, 0.4):
 		printerr("FAIL: debug throttle command")

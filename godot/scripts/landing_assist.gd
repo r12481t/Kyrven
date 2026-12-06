@@ -51,8 +51,9 @@ func controls(position: Vector3, velocity: Vector3, craft_up: Vector3) -> Dictio
 	# Wait for the craft to level and reduce sideways motion before descending.
 	var aligned := craft_up.dot(normal) > cos(deg_to_rad(4.0)) and horizontal_velocity.length() < 2.0
 	var desired_vertical := -DESCENT_SPEED if aligned else 0.0
-	# Compensate the prototype's vertical damping while tracking descent speed.
-	var lift := clampf((desired_vertical - vertical_speed) * 0.45 + vertical_speed * 0.55 / 7.0, -1.0, 1.0)
+	# Explicitly command enough vertical thrust to counter gravity, then track
+	# the desired descent rate. Ground contact is still resolved by physics.
+	var lift := clampf((9.81 + (desired_vertical - vertical_speed) * 2.0 + vertical_speed * 0.38) / 20.0, -1.0, 1.0)
 	return {"throttle_target": 0.0, "lift": lift, "assist_acceleration": brake}
 
 func cancel() -> void:

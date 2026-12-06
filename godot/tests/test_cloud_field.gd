@@ -33,16 +33,29 @@ func _run() -> void:
 	field.set_origin(0.1, 0.2, 0.0)
 	field.update_field(0.1, 0.2)
 	_check(field.instances[0].size() > 0, "clouds stream in the distance at startup")
+	var initial_near := 0
+	var initial_far := 0
 	for record in field.instances[0].values():
 		var spec: Dictionary = record.spec
-		_check(Clouds.horizontal_distance(0.1, 0.2, spec.latitude, spec.longitude) >= Clouds.LOAD_MIN_DISTANCE, "no cloud spawns near or overhead at startup")
+		if Clouds.horizontal_distance(0.1, 0.2, spec.latitude, spec.longitude) < Clouds.LOAD_MIN_DISTANCE:
+			initial_near += 1
+			_check(record.alpha == 1.0, "initial nearby clouds are already visible")
+		else:
+			initial_far += 1
+	_check(initial_near > 0 and initial_far > 0, "initial field includes both nearby and distant clouds")
 	_check(field.instances[1].is_empty() and field.instances[2].is_empty(), "no nearby detail swaps or duplicated tiers")
 	var material: BaseMaterial3D = field.get_child(0).material_override
 	_check(material.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_HASH, "cloud transitions use depth-writing alpha hash")
 	field.advance_fades(Clouds.FADE_SECONDS)
 	# Fly directly toward a pre-existing cloud. It remains visible and fixed;
 	# newly loaded clouds must all be far from the current aircraft position.
-	var retained_id: String = field.instances[0].keys()[0]
+	var retained_id := ""
+	for key in field.instances[0]:
+		var candidate: Dictionary = field.instances[0][key].spec
+		if Clouds.horizontal_distance(0.1, 0.2, candidate.latitude, candidate.longitude) > 5000.0:
+			retained_id = key
+			break
+	_check(not retained_id.is_empty(), "a distant cloud is available for the approach test")
 	var retained: Dictionary = field.instances[0][retained_id]
 	var retained_spec: Dictionary = retained.spec.duplicate()
 	var old_keys: Array = field.instances[0].keys()

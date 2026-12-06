@@ -5,8 +5,10 @@ func _initialize() -> void:
 
 func _capture() -> void:
 	var host = load("res://host.tscn").instantiate()
+	DisplayServer.window_set_size(Vector2i(480, 840))
+	root.content_scale_size = Vector2i(480, 840)
+	root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
 	root.add_child(host)
-	DisplayServer.window_set_size(Vector2i(1280, 720))
 	# This is a mock display state; never put real credentials in previews.
 	host.github.authorized.emit()
 	host._show_builds([
@@ -23,7 +25,7 @@ func _capture() -> void:
 		quit(1)
 		return
 	image.convert(Image.FORMAT_RGB8)
-	image.resize(640, 360, Image.INTERPOLATE_LANCZOS)
+	image.resize(360, 630, Image.INTERPOLATE_LANCZOS)
 	if image.save_jpg("/tmp/kyrven-host-preview.jpg", 0.7) != OK:
 		printerr("FAIL: tester viewport capture failed")
 		quit(1)

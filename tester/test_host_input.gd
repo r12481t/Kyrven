@@ -26,7 +26,9 @@ func _run() -> void:
 	var host = load("res://host.tscn").instantiate()
 	host.settings_path = "user://test-host-input-ci.cfg"
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(host.settings_path))
-	root.size = Vector2i(1280, 720)
+	root.size = Vector2i(480, 840)
+	root.content_scale_size = Vector2i(480, 840)
+	root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
 	root.add_child(host)
 	current_scene = host
 	await process_frame

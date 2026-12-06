@@ -5,10 +5,10 @@ extends Control
 const SessionVault = preload("res://session_vault.gd")
 const INK := Color(0.91, 0.93, 0.96)
 const MUTED := Color(0.62, 0.67, 0.74)
-const ACCENT := Color(0.96, 0.68, 0.40)
-const BG := Color(0.045, 0.058, 0.08)
-const CARD := Color(0.085, 0.103, 0.135)
-const BORDER := Color(0.17, 0.20, 0.25)
+const ACCENT := Color(0.98, 0.74, 0.29)
+const BG := Color(0.015, 0.035, 0.075)
+const CARD := Color(0.035, 0.075, 0.14, 0.96)
+const BORDER := Color(0.16, 0.25, 0.40)
 var status: Label
 var picker: FileDialog
 var pack_loaded := false
@@ -49,184 +49,229 @@ var _backup_again := false
 var _recovery_thread: Thread
 var persistence_failed := false
 var settings_path := "user://test_host_settings.cfg"
+var account_page: VBoxContainer
+var home_page: VBoxContainer
+var builds_page: VBoxContainer
+var recovery_page: VBoxContainer
+var page_scroll: ScrollContainer
+var nav_buttons := {}
+var current_page := "account"
+var latest_title: Label
+var latest_detail: Label
+var home_sign_in_button: Button
+var build_play_button: Button
+var builds_refresh_button: Button
 
 func _ready() -> void:
-	var background := ColorRect.new()
-	background.color = BG
-	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# The launcher is portrait on Android; the flight pack is switched back to
+	# landscape immediately before launch. Desktop remains resizable.
+	_set_launcher_orientation()
+	var background := TextureRect.new()
+	background.texture = load("res://assets/space_background.png")
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	background.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	background.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(background)
+	var veil := ColorRect.new()
+	veil.color = Color(0.01, 0.025, 0.06, 0.5)
+	veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(veil)
 
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for side in ["left", "right"]:
-		margin.add_theme_constant_override("margin_" + side, 32)
+		margin.add_theme_constant_override("margin_" + side, 20)
 	for side in ["top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 22)
+		margin.add_theme_constant_override("margin_" + side, 16)
 	add_child(margin)
-	var scroll := ScrollContainer.new()
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	margin.add_child(scroll)
-	var layout := VBoxContainer.new()
-	layout.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	layout.add_theme_constant_override("separation", 18)
-	scroll.add_child(layout)
+	var shell := VBoxContainer.new()
+	shell.add_theme_constant_override("separation", 12)
+	margin.add_child(shell)
 
-	var top := HBoxContainer.new()
-	top.add_theme_constant_override("separation", 12)
-	layout.add_child(top)
-	var mark := Label.new()
-	mark.text = "K"
-	mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	mark.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	mark.custom_minimum_size = Vector2(42, 42)
-	mark.add_theme_color_override("font_color", BG)
-	mark.add_theme_font_size_override("font_size", 24)
-	var badge := PanelContainer.new()
-	badge.add_theme_stylebox_override("panel", _box(ACCENT, ACCENT, 9))
-	badge.add_child(mark)
-	top.add_child(badge)
+	var header := HBoxContainer.new()
+	header.add_theme_constant_override("separation", 12)
 	var brand := VBoxContainer.new()
 	brand.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	brand.add_theme_constant_override("separation", 0)
-	brand.add_child(_label("KYRVEN", 19, INK))
-	brand.add_child(_label("TEST CONSOLE", 12, MUTED))
-	top.add_child(brand)
-	var experimental := _label("EXPERIMENTAL", 12, ACCENT)
+	brand.add_theme_constant_override("separation", -2)
+	brand.add_child(_label("K Y R V E N", 24, INK))
+	brand.add_child(_label("TEST CONSOLE", 13, ACCENT))
+	header.add_child(brand)
+	var experimental := _label("EXPERIMENTAL", 12, MUTED)
 	experimental.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	top.add_child(experimental)
-
-	var intro := VBoxContainer.new()
-	intro.add_theme_constant_override("separation", 4)
-	intro.add_child(_label("Your builds, ready to fly.", 30, INK))
-	intro.add_child(_label("Connect your GitHub account and launch a trusted test build.", 17, MUTED, true))
-	layout.add_child(intro)
+	header.add_child(experimental)
+	shell.add_child(header)
 
 	var status_box := PanelContainer.new()
-	status_box.add_theme_stylebox_override("panel", _box(Color(0.11, 0.13, 0.16), BORDER, 10, 14))
-	var status_row := HBoxContainer.new()
-	status_row.add_theme_constant_override("separation", 12)
-	var status_title := _label("STATUS", 12, ACCENT)
-	status_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	status_row.add_child(status_title)
-	status = _label("Sign in to see available builds.", 17, INK, true)
-	status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	status_row.add_child(status)
-	status_box.add_child(status_row)
-	layout.add_child(status_box)
+	status_box.add_theme_stylebox_override("panel", _box(Color(0.045, 0.10, 0.19, 0.94), BORDER, 10, 10))
+	status = _label("Sign in to see available builds.", 15, INK, true)
+	status_box.add_child(status)
+	shell.add_child(status_box)
 
-	columns = GridContainer.new()
-	columns.add_theme_constant_override("h_separation", 16)
-	columns.add_theme_constant_override("v_separation", 16)
-	layout.add_child(columns)
-	var account := _card()
-	columns.add_child(account)
-	var account_content := _card_content(account)
-	account_content.add_child(_label("01   CONNECTION", 12, ACCENT))
-	account_title = _label("Connect to GitHub", 23, INK)
+	page_scroll = ScrollContainer.new()
+	page_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	page_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	page_scroll.follow_focus = true
+	shell.add_child(page_scroll)
+	var pages := VBoxContainer.new()
+	pages.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	page_scroll.add_child(pages)
+
+	# Account / GitHub device flow. The public client ID is still editable.
+	account_page = VBoxContainer.new()
+	account_page.add_theme_constant_override("separation", 14)
+	pages.add_child(account_page)
+	account_page.add_child(_label("SIGN IN", 13, ACCENT))
+	account_page.add_child(_label("Welcome to Kyrven", 30, INK))
+	account_page.add_child(_label("Connect your GitHub account to access approved test builds.", 17, MUTED, true))
+	var account_card := _card()
+	account_page.add_child(account_card)
+	var account_content := _card_content(account_card)
+	account_title = _label("Sign in with GitHub", 22, INK)
 	account_content.add_child(account_title)
-	account_hint = _label("Enter your GitHub App client ID, then sign in with a device code.", 17, MUTED, true)
+	account_hint = _label("Enter your GitHub App client ID, then sign in with a device code.", 16, MUTED, true)
 	account_content.add_child(account_hint)
-	client_id_label = _label("CLIENT ID", 12, MUTED)
+	client_id_label = _label("GITHUB APP CLIENT ID", 12, MUTED)
 	account_content.add_child(client_id_label)
-	client_id_input = LineEdit.new()
-	client_id_input.placeholder_text = "GitHub App client ID"
-	client_id_input.custom_minimum_size.y = 48
-	client_id_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	client_id_input.add_theme_font_size_override("font_size", 18)
-	client_id_input.add_theme_color_override("font_color", INK)
-	client_id_input.add_theme_color_override("font_placeholder_color", MUTED)
-	client_id_input.add_theme_stylebox_override("normal", _box(BG, BORDER, 8, 12))
-	client_id_input.add_theme_stylebox_override("focus", _box(BG, ACCENT, 8, 12))
+	client_id_input = _text_input("GitHub App client ID")
 	account_content.add_child(client_id_input)
 	_load_client_id()
-	sign_in_button = _button("SIGN IN WITH GITHUB", true)
+	sign_in_button = _button("CONTINUE WITH GITHUB", true)
 	sign_in_button.pressed.connect(_start_sign_in)
 	client_id_input.text_submitted.connect(func(_text: String): _start_sign_in())
 	account_content.add_child(sign_in_button)
-
 	code_area = VBoxContainer.new()
-	code_area.add_theme_constant_override("separation", 6)
+	code_area.add_theme_constant_override("separation", 8)
 	code_area.visible = false
-	code_area.add_child(_label("ENTER THIS CODE ON GITHUB", 12, MUTED))
-	code_label = _label("", 27, ACCENT)
+	code_area.add_child(_label("ENTER THIS CODE ON GITHUB", 12, ACCENT))
+	code_label = _label("", 28, INK)
 	code_area.add_child(code_label)
 	var open_login := _button("OPEN GITHUB DEVICE PAGE")
-	open_login.pressed.connect(func(): OS.shell_open("https://github.com/login/device"))
+	open_login.pressed.connect(func():
+		status.text = "Opening GitHub in your browser…"
+		if OS.shell_open("https://github.com/login/device") != OK:
+			status.text = "Could not open the browser. Visit github.com/login/device manually."
+	)
 	code_area.add_child(open_login)
 	account_content.add_child(code_area)
 	signout_button = _button("SIGN OUT")
 	signout_button.visible = false
 	signout_button.pressed.connect(_sign_out)
 	account_content.add_child(signout_button)
-	account_content.add_child(_label("Sign-in is saved only when secure device storage is available.", 15, MUTED, true))
+	account_page.add_child(_label("Your sign-in is stored on this device when secure storage is available. GitHub can revoke or expire it.", 15, MUTED, true))
 
-	var builds_card := _card()
-	columns.add_child(builds_card)
-	var builds_content := _card_content(builds_card)
-	builds_content.add_child(_label("02   SELECT A BUILD", 12, ACCENT))
-	builds_content.add_child(_label("Ready to test", 23, INK))
-	builds_content.add_child(_label("The latest available owner-built revision is selected automatically.", 17, MUTED, true))
+	# Home: a real build summary, not a fabricated version or download size.
+	home_page = VBoxContainer.new()
+	home_page.add_theme_constant_override("separation", 14)
+	pages.add_child(home_page)
+	home_page.add_child(_label("YOUR TEST CONSOLE", 12, ACCENT))
+	home_page.add_child(_label("Ready to explore?", 28, INK))
+	var hero := _card()
+	home_page.add_child(hero)
+	var hero_content := _card_content(hero)
+	hero_content.add_child(_label("LATEST APPROVED BUILD", 12, ACCENT))
+	latest_title = _label("Sign in to see builds", 23, INK, true)
+	hero_content.add_child(latest_title)
+	latest_detail = _label("The latest available build will appear here.", 15, MUTED, true)
+	hero_content.add_child(latest_detail)
+	launch_button = _button("▶  PLAY", true)
+	launch_button.pressed.connect(_download_selected)
+	hero_content.add_child(launch_button)
+	home_sign_in_button = _button("SIGN IN WITH GITHUB", true)
+	home_sign_in_button.pressed.connect(func(): _show_page("account"))
+	hero_content.add_child(home_sign_in_button)
+	launcher_status = _label("Launcher updates are checked when connected.", 15, MUTED, true)
+	hero_content.add_child(launcher_status)
+	launcher_install_button = _button("INSTALL LAUNCHER UPDATE")
+	launcher_install_button.pressed.connect(_install_launcher_update)
+	launcher_install_button.visible = false
+	hero_content.add_child(launcher_install_button)
+	home_page.add_child(_label("Quick actions", 19, INK))
+	columns = GridContainer.new()
+	columns.add_theme_constant_override("h_separation", 10)
+	columns.add_theme_constant_override("v_separation", 10)
+	home_page.add_child(columns)
+	refresh_button = _button("CHECK FOR UPDATES")
+	refresh_button.pressed.connect(_refresh_builds)
+	columns.add_child(refresh_button)
+	var recovery_shortcut := _button("RECOVERY FILE")
+	recovery_shortcut.pressed.connect(func(): _show_page("recovery"))
+	columns.add_child(recovery_shortcut)
+	home_page.add_child(_label("Only launch builds you trust. Updates require an internet connection.", 14, MUTED, true))
+
+	# Builds remain selectable, including older approved revisions.
+	builds_page = VBoxContainer.new()
+	builds_page.add_theme_constant_override("separation", 14)
+	pages.add_child(builds_page)
+	builds_page.add_child(_label("YOUR BUILDS", 12, ACCENT))
+	builds_page.add_child(_label("Choose a build", 28, INK))
+	builds_page.add_child(_label("The newest owner-built revision is selected automatically.", 16, MUTED, true))
 	build_list = ItemList.new()
-	build_list.custom_minimum_size = Vector2(0, 138)
+	build_list.custom_minimum_size = Vector2(0, 190)
 	build_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	build_list.add_theme_font_size_override("font_size", 16)
 	build_list.add_theme_color_override("font_color", INK)
 	build_list.add_theme_color_override("font_selected_color", INK)
-	build_list.add_theme_stylebox_override("panel", _box(BG, BORDER, 8, 8))
-	build_list.add_theme_stylebox_override("selected", _box(Color(0.22, 0.23, 0.24), ACCENT, 5, 8))
+	build_list.add_theme_stylebox_override("panel", _box(CARD, BORDER, 10, 10))
+	build_list.add_theme_stylebox_override("selected", _box(Color(0.13, 0.22, 0.36), ACCENT, 6, 8))
 	build_list.item_selected.connect(func(_index: int): _update_actions())
-	builds_content.add_child(build_list)
-	launch_button = _button("DOWNLOAD & LAUNCH", true)
-	launch_button.pressed.connect(_download_selected)
-	builds_content.add_child(launch_button)
-	refresh_button = _button("REFRESH BUILDS")
-	refresh_button.pressed.connect(func():
-		launcher_checked = false
-		_prefetch_attempted = false
-		github.refresh_builds()
-	)
-	builds_content.add_child(refresh_button)
+	builds_page.add_child(build_list)
+	var build_play := _button("PLAY SELECTED BUILD", true)
+	build_play.pressed.connect(_download_selected)
+	build_play_button = build_play
+	builds_page.add_child(build_play)
+	var builds_refresh := _button("CHECK FOR UPDATES")
+	builds_refresh.pressed.connect(_refresh_builds)
+	builds_refresh_button = builds_refresh
+	builds_page.add_child(builds_refresh)
 	var local_button := _button("OPEN A LOCAL TEST PACK")
 	local_button.pressed.connect(_open_picker)
-	builds_content.add_child(local_button)
-	builds_content.add_child(_label("Only run builds you trust. Restart the host to switch builds.", 15, MUTED, true))
-	launcher_status = _label("Launcher updates are checked when connected.", 15, MUTED, true)
-	builds_content.add_child(launcher_status)
-	launcher_install_button = _button("INSTALL LAUNCHER UPDATE")
-	launcher_install_button.pressed.connect(_install_launcher_update)
-	launcher_install_button.visible = false
-	builds_content.add_child(launcher_install_button)
+	builds_page.add_child(local_button)
+	builds_page.add_child(_label("Restart the launcher before switching builds.", 15, MUTED, true))
 
+	# Recovery requires a user-selected writable Android document and phrase.
+	recovery_page = VBoxContainer.new()
+	recovery_page.add_theme_constant_override("separation", 14)
+	pages.add_child(recovery_page)
+	recovery_page.add_child(_label("SIGN-IN RECOVERY", 12, ACCENT))
+	recovery_page.add_child(_label("Recovery file", 28, INK))
+	recovery_page.add_child(_label("Restore your sign-in after reinstalling with your encrypted file and recovery phrase.", 16, MUTED, true))
 	var recovery_card := _card()
-	columns.add_child(recovery_card)
+	recovery_page.add_child(recovery_card)
 	var recovery_content := _card_content(recovery_card)
-	recovery_content.add_child(_label("03   REINSTALL RECOVERY", 12, ACCENT))
-	recovery_content.add_child(_label("Encrypted recovery file", 23, INK))
-	recovery_content.add_child(_label("Choose a file outside the app. Keep the recovery phrase safe and separate from the file.", 16, MUTED, true))
-	recovery_phrase = LineEdit.new()
+	recovery_content.add_child(_label("RECOVERY PHRASE", 12, ACCENT))
+	recovery_phrase = _text_input("At least 16 characters")
 	recovery_phrase.secret = true
-	recovery_phrase.placeholder_text = "Recovery phrase · at least 16 characters"
-	recovery_phrase.custom_minimum_size.y = 48
-	recovery_phrase.add_theme_font_size_override("font_size", 17)
 	recovery_content.add_child(recovery_phrase)
-	recovery_confirm = LineEdit.new()
+	recovery_confirm = _text_input("Repeat phrase when creating")
 	recovery_confirm.secret = true
-	recovery_confirm.placeholder_text = "Repeat phrase when creating a backup"
-	recovery_confirm.custom_minimum_size.y = 48
-	recovery_confirm.add_theme_font_size_override("font_size", 17)
 	recovery_content.add_child(recovery_confirm)
-	create_recovery_button = _button("CREATE RECOVERY FILE")
+	create_recovery_button = _button("CREATE RECOVERY FILE", true)
 	create_recovery_button.pressed.connect(_choose_recovery_create)
 	recovery_content.add_child(create_recovery_button)
-	import_recovery_button = _button("RESTORE RECOVERY FILE")
+	import_recovery_button = _button("SELECT RECOVERY FILE")
 	import_recovery_button.pressed.connect(_choose_recovery_open)
 	recovery_content.add_child(import_recovery_button)
 	retry_recovery_button = _button("RETRY BACKUP UPDATE")
 	retry_recovery_button.pressed.connect(_schedule_backup)
 	recovery_content.add_child(retry_recovery_button)
-	recovery_status = _label("Recovery is optional. A backup can become invalid if GitHub revokes the session or an update fails.", 15, MUTED, true)
+	recovery_status = _label("Sign in to create a recovery file, or enter your phrase to restore one.", 15, MUTED, true)
 	recovery_content.add_child(recovery_status)
+	recovery_page.add_child(_label("Keep the file outside this app and the phrase separate. GitHub can still expire or revoke a session.", 14, MUTED, true))
+
+	var nav := HBoxContainer.new()
+	nav.add_theme_constant_override("separation", 6)
+	for item in [["HOME", "home"], ["BUILDS", "builds"], ["RECOVERY", "recovery"], ["ACCOUNT", "account"]]:
+		var nav_button := _button(item[0])
+		nav_button.add_theme_font_size_override("font_size", 12)
+		nav_button.custom_minimum_size.y = 48
+		var target: String = item[1]
+		nav_button.pressed.connect(func(): _show_page(target))
+		nav.add_child(nav_button)
+		nav_buttons[target] = nav_button
+	shell.add_child(nav)
+	_show_page("account")
 
 	picker = FileDialog.new()
 	picker.access = FileDialog.ACCESS_FILESYSTEM
@@ -253,6 +298,7 @@ func _ready() -> void:
 	github.authorized.connect(func():
 		_remember_client_id(github._client_id)
 		signed_in = true
+		_show_page("home")
 		code_label.text = ""
 		code_area.visible = false
 		signout_button.visible = true
@@ -292,6 +338,53 @@ func _ready() -> void:
 			_schedule_backup()
 		status.text = "Restoring saved session and checking builds…"
 		github.refresh_builds()
+
+func _show_page(page: String) -> void:
+	current_page = page
+	account_page.visible = page == "account"
+	home_page.visible = page == "home"
+	builds_page.visible = page == "builds"
+	recovery_page.visible = page == "recovery"
+	if is_instance_valid(page_scroll):
+		page_scroll.scroll_vertical = 0
+	for key in nav_buttons:
+		var button: Button = nav_buttons[key]
+		button.add_theme_color_override("font_color", ACCENT if key == page else MUTED)
+		button.add_theme_color_override("font_hover_color", ACCENT if key == page else INK)
+
+func _refresh_builds() -> void:
+	if not signed_in:
+		status.text = "Sign in before checking for builds."
+		_show_page("account")
+		return
+	launcher_checked = false
+	_prefetch_attempted = false
+	status.text = "Checking for updates…"
+	github.refresh_builds()
+
+func _text_input(placeholder: String) -> LineEdit:
+	var input := LineEdit.new()
+	input.placeholder_text = placeholder
+	input.custom_minimum_size.y = 52
+	input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	input.add_theme_font_size_override("font_size", 17)
+	input.add_theme_color_override("font_color", INK)
+	input.add_theme_color_override("font_placeholder_color", MUTED)
+	input.add_theme_stylebox_override("normal", _box(BG, BORDER, 8, 12))
+	input.add_theme_stylebox_override("focus", _box(BG, ACCENT, 8, 12))
+	return input
+
+func _set_launcher_orientation() -> void:
+	if OS.get_name() == "Android":
+		DisplayServer.screen_set_orientation(DisplayServer.SCREEN_PORTRAIT)
+		get_window().content_scale_size = Vector2i(480, 840)
+		get_window().content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
+
+func _set_game_orientation() -> void:
+	if OS.get_name() == "Android":
+		DisplayServer.screen_set_orientation(DisplayServer.SCREEN_SENSOR_LANDSCAPE)
+		get_window().content_scale_size = Vector2i(1280, 720)
+		get_window().content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
 
 func _update_columns() -> void:
 	if is_instance_valid(columns):
@@ -395,6 +488,7 @@ func _sign_out(forget_saved := true) -> void:
 	recovery_phrase.clear()
 	recovery_confirm.clear()
 	signed_in = false
+	_show_page("account")
 	build_list.clear()
 	approved_builds.clear()
 	code_label.text = ""
@@ -418,6 +512,20 @@ func _update_actions() -> void:
 	retry_recovery_button.disabled = not signed_in or not recovery_dirty or recovery_busy
 	signout_button.disabled = recovery_busy or launcher_busy
 	launcher_install_button.disabled = launcher_busy or recovery_busy or recovery_dirty or launcher_update_path.is_empty()
+	build_play_button.disabled = launch_button.disabled
+	builds_refresh_button.disabled = refresh_button.disabled
+	launch_button.visible = signed_in
+	home_sign_in_button.visible = not signed_in
+	if not signed_in:
+		latest_title.text = "Sign in to see builds"
+		latest_detail.text = "Connect your GitHub account to play."
+	elif approved_builds.is_empty():
+		latest_title.text = "No builds available"
+		latest_detail.text = "Check for updates or verify repository access."
+	else:
+		var latest: Dictionary = approved_builds[0]
+		latest_title.text = str(latest.get("branch", "Build")) + " · " + str(latest.get("sha", "")).left(10)
+		latest_detail.text = "Owner-built revision · " + str(latest.get("created_at", ""))
 
 func _open_picker() -> void:
 	picker.popup_centered_ratio(0.85)
@@ -442,6 +550,7 @@ func _launch_pack(path: String) -> void:
 			_sign_out(false)
 		status.text = "Could not load this pack. Check the engine version and file."
 		return
+	_set_game_orientation()
 	pack_loaded = true
 	# A failed pack cannot be unloaded safely. Do not load another in this process.
 	var packed := load("res://flight_test.tscn") as PackedScene

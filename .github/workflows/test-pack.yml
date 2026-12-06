@@ -24,6 +24,7 @@ jobs:
       - name: Import and export experimental pack
         run: |
           /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --editor --import
+          /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path tester --editor --import
           set +e
           /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --verbose --headless --path godot --export-pack 'Portable Test Pack' "$RUNNER_TEMP/kyrven-test.pck" > /tmp/pack.log 2>&1
           result=$?

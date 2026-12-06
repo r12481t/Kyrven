@@ -2,6 +2,23 @@ extends SceneTree
 ## Exercise the actual GUI hit-test and screen-touch-to-button path. This is
 ## not a substitute for testing a physical Android device.
 
+func _tap(control: Control) -> void:
+	var target := control.get_global_rect().get_center()
+	var press := InputEventScreenTouch.new()
+	press.index = 0
+	press.position = target
+	press.pressed = true
+	Input.parse_input_event(press)
+	Input.flush_buffered_events()
+	await process_frame
+	var release := InputEventScreenTouch.new()
+	release.index = 0
+	release.position = target
+	release.pressed = false
+	Input.parse_input_event(release)
+	Input.flush_buffered_events()
+	await process_frame
+
 func _initialize() -> void:
 	call_deferred("_run")
 
@@ -24,25 +41,17 @@ func _run() -> void:
 		return
 	var calls := {"pressed": 0}
 	host.sign_in_button.pressed.connect(func(): calls.pressed += 1)
-	var target: Vector2 = host.sign_in_button.get_global_rect().get_center()
-	var press := InputEventScreenTouch.new()
-	press.index = 0
-	press.position = target
-	press.pressed = true
-	Input.parse_input_event(press)
-	Input.flush_buffered_events()
-	await process_frame
-	var release := InputEventScreenTouch.new()
-	release.index = 0
-	release.position = target
-	release.pressed = false
-	Input.parse_input_event(release)
-	Input.flush_buffered_events()
-	await process_frame
+	await _tap(host.sign_in_button)
 	if calls.pressed != 1 or "client ID" not in host.status.text:
 		printerr("FAIL: touching sign-in must invoke it and explain the missing client ID")
 		quit(1)
 		return
+	for page in ["home", "builds", "recovery", "account"]:
+		await _tap(host.nav_buttons[page])
+		if host.current_page != page:
+			printerr("FAIL: touch navigation did not open " + page)
+			quit(1)
+			return
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(host.settings_path))
-	print("Host sign-in touch and visible validation feedback passed")
+	print("Host sign-in touch, validation, and navigation passed")
 	quit(0)

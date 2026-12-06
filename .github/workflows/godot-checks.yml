@@ -305,7 +305,7 @@ jobs:
       - name: Capture experimental cloud lab
         run: |
           set -o pipefail
-          LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s '-screen 0 1280x720x24' /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --path godot --rendering-method gl_compatibility --script res://tests/capture_cloud_lab.gd 2>&1 | tee /tmp/cloudlab.log
+          LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s '-screen 0 1280x720x24' /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --path godot --audio-driver Dummy --rendering-method gl_compatibility --script res://tests/capture_cloud_lab.gd 2>&1 | tee /tmp/cloudlab.log
           if grep -E 'SHADER ERROR|ERROR:' /tmp/cloudlab.log; then
             grep -E -A 3 'SHADER ERROR|ERROR:' /tmp/cloudlab.log | while IFS= read -r line; do echo "::error::$line"; done
             exit 1

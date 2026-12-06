@@ -1,4 +1,6 @@
-# Riftwake cockpit — full conversation handover
+# Riftwake cockpit — historical conversation handover
+
+> **Historical document:** This describes the earlier Riftwake browser/cockpit phase and may reference paths not present in this checkout. Current project status, later user decisions, and the Android/Godot work are in [PROJECT_HANDOVER.md](PROJECT_HANDOVER.md). Later instructions supersede conflicting claims below. Preserve this history.
 
 ## Start here
 

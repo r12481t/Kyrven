@@ -1,5 +1,7 @@
 # Setting up the permanent Android launcher signing key
 
+> **Already completed for this project:** The owner generated and backed up the permanent launcher key and configured its secrets; a stable-signed build passed. Do **not** repeat generation, arm the trigger, or replace the key as a routine handoff step. See [tester/README.md](README.md) and [PROJECT_HANDOVER.md](../PROJECT_HANDOVER.md) for current status.
+
 **Phone-only setup:** See [PHONE_SIGNING_SETUP.md](PHONE_SIGNING_SETUP.md) for the owner-triggered GitHub Actions process. The instructions below are the alternative for a trusted computer.
 
 The owner should do this **on a trusted computer**, outside the repository.
@@ -11,7 +13,7 @@ with it. Never commit them or paste them in chat.
 Prerequisites: Java 17 (`keytool`), GitHub CLI (`gh`) signed in as an administrator
 of `r12481t/Kyrven`, and permission to manage Actions secrets. The commands below
 use a Unix-like shell. Choose a strong unique password and store it in your
-password manager; the password must be at least six characters. The key and
+password manager; the computer-based Java command accepts six characters, but use a random unique password of at least 24 characters as required by the phone-only workflow. The key and
 keystore use the same password because Godot's Android exporter expects that.
 
 ```sh

@@ -1,5 +1,7 @@
 # Kyrven: Free Flight and Campaign Architecture Plan
 
+> **Historical planning draft:** For current implementation and newer decisions, see [PROJECT_HANDOVER.md](PROJECT_HANDOVER.md). In particular, the user later requested natural cinematic clouds rather than preserving visibly faceted cloud meshes, and selected native Android testing. The older passages below are retained for historical context, not current requirements.
+
 **Status:** Planning draft. The user has requested that work begin on free movement and game fundamentals; the prototype's controls and scope still need confirmation. Proposed architecture and milestones remain subject to review, and the current game remains the baseline until a replacement is approved.
 
 **Story update:** The authoritative files are `story/kyrven-story-bible.docx`, `story/kyrven-campaign-script.docx`, and `story/track-b-missions-and-story.md`; see `story/STORY_INTEGRATION_NOTES.md` for implementation cautions. Earlier proposals in this plan do not override those sources.

@@ -1,4 +1,16 @@
-# Riftwake cockpit — decision record
+# Kyrven — decision record
+
+## Current decisions — supersede conflicting historical notes below
+
+- Current detailed handover: [PROJECT_HANDOVER.md](PROJECT_HANDOVER.md). The Godot free-flight/world prototype and reusable Android launcher are experimental, not the completed game. Older browser/cockpit-only restrictions below are historical; the user later explicitly requested wider free-flight, world, Android launcher, flight physics and cloud work.
+- Mobile testing is through a reusable native Android host and private GitHub Actions artifacts, with individual GitHub collaborators and owner-triggered builds; no new web build. The owner manages the permanent signing key personally; do not generate a replacement.
+- The latest cloud direction explicitly supersedes the earlier requirement to retain faceted cloud meshes: natural, cinematic, layered cloudscapes with irregular dense centers and soft thin edges, negative space, atmospheric depth and a smooth fly-through. See [cloud brief](godot/docs/CLOUD_DESIGN_BRIEF.md). Initial clouds may be nearby/overhead; later clouds should load far away and then remain geographically fixed. The live cloud redesign remains unfinished. Target 60 FPS where practical; real-device measurement is required.
+- Fighter-like assisted flight with a cockpit-fixed camera and low-speed VTOL; hover is a visible toggle, off by default. The user chose a test target of 600 m/s on normal throttle, around 0–100 m/s in 3 seconds and stronger-than-Earth provisional gravity. These are experimental tuning, not final lore or a literal F-15 simulation. Phone feedback on the latest tuning is still needed.
+- Mobile controls: floating left pitch/yaw, fixed right roll/lift, absolute throttle, transparent sticks; no precision mode. Land only on clear land with slope/attitude ≤5°, descent ≤2 m/s and horizontal speed ≤3 m/s; otherwise crash/restart. Remove the ground-height and vertical-speed HUD, proximity visual warning and sound. Rocks and vegetation remain visual-only.
+- Story sources are the newer two `story/*.docx` files and `story/track-b-missions-and-story.md`. The user's 12,740 km diameter conflicts with the campaign script's 22,000 km circumference; ask before reconciling. Authored reservations, story coordinates and turbo rules remain unsettled.
+- Propose repository deletions for approval. Only the exact duplicate `cockpit_DECISIONS.md` was approved for removal; preserve unrelated local changes.
+
+## Historical Riftwake/cockpit decisions
 
 This is a working record of decisions made in the conversation. Update it as new decisions are made; newer decisions supersede conflicting earlier ones.
 

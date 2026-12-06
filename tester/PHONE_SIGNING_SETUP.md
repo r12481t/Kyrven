@@ -1,5 +1,7 @@
 # Permanent launcher key using only a phone
 
+> **Already completed for this project:** The owner generated and backed up the permanent launcher key and configured its secrets; a stable-signed build passed. Do **not** repeat generation, arm the trigger, or replace the key as a routine handoff step. See [tester/README.md](README.md) and [PROJECT_HANDOVER.md](../PROJECT_HANDOVER.md) for current status.
+
 Do this in a browser while signed in as the repository owner. No password or key
 should be sent in chat. The workflow is deliberately limited to owner pushes and
 won't replace an existing `KYRVEN_HOST_KEYSTORE_B64` secret.

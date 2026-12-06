@@ -6,7 +6,7 @@ The user identifies the following files as the sources of truth, replacing the e
 - `kyrven-campaign-script.docx` — campaign rules, world tour, and five act mission lists.
 - `track-b-missions-and-story.md` — Track B milestones.
 
-The two Word documents were uploaded with `.md` names but are DOCX files; their contents are preserved unchanged and their extensions corrected. Consult the source documents directly rather than treating the prototype or older planning notes as authoritative. Preserve the existing faceted-cloud and sky visual identity.
+The two Word documents were uploaded with `.md` names but are DOCX files; their contents are preserved unchanged and their extensions corrected. Consult the source documents directly rather than treating the prototype or older planning notes as authoritative. The later cloud brief requests natural cinematic clouds rather than retaining visibly faceted cloud meshes; see `../godot/docs/CLOUD_DESIGN_BRIEF.md`.
 
 ## Implementation cautions
 

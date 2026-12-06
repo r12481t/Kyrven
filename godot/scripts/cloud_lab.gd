@@ -6,6 +6,11 @@ const CloudBank = preload("res://assets/cloud_lab/bank.png")
 var camera: Camera3D
 var hud: CanvasLayer
 var frame_label: Label
+var volume_material: ShaderMaterial
+var fly_elapsed := -1.0
+const FLY_DURATION := 18.0
+const FLY_START := Vector3(0, 1200, 1800)
+const FLY_END := Vector3(0, 1200, -4200)
 var target := Vector3(0, 1200, -1700)
 
 func _ready() -> void:
@@ -46,11 +51,12 @@ func _ready() -> void:
 	cloud.mesh = BoxMesh.new()
 	cloud.position = target
 	cloud.scale = Vector3(3000, 1600, 2200)
-	var material := ShaderMaterial.new()
-	material.shader = CloudShader
-	material.set_shader_parameter("cloud_noise", CloudNoise)
-	material.set_shader_parameter("sunlight_direction", light.basis.z.normalized())
-	cloud.material_override = material
+	volume_material = ShaderMaterial.new()
+	volume_material.shader = CloudShader
+	volume_material.set_shader_parameter("cloud_noise", CloudNoise)
+	volume_material.set_shader_parameter("sunlight_direction", light.basis.z.normalized())
+	volume_material.set_shader_parameter("quality_level", 1)
+	cloud.material_override = volume_material
 	cloud.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(cloud)
 	_build_controls()
@@ -68,6 +74,11 @@ func _build_controls() -> void:
 		button.custom_minimum_size = Vector2(125, 52)
 		button.pressed.connect(set_view.bind(view))
 		bar.add_child(button)
+	var fly := Button.new()
+	fly.text = "FLY THROUGH"
+	fly.custom_minimum_size = Vector2(160, 52)
+	fly.pressed.connect(start_flythrough)
+	bar.add_child(fly)
 	var back := Button.new()
 	back.text = "RETURN"
 	back.custom_minimum_size = Vector2(125, 52)
@@ -76,14 +87,36 @@ func _build_controls() -> void:
 		get_tree().change_scene_to_file(path)
 	)
 	bar.add_child(back)
+	var quality := OptionButton.new()
+	quality.custom_minimum_size = Vector2(175, 52)
+	quality.add_item("PERFORMANCE", 0)
+	quality.add_item("BALANCED", 1)
+	quality.add_item("HIGH", 2)
+	quality.select(1)
+	quality.item_selected.connect(set_quality)
+	bar.add_child(quality)
 	frame_label = Label.new()
 	frame_label.position = Vector2(18, 78)
 	hud.add_child(frame_label)
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	frame_label.text = "CLOUD LAB · experimental, not game clouds · %d FPS" % Engine.get_frames_per_second()
+	if fly_elapsed >= 0.0:
+		fly_elapsed = minf(fly_elapsed + delta, FLY_DURATION)
+		camera.position = FLY_START.lerp(FLY_END, fly_elapsed / FLY_DURATION)
+		if fly_elapsed >= FLY_DURATION:
+			fly_elapsed = -1.0
+
+func set_quality(index: int) -> void:
+	volume_material.set_shader_parameter("quality_level", clampi(index, 0, 2))
+
+func start_flythrough() -> void:
+	fly_elapsed = 0.0
+	camera.position = FLY_START
+	camera.look_at(FLY_START + Vector3.FORWARD, Vector3.UP)
 
 func set_view(view: String) -> void:
+	fly_elapsed = -1.0
 	match view:
 		"above":
 			camera.position = Vector3(0, 3500, 1900)

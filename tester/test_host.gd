@@ -104,7 +104,7 @@ func _run() -> void:
 		quit(1)
 		return
 	var bar: HBoxContainer = current_scene.hud.get_child(0)
-	(bar.get_child(3) as Button).pressed.emit()
+	(bar.get_child(4) as Button).pressed.emit()
 	await process_frame
 	await process_frame
 	if current_scene == null or not ("flight" in current_scene):

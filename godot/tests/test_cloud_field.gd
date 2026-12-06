@@ -32,27 +32,44 @@ func _run() -> void:
 	root.add_child(field)
 	field.set_origin(0.1, 0.2, 0.0)
 	field.update_field(0.1, 0.2)
-	var keys: Array = field.instances[0].keys()
-	var retained_id: String = keys[0]
-	_check(field.instances[0][retained_id].alpha == 1.0, "near clouds are present at startup")
-	_check(field.fading[0].is_empty(), "stable near clouds need no per-frame fade work")
+	_check(field.instances[0].size() > 0, "clouds stream in the distance at startup")
+	for record in field.instances[0].values():
+		var spec: Dictionary = record.spec
+		_check(Clouds.horizontal_distance(0.1, 0.2, spec.latitude, spec.longitude) >= Clouds.LOAD_MIN_DISTANCE, "no cloud spawns near or overhead at startup")
+	_check(field.instances[1].is_empty() and field.instances[2].is_empty(), "no nearby detail swaps or duplicated tiers")
 	var material: BaseMaterial3D = field.get_child(0).material_override
 	_check(material.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_HASH, "cloud transitions use depth-writing alpha hash")
-	_check(material.distance_fade_mode == BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER, "near-camera shell fade is enabled")
-	# Jump by several cells: old clouds remain while fading out rather than
-	# disappearing immediately; newly streamed clouds start transparent.
-	field.update_field(0.1 + deg_to_rad(0.02), 0.2)
-	var added_id := ""
-	for key in field.instances[0]:
-		if field.instances[0][key].target == 1.0 and field.instances[0][key].alpha == 0.0:
-			added_id = key
-			break
-	_check(not added_id.is_empty(), "new outer near clouds fade in ahead of movement")
-	_check(field.instances[0].has(retained_id) and field.instances[0][retained_id].target == 0.0, "departing cloud retained for fade")
-	field.advance_fades(Clouds.FADE_SECONDS * 0.5)
-	_check(absf(field.instances[0][retained_id].alpha - 0.5) < 0.001 and absf(field.instances[0][added_id].alpha - 0.5) < 0.001, "departing and incoming clouds fade gradually")
 	field.advance_fades(Clouds.FADE_SECONDS)
-	_check(not field.instances[0].has(retained_id), "fully faded cloud removed")
+	# Fly directly toward a pre-existing cloud. It remains visible and fixed;
+	# newly loaded clouds must all be far from the current aircraft position.
+	var retained_id: String = field.instances[0].keys()[0]
+	var retained: Dictionary = field.instances[0][retained_id]
+	var retained_spec: Dictionary = retained.spec.duplicate()
+	var old_keys: Array = field.instances[0].keys()
+	var destination_lat: float = retained_spec.latitude
+	var destination_lon: float = retained_spec.longitude
+	field.update_field(destination_lat, destination_lon)
+	_check(field.instances[0].has(retained_id) and retained.target == 1.0 and retained.alpha == 1.0, "approached cloud stays visible")
+	_check(retained.spec == retained_spec, "approached cloud stays geographically fixed")
+	var added := 0
+	for key in field.instances[0]:
+		if not old_keys.has(key):
+			added += 1
+			var spec: Dictionary = field.instances[0][key].spec
+			_check(Clouds.horizontal_distance(destination_lat, destination_lon, spec.latitude, spec.longitude) >= Clouds.LOAD_MIN_DISTANCE, "new cloud loads only far away")
+	_check(added > 0, "new clouds stream ahead as the aircraft travels")
+	field.set_origin(destination_lat, destination_lon, 1000.0)
+	field.update_field(destination_lat, destination_lon)
+	_check(field.instances[0].has(retained_id) and retained.spec == retained_spec and retained.alpha == 1.0, "rebasing preserves cloud placement and visibility")
+	# Departing clouds fade only once well beyond the retention radius.
+	var far_lat: float = destination_lat + deg_to_rad(0.2)
+	field.update_field(far_lat, destination_lon)
+	_check(retained.target == 0.0, "distant departing cloud fades out")
+	field.advance_fades(Clouds.FADE_SECONDS * 0.5)
+	_check(absf(retained.alpha - 0.5) < 0.001, "departing cloud fades gradually")
+	field.advance_fades(Clouds.FADE_SECONDS)
+	_check(not field.instances[0].has(retained_id), "fully faded distant cloud is removed")
+	_check(Clouds.horizontal_distance(0.0, PI - 0.0001, 0.0, -PI + 0.0001) < 2000.0, "distance wraps at dateline")
 	field.queue_free()
 	if not failed:
 		print("Cloud field tests passed")

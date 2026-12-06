@@ -64,7 +64,7 @@ func _run() -> void:
 			_check(batch.mesh != null, "cloud tier mesh available")
 			cloud_count += batch.instance_count
 		# Departing clouds stay alive briefly for their fade-out after a rebase.
-		_check(cloud_count >= 27 if tier == 0 else cloud_count > 0, "cloud tier instances are populated")
+		_check(cloud_count > 0 if tier == 0 else cloud_count == 0, "fixed cloud field uses one consistent detail tier")
 	_check(scene._sample_settlement_terrain(0.0, deg_to_rad(170.0)).land == false, "settlement sites reject ocean")
 	_check(scene._sample_settlement_terrain(scene.origin_lat, scene.origin_lon).land, "mapped spawn supports terrain site sampling")
 	var site_lat: float = scene.origin_lat

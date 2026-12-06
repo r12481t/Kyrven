@@ -1,6 +1,6 @@
 extends Node3D
-## Geographic original faceted clouds, with lower-facet distant meshes.
-## Outer tiers are sparse deterministic samples, not a complete cloud bank.
+## Fixed geographic cloud positions streamed only at a safe horizontal distance.
+## Clouds retain the same mesh and position as the aircraft approaches.
 ## Radius, density and mobile frame time are experimental.
 const Geo = preload("res://scripts/planet_coordinates.gd")
 const MODELS = [preload("res://assets/cloud-101.glb"), preload("res://assets/cloud-202.glb"), preload("res://assets/cloud-303.glb"), preload("res://assets/cloud-404.glb"), preload("res://assets/cloud-505.glb"), preload("res://assets/cloud-606.glb")]
@@ -26,6 +26,14 @@ var batches: Array = []
 # Keep departing instances alive until their fade finishes, including through
 # replans and rebases. Updating alpha does not change their geographic shape.
 const FADE_SECONDS := 1.25
+# Measured horizontally along the surface, not by altitude: clouds cannot
+# suddenly appear overhead. The margin accommodates their mesh extent and
+# flight during the fade, even at the debug speed limit.
+const LOAD_MIN_DISTANCE := 3500.0
+const LOAD_MAX_DISTANCE := 9000.0
+const UNLOAD_DISTANCE := 12000.0
+const STREAM_STEP := 4
+const STREAM_RADIUS := 48
 var instances: Array = [{}, {}, {}]
 var fading: Array = [{}, {}, {}]
 
@@ -78,7 +86,10 @@ func set_origin(latitude: float, longitude: float, height: float) -> void:
 	origin_lat = latitude
 	origin_lon = longitude
 	origin_height = height
-	last_cells = [Vector2i(-1, -1), Vector2i(-1, -1), Vector2i(-1, -1)]
+	# Rebasing changes only render coordinates, never cloud placement or alpha.
+	if batches.size() == 3:
+		for tier in range(3):
+			_rebuild_tier(tier)
 
 static func cell_for(latitude: float, longitude: float) -> Vector2i:
 	var x := posmod(floori((fposmod(longitude + PI, TAU) / TAU) * LON_COLUMNS), LON_COLUMNS)
@@ -126,32 +137,46 @@ static func distant_specifications(center: Vector2i, tier: int) -> Array[Diction
 			_append_cell(specs, center.x + dx, center.y + dy)
 	return specs
 
+# Great-circle distance is stable across the dateline and near the poles.
+static func horizontal_distance(lat_a: float, lon_a: float, lat_b: float, lon_b: float) -> float:
+	var h := pow(sin((lat_b - lat_a) * 0.5), 2) + cos(lat_a) * cos(lat_b) * pow(sin(Geo.wrap_longitude(lon_b - lon_a) * 0.5), 2)
+	return 2.0 * Geo.RADIUS_METERS * asin(sqrt(clampf(h, 0.0, 1.0)))
+
 func update_field(latitude: float, longitude: float) -> void:
 	if batches.size() != 3:
 		return
 	var cell := cell_for(latitude, longitude)
-	for tier in range(3):
-		var center := tier_center(cell, tier)
-		if center == last_cells[tier]:
+	if cell == last_cells[0]:
+		return
+	last_cells[0] = cell
+	# One consistent mesh per cloud, rather than separate near/mid/far
+	# samples that previously appeared or changed shape above the aircraft.
+	var records: Dictionary = instances[0]
+	var pending: Dictionary = fading[0]
+	for key in records:
+		var record: Dictionary = records[key]
+		var spec: Dictionary = record.spec
+		var distance := horizontal_distance(latitude, longitude, spec.latitude, spec.longitude)
+		record.target = 0.0 if distance > UNLOAD_DISTANCE else 1.0
+		if not is_equal_approx(record.alpha, record.target):
+			pending[key] = true
+		else:
+			pending.erase(key)
+	var center := tier_center(cell, 1)
+	var specs: Array[Dictionary] = []
+	for dy in range(-STREAM_RADIUS, STREAM_RADIUS + 1, STREAM_STEP):
+		for dx in range(-STREAM_RADIUS, STREAM_RADIUS + 1, STREAM_STEP):
+			_append_cell(specs, center.x + dx, center.y + dy)
+	for spec in specs:
+		var key: String = spec.id
+		if records.has(key):
 			continue
-		last_cells[tier] = center
-		var records: Dictionary = instances[tier]
-		var initial_near: bool = tier == 0 and records.is_empty()
-		for record in records.values():
-			record.target = 0.0
-		var specs: Array[Dictionary] = specifications(latitude, longitude) if tier == 0 else distant_specifications(center, tier)
-		for spec in specs:
-			var key: String = spec.id
-			if not records.has(key):
-				records[key] = {"spec": spec, "alpha": 1.0 if initial_near else 0.0, "target": 1.0, "batch_index": -1}
-			else:
-				records[key].target = 1.0
-		var pending: Dictionary = fading[tier]
-		pending.clear()
-		for key in records:
-			if not is_equal_approx(records[key].alpha, records[key].target):
-				pending[key] = true
-		_rebuild_tier(tier)
+		var distance := horizontal_distance(latitude, longitude, spec.latitude, spec.longitude)
+		if distance < LOAD_MIN_DISTANCE or distance > LOAD_MAX_DISTANCE:
+			continue
+		records[key] = {"spec": spec, "alpha": 0.0, "target": 1.0, "batch_index": -1}
+		pending[key] = true
+	_rebuild_tier(0)
 
 func _rebuild_tier(tier: int) -> void:
 	var by_model: Array = []

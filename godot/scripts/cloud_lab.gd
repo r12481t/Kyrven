@@ -4,6 +4,8 @@ const CloudShader = preload("res://shaders/cloud_lab_volume.gdshader")
 const CloudNoise = preload("res://assets/cloud_lab/noise.png")
 const CloudBank = preload("res://assets/cloud_lab/bank.png")
 var camera: Camera3D
+var hud: CanvasLayer
+var frame_label: Label
 var target := Vector3(0, 1200, -1700)
 
 func _ready() -> void:
@@ -47,11 +49,39 @@ func _ready() -> void:
 	var material := ShaderMaterial.new()
 	material.shader = CloudShader
 	material.set_shader_parameter("cloud_noise", CloudNoise)
-	material.set_shader_parameter("sunlight_direction", Vector3(0.4, 0.75, 0.5).normalized())
+	material.set_shader_parameter("sunlight_direction", light.basis.z.normalized())
 	cloud.material_override = material
 	cloud.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(cloud)
+	_build_controls()
 	set_view("below")
+
+func _build_controls() -> void:
+	hud = CanvasLayer.new()
+	add_child(hud)
+	var bar := HBoxContainer.new()
+	bar.position = Vector2(16, 16)
+	hud.add_child(bar)
+	for view in ["below", "above", "inside"]:
+		var button := Button.new()
+		button.text = view.to_upper()
+		button.custom_minimum_size = Vector2(125, 52)
+		button.pressed.connect(set_view.bind(view))
+		bar.add_child(button)
+	var back := Button.new()
+	back.text = "RETURN"
+	back.custom_minimum_size = Vector2(125, 52)
+	back.pressed.connect(func():
+		var path: String = get_tree().get_meta("cloud_lab_return", "res://flight_test.tscn")
+		get_tree().change_scene_to_file(path)
+	)
+	bar.add_child(back)
+	frame_label = Label.new()
+	frame_label.position = Vector2(18, 78)
+	hud.add_child(frame_label)
+
+func _process(_delta: float) -> void:
+	frame_label.text = "CLOUD LAB · experimental, not game clouds · %d FPS" % Engine.get_frames_per_second()
 
 func set_view(view: String) -> void:
 	match view:

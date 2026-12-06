@@ -6,6 +6,17 @@ func _capture() -> void:
 	DisplayServer.window_set_size(Vector2i(1280, 720))
 	var scene = load("res://cloud_lab.tscn").instantiate()
 	root.add_child(scene)
+	var controls: HBoxContainer = scene.hud.get_child(0)
+	if controls.get_child_count() != 4:
+		printerr("FAIL: cloud-lab controls missing")
+		quit(1)
+		return
+	(controls.get_child(1) as Button).pressed.emit()
+	if scene.camera.position.y < 3000.0:
+		printerr("FAIL: cloud-lab above view button")
+		quit(1)
+		return
+	scene.hud.visible = false
 	for view in ["below", "above", "inside"]:
 		scene.set_view(view)
 		await create_timer(1.0).timeout

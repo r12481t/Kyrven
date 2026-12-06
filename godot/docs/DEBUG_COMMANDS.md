@@ -20,3 +20,5 @@ This flight test uses provisional 1.5 g gravity (14.715 m/s²), not a final stat
 In the mapped world, `clouds stats` reports overall FPS and cloud planning counts plus the last and peak CPU time spent in a planning update. These numbers are **not GPU timings**, do not include cloud fade work or rendering, and FPS includes the whole game. The peak resets when the scene is restarted.
 
 To isolate drawing cost on a phone, compare the same location, camera direction and speed for a while with `clouds show` and `clouds hide`. Hidden clouds still run placement and streaming; this is an A/B test, not a quality setting. Turn them back on with `clouds show`. Thermal state and other world systems can affect either result. Use a GPU profiler on a real device for actual GPU timings.
+
+`cloudlab` opens an isolated experimental cloud test with BELOW, ABOVE, and INSIDE views and an FPS readout. The test is not the in-game cloud system; RETURN reloads the previous scene and **restarts the current flight**. The FPS readout is whole-scene FPS, not cloud-only GPU timing. The current raymarch is a visual experiment, not a proven mobile implementation.

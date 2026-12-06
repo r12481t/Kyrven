@@ -381,7 +381,7 @@ func execute_debug_command(command: String) -> String:
 		return "Enter a command. Type help for the list."
 	match words[0]:
 		"help":
-			return "speed 50–600 | acceleration 2–100 | throttle 0–100 | clouds stats/hide/show | stop | reset | help"
+			return "speed 50–600 | acceleration 2–100 | throttle 0–100 | clouds stats/hide/show | cloudlab | stop | reset | help"
 		"speed":
 			if words.size() != 2 or not words[1].is_valid_float():
 				return "Usage: speed <50–600 m/s>"
@@ -398,6 +398,12 @@ func execute_debug_command(command: String) -> String:
 				return "Acceleration must be between 2 and 100 m/s²."
 			flight.forward_acceleration = value
 			return "Forward thrust acceleration set to %.1f m/s² for this session." % value
+		"cloudlab":
+			if words.size() != 1:
+				return "Usage: cloudlab"
+			get_tree().set_meta("cloud_lab_return", scene_file_path if not scene_file_path.is_empty() else "res://flight_test.tscn")
+			get_tree().call_deferred("change_scene_to_file", "res://cloud_lab.tscn")
+			return "Opening isolated cloud lab; returning restarts this flight."
 		"clouds":
 			if words.size() != 2 or words[1] not in ["stats", "hide", "show"]:
 				return "Usage: clouds <stats|hide|show>"
@@ -462,7 +468,7 @@ func _build_debug_ui(layer: CanvasLayer) -> void:
 	box.add_child(heading)
 	debug_result = Label.new()
 	debug_result.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	debug_result.text = "speed 50–600 | acceleration 2–100 | throttle 0–100 | clouds stats/hide/show | stop | reset | help"
+	debug_result.text = "speed 50–600 | acceleration 2–100 | throttle 0–100 | clouds stats/hide/show | cloudlab | stop | reset | help"
 	box.add_child(debug_result)
 	debug_entry = LineEdit.new()
 	debug_entry.placeholder_text = "Example: speed 300"

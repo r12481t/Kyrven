@@ -3,7 +3,7 @@ shader_type spatial;
 // Bounded raymarch inside a unit box. Transparency and overdraw are expensive
 // on mobile; visual and GPU validation is required before integration.
 render_mode unshaded, cull_disabled, depth_draw_never, blend_mix;
-uniform sampler2D cloud_noise : repeat_enable, filter_linear;
+uniform sampler2D cloud_noise : filter_linear, repeat_disable;
 uniform vec3 sunlight_direction = vec3(0.4, 0.75, 0.5);
 varying vec3 local_camera;
 varying vec3 local_surface;
@@ -13,14 +13,32 @@ void vertex() {
 	local_surface = VERTEX;
 }
 
+float atlas_slice(vec2 xy, float slice) {
+	vec2 tile = vec2(mod(slice, 8.0), floor(slice / 8.0));
+	// Half-pixel inset prevents bilinear filtering from leaking across tiles.
+	vec2 within = clamp(fract(xy) * 32.0, vec2(0.5), vec2(31.5));
+	return texture(cloud_noise, (tile * 32.0 + within) / vec2(256.0, 128.0)).r;
+}
+
+float noise3(vec3 p) {
+	vec3 q = fract(p) * 32.0;
+	float z0 = floor(q.z);
+	return mix(atlas_slice(q.xy / 32.0, z0), atlas_slice(q.xy / 32.0, mod(z0 + 1.0, 32.0)), fract(q.z));
+}
+
+float lobe(vec3 p, vec3 center, vec3 radius) {
+	return 1.0 - length((p - center) / radius);
+}
+
 float density_at(vec3 p) {
-	// Two inexpensive 2D slices approximate 3D structure; stable in object
-	// space and not animated, so sampling does not flicker frame to frame.
-	vec2 uv = p.xz * 1.8 + p.y * vec2(0.43, -0.58);
-	float coarse = texture(cloud_noise, uv * 0.16 + vec2(0.37)).r;
-	float detail = texture(cloud_noise, uv * 0.49 + vec2(0.21, 0.73)).r;
-	float shape = 0.62 - length(p.xz * vec2(1.25, 1.15)) - abs(p.y) * 0.95;
-	return smoothstep(0.05, 0.28, shape + (coarse - 0.5) * 0.38 + (detail - 0.5) * 0.12);
+	// Uneven connected lobes produce broad natural banks rather than a
+	// regularly repeated row of spheres. The density field stays world-stable.
+	float shape = lobe(p, vec3(-0.18, -0.02, 0.03), vec3(0.32, 0.29, 0.35));
+	shape = max(shape, lobe(p, vec3(0.16, 0.00, 0.00), vec3(0.32, 0.32, 0.33)));
+	shape = max(shape, lobe(p, vec3(-0.02, 0.14, -0.07), vec3(0.23, 0.30, 0.25)));
+	shape = max(shape, lobe(p, vec3(0.31, -0.10, -0.06), vec3(0.18, 0.20, 0.24)));
+	float n = noise3(p * 0.9 + vec3(0.5));
+	return smoothstep(-0.12, 0.20, shape + (n - 0.5) * 0.85);
 }
 
 void fragment() {
@@ -35,7 +53,7 @@ void fragment() {
 	float start = max(max(max(tn.x, tn.y), tn.z), 0.0);
 	float end = min(min(tf.x, tf.y), tf.z);
 	if (end <= start) { discard; }
-	const int STEPS = 12;
+	const int STEPS = 16;
 	float step_length = (end - start) / float(STEPS);
 	float opacity = 0.0;
 	vec3 colour = vec3(0.0);
@@ -43,7 +61,7 @@ void fragment() {
 		vec3 p = local_camera + ray * (start + (float(i) + 0.5) * step_length);
 		float density = density_at(p);
 		float a = 1.0 - exp(-density * step_length * 6.0);
-		float lit = clamp(0.36 + 0.48 * (p.y + 0.5) + 0.12 * dot(normalize(sunlight_direction), normalize(p + vec3(0.001))), 0.0, 1.0);
+		float lit = clamp(0.23 + 0.55 * (p.y + 0.5) + 0.12 * dot(normalize(sunlight_direction), normalize(p + vec3(0.001))) - density * 0.12, 0.0, 1.0);
 		vec3 sample_colour = mix(vec3(0.47, 0.56, 0.68), vec3(1.0, 0.97, 0.91), lit);
 		colour += (1.0 - opacity) * a * sample_colour;
 		opacity += (1.0 - opacity) * a;

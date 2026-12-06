@@ -8,14 +8,14 @@ var angular_velocity := Vector3.ZERO # body-frame radians/second
 var velocity := Vector3.ZERO
 var throttle := 0.0
 var max_speed := 600.0 # approximate sea-level, level-flight equilibrium, m/s
-var forward_acceleration := 12.0 # full-throttle thrust / mass, m/s²
+var forward_acceleration := 35.0 # full-throttle thrust / mass, m/s²
 var world_up := Vector3.UP
 var altitude := 0.0 # metres above datum, set by the scene
 var hover_assist := false
 var hover_target_altitude := 0.0
 var _hover_target_valid := false
-const GRAVITY := 9.81
-const LIFT_ACCEL := 20.0
+const GRAVITY := 14.715 # experimental 1.5 g; not a canonical planet fact
+const LIFT_ACCEL := 28.0
 const CONTROL_ACCEL := 7.0
 const WING_AREA_PER_MASS := 0.025 # provisional m²/kg
 const MAX_WING_ACCEL := 9.0 * GRAVITY
@@ -35,7 +35,12 @@ func step(controls: Dictionary, delta: float) -> void:
 	var yaw := _axis(controls, "yaw")
 	# Body angular rates respond over time rather than changing instantly.
 	# Positive pitch lifts the nose; positive yaw and roll turn/bank right.
-	var desired_rates := Vector3(pitch * 1.1, -yaw * 0.8, -roll * 1.5)
+	# Avoid asking the nose to rotate faster than aerodynamic forces can
+	# plausibly turn the flight path at speed; roll remains independent.
+	var speed_for_turn := maxf(velocity.length(), 1.0)
+	var pitch_rate := minf(1.1, 75.0 / speed_for_turn)
+	var yaw_rate := minf(0.8, 55.0 / speed_for_turn)
+	var desired_rates := Vector3(pitch * pitch_rate, -yaw * yaw_rate, -roll * 1.5)
 	angular_velocity = angular_velocity.lerp(desired_rates, 1.0 - exp(-4.0 * dt))
 	if angular_velocity.length_squared() > 0.0000001:
 		orientation = (orientation * Quaternion(angular_velocity.normalized(), angular_velocity.length() * dt)).normalized()
@@ -60,7 +65,7 @@ func step(controls: Dictionary, delta: float) -> void:
 		var aoa := atan2(-velocity.dot(ship_up), forward_speed)
 		var trim := minf(0.35, GRAVITY / q_area)
 		var coefficient := clampf(trim + 3.5 * aoa, -1.1, 1.3)
-		var stall := 1.0 - 0.65 * smoothstep(deg_to_rad(18.0), deg_to_rad(38.0), absf(aoa))
+		var stall := 1.0 - 0.8 * smoothstep(deg_to_rad(16.0), deg_to_rad(36.0), absf(aoa))
 		wing_accel = clampf(q_area * coefficient * stall, -MAX_WING_ACCEL, MAX_WING_ACCEL)
 		var projected := right.cross(velocity.normalized())
 		if projected.length_squared() > 0.001:
@@ -97,7 +102,7 @@ func step(controls: Dictionary, delta: float) -> void:
 		drag = -velocity / speed * (drag_accel + induced)
 	# Side-slip damping supplies aerodynamic stability, capped to avoid
 	# snapping velocity to the nose when the craft makes a sudden turn.
-	var slip_accel := clampf(velocity.dot(right) * density * speed * 0.0015, -40.0, 40.0)
+	var slip_accel := clampf(velocity.dot(right) * density * speed * 0.006, -55.0, 55.0)
 	drag -= right * slip_accel
 	var requested = controls.get("assist_acceleration", Vector3.ZERO)
 	var landing_acceleration := Vector3.ZERO

@@ -20,7 +20,7 @@ func _initialize() -> void:
 	var falling_level = Flight.new()
 	for i in 60:
 		falling_level.step({}, 1.0 / 60.0)
-	_check(falling_level.velocity.y < -1.0, "gravity pulls an unpowered level craft down")
+	_check(falling_level.velocity.y < -14.0 and falling_level.position.y < -7.0, "1.5 g gravity pulls an unpowered stationary craft down")
 	var powered_lift = Flight.new()
 	for i in 60:
 		powered_lift.step({"lift": 1.0}, 1.0 / 60.0)
@@ -61,8 +61,8 @@ func _initialize() -> void:
 	deep_stall.step({}, 0.1)
 	var near_lift_direction: Vector3 = Vector3.RIGHT.cross(before_near.normalized()).normalized()
 	var deep_lift_direction: Vector3 = Vector3.RIGHT.cross(before_deep.normalized()).normalized()
-	var near_lift: float = ((near_stall.velocity - before_near) / 0.1 + Vector3.UP * 9.81).dot(near_lift_direction)
-	var deep_lift: float = ((deep_stall.velocity - before_deep) / 0.1 + Vector3.UP * 9.81).dot(deep_lift_direction)
+	var near_lift: float = ((near_stall.velocity - before_near) / 0.1 + Vector3.UP * Flight.GRAVITY).dot(near_lift_direction)
+	var deep_lift: float = ((deep_stall.velocity - before_deep) / 0.1 + Vector3.UP * Flight.GRAVITY).dot(deep_lift_direction)
 	_check(deep_lift < near_lift * 0.6, "excess angle of attack reduces wing lift")
 	var fast_hover = Flight.new()
 	var fast_manual = Flight.new()
@@ -92,6 +92,24 @@ func _initialize() -> void:
 	for i in 5000:
 		turning.step({"pitch": 0.4, "roll": 0.6, "yaw": 0.3}, 1.0 / 60.0)
 	_check(absf(turning.orientation.length() - 1.0) < 0.0001, "orientation remains normalized")
+	var sprint = Flight.new()
+	for i in 180:
+		sprint.step({"throttle_target": 1.0}, 1.0 / 60.0)
+	var forward_result: float = sprint.velocity.dot(Vector3.FORWARD)
+	_check(forward_result >= 95.0 and forward_result <= 110.0, "full thrust reaches roughly 100 m/s in three seconds")
+	var turn = Flight.new()
+	turn.velocity = Vector3.FORWARD * 200.0
+	for i in 120:
+		turn.step({"yaw": 1.0, "throttle_target": 1.0}, 1.0 / 60.0)
+	var nose: Vector3 = turn.orientation * Vector3.FORWARD
+	var lateral_speed: float = absf(turn.velocity.dot(turn.orientation * Vector3.RIGHT))
+	_check(nose.x > 0.35 and turn.velocity.x > 25.0 and lateral_speed < 45.0, "velocity follows a sustained yaw turn with limited lag")
+	var bank = Flight.new()
+	bank.velocity = Vector3.FORWARD * 200.0
+	bank.orientation = Quaternion(Vector3.FORWARD, -PI / 4.0)
+	for i in 120:
+		bank.step({"pitch": 0.5, "throttle_target": 1.0}, 1.0 / 60.0)
+	_check(absf(bank.velocity.x) > 5.0, "bank and pull curves the flight path")
 	var low_thrust = Flight.new()
 	var high_thrust = Flight.new()
 	low_thrust.forward_acceleration = 10.0

@@ -1,6 +1,7 @@
 extends RefCounted
 ## Local-frame landing guidance. The world checks the footprint and collision;
 ## this controller requests bounded acceleration, never moves the craft itself.
+const FlightModel = preload("res://scripts/flight_model.gd")
 const MAX_ALTITUDE := 30.0
 const MAX_SPEED := 12.0
 const MAX_SLOPE := 5.0
@@ -53,7 +54,7 @@ func controls(position: Vector3, velocity: Vector3, craft_up: Vector3) -> Dictio
 	var desired_vertical := -DESCENT_SPEED if aligned else 0.0
 	# Explicitly command enough vertical thrust to counter gravity, then track
 	# the desired descent rate. Ground contact is still resolved by physics.
-	var lift := clampf((9.81 + (desired_vertical - vertical_speed) * 2.0) / 20.0, -1.0, 1.0)
+	var lift := clampf((FlightModel.GRAVITY + (desired_vertical - vertical_speed) * 2.0) / FlightModel.LIFT_ACCEL, -1.0, 1.0)
 	return {"throttle_target": 0.0, "lift": lift, "assist_acceleration": brake, "landing_guidance": true}
 
 func cancel() -> void:

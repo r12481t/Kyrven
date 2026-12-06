@@ -93,6 +93,17 @@ jobs:
             tail -20 /tmp/download.log | while IFS= read -r line; do echo "::error::$line"; done
             exit "$result"
           fi
+      - name: Test launcher touch interaction
+        run: |
+          set +e
+          timeout 45s /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path tester --script res://test_host_input.gd > /tmp/host-input.log 2>&1
+          result=$?
+          cat /tmp/host-input.log
+          if [ "$result" -eq 0 ] && grep -qE "SCRIPT ERROR|^ERROR:" /tmp/host-input.log; then result=1; fi
+          if [ "$result" -ne 0 ]; then
+            while IFS= read -r line; do echo "::error::$line"; done < /tmp/host-input.log
+          fi
+          exit "$result"
       - name: Test host launching pack
         run: |
           set +e

@@ -37,8 +37,9 @@ float density_at(vec3 p) {
 	shape = max(shape, lobe(p, vec3(0.16, 0.00, 0.00), vec3(0.32, 0.32, 0.33)));
 	shape = max(shape, lobe(p, vec3(-0.02, 0.14, -0.07), vec3(0.23, 0.30, 0.25)));
 	shape = max(shape, lobe(p, vec3(0.31, -0.10, -0.06), vec3(0.18, 0.20, 0.24)));
-	float n = noise3(p * 0.9 + vec3(0.5));
-	return smoothstep(-0.12, 0.20, shape + (n - 0.5) * 0.85);
+	float n = noise3(p * 0.95 + vec3(0.5));
+	float detail = noise3(p * 2.4 + vec3(0.12, 0.31, 0.73));
+	return smoothstep(-0.10, 0.12, shape + (n - 0.5) * 1.4 + (detail - 0.5) * 0.45);
 }
 
 void fragment() {
@@ -61,7 +62,10 @@ void fragment() {
 		vec3 p = local_camera + ray * (start + (float(i) + 0.5) * step_length);
 		float density = density_at(p);
 		float a = 1.0 - exp(-density * step_length * 6.0);
-		float lit = clamp(0.23 + 0.55 * (p.y + 0.5) + 0.12 * dot(normalize(sunlight_direction), normalize(p + vec3(0.001))) - density * 0.12, 0.0, 1.0);
+		// A single nearby density sample suggests self-shadowing without a
+		// second lighting march. Still expensive and not yet mobile-profiled.
+		float shadow_density = density_at(p + normalize(sunlight_direction) * 0.10);
+		float lit = clamp(0.26 + 0.50 * (p.y + 0.5) + 0.12 * dot(normalize(sunlight_direction), normalize(p + vec3(0.001))) - shadow_density * 0.28, 0.0, 1.0);
 		vec3 sample_colour = mix(vec3(0.47, 0.56, 0.68), vec3(1.0, 0.97, 0.91), lit);
 		colour += (1.0 - opacity) * a * sample_colour;
 		opacity += (1.0 - opacity) * a;

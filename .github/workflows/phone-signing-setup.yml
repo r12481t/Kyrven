@@ -1,0 +1,52 @@
+name: Phone signing-key setup
+on:
+  push:
+    paths:
+      - tester/SIGNING_TRIGGER.txt
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: phone-signing-${{ github.repository }}
+  cancel-in-progress: false
+jobs:
+  make-backup:
+    # Never create a signing key for a collaborator's push or re-run.
+    if: github.actor == github.repository_owner && github.triggering_actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      KYRVEN_SIGNING_PASSWORD: ${{ secrets.KYRVEN_HOST_KEYSTORE_PASSWORD }}
+      HOST_KEYSTORE_B64: ${{ secrets.KYRVEN_HOST_KEYSTORE_B64 }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Prevent accidental duplicate generation
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$(cat tester/SIGNING_TRIGGER.txt)" != 'GENERATE ONCE' ]; then exit 0; fi
+          if [ "$GITHUB_RUN_ATTEMPT" != 1 ]; then
+            echo 'Do not re-run key generation. Restore your saved backup instead.' >&2
+            exit 1
+          fi
+          count=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=kyrven-private-signing-backup&per_page=1" --jq '.total_count')
+          if [ "$count" != 0 ]; then
+            echo 'A previous signing backup exists. Use it; do not generate a replacement.' >&2
+            exit 1
+          fi
+      - name: Create password-protected backup
+        id: signing
+        run: |
+          bash tester/create_signing_backup.sh tester/SIGNING_TRIGGER.txt "$RUNNER_TEMP/kyrven-signing-backup"
+      - name: Upload encrypted backup for owner
+        if: steps.signing.outputs.generated == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: kyrven-private-signing-backup
+          path: ${{ runner.temp }}/kyrven-signing-backup/
+          if-no-files-found: error
+          retention-days: 7

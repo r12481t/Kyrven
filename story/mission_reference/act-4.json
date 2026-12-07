@@ -1,0 +1,233 @@
+{
+  "source": "story/kyrven-campaign-script.docx",
+  "source_sha256": "ad6814a2adcfcff20e02e1106a7f6c9696642aad0af0b5140bd63e47dd2b0a69",
+  "purpose": "Reference only; not playable mission data.",
+  "act": 4,
+  "missions": [
+    {
+      "id": "A4-01",
+      "title": "Expose: Roll Call",
+      "paragraphs": [
+        "Escort · Chain · Fail: Retry · Seed: rally bank",
+        "The Low Wing is shaken but united. Maren musters every cell's aircraft at a high rally inside a bank.",
+        "Objectives: escort the last cells into the rally past two patrols.",
+        "Beats: with the traitor gone and the HQ at peace, more cells answer the call. The Low Wing has a full strike wing for the act.",
+        "Scene: Maren: \"No more secrets inside the wire. If you have something to say, say it to my face.\""
+      ]
+    },
+    {
+      "id": "A4-01",
+      "title": "Spare: Tavin Returns",
+      "paragraphs": [
+        "Parley · Chain · Fail: none",
+        "Tavin comes back to the HQ's outer gate with real intelligence on the orbital loading station, and the Low Wing argues over whether to believe it.",
+        "Objectives: hear Tavin's intel, and decide with Maren whether to act on it.",
+        "Beats: Maren's faction, split by the mercy, withholds some aircraft, so the Low Wing's strike wing is smaller. Tavin's information is real, and A4-02 confirms it.",
+        "Scene: Tavin, at the edge of the dock: \"I'm not asking to be forgiven. I'm asking you to check my work.\""
+      ]
+    },
+    {
+      "id": "A4-01",
+      "title": "Turn: False Bank",
+      "paragraphs": [
+        "Strike (decoy works) or Survival (Ceren sees through it) · Chain · Fail: Story · Seed: decoy bank, gap position",
+        "Tavin's false report sends a squadron to a decoy bank, and the player uses the gap.",
+        "Objectives: if the decoy works, hit the fleet cover left exposed. If Ceren sees through it, hold out against the ambush she sets at the decoy.",
+        "Beats: whether Ceren sees through it depends on what the Ascendancy has learned of the player so far. A player who has been quiet is believed. A player who has hit a lot is doubted.",
+        "Saves: the decoy worked or failed."
+      ]
+    },
+    {
+      "id": "A4-02",
+      "title": "Ladder",
+      "paragraphs": [
+        "Recon · Chain · Fail: Retry · Seed: climb corridor, carrier positions",
+        "The player climbs through the high air to the edge of the orbit and tags the carriers' patrol pattern.",
+        "Objectives: climb with Kei's cloud route as cover, tag the carriers and watch the pattern for one full cycle.",
+        "Beats: Kei talks the whole climb, quietly thrilled to see the sky from above. If Tavin was spared, this mission also confirms his intel on the loading station."
+      ]
+    },
+    {
+      "id": "A4-03",
+      "title": "Cold Carriers",
+      "paragraphs": [
+        "Strike · Chain · Fail: Retry · Seed: carrier positions, launch bay layout",
+        "The carriers' launch bays are the fleet's cover, and without them the orbit's escorts cannot be refueled or rearmed quickly.",
+        "Objectives: destroy the launch bays on two carriers.",
+        "Beats: Sable Quill's panicked reports flood the channel. The player sees that the empire's hold depends on a handful of these bays.",
+        "Opens: TE-3 can now fire."
+      ]
+    },
+    {
+      "id": "A4-04",
+      "title": "Picket Line",
+      "paragraphs": [
+        "Dogfight · Chain · Fail: Retry · Seed: picket arrival, formation",
+        "The orbital picket squadrons scramble to defend the bays that are left.",
+        "Objectives: beat two picket flights while the strike wing drops on the remaining bays.",
+        "Beats: the squadrons fly new formations built against the player's tactics, which is the first time the player sees Ceren's adaptation in the sky. The size of the allied wing follows the tally, the insider outcome and Maren's faction."
+      ]
+    },
+    {
+      "id": "A4-05",
+      "title": "Fuel Tender",
+      "paragraphs": [
+        "Intercept · Chain · Fail: Retry · Seed: tender route",
+        "The tender that refuels the orbital fleet is running in under escort. The fleet runs on facet-glass, and the tender carries it.",
+        "Objectives: stop the tender before it docks with the fleet.",
+        "Beats: the escort breaks apart when the tender is hit. A new overseer takes over the platform channel, colder than Sable."
+      ]
+    },
+    {
+      "id": "A4-06",
+      "title": "Cover Fire",
+      "paragraphs": [
+        "Escort · Chain · Fail: Story · Seed: route",
+        "The damaged strike wing has to get home through orbit, and Compact haulers offer to carry the wounded.",
+        "Objectives: protect the haulers carrying the wounded wing home.",
+        "Beats: Orla's haulers take real risk and name it a favor for a favor. The Compact is plainly changing its mind about who will win.",
+        "Saves: Compact standing."
+      ]
+    },
+    {
+      "id": "A4-07",
+      "title": "Harrow Falls",
+      "paragraphs": [
+        "Duel · Chain · Fail: Retry · Seed: arena location",
+        "Harrow Voss returns for a rematch above the broken carriers.",
+        "Objectives: beat Harrow a second time.",
+        "Beats: at the end the player can finish Harrow or let him eject. Either way he is out of the fight.",
+        "Scene: Harrow, over the channel, cracked and furious: \"She said not to chase you. I should have listened.\"",
+        "Note: the choice is not saved, but Ceren mentions it in A4-12."
+      ]
+    },
+    {
+      "id": "A4-08",
+      "title": "Kei's Test",
+      "paragraphs": [
+        "Cloud run · Open · Fail: Retry · Seed: rite bank layout",
+        "Kei leads the player into a closed bank used for Skyborn rites.",
+        "Objectives: follow Kei through the bank without leaving a wake that a patrol could follow.",
+        "Beats: the Skyborn do not leave traces, and Kei is checking whether the player can learn it. Kei is quietly proud when the player does.",
+        "Saves: Skyborn standing rises a step.",
+        "Scene: Kei: \"Nobody taught me this either. We just stopped being seen.\""
+      ]
+    },
+    {
+      "id": "A4-09",
+      "title": "Glass Garden",
+      "paragraphs": [
+        "Defend · Open · Fail: Story · Seed: garden location",
+        "A Skyborn site where facet-glass gathers in the cloud is being surveyed by an Ascendancy wing.",
+        "Objectives: drive off the survey wing before it maps the site.",
+        "Beats: the site is quiet and beautiful, and the cloud's look is unchanged. The Skyborn watch from their craft and do not intervene.",
+        "Fail: a mapped site is a lost site, and Skyborn standing drops."
+      ]
+    },
+    {
+      "id": "A4-10",
+      "title": "Sensor Seeds",
+      "paragraphs": [
+        "Sabotage · Open · Fail: Retry · Seed: buoy positions",
+        "The Ascendancy has begun seeding sensor buoys through the edge of the banks, and they threaten the banks' secrecy.",
+        "Objectives: disable twelve buoys without destroying them, so the Ascendancy reads silence rather than loss.",
+        "Beats: Nahl's old maps guide the player. It is the first time Nahl asks the player for something in plain words.",
+        "Saves: Skyborn standing rises a step.",
+        "Timed event: TE-3 The Quiet Bank",
+        "Can fire after A4-03. An extraction push is heading into a bank where a Skyborn settlement has drifted, and Kei calls for help."
+      ]
+    },
+    {
+      "id": "A4-TE3",
+      "title": "The Quiet Bank",
+      "paragraphs": [
+        "Defend · Timed · Window: flight time plus 7 minutes · Fail: Story · Seed: bank, push route",
+        "Objectives: delay the push by hitting its escorts and tugs while the settlement drifts out.",
+        "Beats: the settlement's tow craft are slower than the push. Kei flies with the player and talks to the Skyborn on a channel the player can hear but cannot join.",
+        "Success: the push is delayed and the settlement gets out. Skyborn standing rises, and Nahl commits Skyborn wings to Act 5.",
+        "Missed: the bank is opened and the settlement is lost. Skyborn standing falls, and Kei flies Act 5 alone, with fewer Skyborn wings.",
+        "Saves: TE-3 completed or missed."
+      ]
+    },
+    {
+      "id": "A4-11",
+      "title": "Ceren's Net",
+      "paragraphs": [
+        "Survival · Chain · Fail: Retry · Seed: net location",
+        "Ceren has been learning from every report, and now she builds a trap shaped to the player's tactics.",
+        "Objectives: break out of a squeeze built from new formations, jamming, and bait wings, and survive until the net frays.",
+        "Beats: the net uses what the Ascendancy actually saw of the player. A player who flew loud is met with different formations than one who flew quiet. The player sees the adaptation in the sky, never as a number."
+      ]
+    },
+    {
+      "id": "A4-12",
+      "title": "Valdane",
+      "paragraphs": [
+        "Duel · Chain · Fail: Retry · Seed: arena location",
+        "Ceren Valdane herself comes for the player, and the player wins the fight but does not finish her.",
+        "Objectives: beat Ceren in a duel until she breaks off.",
+        "Beats: she is calm throughout. At the end she disengages with a flare, leaving the player the field.",
+        "Scene: Ceren, courteous: \"I'd rather stop calling you the junior pilot. What shall I call you?\" She uses the player's callsign from here on.",
+        "Scene: Ceren, on the settlement: \"I kept my word where I could. The strike was not mine to soften.\"",
+        "Variants: if Tavin was exposed, she says she hopes her source is well. If Tavin was turned and the decoy worked, she says she wondered who was feeding her. If Harrow lived, she says he is angry but alive. If he did not, she says he was brave.",
+        "Saves: Ceren escapes and adapts. The decisive duel is in Act 5."
+      ]
+    },
+    {
+      "id": "A4-13",
+      "title": "Hold Broken",
+      "paragraphs": [
+        "Parley · Chain · Fail: none",
+        "The fleet cover has fallen back, and the orbit is open.",
+        "Objectives: listen and respond.",
+        "Beats: Maren is careful about celebrating. Nahl states the Skyborn's standing in plain words. Kei flies a loop over the mountain. Tavin's place in the story, whichever it is, is noted in a few lines.",
+        "Scene: Maren: \"We've made them pay. Now they'll protect what's left. That means the loading station.\""
+      ]
+    },
+    {
+      "id": "A4-O1",
+      "title": "Orbit Salvage",
+      "paragraphs": [
+        "Recover · Optional · Fail: Retry · Seed: wreck field",
+        "Dov asks for parts from the broken carriers.",
+        "Reward: the repair bay can field upgraded aircraft in Act 5."
+      ]
+    },
+    {
+      "id": "A4-O2",
+      "title": "Down Pilots",
+      "paragraphs": [
+        "Rescue · Optional · Fail: Retry · Seed: crash sites",
+        "Pilots from both sides are down in orbit and the high air.",
+        "Reward: rescued Low Wing pilots add wings for Act 5, and a rescued Ascendancy pilot gives Ceren's report an honest account of the player."
+      ]
+    },
+    {
+      "id": "A4-O3",
+      "title": "Compact Gauntlet",
+      "paragraphs": [
+        "Escort · Optional · Fail: Retry · Seed: route",
+        "Orla's biggest convoy yet needs a path through the orbit now that the hold is broken.",
+        "Reward: Compact standing rises, and the Compact offers a favor in Act 5."
+      ]
+    },
+    {
+      "id": "A4-O4",
+      "title": "Kei's Wager",
+      "paragraphs": [
+        "Race · Optional · Fail: Retry · Seed: course",
+        "Kei bets the player cannot match a Skyborn line through a cloud course.",
+        "Reward: Kei opens up about the Skyborn's history with the extraction."
+      ]
+    },
+    {
+      "id": "A4-O5",
+      "title": "Settlement Run",
+      "paragraphs": [
+        "Escort · Optional · Fail: Retry · Seed: route",
+        "If the garrison is weak, supply craft can reach the settlement. If it is strong, the run is a harder fight.",
+        "Reward: the settlement's morale rises, and Joss, if freed, helps from the ground."
+      ]
+    }
+  ]
+}

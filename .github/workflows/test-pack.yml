@@ -1,0 +1,251 @@
+name: Experimental test pack
+on:
+  workflow_dispatch:
+  push:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  pack:
+    if: github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install matching Godot
+        run: |
+          wget -q https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_linux.x86_64.zip -O /tmp/godot.zip
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          chmod +x /tmp/godot/Godot_v4.4.1-stable_linux.x86_64
+          wget -q https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_export_templates.tpz -O /tmp/host-templates.zip
+          unzip -q /tmp/host-templates.zip -d /tmp/host-templates
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.4.1.stable"
+          cp -a /tmp/host-templates/templates/. "$HOME/.local/share/godot/export_templates/4.4.1.stable/"
+      - name: Import and export experimental pack
+        run: |
+          /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --editor --import
+          /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path tester --editor --import
+          set +e
+          /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --verbose --headless --path godot --export-pack 'Portable Test Pack' "$RUNNER_TEMP/kyrven-test.pck" > /tmp/pack.log 2>&1
+          result=$?
+          cat /tmp/pack.log
+          if [ "$result" -ne 0 ]; then
+            echo "::error::Pack export exited $result"
+            while IFS= read -r line; do echo "::error::$line"; done < /tmp/pack.log
+            exit "$result"
+          fi
+          set -e
+          (cd "$RUNNER_TEMP" && sha256sum kyrven-test.pck > kyrven-test.pck.sha256)
+          printf '%s\n%s\n' "$GITHUB_REF_NAME" "$GITHUB_SHA" > "$RUNNER_TEMP/revision.txt"
+      - name: Test GitHub build filtering
+        run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path tester --script res://test_github_client.gd
+      - name: Test encrypted recovery envelope
+        run: |
+          set +e
+          timeout 180s /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path tester --script res://test_session_vault.gd > /tmp/vault.log 2>&1
+          result=$?
+          cat /tmp/vault.log
+          if [ "$result" -ne 0 ]; then
+            while IFS= read -r line; do echo "::error::$line"; done < /tmp/vault.log
+          fi
+          exit "$result"
+      - name: Test recovery flow with simulated provider
+        run: |
+          set +e
+          timeout 180s /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path tester --script res://test_host_recovery.gd > /tmp/recovery.log 2>&1
+          result=$?
+          cat /tmp/recovery.log
+          if [ "$result" -eq 0 ] && grep -qE "SCRIPT ERROR|^ERROR:" /tmp/recovery.log; then result=1; fi
+          if [ "$result" -ne 0 ]; then
+            while IFS= read -r line; do echo "::error::$line"; done < /tmp/recovery.log
+          fi
+          exit "$result"
+      - name: Test in-memory session refresh
+        run: |
+          set +e
+          timeout 30s /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path tester --script res://test_session_refresh.gd > /tmp/session.log 2>&1
+          result=$?
+          cat /tmp/session.log
+          if [ "$result" -ne 0 ]; then
+            while IFS= read -r line; do echo "::error::$line"; done < /tmp/session.log
+          fi
+          exit "$result"
+      - name: Test launcher artifact download
+        run: |
+          set +e
+          timeout 60s /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path tester --script res://test_launcher_download.gd > /tmp/launcher-update.log 2>&1
+          result=$?
+          cat /tmp/launcher-update.log
+          if [ "$result" -eq 0 ] && grep -qE "SCRIPT ERROR|^ERROR:" /tmp/launcher-update.log; then result=1; fi
+          if [ "$result" -ne 0 ]; then
+            while IFS= read -r line; do echo "::error::$line"; done < /tmp/launcher-update.log
+          fi
+          exit "$result"
+      - name: Integration test private artifact download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set +e
+          timeout 90s /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path tester --script res://test_github_download.gd > /tmp/download.log 2>&1
+          result=$?
+          cat /tmp/download.log
+          if [ "$result" -ne 0 ]; then
+            echo "::error::Private artifact integration test exited $result"
+            tail -20 /tmp/download.log | while IFS= read -r line; do echo "::error::$line"; done
+            exit "$result"
+          fi
+      - name: Test launcher touch interaction
+        run: |
+          set +e
+          timeout 45s /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path tester --script res://test_host_input.gd > /tmp/host-input.log 2>&1
+          result=$?
+          cat /tmp/host-input.log
+          if [ "$result" -eq 0 ] && grep -qE "SCRIPT ERROR|^ERROR:" /tmp/host-input.log; then result=1; fi
+          if [ "$result" -ne 0 ]; then
+            while IFS= read -r line; do echo "::error::$line"; done < /tmp/host-input.log
+          fi
+          exit "$result"
+      - name: Test host launching pack
+        run: |
+          set +e
+          KYRVEN_TEST_PACK="$RUNNER_TEMP/kyrven-test.pck" timeout 45s /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path tester --script res://test_host.gd > /tmp/host.log 2>&1
+          result=$?
+          cat /tmp/host.log
+          if [ "$result" -eq 0 ] && grep -qE "SCRIPT ERROR|^ERROR:" /tmp/host.log; then result=1; fi
+          if [ "$result" -ne 0 ]; then
+            echo "::error::Host smoke test exited $result"
+            while IFS= read -r line; do echo "::error::$line"; done < /tmp/host.log
+            exit "$result"
+          fi
+      - name: Capture test host UI
+        run: |
+          LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s '-screen 0 480x840x24' /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --path tester --rendering-method gl_compatibility --script res://capture_host.gd
+          test -s /tmp/kyrven-host-preview.jpg
+          python3 - <<'PYTHON'
+          import base64
+          data = base64.b64encode(open('/tmp/kyrven-host-preview.jpg','rb').read()).decode()
+          for i in range(0, len(data), 4000):
+              print('::notice::HOSTPREVIEW_%04d:%s' % (i // 4000, data[i:i+4000]))
+          PYTHON
+      - uses: actions/upload-artifact@v4
+        with:
+          name: test-host-preview-${{ github.sha }}
+          path: /tmp/kyrven-host-preview.jpg
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kyrven-test-pack-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/kyrven-test.pck
+            ${{ runner.temp }}/kyrven-test.pck.sha256
+            ${{ runner.temp }}/revision.txt
+          retention-days: 14
+  android-host:
+    needs: pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Android SDK components
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platform-tools' 'build-tools;34.0.0' 'platforms;android-34'
+      - name: Install Godot and templates
+        env:
+          HOST_KEYSTORE_B64: ${{ secrets.KYRVEN_HOST_KEYSTORE_B64 }}
+          HOST_KEYSTORE_PASSWORD: ${{ secrets.KYRVEN_HOST_KEYSTORE_PASSWORD }}
+        run: |
+          wget -q https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_linux.x86_64.zip -O /tmp/godot.zip
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          chmod +x /tmp/godot/Godot_v4.4.1-stable_linux.x86_64
+          wget -q https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_export_templates.tpz -O /tmp/templates.zip
+          unzip -q /tmp/templates.zip -d /tmp/templates
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.4.1.stable" "$HOME/.config/godot" "$RUNNER_TEMP/tester"
+          cp -a /tmp/templates/templates/. "$HOME/.local/share/godot/export_templates/4.4.1.stable/"
+          bash tester/test_android_signing.sh
+          bash tester/test_phone_signing.sh
+          bash tester/configure_android_signing.sh
+      - name: Compile experimental Android secure storage
+        run: |
+          mkdir -p "$RUNNER_TEMP/android-source" "$RUNNER_TEMP/godot-java" "$RUNNER_TEMP/native-classes"
+          unzip -q "$HOME/.local/share/godot/export_templates/4.4.1.stable/android_source.zip" -d "$RUNNER_TEMP/android-source"
+          aar=$(find "$RUNNER_TEMP/android-source" -type f -path '*/libs/debug/*.aar' | head -n 1)
+          test -n "$aar"
+          unzip -p "$aar" classes.jar > "$RUNNER_TEMP/godot-java/classes.jar"
+          wget -q https://dl.google.com/dl/android/maven2/androidx/core/core/1.12.0/core-1.12.0.aar -O "$RUNNER_TEMP/androidx-core.aar"
+          unzip -p "$RUNNER_TEMP/androidx-core.aar" classes.jar > "$RUNNER_TEMP/godot-java/androidx-core.jar"
+          javac -source 17 -target 17 -cp "$ANDROID_HOME/platforms/android-34/android.jar:$RUNNER_TEMP/godot-java/classes.jar:$RUNNER_TEMP/godot-java/androidx-core.jar" -d "$RUNNER_TEMP/native-classes" tester/android_native/org/kyrven/testhost/SecureSessionPlugin.java
+      - name: Prepare Android host update version and native bridge
+        run: |
+          python3 tester/test_host_native_config.py
+          mkdir -p tester/android/build
+          unzip -q "$HOME/.local/share/godot/export_templates/4.4.1.stable/android_source.zip" -d tester/android/build
+          printf '4.4.1.stable\n' > tester/android/.build_version
+          touch tester/android/build/.gdignore
+          chmod +x tester/android/build/gradlew
+          python3 tester/configure_host_native.py tester/android/build tester/android_native/org/kyrven/testhost/SecureSessionPlugin.java
+          python3 tester/test_host_version.py
+          python3 tester/configure_host_version.py tester/export_presets.cfg "$GITHUB_RUN_NUMBER"
+      - name: Export Android host and pack
+        run: |
+          set +e
+          (
+            set -e
+            /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path tester --editor --import
+            /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --editor --import
+            /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path tester --export-debug 'Android Test Host' "$RUNNER_TEMP/tester/kyrven-test-host-arm64.apk"
+            /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --export-pack 'Android Flight Test' "$RUNNER_TEMP/tester/kyrven-android-test.pck"
+            "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose "$RUNNER_TEMP/tester/kyrven-test-host-arm64.apk"
+            "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging "$RUNNER_TEMP/tester/kyrven-test-host-arm64.apk" | grep -F "versionCode='$((GITHUB_RUN_NUMBER + 1))'"
+            "$ANDROID_HOME/build-tools/34.0.0/aapt" dump permissions "$RUNNER_TEMP/tester/kyrven-test-host-arm64.apk" | grep -F 'android.permission.INTERNET' 
+            "$ANDROID_HOME/build-tools/34.0.0/aapt" dump permissions "$RUNNER_TEMP/tester/kyrven-test-host-arm64.apk" | grep -F 'android.permission.REQUEST_INSTALL_PACKAGES'
+            "$ANDROID_HOME/build-tools/34.0.0/aapt" dump xmltree "$RUNNER_TEMP/tester/kyrven-test-host-arm64.apk" AndroidManifest.xml | grep -F 'org.godotengine.plugin.v2.KyrvenSecureSession'
+            "$ANDROID_HOME/build-tools/34.0.0/aapt" dump xmltree "$RUNNER_TEMP/tester/kyrven-test-host-arm64.apk" AndroidManifest.xml | grep -F 'SecureSessionPlugin$UpdateProvider'
+            KYRVEN_TEST_PACK="$RUNNER_TEMP/tester/kyrven-android-test.pck" timeout 45s /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path tester --script res://test_host.gd
+            (cd "$RUNNER_TEMP/tester" && sha256sum *.apk *.pck > SHA256SUMS.txt)
+            printf '%s\n%s\n' "$GITHUB_REF_NAME" "$GITHUB_SHA" > "$RUNNER_TEMP/tester/revision.txt"
+          ) > /tmp/android-host.log 2>&1
+          result=$?
+          cat /tmp/android-host.log
+          if [ "$result" -ne 0 ]; then
+            echo "::error::Android host export/smoke test exited $result"
+            echo "::error::HOST_LOG_B64=$(grep -A20 -E 'Manifest FAILED|FAILURE: Build failed|error: ' /tmp/android-host.log | head -45 | base64 -w0)"
+            echo "::error::HOST_TAIL_B64=$(tail -15 /tmp/android-host.log | base64 -w0)"
+            exit "$result"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: experimental-android-host-and-pack-${{ github.sha }}
+          path: ${{ runner.temp }}/tester/
+          retention-days: 14
+      - name: Prepare small Android pack artifact
+        run: |
+          mkdir -p "$RUNNER_TEMP/android-pack"
+          cp "$RUNNER_TEMP/tester/kyrven-android-test.pck" "$RUNNER_TEMP/tester/revision.txt" "$RUNNER_TEMP/android-pack/"
+          (cd "$RUNNER_TEMP/android-pack" && sha256sum kyrven-android-test.pck > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kyrven-android-pack-${{ github.sha }}
+          path: ${{ runner.temp }}/android-pack/
+          retention-days: 14
+
+      - name: Prepare stable launcher update
+        id: launcher_update
+        run: |
+          if grep -q '^Repository-provided stable' "$RUNNER_TEMP/tester/signing-mode.txt"; then
+            mkdir -p "$RUNNER_TEMP/launcher-update"
+            cp "$RUNNER_TEMP/tester/kyrven-test-host-arm64.apk" "$RUNNER_TEMP/tester/revision.txt" "$RUNNER_TEMP/launcher-update/"
+            (cd "$RUNNER_TEMP/launcher-update" && sha256sum kyrven-test-host-arm64.apk > SHA256SUMS.txt)
+            echo 'available=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'Disposable signing key: no in-app launcher update published.'
+          fi
+      - uses: actions/upload-artifact@v4
+        if: steps.launcher_update.outputs.available == 'true'
+        with:
+          name: kyrven-host-update-${{ github.sha }}
+          path: ${{ runner.temp }}/launcher-update/
+          retention-days: 14

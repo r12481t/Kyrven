@@ -1,0 +1,492 @@
+name: Godot foundation checks
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      run_emulator:
+        description: 'Attempt the experimental x86_64 Android emulator smoke test'
+        type: boolean
+        default: false
+      software_emulator:
+        description: 'Use slow software emulation when KVM is unavailable'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  flight-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify campaign reference extraction
+        run: python3 -m unittest discover -s godot/tests/python -v
+      - name: Install Godot 4.4.1
+        run: |
+          wget -q https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_linux.x86_64.zip -O /tmp/godot.zip
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          chmod +x /tmp/godot/Godot_v4.4.1-stable_linux.x86_64
+      - name: Import project
+        run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --editor --import
+      - name: Test free-flight foundation
+        run: |
+          set +e
+          /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_flight.gd > /tmp/flight.log 2>&1
+          result=$?
+          cat /tmp/flight.log
+          if [ "$result" -ne 0 ]; then
+            while IFS= read -r line; do echo "::error::$line"; done < /tmp/flight.log
+          fi
+          exit "$result"
+      - name: Test visual streaming fades
+        run: |
+          set +e
+          timeout 45s /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_visual_fades.gd > /tmp/fades.log 2>&1
+          result=$?
+          cat /tmp/fades.log
+          if [ "$result" -ne 0 ]; then
+            while IFS= read -r line; do echo "::error::$line"; done < /tmp/fades.log
+          fi
+          exit "$result"
+      - name: Test ground detail placement
+        run: |
+          set +e
+          timeout 45s /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_ground_detail.gd > /tmp/detail.log 2>&1
+          result=$?
+          cat /tmp/detail.log
+          if [ "$result" -ne 0 ]; then
+            while IFS= read -r line; do echo "::error::$line"; done < /tmp/detail.log
+          fi
+          exit "$result"
+      - name: Test planet foundation
+        run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_planet.gd
+      - name: Test planet coordinates and tile addressing
+        run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_planet_coordinates.gd
+      - name: Test terrain tile meshes and streaming
+        run: |
+          set +e
+          /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_terrain_stream.gd > /tmp/terrain.log 2>&1
+          result=$?
+          cat /tmp/terrain.log
+          if [ "$result" -ne 0 ]; then
+            while IFS= read -r line; do echo "::error::$line"; done < /tmp/terrain.log
+          fi
+          exit "$result"
+      - name: Test manual landing and crash behavior
+        run: |
+          set +e
+          timeout 45s /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_manual_landing.gd > /tmp/manual.log 2>&1
+          result=$?
+          cat /tmp/manual.log
+          if [ "$result" -ne 0 ]; then
+            while IFS= read -r line; do echo "::error::$line"; done < /tmp/manual.log
+          fi
+          exit "$result"
+      - name: Test settlement and landing systems
+        run: |
+          set +e
+          /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_world_systems.gd > /tmp/world.log 2>&1
+          result=$?
+          cat /tmp/world.log
+          if [ "$result" -ne 0 ]; then
+            while IFS= read -r line; do echo "::error::$line"; done < /tmp/world.log
+          fi
+          exit "$result"
+      - name: Test prototype map sampler
+        run: |
+          set +e
+          timeout 30s /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_world_map.gd > /tmp/world-map.log 2>&1
+          result=$?
+          cat /tmp/world-map.log
+          if [ "$result" -ne 0 ]; then
+            while IFS= read -r line; do echo "::error::$line"; done < /tmp/world-map.log
+          fi
+          exit "$result"
+      - name: Test world save slots
+        run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_world_slots.gd
+      - name: Test cloud placement
+        run: |
+          set +e
+          timeout 30s /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_cloud_field.gd > /tmp/cloud.log 2>&1
+          result=$?
+          cat /tmp/cloud.log
+          if [ "$result" -ne 0 ]; then
+            while IFS= read -r line; do echo "::error::$line"; done < /tmp/cloud.log
+          fi
+          exit "$result"
+      - name: Test reserved areas
+        run: |
+          set +e
+          timeout 30s /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_reserved_areas.gd > /tmp/reserved.log 2>&1
+          result=$?
+          cat /tmp/reserved.log
+          if [ "$result" -ne 0 ]; then
+            while IFS= read -r line; do echo "::error::$line"; done < /tmp/reserved.log
+          fi
+          exit "$result"
+      - name: Test obstacle collision
+        run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_obstacle_collision.gd
+      - name: Test world sandbox integration
+        run: |
+          set +e
+          timeout 45s /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_world_scene.gd > /tmp/world-scene.log 2>&1
+          result=$?
+          cat /tmp/world-scene.log
+          if [ "$result" -ne 0 ]; then
+            while IFS= read -r line; do echo "::error::$line"; done < /tmp/world-scene.log
+          fi
+          exit "$result"
+      - name: Test sandbox slot menu
+        run: |
+          set +e
+          timeout 45s /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_world_menu.gd > /tmp/menu.log 2>&1
+          result=$?
+          cat /tmp/menu.log
+          if [ "$result" -ne 0 ]; then
+            while IFS= read -r line; do echo "::error::$line"; done < /tmp/menu.log
+          fi
+          exit "$result"
+      - name: Test world entry and return
+        run: |
+          set +e
+          timeout 45s /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_world_entry_flow.gd > /tmp/world-entry.log 2>&1
+          result=$?
+          cat /tmp/world-entry.log
+          if [ "$result" -ne 0 ]; then
+            while IFS= read -r line; do echo "::error::$line"; done < /tmp/world-entry.log
+          fi
+          exit "$result"
+      - name: Test sandbox menu navigation
+        run: |
+          set +e
+          timeout 45s /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_world_menu_flow.gd > /tmp/menu-flow.log 2>&1
+          result=$?
+          cat /tmp/menu-flow.log
+          if [ "$result" -ne 0 ]; then
+            while IFS= read -r line; do echo "::error::$line"; done < /tmp/menu-flow.log
+          fi
+          exit "$result"
+      - name: Test sandbox touch landing signal
+        run: |
+          set +e
+          timeout 45s /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_world_touch.gd > /tmp/world-touch.log 2>&1
+          result=$?
+          cat /tmp/world-touch.log
+          if [ "$result" -ne 0 ]; then
+            while IFS= read -r line; do echo "::error::$line"; done < /tmp/world-touch.log
+          fi
+          exit "$result"
+      - name: Test mapped world sandbox
+        run: |
+          set +e
+          timeout 45s /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_mapped_scene.gd > /tmp/mapped.log 2>&1
+          result=$?
+          cat /tmp/mapped.log
+          if [ "$result" -ne 0 ]; then
+            while IFS= read -r line; do echo "::error::$line"; done < /tmp/mapped.log
+          fi
+          exit "$result"
+      - name: Test long flight across local frames
+        run: |
+          set +e
+          timeout 90s /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_long_flight.gd > /tmp/long-flight.log 2>&1
+          result=$?
+          cat /tmp/long-flight.log
+          if [ "$result" -ne 0 ]; then
+            while IFS= read -r line; do echo "::error::$line"; done < /tmp/long-flight.log
+          fi
+          exit "$result"
+      - name: Test long flight over draft mapped terrain
+        run: |
+          set +e
+          timeout 90s /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_long_mapped_flight.gd > /tmp/long-mapped.log 2>&1
+          result=$?
+          cat /tmp/long-mapped.log
+          if [ "$result" -ne 0 ]; then
+            while IFS= read -r line; do echo "::error::$line"; done < /tmp/long-mapped.log
+          fi
+          exit "$result"
+      - name: Test polar streaming
+        run: |
+          set +e
+          timeout 60s /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_polar_scene.gd > /tmp/polar.log 2>&1
+          result=$?
+          cat /tmp/polar.log
+          if [ "$result" -ne 0 ]; then
+            while IFS= read -r line; do echo "::error::$line"; done < /tmp/polar.log
+          fi
+          exit "$result"
+      - name: Exercise flight scene input
+        run: |
+          set +e
+          /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_scene.gd > /tmp/scene.log 2>&1
+          result=$?
+          cat /tmp/scene.log
+          if [ "$result" -ne 0 ]; then
+            while IFS= read -r line; do echo "::error::$line"; done < /tmp/scene.log
+          fi
+          exit "$result"
+      - name: Start flight scene headlessly
+        run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --quit-after 120
+      - name: Capture rendered flight scene
+        run: |
+          LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s '-screen 0 1280x720x24' /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --path godot --rendering-method gl_compatibility --script res://tests/capture_scene.gd
+          test -s /tmp/kyrven-flight-preview.jpg
+          python3 - <<'PYTHON'
+          import base64
+          data = base64.b64encode(open('/tmp/kyrven-flight-preview.jpg','rb').read()).decode()
+          for i in range(0, len(data), 4000):
+              print('::notice::PREVIEW_%04d:%s' % (i // 4000, data[i:i+4000]))
+          PYTHON
+      - name: Capture experimental world sandbox
+        run: |
+          KYRVEN_WORLD_TEST=1 LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s '-screen 0 1280x720x24' /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --path godot --rendering-method gl_compatibility --script res://tests/capture_scene.gd
+          test -s /tmp/kyrven-world-preview.jpg
+          python3 - <<'PYTHON'
+          import base64
+          data = base64.b64encode(open('/tmp/kyrven-world-preview.jpg','rb').read()).decode()
+          for i in range(0, len(data), 4000):
+              print('::notice::WORLD_%04d:%s' % (i // 4000, data[i:i+4000]))
+          PYTHON
+      - name: Capture draft map sandbox
+        run: |
+          KYRVEN_MAP_PROTOTYPE=1 KYRVEN_WORLD_TEST=1 LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s '-screen 0 1280x720x24' /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --path godot --rendering-method gl_compatibility --script res://tests/capture_scene.gd
+          test -s /tmp/kyrven-world-preview.jpg
+          mv /tmp/kyrven-world-preview.jpg /tmp/kyrven-mapped-preview.jpg
+          python3 - <<'PYTHON'
+          import base64
+          data = base64.b64encode(open('/tmp/kyrven-mapped-preview.jpg','rb').read()).decode()
+          for i in range(0, len(data), 4000):
+              print('::notice::MAPPED_%04d:%s' % (i // 4000, data[i:i+4000]))
+          PYTHON
+      - name: Capture sandbox touch layout
+        run: |
+          KYRVEN_FORCE_TOUCH=1 KYRVEN_MAP_PROTOTYPE=1 KYRVEN_WORLD_TEST=1 LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s '-screen 0 1280x720x24' /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --path godot --rendering-method gl_compatibility --script res://tests/capture_scene.gd
+          test -s /tmp/kyrven-world-preview.jpg
+          mv /tmp/kyrven-world-preview.jpg /tmp/kyrven-world-touch-preview.jpg
+          python3 - <<'PYTHON'
+          import base64
+          data = base64.b64encode(open('/tmp/kyrven-world-touch-preview.jpg','rb').read()).decode()
+          for i in range(0, len(data), 4000):
+              print('::notice::WTOUCH_%04d:%s' % (i // 4000, data[i:i+4000]))
+          PYTHON
+      - name: Capture touch control preview
+        run: |
+          KYRVEN_FORCE_TOUCH=1 LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s '-screen 0 1280x720x24' /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --path godot --rendering-method gl_compatibility --script res://tests/capture_scene.gd
+          test -s /tmp/kyrven-touch-preview.jpg
+          python3 - <<'PYTHON'
+          import base64
+          data = base64.b64encode(open('/tmp/kyrven-touch-preview.jpg','rb').read()).decode()
+          for i in range(0, len(data), 4000):
+              print('::notice::TOUCH_%04d:%s' % (i // 4000, data[i:i+4000]))
+          PYTHON
+      - name: Upload flight preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: flight-preview-${{ github.sha }}
+          path: |
+            /tmp/kyrven-flight-preview.jpg
+            /tmp/kyrven-touch-preview.jpg
+            /tmp/kyrven-mapped-preview.jpg
+            /tmp/kyrven-world-touch-preview.jpg
+  cloud-lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Godot 4.4.1
+        run: |
+          wget -q https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_linux.x86_64.zip -O /tmp/godot.zip
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          chmod +x /tmp/godot/Godot_v4.4.1-stable_linux.x86_64
+      - name: Import resources
+        run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --editor --import
+      - name: Capture experimental cloud lab
+        run: |
+          set -o pipefail
+          LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s '-screen 0 1280x720x24' /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --path godot --audio-driver Dummy --rendering-method gl_compatibility --script res://tests/capture_cloud_lab.gd 2>&1 | tee /tmp/cloudlab.log
+          if grep -E 'SHADER ERROR|ERROR:' /tmp/cloudlab.log; then
+            grep -E -A 3 'SHADER ERROR|ERROR:' /tmp/cloudlab.log | while IFS= read -r line; do echo "::error::$line"; done
+            exit 1
+          fi
+          python3 - <<'PYTHON'
+          import base64
+          for name in ['below', 'above', 'inside']:
+              data = base64.b64encode(open('/tmp/kyrven-cloud-' + name + '.jpg','rb').read()).decode()
+              for i in range(0, len(data), 4000):
+                  print('::notice::CLOUD_' + name + '_%04d:%s' % (i // 4000, data[i:i+4000]))
+          PYTHON
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cloud-lab-${{ github.sha }}
+          path: /tmp/kyrven-cloud-*.jpg
+  android-test-apk:
+    permissions:
+      contents: write
+    needs: flight-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Android SDK components
+        run: |
+          test -n "$ANDROID_HOME"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platform-tools' 'build-tools;34.0.0' 'platforms;android-34' 
+      - name: Install Godot and Android export templates
+        run: |
+          wget -q https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_linux.x86_64.zip -O /tmp/godot.zip
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          chmod +x /tmp/godot/Godot_v4.4.1-stable_linux.x86_64
+          wget -q https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_export_templates.tpz -O /tmp/templates.zip
+          unzip -q /tmp/templates.zip -d /tmp/godot-templates
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.4.1.stable"
+          cp -a /tmp/godot-templates/templates/. "$HOME/.local/share/godot/export_templates/4.4.1.stable/"
+      # This key is intentionally public and is ONLY for disposable debug builds.
+      # Never use it for a production app, a trusted update channel or user data.
+      - name: Configure stable public debug signing key and editor
+        run: |
+          keytool -list -keystore "$GITHUB_WORKSPACE/.github/test-signing/public-debug.p12" -storepass android -alias androiddebugkey
+          mkdir -p "$HOME/.config/godot"
+          cat > "$HOME/.config/godot/editor_settings-4.4.tres" <<SETTINGS
+          [gd_resource type="EditorSettings" format=3]
+          [resource]
+          export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/debug_keystore = "$GITHUB_WORKSPACE/.github/test-signing/public-debug.p12"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
+          SETTINGS
+      - name: Import and export debug APK
+        run: |
+          mkdir -p "$RUNNER_TEMP/apk"
+          /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --editor --import
+          set +e
+          /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --verbose --path godot --export-debug 'Android Flight Test' "$RUNNER_TEMP/apk/kyrven-flight-test.apk" > /tmp/export.log 2>&1
+          result=$?
+          set -e
+          cat /tmp/export.log
+          if [ "$result" -ne 0 ]; then
+            echo "::error::EXPORT_LOG_BASE64=$(base64 -w 0 /tmp/export.log)"
+            exit "$result"
+          fi
+          if [ ! -s "$RUNNER_TEMP/apk/kyrven-flight-test.apk" ]; then
+            while IFS= read -r line; do echo "::error::$line"; done < /tmp/export.log
+            echo "::error::EXPORT_LOG_BASE64=$(base64 -w 0 /tmp/export.log)"
+            echo "::error::Godot did not produce an APK"
+            exit 1
+          fi
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose "$RUNNER_TEMP/apk/kyrven-flight-test.apk"
+          "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging "$RUNNER_TEMP/apk/kyrven-flight-test.apk"
+          mv "$RUNNER_TEMP/apk/kyrven-flight-test.apk" "$RUNNER_TEMP/apk/kyrven-flight-test-arm64.apk"
+          sed -i 's@architectures/armeabi-v7a=false@architectures/armeabi-v7a=true@;s@architectures/arm64-v8a=true@architectures/arm64-v8a=false@' godot/export_presets.cfg
+          /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --export-debug 'Android Flight Test' "$RUNNER_TEMP/apk/kyrven-flight-test-armv7.apk"
+          test -s "$RUNNER_TEMP/apk/kyrven-flight-test-armv7.apk"
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose "$RUNNER_TEMP/apk/kyrven-flight-test-armv7.apk"
+          "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging "$RUNNER_TEMP/apk/kyrven-flight-test-armv7.apk"
+          # Detect accidental key rotation and mismatched architectures before publishing.
+          expected=d2c794c62864ad99d445cd5d6b67db78bab7331835e73085a522ab7b1cb637f9
+          for apk in "$RUNNER_TEMP/apk/"*.apk; do
+            certificate=$("$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --print-certs "$apk" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')
+            if [ "$certificate" != "$expected" ]; then
+              echo "::error::Unexpected debug signing certificate for $apk"
+              exit 1
+            fi
+            echo "Verified stable public debug signing certificate for $(basename "$apk")"
+          done
+          # JSON is non-resource data and must be explicitly included in APKs.
+          python3 - "$RUNNER_TEMP/apk/kyrven-flight-test-arm64.apk" "$RUNNER_TEMP/apk/kyrven-flight-test-armv7.apk" <<'PYTHON'
+          import sys, zipfile
+          for path in sys.argv[1:]:
+              with zipfile.ZipFile(path) as apk:
+                  names = apk.namelist()
+                  matches = [name for name in names if name.endswith('data/reserved_areas.json')]
+                  if not matches:
+                      raise SystemExit(f"Missing reserved-area data in {path}")
+                  print(f"Verified {matches[0]} in {path}")
+          PYTHON
+          (cd "$RUNNER_TEMP/apk" && sha256sum kyrven-flight-test-arm64.apk kyrven-flight-test-armv7.apk > SHA256SUMS.txt)
+          python3 - "$RUNNER_TEMP/apk/kyrven-flight-test-arm64.apk" <<'PYTHON'
+          import os, sys, zipfile
+          path = sys.argv[1]
+          print(f"::notice::APK size: {os.path.getsize(path) / 1024 / 1024:.2f} MiB")
+          with zipfile.ZipFile(path) as apk:
+              for entry in sorted(apk.infolist(), key=lambda item: item.compress_size, reverse=True)[:8]:
+                  print(f"::notice::{entry.filename}: compressed {entry.compress_size / 1024 / 1024:.2f} MiB; uncompressed {entry.file_size / 1024 / 1024:.2f} MiB")
+          PYTHON
+      - name: Inspect Android manifest
+        run: |
+          "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging "$RUNNER_TEMP/apk/kyrven-flight-test-arm64.apk" > /tmp/badging.txt
+          echo "::notice::BADGING_BASE64=$(base64 -w 0 /tmp/badging.txt)"
+      - name: Upload test APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: kyrven-flight-test-${{ github.sha }}
+          path: ${{ runner.temp }}/apk/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Build x86_64 sandbox APK for emulator only
+        if: github.event_name == 'workflow_dispatch' && inputs.run_emulator
+        run: |
+          sed -i 's@architectures/armeabi-v7a=true@architectures/armeabi-v7a=false@;s@architectures/x86_64=false@architectures/x86_64=true@' godot/export_presets.cfg
+          sed -i 's@run/main_scene="res://flight_test.tscn"@run/main_scene="res://world_test_menu.tscn"@' godot/project.godot
+          grep -q 'run/main_scene="res://world_test_menu.tscn"' godot/project.godot
+          /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --editor --import
+          /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --export-debug 'Android Flight Test' "$RUNNER_TEMP/kyrven-sandbox-emulator.apk"
+          test -s "$RUNNER_TEMP/kyrven-sandbox-emulator.apk"
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose "$RUNNER_TEMP/kyrven-sandbox-emulator.apk"
+      - name: Enable KVM for emulator
+        if: github.event_name == 'workflow_dispatch' && inputs.run_emulator && !inputs.software_emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          if [ ! -r /dev/kvm ] || [ ! -w /dev/kvm ]; then
+            echo '::error::Runner has no accessible KVM device; emulator test cannot run'
+            exit 1
+          fi
+          echo "::notice::KVM device available: $(ls -l /dev/kvm)"
+      - name: Launch sandbox on Android 14 emulator
+        if: github.event_name == 'workflow_dispatch' && inputs.run_emulator
+        timeout-minutes: 15
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          disable-animations: true
+          disable-linux-hw-accel: ${{ inputs.software_emulator }}
+          script: bash godot/tools/android_install_check.sh
+      - name: Annotate emulator screenshot
+        if: github.event_name == 'workflow_dispatch' && inputs.run_emulator
+        run: |
+          /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tools/image_thumbnail.gd -- "$RUNNER_TEMP/sandbox-emulator.png" "$RUNNER_TEMP/sandbox-emulator.jpg"
+          python3 - "$RUNNER_TEMP/sandbox-emulator.jpg" <<'PYTHON'
+          import base64, sys
+          data = base64.b64encode(open(sys.argv[1], 'rb').read()).decode()
+          for i in range(0, len(data), 4000):
+              print('::notice::ANDROID_%04d:%s' % (i // 4000, data[i:i+4000]))
+          PYTHON
+      - name: Upload emulator screenshot
+        if: github.event_name == 'workflow_dispatch' && inputs.run_emulator
+        uses: actions/upload-artifact@v4
+        with:
+          name: sandbox-emulator-preview-${{ github.sha }}
+          path: ${{ runner.temp }}/sandbox-emulator.png
+          if-no-files-found: error
+          retention-days: 14
+      - name: Publish direct APK downloads as a pre-release
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="flight-test-${GITHUB_SHA}"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" "$RUNNER_TEMP/apk/"*.apk "$RUNNER_TEMP/apk/SHA256SUMS.txt" --clobber
+          else
+            gh release create "$tag" "$RUNNER_TEMP/apk/"*.apk "$RUNNER_TEMP/apk/SHA256SUMS.txt" --target "$GITHUB_SHA" --prerelease --title "Flight test ${GITHUB_SHA:0:7}" --notes "Debug flight test, not a finished game. Choose arm64 for a 64-bit ARM Android system or armv7 for a 32-bit ARM system. No enemies. Signed with a public test-only key, not suitable for production or sensitive data. One uninstall is required when upgrading from older builds that used temporary keys; uninstalling can erase saves. Later builds using this stable key can update each other."
+          fi

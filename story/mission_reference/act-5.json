@@ -1,0 +1,169 @@
+{
+  "source": "story/kyrven-campaign-script.docx",
+  "source_sha256": "ad6814a2adcfcff20e02e1106a7f6c9696642aad0af0b5140bd63e47dd2b0a69",
+  "purpose": "Reference only; not playable mission data.",
+  "act": 5,
+  "missions": [
+    {
+      "id": "A5-01",
+      "title": "The Table",
+      "paragraphs": [
+        "Parley · Chain · Fail: none",
+        "Maren, Nahl, Orla, Kei and the cell leaders gather at the HQ to plan the strike on the loading station.",
+        "Objectives: listen, and agree the plan.",
+        "Beats: each saved item appears as a line at the table. How many wings are available depends on the tally, Maren's faction and the Skyborn's commitment.",
+        "Variants by insider outcome.",
+        "Expose: Tavin has one quiet scene in custody before the strike, and gives Maren the last of what they know about the station's schedule.",
+        "Spare: Tavin sends the player a short message from outside the wire: \"Fly well. I'll be listening.\"",
+        "Turn: Tavin sends one more false report to cover the strike. If the decoy worked in Act 4, it is believed. If it failed, Ceren expects it.",
+        "Scene: Maren: \"This is the one that counts. We don't have to beat them. We have to make them tired of us.\""
+      ]
+    },
+    {
+      "id": "A5-02",
+      "title": "Wing Call",
+      "paragraphs": [
+        "Escort · Open · Fail: Retry · Seed: rally positions",
+        "The allied wings that have promised help need escorting to the staging bank.",
+        "Objectives: bring in the Skyborn wings (if TE-3 succeeded), the Compact's decoy haulers (if A4-O3 was done) and the Low Wing's last cells.",
+        "Beats: each group that arrives is one more wing in the final strike."
+      ]
+    },
+    {
+      "id": "A5-03",
+      "title": "Final Eyes",
+      "paragraphs": [
+        "Recon · Open · Fail: Retry · Seed: station position, defense layout",
+        "The player scouts the loading station and learns how Ceren has laid out its defense.",
+        "Objectives: tag the screen, the loading arms and the holding ring without being seen.",
+        "Beats: Ceren has rebuilt the screen around what she knows of the player. The player sees a formation designed to beat them, and can plan against it."
+      ]
+    },
+    {
+      "id": "A5-04",
+      "title": "Cold Route",
+      "paragraphs": [
+        "Cloud run · Open · Fail: Retry · Seed: cloud route to the high air",
+        "Kei leads the strike force along a Skyborn route to the edge of the orbit that sensors cannot read.",
+        "Objectives: fly the whole route and bring the strike wings through.",
+        "Beats: the Skyborn show a route they have never shown anyone. It is the gift of the Skyborn's trust.",
+        "Saves: a high Skyborn standing opens the route, and a low one shortens it."
+      ]
+    },
+    {
+      "id": "A5-05",
+      "title": "Dead Air",
+      "paragraphs": [
+        "Sabotage · Open · Fail: Retry · Seed: relay positions",
+        "The station's long-range comms must go dark so it cannot call the fleet for help.",
+        "Objectives: disable the relay array with precise shots, in quiet, before the strike begins.",
+        "Beats: the quieter the player has been, the longer the station stays dark."
+      ]
+    },
+    {
+      "id": "A5-06",
+      "title": "Up",
+      "paragraphs": [
+        "Escort · Chain · Fail: Story · Seed: climb corridor",
+        "The strike force climbs to the station, with bombers and transports the player must keep alive.",
+        "Objectives: protect the strike force to the station through the last orbital escorts.",
+        "Beats: the force that arrives is the force the player saved."
+      ]
+    },
+    {
+      "id": "A5-07",
+      "title": "Screen",
+      "paragraphs": [
+        "Dogfight · Chain · Fail: Retry · Seed: screen formation",
+        "The station's defending screen meets the strike force head on.",
+        "Objectives: break the screen's three flights while the strike force reaches the arms.",
+        "Beats: the largest dogfight of the game. The allied wings are as big as the player has earned."
+      ]
+    },
+    {
+      "id": "A5-08",
+      "title": "Loading Arms",
+      "paragraphs": [
+        "Strike · Chain · Fail: Retry · Seed: arm and tank layout",
+        "The loading arms transfer facet-glass to the fleet, and without them the fleet runs dry.",
+        "Objectives: destroy the arms and the transfer tanks.",
+        "Beats: the station shudders as the tanks burst. The fleet's only supply from Kyrven is gone."
+      ]
+    },
+    {
+      "id": "A5-09",
+      "title": "Holding Ring",
+      "paragraphs": [
+        "Rescue · Conditional (TE-2 missed) · Fail: Story · Seed: ring layout",
+        "Joss Merrin and the other prisoners are still held in the station's ring.",
+        "Objectives: break open the ring and cover the prisoners' escape.",
+        "Beats: Joss is grumpy and unharmed.",
+        "Scene: Joss: \"Took you long enough. I've been telling them the bread is better down there.\"",
+        "Skipped: if TE-2 succeeded, Joss is already free."
+      ]
+    },
+    {
+      "id": "A5-10",
+      "title": "Valdane",
+      "paragraphs": [
+        "Duel · Chain · Fail: Retry · Seed: arena above the station",
+        "Ceren Valdane meets the player over the burning station, and this time the player finishes the fight.",
+        "Objectives: beat Ceren in a duel, in the open, with the station burning below.",
+        "Beats: she flies against the player's tactics, with the formations and countermeasures she has built from every report. The fight is tight and decided by what the player has learned too. At the end her aircraft is crippled, and she survives.",
+        "Scene: Ceren, calm to the end: \"I wrote a report about you, pilot. I wanted to see whether I got it right.\""
+      ]
+    },
+    {
+      "id": "A5-11",
+      "title": "The Report",
+      "paragraphs": [
+        "Parley · Chain · Fail: none",
+        "Ceren's crippled craft limps clear, and she asks the player to hold fire so she can file her report.",
+        "Objectives: hold fire and listen.",
+        "Beats: she dictates it on an open channel, plainly. She does not exaggerate, and she does not lie to protect her own record.",
+        "Scene: Ceren: \"Kyrven costs more than it returns. I recommend we leave. I expect to be believed.\"",
+        "Saves: Ceren survives, and her honest report goes up the chain."
+      ]
+    },
+    {
+      "id": "A5-12",
+      "title": "Empire's Decision",
+      "paragraphs": [
+        "Recon · Chain · Fail: Retry · Seed: vantage point",
+        "The player watches the orbit from a high vantage over the following days as the Ascendancy answers.",
+        "Objectives: hold position, watch the fleet's movements, and report.",
+        "Beats: reports climb the slow chain, and the empire takes its time. Then the fleet's carriers begin to leave orbit, one by one. The garrison lifts from the settlement. Nobody cheers at first.",
+        "Scene: Maren, quietly: \"They're going. Don't say anything. Just watch.\""
+      ]
+    },
+    {
+      "id": "A5-O1",
+      "title": "Last Cargo",
+      "paragraphs": [
+        "Escort · Optional · Fail: Retry · Seed: route",
+        "Orla asks for one more convoy escort before the strike, and in return the Compact offers decoy haulers in the final fight.",
+        "Reward: extra decoy wings in A5-07."
+      ]
+    },
+    {
+      "id": "A5-O2",
+      "title": "Memory Flight",
+      "paragraphs": [
+        "Race · Optional · Fail: Retry · Seed: course",
+        "The player flies the old airfield's route one last time, over the ruins, with Pip or Dov on the radio.",
+        "Reward: a quiet scene that gives the opening its weight."
+      ]
+    },
+    {
+      "id": "A5-O3",
+      "title": "Settlement Pass",
+      "paragraphs": [
+        "Recon · Optional · Fail: Retry · Seed: route",
+        "The player flies low over the garrisoned settlement to see how Joss and the others are.",
+        "Reward: a scene with the neighbors and an extra reason to win.",
+        "End of the campaign",
+        "The campaign ends when A5-12 is complete and the epilogue has played. The orbit is open, the loading station is gone, and the Ascendancy has decided leaving is cheaper than staying."
+      ]
+    }
+  ]
+}
